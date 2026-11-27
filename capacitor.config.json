@@ -1,0 +1,6 @@
+{
+  "appId": "com.islam.daftari",
+  "appName": "دفتري",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
