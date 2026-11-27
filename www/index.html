@@ -291,6 +291,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 
   <section class="view" id="v-alarms">
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">مواقيت الصلاة</h3><div id="ptSet"></div></div>
+    <div class="card mt" id="wrSet"></div>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">قوالب جاهزة (اضغط وعدّل الوقت)</h3><div class="chips" id="alP"></div></div>
     <details class="card mt" id="alBox"><summary id="alFT">+ منبه جديد</summary>
       <form id="alf" class="fg mt">
@@ -411,10 +412,19 @@ const ADHKAR=[
  {id:'nawm',n:'أذكار النوم',k:'a_nawm',w:'عند النوم',z:HC[28].z},
  {id:'istiqaz',n:'الاستيقاظ',w:'عند الاستيقاظ من النوم',z:HC[1].z},
  {id:'adhan',n:'أذكار الأذان',w:'عند سماع الأذان وبعده',z:HC[15].z},
+ {id:'ruqya',n:'الرقية الشرعية',w:'آيات من القرآن وأدعية صحيحة من السنة — تقرأها على نفسك أو على المريض',ruq:1},
  {id:'lib',n:'مكتبة حصن المسلم',lib:1}];
 let LIB=null,LIBq='';
 async function libLoad(){if(LIB)return;try{LIB=await (await fetch('data/hisn.json')).json()}catch(e){LIB=[]}}
-function getCat(cat){if(cat[0]==='h'&&LIB){const c=LIB.find(x=>'h'+x.id===cat);if(c)return{id:cat,n:c.n,w:'من حصن المسلم',z:c.z}}return ADHKAR.find(x=>x.id===cat)||ADHKAR[0]}
+/* ruqyah: Quran text from the bundled mushaf (Tanzil) + duas from Hisn al-Muslim */
+const RQV=[['سورة الفاتحة',1,1,7,1],['أول سورة البقرة',2,1,5,1],['آية الكرسي',2,255,255,1],['خواتيم سورة البقرة',2,285,286,1],['من سورة الأعراف',7,117,122,1],['من سورة يونس',10,81,82,1],['من سورة طه',20,69,69,1],['سورة الإخلاص',112,1,4,3],['سورة الفلق',113,1,5,3],['سورة الناس',114,1,6,3]];
+let RUQ=null,ruqP=null;
+function ruqLoad(){if(ruqP)return ruqP;ruqP=(async()=>{await libLoad();if(!Q.data){const r=await fetch('data/quran.json');Q.data=await r.json()}
+  const z=RQV.map(([n,su,a,b,c])=>{let t='';for(let i=a;i<=b;i++)t+=Q.data.t[QM.SL[su][0]+i-2]+' ﴿'+AR(i)+'﴾ ';return{t:(a===1&&su!==1&&su!==9?'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\n':'')+t.trim(),n:c,s:n}});
+  [124,48,125].forEach(id=>{const c=(LIB||[]).find(x=>x.id===id);if(c)c.z.forEach(x=>z.push({...x,s:c.n}))});
+  RUQ=z;A.left=null;if(S.view==='adhkar'&&A.cat==='ruqya')renderAdhkar()})().catch(()=>{ruqP=null});return ruqP}
+function getCat(cat){if(cat==='ruqya'){const c=ADHKAR.find(x=>x.id==='ruqya');if(!RUQ){ruqLoad();return{...c,z:[{t:'جارِ التحميل…',n:1}]}}return{...c,z:RUQ}}
+if(cat[0]==='h'&&LIB){const c=LIB.find(x=>'h'+x.id===cat);if(c)return{id:cat,n:c.n,w:'من حصن المسلم',z:c.z}}return ADHKAR.find(x=>x.id===cat)||ADHKAR[0]}
 const OPEN=new Set();
 const S={cur:today(),days:{},subs:[],notes:[],cfg:{hidden:[],custom:[],targets:{}},db:null,view:'today',nf:'todo',editSub:null};
 
@@ -648,6 +658,7 @@ $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();$('#stopSay').click()
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
   S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k))fire(a)});
   try{prayerTick()}catch(e){}
+  if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
   if(RP.on&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it)}}
 
 /* ---------- prayer times ---------- */
@@ -679,7 +690,7 @@ const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ اسمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();if(same)return;const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
-const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer()};
+const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}};
 let PTc={};
 const METHODS={egypt:['الهيئة المصرية العامة للمساحة',19.5,17.5],mwl:['رابطة العالم الإسلامي',18,17],makkah:['أم القرى (مكة)',18.5,0,90],gulf:['الخليج (الإمارات وعُمان والبحرين)',18.2,18.2],kuwait:['الكويت',18,17.5],qatar:['قطر',18,0,90],turkey:['رئاسة الشؤون الدينية التركية',18,17],karachi:['جامعة العلوم الإسلامية بكراتشي',18,18],isna:['أمريكا الشمالية (ISNA)',15,15],jordan:['الأردن',18,18],algeria:['الجزائر',18,17],morocco:['المغرب',19,17],tunisia:['تونس',18,18],sea:['سنغافورة وماليزيا وإندونيسيا',20,18]};
 const TZM={'Africa/Cairo':'egypt','Africa/Khartoum':'egypt','Asia/Gaza':'egypt','Asia/Hebron':'egypt','Africa/Tripoli':'egypt','Asia/Riyadh':'makkah','Asia/Aden':'makkah','Asia/Dubai':'gulf','Asia/Muscat':'gulf','Asia/Bahrain':'gulf','Asia/Kuwait':'kuwait','Asia/Qatar':'qatar','Europe/Istanbul':'turkey','Asia/Karachi':'karachi','Asia/Kolkata':'karachi','Asia/Dhaka':'karachi','Asia/Kabul':'karachi','Asia/Amman':'jordan','Asia/Damascus':'jordan','Asia/Beirut':'jordan','Asia/Baghdad':'jordan','Africa/Algiers':'algeria','Africa/Casablanca':'morocco','Africa/Tunis':'tunisia','Asia/Singapore':'sea','Asia/Kuala_Lumpur':'sea','Asia/Jakarta':'sea','Asia/Makassar':'sea','Asia/Brunei':'sea'};
@@ -733,12 +744,14 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-adhan',name:'الأذان',importance:5,visibility:1,vibration:true,sound:'adhan.mp3'});
   await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
+  LN.addListener('localNotificationActionPerformed',a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;if(g)location.hash='#'+g});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
 async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
 async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
-  const add=(at,title,body,ch)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,schedule:{at,allowWhileIdle:true}})};
+  const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm')});
+    if(PR.wird&&PR.wird.on&&PR.wird.time){const[h,m]=PR.wird.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,'حان وقت وردك من القرآن','افتح المصحف واقرأ وردك 📖','awbah-alarm',{go:'quran'})}
     const t=ptimes(k);for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`باقي ${PR.before} دقايق على أذان ${pname(p,k)}`,'جهّز نفسك للصلاة','awbah-pre');
       if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}}
@@ -776,6 +789,14 @@ async function qbOpen(){$('#qbOv').hidden=false;QB.h=null;$('#qbDeg').textConten
 function qbClose(){$('#qbOv').hidden=true;if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-geoskip]');if(!b)return;e.preventDefault();
   if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#alarms'}});
+
+function renderWird(){const el=$('#wrSet');if(!el)return;const w=PR.wird||{};
+  el.innerHTML=`<h3 style="font-size:20px">تذكير الورد اليومي</h3><p class="sub" style="margin:4px 0 10px">إشعار كل يوم في الوقت اللي تختاره، ولما تدوس عليه يفتحلك المصحف على آخر صفحة وقفت عندها.</p>
+   <div class="row" style="gap:10px"><label class="row" style="gap:8px"><input type="checkbox" id="wrOn" ${w.on?'checked':''} style="width:22px;height:22px"> فعّل التذكير</label>
+   <label class="row" style="gap:6px">الساعة<input type="time" id="wrT" value="${w.time||'05:30'}" style="width:auto"></label></div>
+   <div class="chips mt">${[['05:30','بعد الفجر'],['16:00','بعد العصر'],['21:30','قبل النوم']].map(([t,l])=>`<button class="chip${w.time===t?' on':''}" data-wrt="${t}">${l}</button>`).join('')}</div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='wrOn'||t.id==='wrT'){PR.wird={...(PR.wird||{}),on:$('#wrOn').checked,time:$('#wrT').value||'05:30'};savePR()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wrt]');if(!b)return;PR.wird={...(PR.wird||{}),on:true,time:b.dataset.wrt};savePR()});
 /* ---------- repeating voice dhikr ---------- */
 const RP={on:false,id:'salat',ev:15,last:0};
 function renderRp(){if(!tbAll().some(x=>x.a&&x.id===RP.id))RP.id='salat';$('#rpSel').innerHTML=tbAll().filter(x=>x.a).map(x=>`<option value="${esc(x.id)}"${RP.id===x.id?' selected':''}>${esc(x.t)}</option>`).join('');
@@ -1020,7 +1041,7 @@ function route(){const H=UI.hideTabs||[],first=['today','quran','adhkar','sebha'
 addEventListener('hashchange',route);
 
 /* ---------- boot ---------- */
-qInit();renderPrayer();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
+qInit();renderPrayer();renderWird();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
 sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit();
 (async()=>{
   let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=(await cloudDB())||makeLocalDB()}renderSync();
@@ -1034,7 +1055,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font2){UI.font='Noto Sans Arabic';UI.font2=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
-  db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer()},err);
+  db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
