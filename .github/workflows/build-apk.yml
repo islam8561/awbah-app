@@ -8,6 +8,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -22,36 +25,54 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
       - name: Icons and splash
-        run: npx @capacitor/assets generate --android --iconBackgroundColor '#124a47' --splashBackgroundColor '#124a47'
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0f3d2e' --splashBackgroundColor '#0f3d2e'
+      - name: Configure Android project
+        run: |
+          A=android/app
+          # Google sign-in (Firebase)
+          sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true\n    androidxCredentialsVersion = '"'"'1.3.0'"'"'/' android/variables.gradle
+          [ -f firebase/google-services.json ] && cp firebase/google-services.json $A/google-services.json || echo "no google-services.json yet"
+          # notifications: exact alarms + boot + post
+          M=$A/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' $M
+          mkdir -p $A/src/main/res/raw
+          mkdir -p $A/src/main/res/drawable && cp assets/ic_stat_awbah.png $A/src/main/res/drawable/ic_stat_awbah.png
+          cp www/audio/adhan/abdulbasit.mp3 $A/src/main/res/raw/adhan.mp3
+          cp www/audio/adhan/fajr-makkah.mp3 $A/src/main/res/raw/adhan_fajr.mp3
+          # every build gets a higher version number (required by Google Play)
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $A/build.gradle
+          grep -n "versionCode\|versionName" $A/build.gradle
       - name: Sync web files
         run: npx cap sync android
-      - name: Notification permissions and adhan sounds
-        run: |
-          M=android/app/src/main/AndroidManifest.xml
-          grep -q SCHEDULE_EXACT_ALARM $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' $M
-          mkdir -p android/app/src/main/res/raw
-          cp www/audio/adhan/abdulbasit.mp3 android/app/src/main/res/raw/adhan.mp3
-          cp www/audio/adhan/fajr-makkah.mp3 android/app/src/main/res/raw/adhan_fajr.mp3
-      - name: Fixed signing key (so new versions install over old ones)
-        env:
-          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then mkdir -p ~/.android && echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore && echo "using fixed key"; else echo "no KEYSTORE_B64 secret — random key"; fi
-      - name: Build debug APK
+      - name: Build (signed release APK + AAB for Google Play)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk awbah.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/awbah.jks
+            S="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/awbah.jks -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD -Pandroid.injected.signing.key.alias=awbah -Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD"
+            ./gradlew assembleRelease bundleRelease --no-daemon $S
+            cp app/build/outputs/apk/release/app-release.apk ../awbah.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../awbah.aab
+          else
+            echo "::warning::No signing key secret — building a debug APK (cannot update over older installs)"
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../awbah.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: awbah.apk
-          path: awbah.apk
+          name: awbah
+          path: |
+            awbah.apk
+            awbah.aab
+          if-no-files-found: ignore
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: أوبة — نسخة ${{ github.run_number }}
-          body: "نزّل ملف awbah.apk من تحت وثبّته على الموبايل."
-          files: awbah.apk
+          body: "نزّل ملف awbah.apk من تحت وثبّته على الموبايل. ملف awbah.aab ده اللي بيترفع على Google Play."
+          files: |
+            awbah.apk
+            awbah.aab
+          fail_on_unmatched_files: false

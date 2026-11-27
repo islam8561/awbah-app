@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "819674942099",
+    "project_id": "awbah-app",
+    "storage_bucket": "awbah-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:819674942099:android:e00615e325d30fa6135b66",
+        "android_client_info": {
+          "package_name": "com.awbah.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "819674942099-ebrlpkce5n1rep74pjs3p65q4s04g653.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.awbah.app",
+            "certificate_hash": "2109edc4b39995fde43931e8296c7cd6f57a62e6"
+          }
+        },
+        {
+          "client_id": "819674942099-pi67b53ropuu69eeugm3u7evdha7io27.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSP3EdTvuL2-VnRMkLNv4_i-S8dsHJS4U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "819674942099-pi67b53ropuu69eeugm3u7evdha7io27.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

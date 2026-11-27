@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>أوبة</title>
 <style>
 @font-face{font-family:"Noto Sans Arabic";src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
@@ -39,7 +39,7 @@
    PICTURE: the day's five prayers as five arches you tap to fill.
    COLOUR/TYPE: deep teal band, paper ground, gold for jamaa, coral only for warnings; one clear sans (Noto Sans Arabic, bundled offline); Amiri for adhkar.
    LAYOUT: teal header with date & tabs; arches first; sections in a calm grid; history strip below. */
-:root{color-scheme:light dark;
+:root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));color-scheme:light dark;
 --bg:light-dark(#f6f2e6,#0a1f18);--card:light-dark(#fffdf7,#10291f);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
 --line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -50,7 +50,7 @@ h1,h2,h3{font-family:inherit;font-weight:700;margin:0;line-height:1.3}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{background:var(--teal);color:#f1f6f4;padding:20px max(5vw,16px) 0}
+.top{background:var(--teal);color:#f1f6f4;padding:calc(14px + var(--sat)) max(5vw,16px) 0}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .brand{font-size:22px}
 .save{font-size:13px;opacity:.8;margin-inline-start:auto}
@@ -76,7 +76,9 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal2) calc(var(--p)*1%),var(--soft) 0)}
 .ring span{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:36px}
-.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin:18px 0}
+.strip{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr)) 34px;gap:6px;margin:18px 0;align-items:stretch}
+.dnav{border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);font-size:16px;padding:0}.dnav:disabled{opacity:.3}
+.dcell.tdy{color:var(--ink)}.dcell small,.dcell b{display:block;line-height:1.3}.dcell small{font-size:11px}.dcell b{font-size:15px}
 .dcell{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--mute)}
 .dcell.cur{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2) inset;color:var(--ink)}
 .dcell i{display:block;height:34px;background:var(--soft);border-radius:6px;margin:4px 3px;position:relative;overflow:hidden}
@@ -143,7 +145,7 @@ details>summary::-webkit-details-marker{display:none}
 .sbgo{min-height:120px;border-radius:20px;border:0;background:var(--teal);color:#fff;font-weight:700;font-size:26px;width:100%}
 .sebha{position:fixed;inset:0;z-index:50;background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .sebha[hidden]{display:none}
-.sebha .st{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline:14px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.sebha .st{position:absolute;top:max(14px,var(--sat));inset-inline:14px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .sebha .st button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff18;color:#fff}
 .sebha p{font-family:var(--zf,Amiri),serif;font-size:clamp(24px,6vw,44px);line-height:1.6;margin:0 0 10px;max-width:900px}
 .sebha .big{font-weight:700;font-size:clamp(96px,28vw,220px);line-height:1}
@@ -161,6 +163,13 @@ details>summary::-webkit-details-marker{display:none}
 .fch{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.fch.on{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2) inset}
 input[type=range]{width:100%;accent-color:var(--teal2);min-height:44px}
 /* mushaf */
+.qhead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--bg);padding:6px 0 10px}
+.qht{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:4px}
+.qht b{font-size:17px}.qht .sub{font-size:12px}
+#qToolBox{margin-bottom:12px}
+.qsheet{position:fixed;inset:auto 0 0 0;z-index:40;padding:10px 10px calc(10px + var(--sab))}.qsheet[hidden]{display:none}
+.qsheet .card{max-width:760px;margin:0 auto;max-height:45vh;overflow:auto;box-shadow:0 -6px 30px #0003}.qsheet p{font-size:var(--qt,18px);line-height:1.9;margin:8px 0 0}
+
 .qtop{display:flex;align-items:center;gap:10px}.qctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
 .mushaf{background:light-dark(#fffdf6,#111f1f);border:2px solid var(--teal2);outline:6px double light-dark(#d9c98f,#3d5a52);outline-offset:-12px;border-radius:12px;padding:clamp(22px,4vw,44px);font-family:"Amiri Quran",Amiri,serif;font-size:var(--qs,28px);line-height:2.15;text-align:justify;text-align-last:center;touch-action:pan-y;color:light-dark(#1a1a1a,#ece6d6);overflow-wrap:break-word}
 .mushaf .ay{cursor:pointer;border-radius:6px;transition:background .2s}.mushaf .ay.on{background:light-dark(#f3e5b5,#3b3418)}
@@ -180,13 +189,13 @@ input[type=range]{width:100%;accent-color:var(--teal2);min-height:44px}
 @media(max-width:600px){.pts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
 .cfg .it{min-height:46px}
-footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:14px}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.score{flex-direction:row;padding:14px}.ring{width:110px;height:110px}.ring span{width:86px;height:86px;font-size:28px}
-.strip{grid-template-columns:repeat(7,minmax(0,1fr))}.strip .old{display:none}}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--sab));color:var(--mute);font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.score{flex-direction:row;padding:14px}.ring{width:110px;height:110px}.ring span{width:86px;height:86px;font-size:28px}}
 @media(max-width:600px){.tabs a{padding:11px 14px;font-size:15px}.sbgo{font-size:20px;min-height:96px}.arches{gap:6px;padding:12px}.arch{min-height:130px}.arch b{font-size:16px}.arch small{font-size:11px}
 .sb{grid-template-columns:84px minmax(0,1fr)}.sb .acts{grid-column:1/-1;justify-content:flex-start}.left b{font-size:30px}.brand{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.arch{transition:none}}
 </style>
+<script src="firebase-config.js"></script>
 </head>
 <body>
 <header class="top">
@@ -207,7 +216,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
       <div class="card arches" id="arches" aria-label="الفروض"></div>
       <div class="card score"><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub">اضغط على الصلاة: صليت ← جماعة ← إلغاء</div></div></div>
     </div>
-    <div class="strip" id="strip" aria-label="آخر ١٤ يوم"></div>
+    <div class="strip" id="strip" aria-label="أيام الأسبوع"></div>
     <div class="grid" id="secs"></div>
     <div class="card mt"><h3 style="font-size:20px">محاسبة اليوم</h3><p class="sub" style="margin:4px 0 10px">ماذا أحسنت؟ فيمَ قصّرت؟ ماذا أصلح غدًا؟</p><textarea id="dayNote" placeholder="اكتب براحتك…"></textarea></div>
     <details class="card mt cfg" id="cfgBox"><summary>تخصيص البنود</summary><div id="cfg"></div>
@@ -223,6 +232,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   </section>
 
   <section class="view" id="v-quran">
+    <div class="qhead"><button class="btn ghost sm" id="qPrev2" aria-label="الصفحة السابقة">→</button><button class="qht" id="qTools" aria-expanded="false"><b id="qHT"></b><span class="sub" id="qHS"></span></button><button class="btn ghost sm" id="qNext2" aria-label="الصفحة التالية">←</button></div>
+    <div id="qToolBox" hidden>
     <div class="card qbar">
       <div class="qtop"><button class="btn ghost" id="qPrev" aria-label="الصفحة السابقة">→ السابقة</button><div style="text-align:center;flex:1"><h3 id="qTitle" style="font-size:24px"></h3><div class="sub" id="qSub"></div></div><button class="btn ghost" id="qNext" aria-label="الصفحة التالية">التالية ←</button></div>
       <div class="qctl mt"><select id="qSura" aria-label="السورة"></select><select id="qJuz" aria-label="الجزء"></select><label class="row" style="gap:6px;flex:none">صفحة<input type="number" id="qPg" min="1" max="604" style="width:84px"></label></div>
@@ -230,15 +241,18 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
         <span class="sub" style="margin-inline-start:8px">خط التفسير</span><button class="btn ghost sm" id="qTo" aria-label="تصغير التفسير">أ−</button><button class="btn ghost sm" id="qTi" aria-label="تكبير التفسير">أ+</button>
         <span style="flex:1"></span><button class="btn ghost sm" id="qMark"></button><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
     </div>
-    <article class="mushaf mt" id="qPage" aria-live="polite"></article>
-    <p class="sub" style="text-align:center;margin:6px 0 0">اضغط على أي آية يظهر تفسيرها · كبّر بإصبعين · اسحب يمين/شمال لتقليب الصفحة</p>
-    <div class="row mt" style="justify-content:center"><button class="btn" id="qRead">قرأت الصفحة دي</button></div>
-    <div class="card mt"><h3 style="font-size:20px;margin-bottom:6px">التفسير الميسر لهذه الصفحة</h3><div id="qTaf" class="taf"></div>
-      <p class="sub mt">النص القرآني: Tanzil.net (الرسم العثماني) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p></div>
-    <details class="card mt"><summary>بحث في القرآن</summary>
+    <details class="card mt" open><summary>بحث في القرآن</summary>
       <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="اكتب كلمة من الآية" style="flex:1;min-width:200px"><button class="btn">بحث</button></form>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="qsT" checked style="width:22px;height:22px"> ابحث في التفسير كمان</label>
       <div id="qsr" class="mt" style="display:grid;gap:6px"></div></details>
+    </div>
+    <article class="mushaf" id="qPage" aria-live="polite"></article>
+    <div class="row" style="justify-content:center;margin-top:12px;gap:8px"><button class="btn sm" id="qRead">قرأت الصفحة دي</button><button class="btn ghost sm" id="qTafBtn">التفسير الميسر للصفحة</button></div>
+    <div id="qTafBox" hidden>
+    <div class="card mt"><h3 style="font-size:20px;margin-bottom:6px">التفسير الميسر لهذه الصفحة</h3><div id="qTaf" class="taf"></div>
+      <p class="sub mt">النص القرآني: Tanzil.net (الرسم العثماني) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p></div>
+    </div>
+    <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><button class="btn ghost sm" id="qShX">إغلاق</button></div><p id="qShB"></p></div></div>
   </section>
 
   <section class="view" id="v-adhkar">
@@ -307,6 +321,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   </section>
 
   <section class="view" id="v-settings">
+    <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px">شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي.</p><div class="daysel" id="stTabs"></div></div>
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">اللون</h3><div class="sw" id="stTh"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">الوضع</h3><div class="chips" id="stMode"></div></div>
@@ -443,9 +458,13 @@ function renderToday(soft){
 function row(i,v,k){const h=hint(i,k),hl=(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<a class="rd" href="#adhkar" data-rd="${i.r}">اقرأها</a>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
   if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
   return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><button class="chk" role="checkbox" aria-checked="${!!v}" data-chk="${esc(i.id)}" aria-label="${esc(i.l)}"></button></div>${inf}`}
-function renderStrip(){let h='';for(let n=13;n>=0;n--){const k=addD(S.cur>=today()?today():S.cur,-n);if(k>today())continue;
-  const d=day(k),p=score(k),dt=pk(k);
-  h+=`<button class="dcell${k===S.cur?' cur':''}${n>6?' old':''}" data-go="${k}" aria-label="${fmtS.format(dt)}: ${p}%">${WD[dt.getDay()]} ${dt.getDate()}<i style="--h:${p}%"></i><span class="dots">${FARD.map(f=>`<em class="${d.v[f.id]==2?'g':d.v[f.id]?'y':''}"></em>`).join('')}</span></button>`}
+function renderStrip(){const T=today();if(!S.wEnd||S.wEnd>T)S.wEnd=T;
+  // the week stays put when you tap a day; it only moves with the arrows, or when the selected day leaves it
+  if(S.cur!==S._lc){S._lc=S.cur;if(S.cur>S.wEnd||S.cur<addD(S.wEnd,-6)){const e=addD(S.cur,3);S.wEnd=e>T?T:e}}
+  let h=`<button class="dnav" data-wk="-7" aria-label="الأسبوع اللي قبله">→</button>`;
+  for(let n=6;n>=0;n--){const k=addD(S.wEnd,-n),d=day(k),p=score(k),dt=pk(k);
+    h+=`<button class="dcell${k===S.cur?' cur':''}${k===T?' tdy':''}" data-go="${k}" aria-label="${fmtS.format(dt)}: ${p}%"><small>${WD[dt.getDay()]}</small><b>${dt.getDate()}</b><i style="--h:${p}%"></i><span class="dots">${FARD.map(f=>`<em class="${d.v[f.id]==2?'g':d.v[f.id]?'y':''}"></em>`).join('')}</span></button>`}
+  h+=`<button class="dnav" data-wk="7" aria-label="الأسبوع اللي بعده"${S.wEnd>=T?' disabled':''}>←</button>`;
   $('#strip').innerHTML=h}
 function renderCfg(){const t=S.cfg.targets||{},hid=S.cfg.hidden||[];
   $('#cfg').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>`<h3 class="mt" style="font-size:17px">${s.n}</h3>`+allItems().filter(i=>i.s===s.id).map(i=>`<div class="it"><span class="lb">${esc(i.l)}</span>${i.k==='count'?`<input type="number" min="1" style="width:90px" data-tg="${esc(i.id)}" value="${t[i.id]||i.t||1}" aria-label="هدف ${esc(i.l)}">`:''}<button class="chk" role="checkbox" aria-checked="${!hid.includes(i.id)}" data-hide="${esc(i.id)}" aria-label="إظهار ${esc(i.l)}"></button>${i.c?`<button class="btn ghost sm" data-rmi="${esc(i.id)}">حذف</button>`:''}</div>`).join('')).join('');
@@ -722,12 +741,12 @@ async function qLoad(){if(Q.data||Q.loading)return;Q.loading=true;$('#qPage').in
 function qInit(){
   $('#qSura').innerHTML=QM.N.slice(1).map((n,i)=>`<option value="${i+1}">${AR(i+1)}. ${n}</option>`).join('');
   $('#qJuz').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">الجزء ${AR(i+1)}</option>`).join('')}
-function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));Q.page=p;Q.hi=hi||0;try{localStorage.setItem('qpage',p)}catch(e){}put('config/quran',{page:p,mark:Q.mark},2000);qRender();
+function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));Q.page=p;Q.hi=hi||0;try{localStorage.setItem('qpage',p)}catch(e){}put('config/quran',{page:p,mark:Q.mark},2000);$('#qSheet').hidden=true;if(hi)$('#qToolBox').hidden=true;qRender();
   if(hi){setTimeout(()=>{const el=document.querySelector(`.ay[data-g="${hi}"]`);el&&el.scrollIntoView&&el.scrollIntoView({block:'center',behavior:'smooth'})},50)}else{const t=$('#v-quran');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
 function qRender(){if(!Q.data){qLoad();return}
   const p=Q.page,a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0);
   $('#qSura').value=s0;$('#qJuz').value=gjuz(a0);$('#qPg').value=p;
-  $('#qTitle').textContent=`سورة ${QM.N[s0]}`;$('#qSub').textContent=`الجزء ${AR(gjuz(a0))} · صفحة ${AR(p)}`;
+  $('#qTitle').textContent=`سورة ${QM.N[s0]}`;$('#qHT').textContent=`سورة ${QM.N[s0]}`;$('#qHS').textContent=`الجزء ${AR(gjuz(a0))} · صفحة ${AR(p)} · الأدوات`;$('#qSub').textContent=`الجزء ${AR(gjuz(a0))} · صفحة ${AR(p)}`;
   let h='',t='';
   for(let g=a0;g<=a1;g++){const s=gs(g),a=g-QM.SL[s][0]+1;
     if(a===1){h+=`<div class="sh"><span>سورة ${QM.N[s]}</span><small>${QM.SL[s][2]?'مكية':'مدنية'} · آياتها ${AR(QM.SL[s][1])}</small></div>`+(s!==1&&s!==9?'<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':'');t+=`<h4 class="tsh">سورة ${QM.N[s]}</h4>`}
@@ -747,7 +766,11 @@ $('#qTi').onclick=()=>qZoom('qt',2);$('#qTo').onclick=()=>qZoom('qt',-2);
 $('#qMark').onclick=()=>{Q.mark=Q.mark===Q.page?0:Q.page;try{localStorage.setItem('qmark',Q.mark)}catch(e){}put('config/quran',{page:Q.page,mark:Q.mark},0);qRender()};
 $('#qMarkGo').onclick=()=>qGo(Q.mark);
 $('#qRead').onclick=()=>{const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.pg=d.pg||[];const i=d.pg.indexOf(Q.page);if(i<0)d.pg.push(Q.page);else d.pg.splice(i,1);d.v.wird=d.pg.length;S.days[k]=d;put('days/'+k,d,600);qRender();renderToday(true)};
-$('#qPage').addEventListener('click',e=>{const a=e.target.closest('.ay');if(!a)return;const g=+a.dataset.g;Q.hi=Q.hi===g?0:g;qRender();if(Q.hi){const t=document.querySelector(`.tf[data-tg="${g}"]`);t&&t.scrollIntoView&&t.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+$('#qPage').addEventListener('click',e=>{const a=e.target.closest('.ay');if(!a)return;const g=+a.dataset.g;Q.hi=Q.hi===g?0:g;qRender();const sh=$('#qSheet');if(!Q.hi){sh.hidden=true;return}const s=gs(g);$('#qShT').textContent=`تفسير ${QM.N[s]} ﴿${AR(g-QM.SL[s][0]+1)}﴾`;$('#qShB').textContent=Q.data.f[g-1];sh.hidden=false});
+$('#qShX').onclick=()=>{$('#qSheet').hidden=true;Q.hi=0;qRender()};
+$('#qPrev2').onclick=()=>qGo(Q.page-1);$('#qNext2').onclick=()=>qGo(Q.page+1);
+$('#qTools').onclick=()=>{const b=$('#qToolBox');b.hidden=!b.hidden;$('#qTools').setAttribute('aria-expanded',!b.hidden)};
+$('#qTafBtn').onclick=()=>{const b=$('#qTafBox');b.hidden=!b.hidden;$('#qTafBtn').textContent=b.hidden?'التفسير الميسر للصفحة':'إخفاء التفسير'};
 /* pinch to zoom + swipe pages */
 {const P=new Map();let base=0,d0=0,sx=0,sy=0,moved=false;const el=$('#qPage');
  const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -784,6 +807,46 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
       doc:id=>docRef(col+'/'+(id||Math.random().toString(36).slice(2))),add:async d=>{const r=docRef(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r}};return q};
   return{doc:docRef,collection:c=>query(c)}}
 
+
+/* ---------- optional Google sync (Firebase) ---------- */
+const SY={user:null,busy:false,msg:''};
+const FA=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication;
+const COLS=['days','subs','alarms','notes','config'];
+let fbP=null;
+function fbLoad(){if(fbP)return fbP;fbP=(async()=>{for(const f of ['app','auth','firestore']){await new Promise((ok,no)=>{const e=document.createElement('script');e.src='vendor/firebase-'+f+'-compat.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+  if(!firebase.apps.length)firebase.initializeApp(window.FB_CFG);const fs=firebase.firestore();try{await fs.enablePersistence()}catch(e){}return fs})();return fbP}
+const authReady=()=>new Promise(ok=>{const u=firebase.auth().onAuthStateChanged(x=>{u();ok(x)})});
+async function cloudDB(){if(!window.FB_CFG||!localStorage.getItem('syncUid'))return null;
+  try{const fs=await fbLoad();const u=await authReady();if(!u){localStorage.removeItem('syncUid');return null}SY.user=u;renderSync();
+    const base='users/'+u.uid+'/';return{doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)}}catch(e){return null}}
+async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجيل الدخول…';renderSync();
+  try{const fs=await fbLoad();let u;
+    if(FA()){const r=await FA().signInWithGoogle();u=(await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))).user}
+    else{u=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user}
+    SY.msg='جارِ رفع بياناتك…';renderSync();
+    // first time on this phone: send what's on the device without overwriting what's already in the account
+    const base='users/'+u.uid+'/';let L={};try{L=JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){}
+    const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(!x.exists)await r.set(d)}))}
+    localStorage.setItem('syncUid',u.uid);location.reload()}
+  catch(e){SY.busy=false;SY.msg=/cancel/i.test(String(e&&(e.message||e)))?'':'تعذّر تسجيل الدخول، اتأكد من النت وجرّب تاني';renderSync()}}
+async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/',st={};
+  for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{st[c+'/'+d.id]=d.data()})}
+  localStorage.setItem('daftari-db',JSON.stringify(st));return st}
+async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جارِ حذف حسابك…':'جارِ تسجيل الخروج…';renderSync();
+  try{const st=await cloudToLocal();
+    if(wipe){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';const K=Object.keys(st);for(let i=0;i<K.length;i+=40)await Promise.all(K.slice(i,i+40).map(k=>fs.doc(base+k).delete()));
+      try{await firebase.auth().currentUser.delete()}catch(e){if(FA()){const r=await FA().signInWithGoogle();await firebase.auth().currentUser.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken));await firebase.auth().currentUser.delete()}else throw e}}
+    try{FA()&&await FA().signOut()}catch(e){}try{await firebase.auth().signOut()}catch(e){}
+    localStorage.removeItem('syncUid');location.reload()}
+  catch(e){SY.busy=false;SY.msg='حصلت مشكلة، اتأكد من النت وجرّب تاني';renderSync()}}
+function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
+  const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
+  if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">اختياري. سجّل دخول بحساب جوجل وتقدّمك يتحفظ تلقائيًا، ولو غيّرت الموبايل أو مسحت التطبيق ترجعله زي ما هو. من غير تسجيل، كل حاجة بتفضل على جهازك بس.</p>
+    <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}<p style="margin:10px 0 0">${pv}</p>`;return}
+  el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ ${esc(SY.user.email||'حساب جوجل')}. أي تغيير بيتحفظ تلقائيًا، ولو النت فاصل بيتحفظ على الجهاز ويترفع أول ما يرجع.</p>
+    <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
+    <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">هيتمسح حسابك وكل بياناتك من السحابة نهائيًا. نسخة منها هتفضل على الموبايل ده بس.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details><p style="margin:10px 0 0">${pv}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true))});
 /* ---------- vault ---------- */
 const V={key:null,cfg:null,t:0,shown:{},msg:''};
 const b64=u=>{let x='';new Uint8Array(u).forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
@@ -835,7 +898,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   if(ds.tri){const v=((+day(S.cur).v[ds.tri]||0)+1)%3;setV(ds.tri,v)}
   else if(ds.chk){setV(ds.chk,day(S.cur).v[ds.chk]?0:1)}
   else if(ds.inc){const v=Math.max(0,(+day(S.cur).v[ds.inc]||0)+(+ds.n));setV(ds.inc,v)}
-  else if(ds.go){S.cur=ds.go;renderToday()}
+  else if(ds.go){S.cur=ds.go;S._lc=ds.go;renderToday()}
+  else if(ds.wk){const e=addD(S.wEnd||today(),+ds.wk);S.wEnd=e>today()?today():e;renderStrip()}
   else if(ds.hide){const h=new Set(S.cfg.hidden||[]);h.has(ds.hide)?h.delete(ds.hide):h.add(ds.hide);S.cfg.hidden=[...h];saveCfg()}
   else if(ds.rmi){askSure(b,()=>{S.cfg.custom=(S.cfg.custom||[]).filter(i=>i.id!==ds.rmi);saveCfg()})}
   else if(ds.renew){const s=S.subs.find(x=>x.id===ds.renew);if(!s)return;const n={...s,start:s.end<today()?today():s.end};n.end=addM(n.start,+s.dur);n.updated=new Date().toISOString();S.subs=S.subs.map(x=>x.id===s.id?n:x);put('subs/'+s.id,n,0);renderSubs()}
@@ -902,7 +966,7 @@ addEventListener('hashchange',route);
 qInit();renderPrayer();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
 sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit();
 (async()=>{
-  let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=makeLocalDB()}
+  let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=(await cloudDB())||makeLocalDB()}renderSync();
   if(!db){setSave('الحفظ غير متاح هنا — افتح الصفحة من claude.ai وأنت مسجل دخول');return}
   S.db=db;const timer=setTimeout(()=>setSave('تعذّر الوصول للبيانات حاليًا'),10000);
   const ok=()=>{clearTimeout(timer);if(!busy)setSave('محفوظ ✓')};

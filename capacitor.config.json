@@ -2,5 +2,22 @@
   "appId": "com.awbah.app",
   "appName": "أوبة",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_awbah",
+      "iconColor": "#0f3d2e"
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
 }
