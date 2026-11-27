@@ -32,15 +32,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk daftari.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk awbah.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: daftari-apk
-          path: daftari.apk
+          name: awbah.apk
+          path: awbah.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: دفتري — نسخة ${{ github.run_number }}
-          body: "نزّل ملف daftari.apk من تحت وثبّته على الموبايل."
-          files: daftari.apk
+          name: أوبة — نسخة ${{ github.run_number }}
+          body: "نزّل ملف awbah.apk من تحت وثبّته على الموبايل."
+          files: awbah.apk

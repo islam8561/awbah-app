@@ -1,6 +1,6 @@
 {
-  "appId": "com.islam.daftari",
-  "appName": "دفتري",
+  "appId": "com.awbah.app",
+  "appName": "أوبة",
   "webDir": "www",
   "android": { "allowMixedContent": false }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دفتري</title>
+<title>أوبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Cairo:wght@400;600&family=Tajawal:wght@400;500;700&family=Almarai:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,8 +14,8 @@
    COLOUR/TYPE: deep teal band, paper ground, gold for jamaa, coral only for warnings; Reem Kufi titles + IBM Plex Sans Arabic.
    LAYOUT: teal header with date & tabs; arches first; sections in a calm grid; history strip below. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f3ee,#0b1c1d);--card:light-dark(#ffffff,#122a2a);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
---line:light-dark(#e2e1da,#21403f);--teal:#124a47;--teal2:light-dark(#1d6b66,#4fb3a9);--gold:#c9982a;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634)}
+--bg:light-dark(#f6f2e6,#0a1f18);--card:light-dark(#fffdf7,#10291f);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
+--line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -164,7 +164,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 </head>
 <body>
 <header class="top">
-  <div class="row"><h1 class="brand">دفتري</h1><span class="save" id="save">جارِ التحميل…</span></div>
+  <div class="row"><h1 class="brand"><img src="img/logo.png" alt="أوبة" style="height:52px;width:auto;display:block"></h1><span class="save" id="save">جارِ التحميل…</span></div>
   <div class="date" id="dateBar">
     <button class="nav" id="prev" aria-label="اليوم السابق">→</button>
     <h2 id="dTitle"></h2><span class="hij" id="dHij"></span>
@@ -503,11 +503,12 @@ function beep(times=6){const a=audio();if(!a)return;let t=a.currentTime+.05;for(
 document.addEventListener('pointerdown',()=>audio(),{once:true});
 
 /* ---------- settings ---------- */
-const THEMES=[{id:'teal',n:'زمردي',b:'#124a47',l:'#1d6b66',d:'#4fb3a9'},{id:'blue',n:'أزرق',b:'#1b2f5a',l:'#2f5fb3',d:'#82a9f0'},{id:'rose',n:'وردي',b:'#6b2741',l:'#a3405f',d:'#ec93b0'},{id:'sand',n:'بني',b:'#4f3a22',l:'#8a6235',d:'#d6ab76'},{id:'slate',n:'رمادي',b:'#2b3640',l:'#4d6677',d:'#a3bfd1'},{id:'maroon',n:'عنابي',b:'#5a1f24',l:'#9b3a40',d:'#e58e8e'}];
+const THEMES=[{id:'awbah',n:'أوبة',b:'#0f3d2e',l:'#5b7f3a',d:'#9dbf6b'},{id:'teal',n:'زمردي',b:'#124a47',l:'#1d6b66',d:'#4fb3a9'},{id:'blue',n:'أزرق',b:'#1b2f5a',l:'#2f5fb3',d:'#82a9f0'},{id:'rose',n:'وردي',b:'#6b2741',l:'#a3405f',d:'#ec93b0'},{id:'sand',n:'بني',b:'#4f3a22',l:'#8a6235',d:'#d6ab76'},{id:'slate',n:'رمادي',b:'#2b3640',l:'#4d6677',d:'#a3bfd1'},{id:'maroon',n:'عنابي',b:'#5a1f24',l:'#9b3a40',d:'#e58e8e'}];
 const FONTS=['IBM Plex Sans Arabic','Cairo','Tajawal','Almarai','Noto Naskh Arabic'];
 const ZFONTS=['Amiri','Noto Naskh Arabic','Cairo','Tajawal'];
-const UI0={hideTabs:[],theme:'teal',mode:'auto',font:'IBM Plex Sans Arabic',zf:'Amiri',sc:100,zs:22,qs:28,qt:18};
+const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Cairo',zf:'Amiri',sc:100,zs:22,qs:28,qt:18};
 let UI={...UI0};try{UI={...UI0,...JSON.parse(localStorage.getItem('ui')||'{}')}}catch(e){}
+if(!UI.brand1){UI.theme='awbah';UI.font='Cairo';UI.brand1=1}
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`);
   if(UI.mode==='auto')delete r.dataset.mode;else r.dataset.mode=UI.mode;
@@ -858,7 +859,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true)},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
-  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
+  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.font='Cairo';UI.brand1=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer()},err);
