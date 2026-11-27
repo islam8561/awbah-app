@@ -4,14 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>أوبة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Cairo:wght@400;600&family=Tajawal:wght@400;500;700&family=Almarai:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;600&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Noto Sans Arabic";src:url(fonts/noto-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Noto Sans Arabic";src:url(fonts/noto-sans-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Noto Sans Arabic";src:url(fonts/noto-sans-arabic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Sans Arabic";src:url(fonts/noto-sans-arabic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Tajawal";src:url(fonts/tajawal-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Tajawal";src:url(fonts/tajawal-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Tajawal";src:url(fonts/tajawal-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Tajawal";src:url(fonts/tajawal-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Cairo";src:url(fonts/cairo-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Cairo";src:url(fonts/cairo-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Cairo";src:url(fonts/cairo-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Cairo";src:url(fonts/cairo-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Almarai";src:url(fonts/almarai-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"IBM Plex Sans Arabic";src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Naskh Arabic";src:url(fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Noto Naskh Arabic";src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Noto Naskh Arabic";src:url(fonts/noto-naskh-arabic-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Naskh Arabic";src:url(fonts/noto-naskh-arabic-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Amiri";src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Amiri";src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Amiri";src:url(fonts/amiri-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Amiri";src:url(fonts/amiri-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2) format("woff2");font-display:swap}
 /* VOICE: calm, private, refined — a personal ledger, not an app that shouts.
    IDEA: a mosque timetable board + a pocket notebook in one.
    PICTURE: the day's five prayers as five arches you tap to fill.
-   COLOUR/TYPE: deep teal band, paper ground, gold for jamaa, coral only for warnings; Reem Kufi titles + IBM Plex Sans Arabic.
+   COLOUR/TYPE: deep teal band, paper ground, gold for jamaa, coral only for warnings; one clear sans (Noto Sans Arabic, bundled offline); Amiri for adhkar.
    LAYOUT: teal header with date & tabs; arches first; sections in a calm grid; history strip below. */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f2e6,#0a1f18);--card:light-dark(#fffdf7,#10291f);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
@@ -19,14 +45,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--bf,"IBM Plex Sans Arabic"),"IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;font-weight:600;margin:0;line-height:1.15}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--bf,"Noto Sans Arabic"),"Noto Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;font-weight:700;margin:0;line-height:1.3}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{background:var(--teal);color:#f1f6f4;padding:20px max(5vw,16px) 0}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.brand{font-size:34px}
+.brand{font-size:22px}
 .save{font-size:13px;opacity:.8;margin-inline-start:auto}
 .date{margin:14px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .date h2{font-size:26px}.hij{opacity:.8;font-size:15px}
@@ -44,12 +70,12 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;align-items:stretch}
 .arches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:18px}
 .arch{border:2px solid var(--teal2);border-radius:999px 999px 14px 14px;min-height:170px;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:14px 4px;gap:4px;transition:background .25s,color .25s}
-.arch b{font-family:"Reem Kufi";font-size:20px;font-weight:600}.arch small{font-size:13px;color:var(--mute)}
+.arch b{font-weight:700;font-size:20px;font-weight:600}.arch small{font-size:13px;color:var(--mute)}
 .arch.s1{background:var(--teal2);color:#fff;border-color:var(--teal2)}.arch.s1 small{color:#e3f3f0}
 .arch.s2{background:var(--gold);color:#1d1606;border-color:var(--gold)}.arch.s2 small{color:#3b2c08}
 .score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--teal2) calc(var(--p)*1%),var(--soft) 0)}
-.ring span{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:"Reem Kufi";font-size:36px}
+.ring span{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:36px}
 .strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin:18px 0}
 .dcell{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;text-align:center;font-size:12px;color:var(--mute)}
 .dcell.cur{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2) inset;color:var(--ink)}
@@ -58,7 +84,7 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .dots{display:flex;justify-content:center;gap:2px}.dots em{width:5px;height:5px;border-radius:50%;background:var(--line)}.dots em.y{background:var(--teal2)}.dots em.g{background:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .sec h3{font-size:20px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
-.sec h3 small{font-family:"IBM Plex Sans Arabic";font-size:13px;color:var(--mute);font-weight:400}
+.sec h3 small{font-size:13px;color:var(--mute);font-weight:400}
 .it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);min-height:52px}
 .it:first-of-type{border-top:0}
 .it .lb{flex:1}.it .hint{display:block;font-size:13px;color:var(--gold)}
@@ -84,7 +110,7 @@ details>summary::-webkit-details-marker{display:none}
 .sublist{display:grid;gap:12px}
 .sb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center}
 .left{text-align:center;border-radius:14px;padding:10px 4px;background:var(--soft)}
-.left b{display:block;font-family:"Reem Kufi";font-size:38px;line-height:1}
+.left b{display:block;font-weight:700;font-size:38px;line-height:1}
 .left span{font-size:13px;color:var(--mute)}
 .sb.soon .left{background:light-dark(#fbe9e4,#3a1f19)}.sb.soon .left b{color:var(--coral)}
 .sb.exp .left{background:var(--coral);color:#fff}.sb.exp .left span{color:#ffe7e1}
@@ -93,7 +119,7 @@ details>summary::-webkit-details-marker{display:none}
 .tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mute);margin-inline-start:6px;vertical-align:middle}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.stat{padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.stat b{font-family:"Reem Kufi";font-size:22px;margin-inline-end:6px}
+.stat{padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.stat b{font-weight:700;font-size:22px;margin-inline-end:6px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
 .chip.on{background:var(--teal2);color:#fff;border-color:var(--teal2)}
@@ -107,20 +133,20 @@ details>summary::-webkit-details-marker{display:none}
 .info{font-size:14px;color:var(--ink);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 8px}
 .rd{font-size:13px;color:var(--teal2);margin-inline-start:6px}
 .zk{width:100%;text-align:start;display:block;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;cursor:pointer}
-.zk p{font-family:var(--zf,Amiri),"IBM Plex Sans Arabic",serif;font-size:var(--zs,22px);line-height:1.9;margin:0 0 10px;white-space:pre-line}
+.zk p{font-family:var(--zf,Amiri),"Noto Sans Arabic",serif;font-size:var(--zs,22px);line-height:1.9;margin:0 0 10px;white-space:pre-line}
 .zk .zf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.zk .zc{min-width:64px;height:44px;border-radius:12px;background:var(--teal2);color:#fff;display:grid;place-items:center;font-family:"Reem Kufi";font-size:22px;padding:0 10px}
+.zk .zc{min-width:64px;height:44px;border-radius:12px;background:var(--teal2);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;padding:0 10px}
 .zk.done{opacity:.55}.zk.done .zc{background:var(--soft);color:var(--teal2)}
 .zw{display:grid;gap:6px}.zx{display:flex;gap:6px;flex-wrap:wrap}
 /* sebha */
 .sbh{display:grid;gap:14px}
-.sbgo{min-height:120px;border-radius:20px;border:0;background:var(--teal);color:#fff;font-family:"Reem Kufi";font-size:26px;width:100%}
+.sbgo{min-height:120px;border-radius:20px;border:0;background:var(--teal);color:#fff;font-weight:700;font-size:26px;width:100%}
 .sebha{position:fixed;inset:0;z-index:50;background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .sebha[hidden]{display:none}
 .sebha .st{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline:14px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .sebha .st button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff18;color:#fff}
 .sebha p{font-family:var(--zf,Amiri),serif;font-size:clamp(24px,6vw,44px);line-height:1.6;margin:0 0 10px;max-width:900px}
-.sebha .big{font-family:"Reem Kufi";font-size:clamp(96px,28vw,220px);line-height:1}
+.sebha .big{font-weight:700;font-size:clamp(96px,28vw,220px);line-height:1}
 .sebha .meta{opacity:.8;font-size:18px;margin-top:8px}
 .sebha .hint2{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));opacity:.6;font-size:14px}
 .sebha.pulse .big{animation:pz .25s}@keyframes pz{50%{transform:scale(1.06)}}
@@ -139,16 +165,16 @@ input[type=range]{width:100%;accent-color:var(--teal2);min-height:44px}
 .mushaf{background:light-dark(#fffdf6,#111f1f);border:2px solid var(--teal2);outline:6px double light-dark(#d9c98f,#3d5a52);outline-offset:-12px;border-radius:12px;padding:clamp(22px,4vw,44px);font-family:"Amiri Quran",Amiri,serif;font-size:var(--qs,28px);line-height:2.15;text-align:justify;text-align-last:center;touch-action:pan-y;color:light-dark(#1a1a1a,#ece6d6);overflow-wrap:break-word}
 .mushaf .ay{cursor:pointer;border-radius:6px;transition:background .2s}.mushaf .ay.on{background:light-dark(#f3e5b5,#3b3418)}
 .mushaf .an{color:var(--teal2);font-size:.8em;white-space:nowrap}
-.sh{display:flex;flex-direction:column;align-items:center;border:2px solid var(--gold);border-radius:12px;margin:10px 0 6px;padding:6px;background:light-dark(#f7efd6,#2a2614);font-family:"Reem Kufi",sans-serif;font-size:max(20px,.8em);line-height:1.5}
-.sh small{font-family:"IBM Plex Sans Arabic";font-size:13px;color:var(--mute)}
+.sh{display:flex;flex-direction:column;align-items:center;border:2px solid var(--gold);border-radius:12px;margin:10px 0 6px;padding:6px;background:light-dark(#f7efd6,#2a2614);font-weight:700;font-size:max(20px,.8em);line-height:1.5}
+.sh small{font-size:13px;color:var(--mute)}
 .bsm{text-align:center;margin-bottom:4px}
 .taf .tf{font-size:var(--qt,18px);line-height:1.9;margin:0;padding:10px 12px;border-radius:10px;border-top:1px solid var(--line)}.taf .tf.on{background:light-dark(#f3e5b5,#3b3418)}
-.taf .tf b{color:var(--teal2);font-family:"Amiri Quran",Amiri,serif}.tsh{font-family:"Reem Kufi";font-size:18px;margin:12px 0 4px;color:var(--gold)}
+.taf .tf b{color:var(--teal2);font-family:"Amiri Quran",Amiri,serif}.tsh{font-weight:700;font-size:18px;margin:12px 0 4px;color:var(--gold)}
 .qres{text-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-family:"Amiri Quran",Amiri,serif;font-size:19px;line-height:1.8}
-.qres b{font-family:"IBM Plex Sans Arabic";font-size:14px;color:var(--teal2)}
+.qres b{font-size:14px;color:var(--teal2)}
 @media(max-width:600px){.qctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qctl label{grid-column:1/-1}.qtop .btn{padding:0 10px}}
 .pts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
-.pt{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:var(--soft)}.pt small{color:var(--mute);font-size:13px}.pt b{font-family:"Reem Kufi";font-size:17px;white-space:nowrap}
+.pt{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:var(--soft)}.pt small{color:var(--mute);font-size:13px}.pt b{font-weight:700;font-size:17px;white-space:nowrap}
 .pt.on{background:var(--teal2);color:#fff}.pt.on small{color:#e3f3f0}
 .ptbar a{color:var(--teal2)}
 @media(max-width:600px){.pts{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -158,13 +184,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
 @media(max-width:760px){.hero{grid-template-columns:1fr}.score{flex-direction:row;padding:14px}.ring{width:110px;height:110px}.ring span{width:86px;height:86px;font-size:28px}
 .strip{grid-template-columns:repeat(7,minmax(0,1fr))}.strip .old{display:none}}
 @media(max-width:600px){.tabs a{padding:11px 14px;font-size:15px}.sbgo{font-size:20px;min-height:96px}.arches{gap:6px;padding:12px}.arch{min-height:130px}.arch b{font-size:16px}.arch small{font-size:11px}
-.sb{grid-template-columns:84px minmax(0,1fr)}.sb .acts{grid-column:1/-1;justify-content:flex-start}.left b{font-size:30px}.brand{font-size:28px}}
+.sb{grid-template-columns:84px minmax(0,1fr)}.sb .acts{grid-column:1/-1;justify-content:flex-start}.left b{font-size:30px}.brand{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.arch{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="row"><h1 class="brand"><img src="img/logo.png" alt="أوبة" style="height:52px;width:auto;display:block"></h1><span class="save" id="save">جارِ التحميل…</span></div>
+  <div class="row"><h1 class="brand" id="vTitle">أوبة</h1><span class="save" id="save">جارِ التحميل…</span></div>
   <div class="date" id="dateBar">
     <button class="nav" id="prev" aria-label="اليوم السابق">→</button>
     <h2 id="dTitle"></h2><span class="hij" id="dHij"></span>
@@ -240,8 +266,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--m
   </section>
 
   <section class="view" id="v-alarms">
-    <div class="card" style="border-color:var(--gold)"><strong>مهم:</strong> المنبه بيرن بنغمة طول ما «دفتري» مفتوح على الجهاز. لو التطبيق مقفول مش هيرن — ده هيتحل في نسخة التطبيق الحقيقية (Firebase / أندرويد).</div>
-    <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">مواقيت الصلاة</h3><div id="ptSet"></div></div>
+    <div class="card"><h3 style="font-size:20px;margin-bottom:10px">مواقيت الصلاة</h3><div id="ptSet"></div></div>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">قوالب جاهزة (اضغط وعدّل الوقت)</h3><div class="chips" id="alP"></div></div>
     <details class="card mt" id="alBox"><summary id="alFT">+ منبه جديد</summary>
       <form id="alf" class="fg mt">
@@ -504,11 +529,13 @@ document.addEventListener('pointerdown',()=>audio(),{once:true});
 
 /* ---------- settings ---------- */
 const THEMES=[{id:'awbah',n:'أوبة',b:'#0f3d2e',l:'#5b7f3a',d:'#9dbf6b'},{id:'teal',n:'زمردي',b:'#124a47',l:'#1d6b66',d:'#4fb3a9'},{id:'blue',n:'أزرق',b:'#1b2f5a',l:'#2f5fb3',d:'#82a9f0'},{id:'rose',n:'وردي',b:'#6b2741',l:'#a3405f',d:'#ec93b0'},{id:'sand',n:'بني',b:'#4f3a22',l:'#8a6235',d:'#d6ab76'},{id:'slate',n:'رمادي',b:'#2b3640',l:'#4d6677',d:'#a3bfd1'},{id:'maroon',n:'عنابي',b:'#5a1f24',l:'#9b3a40',d:'#e58e8e'}];
-const FONTS=['IBM Plex Sans Arabic','Cairo','Tajawal','Almarai','Noto Naskh Arabic'];
-const ZFONTS=['Amiri','Noto Naskh Arabic','Cairo','Tajawal'];
-const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Cairo',zf:'Amiri',sc:100,zs:22,qs:28,qt:18};
+const FONTS=['Noto Sans Arabic','Tajawal','Almarai','Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic'];
+const FN={'Noto Sans Arabic':'واضح (الأساسي)','Tajawal':'تجوال','Almarai':'المراعي','Cairo':'القاهرة','IBM Plex Sans Arabic':'بلكس','Noto Naskh Arabic':'نسخ','Amiri':'أميري'};
+const ZFONTS=['Amiri','Noto Sans Arabic','Noto Naskh Arabic','Tajawal'];
+const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Noto Sans Arabic',zf:'Amiri',sc:100,zs:22,qs:28,qt:18};
 let UI={...UI0};try{UI={...UI0,...JSON.parse(localStorage.getItem('ui')||'{}')}}catch(e){}
-if(!UI.brand1){UI.theme='awbah';UI.font='Cairo';UI.brand1=1}
+if(!UI.brand1){UI.theme='awbah';UI.brand1=1}
+if(!UI.font2){UI.font='Noto Sans Arabic';UI.font2=1}
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`);
   if(UI.mode==='auto')delete r.dataset.mode;else r.dataset.mode=UI.mode;
@@ -522,8 +549,8 @@ function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
   $('#stMode').innerHTML=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button class="chip${UI.mode===k?' on':''}" data-md="${k}">${l}</button>`).join('');
-  $('#stFont').innerHTML=FONTS.map(f=>`<button class="fch${UI.font===f?' on':''}" style="font-family:'${f}'" data-ft="${f}">${f==='IBM Plex Sans Arabic'?'بلكس':f==='Noto Naskh Arabic'?'نسخ':f==='Cairo'?'القاهرة':f==='Tajawal'?'تجوال':'المراعي'} — بسم الله</button>`).join('');
-  $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Amiri'?'أميري':f==='Noto Naskh Arabic'?'نسخ':f==='Cairo'?'القاهرة':'تجوال'} — سبحان الله</button>`).join('');
+  $('#stFont').innerHTML=FONTS.map(f=>`<button class="fch${UI.font===f?' on':''}" style="font-family:'${f}'" data-ft="${f}">${FN[f]} — بسم الله</button>`).join('');
+  $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Noto Sans Arabic'?'واضح':FN[f]} — سبحان الله</button>`).join('');
   $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
 $('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
 $('#stSc').addEventListener('change',saveUI);
@@ -576,7 +603,7 @@ function alMatch(a,k){const wd=pk(k).getDay();if(a.rep==='days')return(a.days||[
 function alDesc(a){return a.rep==='days'?(a.days||[]).map(i=>WDN[i]).join('، '):a.rep==='bid'?'ليلة الأيام البيض':a.rep==='once'?fmtS.format(pk(a.date||today())):'كل يوم'}
 const t12=t=>{const [h,m]=t.split(':').map(Number);return((h%12)||12)+':'+pad(m)+(h<12?' ص':' م')};
 function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
-  $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-family:'Reem Kufi'">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div></div>
+  $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div></div>
    <div class="acts"><button class="chk" role="switch" aria-checked="${a.on!==false}" data-alon="${esc(a.id)}" aria-label="تشغيل"></button><button class="btn ghost sm" data-aled="${esc(a.id)}">تعديل</button><button class="btn ghost sm" data-aldel="${esc(a.id)}">حذف</button></div></div>`).join('')
    :`<div class="empty">مفيش منبهات لسه. اختار قالب من فوق أو اعمل تنبيه من عندك.</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
@@ -650,6 +677,29 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
     if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
 
+
+/* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
+const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+const NAT={ready:false};
+async function natInit(){if(!LN)return;try{
+  let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();
+  NAT.ready=p.display==='granted';if(!NAT.ready)return;
+  await LN.createChannel({id:'awbah-alarm',name:'المنبهات',importance:5,visibility:1,vibration:true});
+  await LN.createChannel({id:'awbah-adhan',name:'الأذان',importance:5,visibility:1,vibration:true,sound:'adhan.mp3'});
+  await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
+  await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
+  if(document.visibilityState==='hidden')natSched()}catch(e){}}
+async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
+async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
+  const add=(at,title,body,ch)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,schedule:{at,allowWhileIdle:true}})};
+  for(let i=0;i<7;i++){const k=addD(today(),i);
+    S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm')});
+    const t=ptimes(k);for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
+      if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`باقي ${PR.before} دقايق على أذان ${pname(p,k)}`,'جهّز نفسك للصلاة','awbah-pre');
+      if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}}
+  N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
+// inside the app the alarms ring on their own; outside it, the phone takes over
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')natSched();else natClear()});
 /* ---------- repeating voice dhikr ---------- */
 const RP={on:false,id:'salat',ev:15,last:0};
 function renderRp(){if(!tbAll().some(x=>x.a&&x.id===RP.id))RP.id='salat';$('#rpSel').innerHTML=tbAll().filter(x=>x.a).map(x=>`<option value="${esc(x.id)}"${RP.id===x.id?' selected':''}>${esc(x.t)}</option>`).join('');
@@ -844,12 +894,13 @@ $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e)
 function route(){const H=UI.hideTabs||[],first=['today','quran','adhkar','sebha','alarms','subs','notes'].find(x=>!H.includes(x))||'settings';let v=(location.hash||'#'+first).slice(1);if(H.includes(v))v=first;S.view=['today','quran','adhkar','sebha','alarms','subs','notes','settings'].includes(v)?v:first;if(S.view==='adhkar')renderAdhkar();if(S.view==='quran')qRender();if(S.view==='sebha')renderSebha();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));
-  $('#dateBar').style.display=S.view==='today'?'':'none'}
+  $('#dateBar').style.display=S.view==='today'?'':'none';
+  $('#vTitle').textContent=S.view==='settings'?'الإعدادات':((TABN.find(t=>t[0]===S.view)||[,'أوبة'])[1]).replace(' ومواقيت الصلاة','')}
 addEventListener('hashchange',route);
 
 /* ---------- boot ---------- */
 qInit();renderPrayer();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
-sfReset();renderVault();route();renderToday();renderSubs();renderNotes();
+sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit();
 (async()=>{
   let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=makeLocalDB()}
   if(!db){setSave('الحفظ غير متاح هنا — افتح الصفحة من claude.ai وأنت مسجل دخول');return}
@@ -859,7 +910,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true)},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
-  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.font='Cairo';UI.brand1=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
+  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font2){UI.font='Noto Sans Arabic';UI.font2=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer()},err);

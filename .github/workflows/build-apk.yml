@@ -25,6 +25,18 @@ jobs:
         run: npx @capacitor/assets generate --android --iconBackgroundColor '#124a47' --splashBackgroundColor '#124a47'
       - name: Sync web files
         run: npx cap sync android
+      - name: Notification permissions and adhan sounds
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q SCHEDULE_EXACT_ALARM $M || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' $M
+          mkdir -p android/app/src/main/res/raw
+          cp www/audio/adhan/abdulbasit.mp3 android/app/src/main/res/raw/adhan.mp3
+          cp www/audio/adhan/fajr-makkah.mp3 android/app/src/main/res/raw/adhan_fajr.mp3
+      - name: Fixed signing key (so new versions install over old ones)
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then mkdir -p ~/.android && echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore && echo "using fixed key"; else echo "no KEYSTORE_B64 secret — random key"; fi
       - name: Build debug APK
         working-directory: android
         run: |
