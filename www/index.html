@@ -153,6 +153,16 @@ details>summary::-webkit-details-marker{display:none}
 .sebha .hint2{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));opacity:.6;font-size:14px}
 .sebha.pulse .big{animation:pz .25s}@keyframes pz{50%{transform:scale(1.06)}}
 .sebha.done{background:var(--gold);color:#1d1606}
+/* qibla */
+.qbov{position:fixed;inset:0;z-index:55;background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}.qbov[hidden]{display:none}
+.qbov .st{position:absolute;top:max(14px,var(--sat));inset-inline-start:14px}.qbov .st button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #ffffff55;background:#ffffff18;color:#fff}
+.qbov .meta{opacity:.85;margin:0}.qbov .hint2{position:absolute;bottom:max(18px,var(--sab));opacity:.6;font-size:14px;margin:0}
+.qbc{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:16px 0}
+.qbdial{position:absolute;inset:0;border-radius:50%;border:3px solid #ffffff66;transition:transform .15s linear}
+.qbdial span{position:absolute;font-weight:700;font-size:18px}.qbdial .n{top:6px;left:50%;transform:translateX(-50%);color:var(--gold)}.qbdial .s{bottom:6px;left:50%;transform:translateX(-50%)}.qbdial .e{right:10px;top:50%;transform:translateY(-50%)}.qbdial .w{left:10px;top:50%;transform:translateY(-50%)}
+.qbneedle{position:absolute;inset:0;transition:transform .15s linear}.qbneedle::before{content:"";position:absolute;left:50%;top:14%;bottom:50%;width:6px;margin-left:-3px;border-radius:3px;background:var(--gold)}
+.qbneedle i{position:absolute;left:50%;top:4%;transform:translateX(-50%);font-style:normal;font-size:34px}
+.qbov.ok{background:#1e6b3c}
 /* alarm overlay */
 .alov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.alov[hidden]{display:none}
 .alov .card{max-width:420px;width:100%;text-align:center;padding:28px}
@@ -350,6 +360,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="hint2">اضغط في أي مكان للعد</div></div>
+<div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
+<div class="qbc"><div class="qbdial" id="qbDial"><span class="n">ش</span><span class="e">ق</span><span class="s">ج</span><span class="w">غ</span></div><div class="qbneedle" id="qbNeedle"><i>🕋</i></div></div>
+<p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2">ابعد الموبايل عن أي مغناطيس أو حديد عشان الاتجاه يبقى دقيق</p></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">تمام</button></div></div>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <footer><details><summary>نسخة احتياطية</summary><p>انسخ كل بياناتك كنص واحفظه في أي مكان.</p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
@@ -670,10 +683,10 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const nx=n?`الأذان الجاي: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`:'';
-  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${esc(PR.city)} · <a href="#alarms">تغيير</a></span></div><div class="pts">${chips}</div>`;
+  $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">📍 حدّد موقعك عشان مواقيت الصلاة والقبلة تبقى مظبوطة على مكانك.<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">هختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#alarms">تغيير</a> · <a href="#" data-qb="1">🧭 القبلة</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  box.innerHTML=`<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
+  box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
    <label class="f">خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f">خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">طريقة الحساب: الهيئة المصرية العامة للمساحة. القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (ناحية ${dir}).</p>
    <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
@@ -684,8 +697,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
    <p class="sub mt">الرسالة: «باقي ${PR.before} دقايق على أذان العصر — جهّز نفسك للصلاة»</p>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ptSet'))return;
-  if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}savePR()}
-  else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';savePR()}}
+  if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR()}
+  else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR()}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
   else if(t.id==='ptBefore'){PR.before=+t.value;savePR()}else if(t.id==='ptBeforeC'){const v=parseInt(t.value);if(v>0&&v<=120){PR.before=v;savePR()}}
@@ -719,6 +732,37 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
 // inside the app the alarms ring on their own; outside it, the phone takes over
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')natSched();else natClear()});
+
+/* ---------- automatic location (approximate) + qibla compass ---------- */
+const GEO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
+const kmTo=(a,b,c,d)=>{const R=Math.PI/180,x=(d-b)*R*Math.cos((a+c)/2*R),y=(c-a)*R;return Math.hypot(x,y)*6371};
+let geoMsg='';
+async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
+  try{let pos;const G=GEO();
+    if(G){let p=await G.checkPermissions();if(p.coarseLocation!=='granted'){if(quiet)return;p=await G.requestPermissions({permissions:['coarseLocation']})}
+      if(p.coarseLocation!=='granted'){geoMsg='محتاج إذن الموقع. تقدر تختار مدينتك من القائمة بدل كده.';renderPrayer();return}
+      pos=await G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:3600000})}
+    else{if(!navigator.geolocation){geoMsg='تحديد الموقع مش متاح هنا';renderPrayer();return}
+      pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}))}
+    const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
+    let best=null,bd=1e9;CITIES.forEach(c=>{const d=kmTo(lat,lng,c[1],c[2]);if(d<bd){bd=d;best=c}});
+    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ اتحدد موقعك';savePR()}
+  catch(e){geoMsg=quiet?'':'مقدرتش أحدد الموقع. اتأكد إن الموقع (GPS) شغال وجرّب تاني، أو اختار مدينتك من القائمة.';renderPrayer()}}
+// keep the location fresh once a day for people who chose automatic location (no prompt)
+setTimeout(()=>{if(PR.gps&&PR.gpsDay!==today())gpsLocate(true)},3000);
+const QB={on:false,h:null};
+function qbHead(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+  const scr=(screen.orientation&&screen.orientation.angle)||0;QB.h=(h+scr+360)%360;qbDraw()}
+function qbDraw(){const q=qibla(PR.lat,PR.lng),el=$('#qbNeedle'),st=$('#qbSt');if(!el)return;
+  if(QB.h==null){el.style.transform=`rotate(${q}deg)`;$('#qbDial').style.transform='rotate(0deg)';st.textContent='حرّك الموبايل على شكل رقم 8 عشان البوصلة تشتغل، وحطّه مفرود';return}
+  $('#qbDial').style.transform=`rotate(${-QB.h}deg)`;el.style.transform=`rotate(${q-QB.h}deg)`;
+  const off=((q-QB.h+540)%360)-180;st.textContent=Math.abs(off)<=5?'✓ أنت متّجه للقبلة':(off>0?'لفّ يمين شوية':'لفّ شمال شوية');$('#qbOv').classList.toggle('ok',Math.abs(off)<=5)}
+async function qbOpen(){$('#qbOv').hidden=false;QB.h=null;$('#qbDeg').textContent=`${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${PR.city}`;
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+  if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}qbDraw()}
+function qbClose(){$('#qbOv').hidden=true;if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-geoskip]');if(!b)return;e.preventDefault();
+  if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#alarms'}});
 /* ---------- repeating voice dhikr ---------- */
 const RP={on:false,id:'salat',ev:15,last:0};
 function renderRp(){if(!tbAll().some(x=>x.a&&x.id===RP.id))RP.id='salat';$('#rpSel').innerHTML=tbAll().filter(x=>x.a).map(x=>`<option value="${esc(x.id)}"${RP.id===x.id?' selected':''}>${esc(x.t)}</option>`).join('');
