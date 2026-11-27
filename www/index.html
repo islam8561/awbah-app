@@ -383,6 +383,8 @@ const fmtD=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'
 const fmtS=new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'long',year:'numeric'});
 let fmtH,fmtHd;try{fmtH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});fmtHd=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'})}catch(e){}
 const hDay=k=>{try{return parseInt(fmtHd.format(pk(k)))}catch(e){return 0}};
+const fmtHm=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'})}catch(e){return null}})();
+const hMonth=k=>{try{return parseInt(fmtHm.format(pk(k)))}catch(e){return 0}};
 const WD=['ح','ن','ث','ر','خ','ج','س'];
 
 const SECS=[
@@ -661,7 +663,11 @@ return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5,tz=o.tz
   const asr=(f,t)=>{const s=sun(J+t);return ang(-acot(f+tan(Math.abs(lat-s.dec))),t)};
   let t={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
   for(let i=0;i<2;i++){const p={};for(const k in t)p[k]=t[k]/24;
-    t={fajr:ang(fa,p.fajr,1),sunrise:ang(.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:asr(1,p.asr),maghrib:ang(.833,p.maghrib),isha:ang(ia,p.isha)}}
+    t={fajr:ang(fa,p.fajr,1),sunrise:ang(.833,p.sunrise,1),dhuhr:mid(p.dhuhr),asr:asr(o.asr||1,p.asr),maghrib:ang(.833,p.maghrib),isha:ang(ia,p.isha)}}
+  // fixed-minutes isha (Umm al-Qura, Qatar) and high-latitude fallback (angle/60 of the night) when the sun never gets that low
+  const night=24-(t.maghrib-t.sunrise);if(o.ishaMin)t.isha=t.maghrib+o.ishaMin/60;
+  if(!isFinite(t.fajr)||t.sunrise-t.fajr>night*fa/60)t.fajr=t.sunrise-night*fa/60;
+  if(!o.ishaMin&&(!isFinite(t.isha)||t.isha-t.maghrib>night*ia/60))t.isha=t.maghrib+night*ia/60;
   const out={};for(const k in t){let h=t[k]+tz-lng/15+((o.adj||{})[k]||0)/60;const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),0,0,0);d.setTime(d.getTime()+Math.round(h*60)*60000);out[k]=d}return out}})();
 const qibla=(lat,lng)=>{const R=Math.PI/180,k=[21.4225,39.8262];const y=Math.sin((k[1]-lng)*R),x=Math.cos(lat*R)*Math.tan(k[0]*R)-Math.sin(lat*R)*Math.cos((k[1]-lng)*R);return(Math.atan2(y,x)/R+360)%360};
 const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنيا',28.1099,30.7503],['بني مزار',28.4964,30.8003],['مغاغة',28.6483,30.8417],['سمالوط',28.3121,30.7101],['ملوي',27.7314,30.8417],['بني سويف',29.0661,31.0994],['الفيوم',29.3084,30.8428],['أسيوط',27.1783,31.1859],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['طنطا',30.7865,31.0004],['المنصورة',31.0409,31.3785],['الزقازيق',30.5877,31.502],['شبين الكوم',30.5583,31.0094],['بنها',30.4659,31.1848],['دمنهور',31.0341,30.4682],['كفر الشيخ',31.1107,30.9388],['دمياط',31.4165,31.8133],['بورسعيد',31.2653,32.3019],['الإسماعيلية',30.5965,32.2715],['السويس',29.9668,32.5498],['الغردقة',27.2579,33.8116],['مرسى مطروح',31.3543,27.2373],['العريش',31.1316,33.7984],['شرم الشيخ',27.9158,34.3299],['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6024],['الرياض',24.7136,46.6753]];
@@ -675,7 +681,11 @@ function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();if(sam
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer()};
 let PTc={};
-const ptimes=k=>PTc[k]||(PTc[k]=PT(pk(k),PR.lat,PR.lng));
+const METHODS={egypt:['الهيئة المصرية العامة للمساحة',19.5,17.5],mwl:['رابطة العالم الإسلامي',18,17],makkah:['أم القرى (مكة)',18.5,0,90],gulf:['الخليج (الإمارات وعُمان والبحرين)',18.2,18.2],kuwait:['الكويت',18,17.5],qatar:['قطر',18,0,90],turkey:['رئاسة الشؤون الدينية التركية',18,17],karachi:['جامعة العلوم الإسلامية بكراتشي',18,18],isna:['أمريكا الشمالية (ISNA)',15,15],jordan:['الأردن',18,18],algeria:['الجزائر',18,17],morocco:['المغرب',19,17],tunisia:['تونس',18,18],sea:['سنغافورة وماليزيا وإندونيسيا',20,18]};
+const TZM={'Africa/Cairo':'egypt','Africa/Khartoum':'egypt','Asia/Gaza':'egypt','Asia/Hebron':'egypt','Africa/Tripoli':'egypt','Asia/Riyadh':'makkah','Asia/Aden':'makkah','Asia/Dubai':'gulf','Asia/Muscat':'gulf','Asia/Bahrain':'gulf','Asia/Kuwait':'kuwait','Asia/Qatar':'qatar','Europe/Istanbul':'turkey','Asia/Karachi':'karachi','Asia/Kolkata':'karachi','Asia/Dhaka':'karachi','Asia/Kabul':'karachi','Asia/Amman':'jordan','Asia/Damascus':'jordan','Asia/Beirut':'jordan','Asia/Baghdad':'jordan','Africa/Algiers':'algeria','Africa/Casablanca':'morocco','Africa/Tunis':'tunisia','Asia/Singapore':'sea','Asia/Kuala_Lumpur':'sea','Asia/Jakarta':'sea','Asia/Makassar':'sea','Asia/Brunei':'sea'};
+const autoMethod=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return TZM[z]||(/^America\//.test(z)?'isna':'mwl')};
+const curMethod=()=>METHODS[PR.method&&PR.method!=='auto'?PR.method:autoMethod()]?(PR.method&&PR.method!=='auto'?PR.method:autoMethod()):'egypt';
+const ptimes=k=>{if(PTc[k])return PTc[k];const m=METHODS[curMethod()];return PTc[k]=PT(pk(k),PR.lat,PR.lng,{fajr:m[1],isha:m[2],ishaMin:m[3]&&(m[3]+(hMonth(k)===9?30:0)),asr:PR.hanafi?2:1})};
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const pname=(p,k)=>p==='dhuhr'&&pk(k).getDay()===5?'الجمعة':PN[p];
 function nextPrayer(){const now=new Date();for(const k of [today(),addD(today(),1)]){const t=ptimes(k);for(const p of ['fajr','dhuhr','asr','maghrib','isha'])if(t[p]>now)return{p,t:t[p],k}}}
@@ -688,7 +698,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
    <label class="f">خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f">خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
-   <p class="sub mt">طريقة الحساب: الهيئة المصرية العامة للمساحة. القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (ناحية ${dir}).</p>
+   <div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي حسب البلد (${METHODS[autoMethod()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
+   <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (ناحية ${dir}).</p>
    <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
    <label class="row" style="gap:8px"><input type="checkbox" id="ptPre" ${PR.pre?'checked':''} style="width:22px;height:22px"> نبّهني قبل الأذان بـ <select id="ptBefore" style="width:auto">${[5,10,15,20,30].map(m=>`<option value="${m}"${PR.before==m?' selected':''}>${m} دقايق</option>`).join('')}${[5,10,15,20,30].includes(+PR.before)?'':`<option selected value="${PR.before}">${PR.before} دقيقة</option>`}</select> <input type="number" id="ptBeforeC" min="1" max="120" placeholder="رقم آخر" style="width:110px"></label>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptAdhan" ${PR.adhan?'checked':''} style="width:22px;height:22px"> شغّل الأذان وقت الصلاة</label>
@@ -697,7 +708,9 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
    <p class="sub mt">الرسالة: «باقي ${PR.before} دقايق على أذان العصر — جهّز نفسك للصلاة»</p>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ptSet'))return;
-  if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR()}
+  if(t.id==='ptMethod'){PR.method=t.value;savePR()}
+  else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
+  else if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR()}
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR()}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
