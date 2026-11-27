@@ -17,7 +17,8 @@
       "iconColor": "#0f3d2e"
     },
     "SystemBars": {
-      "insetsHandling": "css"
+      "insetsHandling": "css",
+      "style": "DARK"
     }
   }
 }
