@@ -49,9 +49,13 @@ jobs:
         run: |
           chmod +x gradlew
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/awbah.jks
-            S="-Pandroid.injected.signing.store.file=$RUNNER_TEMP/awbah.jks -Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD -Pandroid.injected.signing.key.alias=awbah -Pandroid.injected.signing.key.password=$KEYSTORE_PASSWORD"
-            ./gradlew assembleRelease bundleRelease --no-daemon $S
+            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > $RUNNER_TEMP/awbah.jks
+            PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | xargs)
+            if ! keytool -list -keystore $RUNNER_TEMP/awbah.jks -storepass "$PW" -alias awbah >/dev/null 2>&1; then
+              echo "::error::KEYSTORE_PASSWORD or KEYSTORE_B64 secret is wrong — the password secret must contain the password only"; exit 1; fi
+            ./gradlew assembleRelease bundleRelease --no-daemon \
+              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/awbah.jks" "-Pandroid.injected.signing.store.password=$PW" \
+              "-Pandroid.injected.signing.key.alias=awbah" "-Pandroid.injected.signing.key.password=$PW"
             cp app/build/outputs/apk/release/app-release.apk ../awbah.apk
             cp app/build/outputs/bundle/release/app-release.aab ../awbah.aab
           else
