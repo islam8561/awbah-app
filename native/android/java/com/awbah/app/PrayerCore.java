@@ -11,7 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.media.AudioAttributes;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.content.BroadcastReceiver;
+import java.util.Locale;
 import android.widget.RemoteViews;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -21,7 +28,8 @@ import org.json.JSONObject;
 /**
  * Data comes from the web app (it already knows the calculation method, location and names):
  * { on: bool (persistent notification), iqn: bool, city: "…",
- *   ev:   [ { n: "الظهر", s: "12:05 م", t: epochMs, iq: minutes }, … ]   next 7 days, sorted
+ *   sp: minutes before the adhan to say "بقي على صلاة … عشر دقائق" aloud (0 = off),
+ *   ev:   [ { n: "الظهر", s: "12:05 م", t: epochMs, iq: minutes, v: 1 if this prayer's reminders are on }, … ]   sorted
  *   days: [ { d: "2026-11-28", p: [ [name, "5:01 ص", epochMs], … 6 ] }, … ] }
  */
 public final class PrayerCore {
@@ -64,25 +72,121 @@ public final class PrayerCore {
             String n = e.optString("n");
             if (now >= t && now < iqEnd) {
                 st.iqama = true; st.name = n; st.target = iqEnd; st.nextChange = iqEnd;
-                st.title = "إقامة صلاة " + n; st.label = "متبقي على الإقامة";
+                st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة";
                 return st;
             }
             if (t > now) {
                 st.name = n; st.target = t; st.nextChange = t;
-                st.title = n + " " + e.optString("s"); st.label = "باقي على أذان " + n;
+                st.title = n + " " + e.optString("s"); st.label = "بقي على أذان " + n;
                 return st;
             }
         }
         return st;
     }
 
-    static void refresh(Context c) {
+    static void refresh(Context c) { refresh(c, null); }
+
+    /** done: the receiver's async result, finished once any spoken reminder is over (null outside a receiver). */
+    static void refresh(Context c, BroadcastReceiver.PendingResult done) {
         JSONObject d = load(c);
         long now = System.currentTimeMillis();
         State st = state(d, now);
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
-        schedule(c, st.nextChange > now ? st.nextChange + 1000 : now + 6 * 3600 * 1000L);
+        long next = st.nextChange > now ? st.nextChange + 1000 : now + 6 * 3600 * 1000L;
+        long sp = nextSpeak(d, now + 1000);
+        if (sp > 0 && sp < next) next = sp;
+        schedule(c, next);
+        String say = null;
+        try { say = dueSpeech(c, d, now); } catch (Exception ignored) {}
+        if (say != null) speak(c, say, done);
+        else if (done != null) done.finish();
+    }
+
+    // ---------- spoken reminder: "بقي على صلاة المغرب عشر دقائق" ----------
+    static String minutesWords(int m) {
+        switch (m) {
+            case 5: return "خمس دقائق";
+            case 10: return "عشر دقائق";
+            case 15: return "ربع ساعة";
+            case 20: return "عشرون دقيقة";
+            case 30: return "نصف ساعة";
+            default: return m + " دقيقة";
+        }
+    }
+
+    static String speechFor(String name, int m) {
+        return "بقي على صلاة " + name + " " + minutesWords(m);
+    }
+
+    /** the next moment (after `from`) a reminder should be spoken, or 0 */
+    static long nextSpeak(JSONObject d, long from) {
+        if (d == null) return 0;
+        int m = d.optInt("sp", 0);
+        JSONArray ev = d.optJSONArray("ev");
+        if (m <= 0 || ev == null) return 0;
+        for (int i = 0; i < ev.length(); i++) {
+            JSONObject e = ev.optJSONObject(i);
+            if (e == null || e.optInt("v", 1) == 0) continue;
+            long at = e.optLong("t") - m * 60000L;
+            if (at >= from) return at;
+        }
+        return 0;
+    }
+
+    /** the sentence to say now, if a reminder is due and was not said yet */
+    static String dueSpeech(Context c, JSONObject d, long now) {
+        if (d == null) return null;
+        int m = d.optInt("sp", 0);
+        JSONArray ev = d.optJSONArray("ev");
+        if (m <= 0 || ev == null) return null;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        for (int i = 0; i < ev.length(); i++) {
+            JSONObject e = ev.optJSONObject(i);
+            if (e == null || e.optInt("v", 1) == 0) continue;
+            long t = e.optLong("t"), at = t - m * 60000L;
+            if (now >= at - 5000 && now < at + 120000L && p.getLong("spoken", 0) != t) {
+                p.edit().putLong("spoken", t).apply();
+                return speechFor(e.optString("n"), m);
+            }
+        }
+        return null;
+    }
+
+    private static TextToSpeech tts;
+
+    /** says `text` with the phone's own Arabic voice; plays as a notification sound, so it stays quiet when the phone is on silent */
+    static void speak(Context c, String text, BroadcastReceiver.PendingResult done) {
+        final Context app = c.getApplicationContext();
+        final Handler h = new Handler(Looper.getMainLooper());
+        final boolean[] over = {false};
+        final Runnable finish = () -> {
+            if (over[0]) return;
+            over[0] = true;
+            try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
+            tts = null;
+            if (done != null) try { done.finish(); } catch (Exception ignored) {}
+        };
+        h.postDelayed(finish, 9000); // a receiver may not stay awake longer than ~10 s
+        h.post(() -> {
+            try {
+                if (tts != null) tts.shutdown();
+                tts = new TextToSpeech(app, status -> {
+                    if (status != TextToSpeech.SUCCESS || tts == null) { finish.run(); return; }
+                    int r = tts.setLanguage(Locale.forLanguageTag("ar"));
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { finish.run(); return; }
+                    tts.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String id) {}
+                        @Override public void onDone(String id) { h.post(finish); }
+                        @Override public void onError(String id) { h.post(finish); }
+                    });
+                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "awbah-left");
+                });
+            } catch (Exception e) { finish.run(); }
+        });
     }
 
     static PendingIntent openApp(Context c) {
@@ -102,11 +206,11 @@ public final class PrayerCore {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = c.getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
-                NotificationChannel ch = new NotificationChannel(CH, "الصلاة الجاية (إشعار ثابت)", NotificationManager.IMPORTANCE_LOW);
+                NotificationChannel ch = new NotificationChannel(CH, "الصلاة القادمة (إشعار ثابت)", NotificationManager.IMPORTANCE_LOW);
                 ch.setSound(null, null);
                 ch.enableVibration(false);
                 ch.setShowBadge(false);
-                ch.setDescription("إشعار صامت دايمًا ظاهر بالصلاة الجاية والوقت الباقي عليها");
+                ch.setDescription("إشعار صامت ظاهر دائمًا بالصلاة القادمة والوقت المتبقي عليها");
                 m.createNotificationChannel(ch);
             }
         }
@@ -147,7 +251,7 @@ public final class PrayerCore {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
         v.setOnClickPendingIntent(R.id.w_root, openApp(c));
         if (d == null || st.target == 0) {
-            v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة عشان تظهر المواقيت");
+            v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
             v.setTextViewText(R.id.w_label, "");
             v.setViewVisibility(R.id.w_count, android.view.View.GONE);
             wm.updateAppWidget(ids, v);

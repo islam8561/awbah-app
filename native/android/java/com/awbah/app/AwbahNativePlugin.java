@@ -20,4 +20,21 @@ public class AwbahNativePlugin extends Plugin {
         r.put("widgets", PrayerCore.widgetCount(getContext()));
         call.resolve(r);
     }
+
+    /** the phone's font-size setting in percent (100 = normal), so the app can start at a matching size */
+    @PluginMethod
+    public void fontScale(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("pct", (int) Math.round(getContext().getResources().getConfiguration().fontScale * 100));
+        call.resolve(r);
+    }
+
+    /** "listen to a sample" button in the settings */
+    @PluginMethod
+    public void say(PluginCall call) {
+        String text = call.getString("text");
+        if (text == null || text.isEmpty()) { call.reject("no text"); return; }
+        PrayerCore.speak(getContext(), text, null);
+        call.resolve();
+    }
 }
