@@ -120,9 +120,13 @@ details>summary::-webkit-details-marker{display:none}
 .wk td i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--soft);font-style:normal;font-weight:700;color:#fff}
 .wk td i.y{background:var(--teal2)}.wk td i.g{background:var(--gold)}.wk td i.h{background:color-mix(in srgb,var(--teal2) 45%,var(--soft))}.wk td i.f{background:transparent}
 .wk tr.sh td{font-weight:700;color:var(--mute);font-size:14px;padding-top:12px;border-bottom:0}
-.tkf{display:flex;gap:8px;margin-top:10px}.tkf input{flex:1}
+.tkf,.grf{display:flex;gap:8px;margin-top:10px}.tkf input,.grf input{flex:1}
 .it .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;flex:none}
 .dcell:disabled{opacity:.35}
+/* gratitude */
+.grl{display:flex;flex-wrap:wrap;gap:8px}.grl span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:99px;background:color-mix(in srgb,var(--teal2) 14%,var(--card));border:1px solid color-mix(in srgb,var(--teal2) 40%,var(--line));font-size:17px}
+.grl span button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:18px}
+.grh{padding:8px 0;border-top:1px solid var(--line)}.grh:first-child{border-top:0}.grh b{display:block;font-size:15px;color:var(--mute)}
 /* subs */
 .sublist{display:grid;gap:12px}
 .sb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:16px;align-items:center}
@@ -160,6 +164,10 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .sublist.hz{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;padding-bottom:4px;align-items:stretch}.sublist.hz::-webkit-scrollbar{display:none}
 .hz>.zw{flex:0 0 100%;scroll-snap-align:center;align-content:start}.hz>.zw>.zk{min-height:52vh;display:flex;flex-direction:column;justify-content:space-between}.hz>.zw>.zk>p{margin:auto 0}
 .hzn{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.zx{display:flex;gap:6px;flex-wrap:wrap}
+/* touch feedback: a soft flash on the dhikr you tapped */
+@keyframes tapf{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--teal2) 60%,transparent);background:color-mix(in srgb,var(--teal2) 22%,var(--card))}100%{box-shadow:0 0 0 16px transparent}}
+.tapfx{animation:tapf .5s ease-out}
+.sebha::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.sebha.flash::after{animation:sbf .35s ease-out}@keyframes sbf{0%{opacity:.18}100%{opacity:0}}
 /* sebha */
 .sbg{display:grid;gap:8px}.sbg button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;min-height:64px}
 .sbg button.on{border:2px solid var(--teal2)}.sbg b{font-size:19px}.sbg span{font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}.sbg .bar{grid-column:1/-1;height:8px;margin:0}.sbg .ok span{color:var(--teal2);font-weight:700}
@@ -331,7 +339,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
         <details class="mt" id="sbGEd"><summary>تعديل الأهداف</summary><div class="iqg mt" id="sbGIn"></div></details>
         <h3 style="font-size:18px;margin:14px 0 8px">أذكار تانية</h3><div class="chips" id="sbList"></div></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:10px">العدد</h3><div class="row"><div class="chips" id="sbT"></div><input type="number" id="sbTc" min="1" max="100000" placeholder="عدد آخر" style="width:130px"></div>
-        <label class="row mt" style="gap:8px"><input type="checkbox" id="sbVib" checked style="width:22px;height:22px"> اهتزاز مع كل عدّة (على الموبايل)</label></div>
+        <p class="sub mt" style="margin-bottom:0">الوميض والاهتزاز والتكّة مع كل عدّة: من <a href="#settings" style="color:var(--teal2)">الإعدادات</a>.</p></div>
       <button class="sbgo" id="sbGo">ابدأ — اضغط في أي مكان على الشاشة</button>
       <details class="card"><summary>+ أضف ذكر للسبحة</summary><form id="sbf" class="row mt"><input type="text" name="t" required maxlength="200" placeholder="اكتب الذكر" style="flex:1"><button class="btn">إضافة</button></form></details>
     </div>
@@ -357,6 +365,16 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p></div>
   </section>
 
+  <section class="view" id="v-shukr">
+    <nav class="chips mineBar"></nav>
+    <div class="card"><h3 style="font-size:22px" id="grQ"></h3>
+      <p class="sub" style="margin:4px 0 12px">﴿لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ﴾ [إبراهيم: 7]</p>
+      <div class="chips" id="grSug"></div>
+      <form id="grF" class="grf"><input type="text" name="t" maxlength="80" required id="grIn" aria-label="نعمة"><button class="btn sm" id="grBtn"></button></form>
+      <div id="grToday" class="mt"></div></div>
+    <div class="card streak mt" id="grStreak"></div>
+    <div class="card mt"><h3 style="font-size:20px;margin-bottom:6px">الأيام اللي فاتت</h3><div id="grHist"></div></div>
+  </section>
   <section class="view" id="v-subs">
     <nav class="chips mineBar"></nav>
     <div class="stats" id="subStats"></div>
@@ -391,6 +409,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <h3 style="font-size:20px;margin:18px 0 10px">الوضع</h3><div class="chips" id="stMode"></div></div>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">خط التطبيق</h3><div class="chips" id="stFont"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">خط الأذكار والسبحة</h3><div class="chips" id="stZf"></div>
+      <h3 style="font-size:20px;margin:18px 0 6px">لما تدوس على الذكر</h3>
+      <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر ومصدره تحته</label></div>
     <div class="card mt"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3><input type="range" id="stSc" min="85" max="135" step="5">
@@ -465,7 +485,7 @@ const HC={"27":{"id":27,"n":"أذكار الصباح والمساء","z":[{"t":"
 /* evening wording (Hisn al-Muslim) — the morning recordings say «أصبحنا», so these stay silent */
 const EVE={"77": "«أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ».", "78": "«اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ».", "80": "«اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ».", "81": "«اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ».", "89": "«أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا».", "90": "«أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ»."};
 /* virtue + source for each dhikr, from Hisn al-Muslim's own takhrij (keyed by its number) */
-const FADL={"75": {"f": "من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه الحاكم، وصححه الألباني في صحيح الترغيب، وعزاه للنسائي والطبراني"}, "76": {"f": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء.", "s": "الإخلاص والفلق والناس — الحديث رواه أبو داود والترمذي، وصححه الألباني"}, "77": {"f": "", "s": "رواه مسلم"}, "78": {"f": "", "s": "رواه الترمذي، وصححه الألباني"}, "79": {"f": "سيد الاستغفار: من قاله موقنًا به من النهار فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قاله من الليل وهو موقن به فمات قبل أن يصبح فهو من أهل الجنة.", "s": "رواه البخاري"}, "80": {"f": "من قالها حين يصبح أو يمسي أربع مرات أعتقه الله من النار.", "s": "رواه أبو داود، وحسّن إسناده ابن باز"}, "81": {"f": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته.", "s": "رواه أبو داود والنسائي، وحسّن إسناده ابن باز"}, "82": {"f": "", "s": "رواه أبو داود وأحمد، وحسّن إسناده ابن باز"}, "83": {"f": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة.", "s": "رواه ابن السني مرفوعًا، وأبو داود موقوفًا على أبي الدرداء"}, "84": {"f": "", "s": "رواه أبو داود وابن ماجه، وصححه الألباني"}, "85": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "86": {"f": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضرّه شيء.", "s": "رواه أبو داود والترمذي وابن ماجه، وحسّن إسناده ابن باز"}, "87": {"f": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يُرضيه يوم القيامة.", "s": "رواه أحمد والنسائي والترمذي، وحسّن إسناده ابن باز"}, "88": {"f": "", "s": "رواه الحاكم، وحسّنه الألباني في صحيح الترغيب"}, "89": {"f": "", "s": "رواه أبو داود بإسناد حسن"}, "90": {"f": "", "s": "رواه أحمد والنسائي في عمل اليوم والليلة"}, "91": {"f": "من قالها حين يصبح وحين يمسي مائة مرة لم يأتِ أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.", "s": "رواه مسلم"}, "92": {"f": "من قالها عشر مرات كتب الله له عشر حسنات، ومحا عنه عشر سيئات، وكانت له عدل عشر رقاب، وأجاره من الشيطان.", "s": "رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "93": {"f": "من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.", "s": "متفق عليه"}, "94": {"f": "قالها النبي ﷺ لجويرية رضي الله عنها: لو وُزنت بما قلتِ منذ اليوم لوزنتهن.", "s": "رواه مسلم"}, "95": {"f": "", "s": "رواه ابن ماجه وابن السني، بإسناد حسن"}, "96": {"f": "قال ﷺ: «يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مائة مرة».", "s": "رواه مسلم"}, "97": {"f": "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة (لدغة) تلك الليلة.", "s": "رواه أحمد والترمذي وحسّنه"}, "98": {"f": "من صلى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة.", "s": "رواه الطبراني، وأورده الألباني في صحيح الترغيب"}};
+const FADL={"75": {"f": "من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه الحاكم، وصححه الألباني في صحيح الترغيب، وعزاه للنسائي والطبراني"}, "76": {"f": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء.", "s": "الإخلاص والفلق والناس — الحديث رواه أبو داود والترمذي، وصححه الألباني"}, "77": {"f": "", "s": "رواه مسلم"}, "78": {"f": "", "s": "رواه الترمذي، وصححه الألباني"}, "79": {"f": "سيد الاستغفار: من قاله موقنًا به من النهار فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قاله من الليل وهو موقن به فمات قبل أن يصبح فهو من أهل الجنة.", "s": "رواه البخاري"}, "80": {"f": "من قالها حين يصبح أو يمسي أربع مرات أعتقه الله من النار.", "s": "رواه أبو داود، وحسّن إسناده ابن باز"}, "81": {"f": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته.", "s": "رواه أبو داود والنسائي، وحسّن إسناده ابن باز"}, "82": {"f": "", "s": "رواه أبو داود وأحمد، وحسّن إسناده ابن باز"}, "83": {"f": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة.", "s": "رواه ابن السني مرفوعًا، وأبو داود موقوفًا على أبي الدرداء"}, "84": {"f": "", "s": "رواه أبو داود وابن ماجه، وصححه الألباني"}, "85": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "86": {"f": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضرّه شيء.", "s": "رواه أبو داود والترمذي وابن ماجه، وحسّن إسناده ابن باز"}, "87": {"f": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يُرضيه يوم القيامة.", "s": "رواه أحمد والنسائي والترمذي، وحسّن إسناده ابن باز"}, "88": {"f": "", "s": "رواه الحاكم، وحسّنه الألباني في صحيح الترغيب"}, "89": {"f": "", "s": "رواه أبو داود بإسناد حسن"}, "90": {"f": "", "s": "رواه أحمد والنسائي في عمل اليوم والليلة"}, "91": {"f": "من قالها حين يصبح وحين يمسي مائة مرة لم يأتِ أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.", "s": "رواه مسلم"}, "92": {"f": "من قالها عشر مرات كتب الله له عشر حسنات، ومحا عنه عشر سيئات، وكانت له عدل عشر رقاب، وأجاره من الشيطان.", "s": "رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "93": {"f": "من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.", "s": "متفق عليه"}, "94": {"f": "قالها النبي ﷺ لجويرية رضي الله عنها: لو وُزنت بما قلتِ منذ اليوم لوزنتهن.", "s": "رواه مسلم"}, "95": {"f": "", "s": "رواه ابن ماجه وابن السني، بإسناد حسن"}, "96": {"f": "قال ﷺ: «يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مائة مرة».", "s": "رواه مسلم"}, "97": {"f": "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة (لدغة) تلك الليلة.", "s": "رواه أحمد والترمذي وحسّنه"}, "98": {"f": "من صلى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة.", "s": "رواه الطبراني، وأورده الألباني في صحيح الترغيب"}, "66": {"f": "", "s": "رواه مسلم"}, "67": {"f": "", "s": "متفق عليه"}, "68": {"f": "", "s": "رواه مسلم"}, "69": {"f": "من قالها دبر كل صلاة غُفرت خطاياه وإن كانت مثل زبد البحر.", "s": "رواه مسلم"}, "70": {"f": "تُقرأ دبر كل صلاة، وثلاث مرات بعد الفجر والمغرب.", "s": "رواه أبو داود والنسائي، وصححه الألباني"}, "71": {"f": "من قرأها دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "72": {"f": "تُقال عشر مرات بعد صلاة المغرب والفجر.", "s": "رواه الترمذي وأحمد"}, "73": {"f": "يُقال بعد السلام من صلاة الفجر.", "s": "رواه ابن ماجه، وصححه الألباني"}, "99": {"f": "كان النبي ﷺ يفعله كل ليلة إذا أوى إلى فراشه، ثم يمسح بكفيه ما استطاع من جسده.", "s": "متفق عليه"}, "100": {"f": "من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ، ولا يقربه شيطان حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه البخاري"}, "101": {"f": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه.", "s": "البقرة: 285–286 — الحديث متفق عليه"}, "102": {"f": "", "s": "متفق عليه"}, "103": {"f": "", "s": "رواه مسلم"}, "104": {"f": "كان النبي ﷺ يقوله إذا أراد أن يرقد.", "s": "رواه أبو داود، وصححه الألباني"}, "105": {"f": "", "s": "رواه البخاري"}, "106": {"f": "قالها النبي ﷺ لعلي وفاطمة رضي الله عنهما: «فهو خير لكما من خادم».", "s": "متفق عليه"}, "107": {"f": "", "s": "رواه مسلم"}, "108": {"f": "", "s": "رواه مسلم"}, "109": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "110": {"f": "كان النبي ﷺ لا ينام حتى يقرأهما.", "s": "رواه الترمذي والنسائي، وصححه الألباني"}, "111": {"f": "من قالها ثم مات من ليلته مات على الفطرة.", "s": "متفق عليه"}, "1": {"f": "", "s": "رواه البخاري"}, "2": {"f": "من تعارّ من الليل فقالها غُفر له، فإن دعا استُجيب له، فإن توضأ وصلى قُبلت صلاته.", "s": "رواه البخاري"}, "3": {"f": "", "s": "رواه الترمذي، وحسّنه الألباني"}, "4": {"f": "", "s": "آل عمران: 190–200 — الحديث متفق عليه"}, "22": {"f": "", "s": "متفق عليه"}, "23": {"f": "من قالها حين يسمع المؤذن غُفر له ذنبه.", "s": "رواه مسلم"}, "24": {"f": "«من صلى عليّ صلاة صلى الله عليه بها عشرًا».", "s": "رواه مسلم"}, "25": {"f": "من قالها حين يسمع النداء حلّت له شفاعة النبي ﷺ يوم القيامة.", "s": "رواه البخاري، والزيادة بين القوسين عند البيهقي بإسناد حسن"}, "26": {"f": "الدعاء بين الأذان والإقامة لا يُرد.", "s": "رواه الترمذي وأبو داود وأحمد، وصححه الألباني"}};
 // in the morning list only the morning wording, in the evening list only the evening wording: no [وإذا أمسى…] or (ثلاث مرات) notes — the counter shows the count
 const zClean=t=>t.replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\([^()]*\)/g,m=>/مر|أصبح|أمسى|اليوم|الكسل/.test(m.replace(/[ً-ْٰـ]/g,''))?'':m).replace(/\s*،\s*أَوْ[\s.]*$/,'.').replace(/\s+([.،])/g,'$1').trim();
 const zSabah=()=>HC[27].z.filter(z=>z.a!==97).map(z=>({...z,t:zClean(z.t),fid:z.a}));
@@ -584,6 +604,24 @@ function renderCfg(){const t=S.cfg.targets||{},hid=S.cfg.hidden||[];
   $('#secSel').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}
 const saveCfg=()=>{put('config/items',JSON.parse(JSON.stringify(S.cfg)),300);renderToday()};
 
+/* ---------- gratitude: «إيه نعمة حسيت بيها النهارده؟» ---------- */
+const GRS=['الصحة','العافية','أهلي','نوم مريح','أكل وشرب','الأمان','الإسلام والهداية','بيت يأويني','رزقي وشغلي','صحابي','صلاة في وقتها','لحظة هدوء'];
+const grOf=k=>(day(k).gr)||[];
+function grSet(list){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.gr=list;S.days[k]=d;put('days/'+k,d,500);renderShukr()}
+function grStreak(){let k=today(),n=0;const live=!grOf(k).length;if(live)k=addD(k,-1);while(n<400&&grOf(k).length){n++;k=addD(k,-1)}return{n,live}}
+function renderShukr(){if(!$('#grQ'))return;const L=grOf(today());
+  $('#grQ').textContent=G('إيه نعمة حسّيت بيها النهارده؟','إيه نعمة حسّيتي بيها النهارده؟');
+  $('#grIn').placeholder=G('اكتب نعمة تانية…','اكتبي نعمة تانية…');$('#grBtn').textContent=G('أضف','أضيفي');
+  $('#grSug').innerHTML=GRS.map(t=>`<button class="chip${L.includes(t)?' on':''}" data-gr="${esc(t)}">${L.includes(t)?'✓ ':''}${esc(t)}</button>`).join('');
+  $('#grToday').innerHTML=L.length?`<div class="sub" style="margin-bottom:6px">نِعَم النهارده — الحمد لله</div><div class="grl">${L.map((t,i)=>`<span>${esc(t)}<button data-grrm="${i}" aria-label="شيل ${esc(t)}">×</button></span>`).join('')}</div>`:'';
+  const {n,live}=grStreak(),tot=Object.values(S.days).filter(d=>d&&d.gr&&d.gr.length).length,nx=MILES.find(m=>m>n)||n+100,pv=[0,...MILES].filter(m=>m<=n).pop();
+  $('#grStreak').innerHTML=n?`<div class="big"><b>${n}</b>${n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'} شكر على التوالي</div><div class="bar"><i style="width:${Math.round((n-pv)/(nx-pv)*100)}%"></i></div><div class="sub">${live?G('لسه ما كتبتش نعمة النهارده — كمّل براحتك. ','لسه ما كتبتيش نعمة النهارده — كمّلي براحتك. '):''}الهدف الجاي: ${dayW(nx)} · مجموع أيام الشكر: ${tot}</div>`
+    :`<div class="big">${tot?'كل يوم بداية جديدة 🌱':'ابدأ عادة الشكر'}</div><div class="sub">${G('اختار نعمة واحدة بس كل يوم، وهتشوف هنا أيام الشكر.','اختاري نعمة واحدة بس كل يوم، وهتشوفي هنا أيام الشكر.')}${tot?' · مجموع أيام الشكر: '+tot:''}</div>`;
+  const H=[];for(let i=1;i<=14&&H.length<7;i++){const k=addD(today(),-i),g=grOf(k);if(g.length)H.push(`<div class="grh"><b>${fmtD.format(pk(k))}</b>${g.map(esc).join('، ')}</div>`)}
+  $('#grHist').innerHTML=H.join('')||'<p class="sub" style="margin:0">لسه مفيش — نِعَم الأيام اللي فاتت هتظهر هنا.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gr],[data-grrm]');if(!b)return;const L=grOf(today()).slice();
+  if(b.dataset.gr!=null){const t=b.dataset.gr,i=L.indexOf(t);if(i<0){L.push(t);tapFx(b,false)}else L.splice(i,1)}else L.splice(+b.dataset.grrm,1);grSet(L)});
+$('#grF').addEventListener('submit',e=>{e.preventDefault();const t=$('#grIn').value.trim();if(!t)return;const L=grOf(today());if(!L.includes(t))grSet(L.concat(t));$('#grIn').value=''});
 /* ---------- subscriptions ---------- */
 function subState(s){const l=diff(s.end,today());return{l,c:l<0?'exp':l<=(+s.notify||0)?'soon':'ok'}}
 function renderSubs(){
@@ -618,6 +656,11 @@ sf.addEventListener('submit',async e=>{e.preventDefault();
   S.subs=S.subs.filter(x=>x.id!==id).concat(s);put('subs/'+id,s,0);sfReset();$('#subForm').open=false;renderSubs()});
 $('#sfCancel').onclick=()=>{sfReset();$('#subForm').open=false};
 
+/* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
+const HP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+function buzz(strong){try{const H=HP();if(H){strong?H.notification({type:'SUCCESS'}):H.impact({style:'LIGHT'});return}if(navigator.vibrate)navigator.vibrate(strong?[60,50,60]:15)}catch(e){}}
+function tick(strong){const a=audio();if(!a)return;try{const t=a.currentTime+.005;(strong?[880,1320]:[1700]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(strong?.25:.18,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+(strong?.25:.035));o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+(strong?.26:.04))})}catch(e){}}
+function tapFx(el,strong){if(el&&UI.fxf!==0){el.classList.remove('tapfx');void el.offsetWidth;el.classList.add('tapfx')}if(UI.fxv!==0)buzz(strong);if(UI.fxt===1)tick(strong)}
 /* ---------- adhkar ---------- */
 const A={cat:new Date().getHours()<15?'sabah':'masaa',left:null};
 const aKey=()=>'adh:'+today()+':'+A.cat;
@@ -642,7 +685,7 @@ function renderAdhkar(){
   if(hz)AL.scrollLeft=sl}
 function zFadl(z){const F=UI.zfd!==0&&FADL[z.fid||z.a];if(!F)return'';return`<span class="zfd">${F.f?`<b>فضله: </b>${esc(F.f)}`:''}<small>${F.f?'':'المصدر: '}${esc(F.s)}</small></span>`}
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
-function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);
+function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(c.k&&A.left.every(n=>n===0)&&!day(today()).v[c.k]){const keep=S.cur;S.cur=today();setV(c.k,1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
 
@@ -663,7 +706,7 @@ function subLoad(){try{return JSON.parse(localStorage.getItem(subKey()))||{}}cat
 function subSave(o){try{localStorage.setItem(subKey(),JSON.stringify(o))}catch(e){}}
 function zSub(i,j){const z=zl(A.cat)[i],P=zParts(z.t);if(!P)return;const o=subLoad();const L=o[i]||P.map(x=>x.n);if(L[j]<=0)return;L[j]--;o[i]=L;subSave(o);
   if(L.every(n=>n<=0)){A.left[i]=0;aSave();aNext(i);const c=getCat(A.cat);if(c.k&&A.left.every(n=>n===0)&&!day(today()).v[c.k]){const keep=S.cur;S.cur=today();setV(c.k,1);S.cur=keep;renderToday(true)}}
-  try{navigator.vibrate&&navigator.vibrate(L[j]===0?60:15)}catch(e){}renderAdhkar()}
+  renderAdhkar();tapFx(document.querySelector(`[data-zs="${i}:${j}"]`),L[j]===0)}
 
 /* ---------- prayer log: a clear choice sheet ---------- */
 const PRS={id:''};
@@ -722,11 +765,11 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   try{renderMineBar()}catch(e){}
   if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
-const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
+const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
-const MINE=[['subs','اشتراكاتي'],['notes','مفكرتي']];
+const MINE=[['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي'};
+const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',shukr:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -735,6 +778,7 @@ function renderSettings(){
   $('#stFont').innerHTML=FONTS.map(f=>`<button class="fch${UI.font===f?' on':''}" style="font-family:'${f}'" data-ft="${f}">${FN[f]} — بسم الله</button>`).join('');
   $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Noto Sans Arabic'?'واضح':FN[f]} — سبحان الله</button>`).join('');
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
+  $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?'لو مش ظاهر: اتأكد إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.':'الإشعار الثابت شغال في تطبيق أندرويد بس.';
   $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
 $('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
@@ -742,6 +786,7 @@ $('#stSc').addEventListener('change',saveUI);
 $('#stZs').addEventListener('input',e=>{UI.zs=+e.target.value;applyUI();$('#stZsV').textContent=UI.zs+'px'});
 $('#stZs').addEventListener('change',saveUI);
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
 $('#stZfd').addEventListener('change',e=>{UI.zfd=e.target.checked?1:0;saveUI();A.left=null});
 $('#stReset').onclick=()=>{UI={...UI0};saveUI()};
 
@@ -771,7 +816,7 @@ function sbInc(){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb|
   const lk=TBLINK[SB.sel];if(lk)d.v[lk]=(+d.v[lk]||0)+1;S.days[k]=d;put('days/'+k,d,1500);
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
   SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
-  if($('#sbVib').checked&&navigator.vibrate){try{navigator.vibrate(fin?[200,80,200]:12)}catch(e){}}
+  tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
   ov.classList.remove('pulse');void ov.offsetWidth;ov.classList.add('pulse');
   if(fin){ov.classList.add('done');$('#sbCount').textContent='✓';setTimeout(()=>{ov.classList.remove('done');renderSebha()},700);$('#sbMeta').textContent=was?G('ما شاء الله — كمّلت هدف النهارده','ما شاء الله — كمّلتي هدف النهارده'):`تمت دورة ${SB.round}`}else renderSebha()}
 $('#sbGo').onclick=()=>{SB.count=0;SB.round=0;renderSebha();const ov=$('#sebha');ov.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
@@ -1245,8 +1290,8 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
-  S.view=['today','quran','adhkar','sebha','alarms','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();
+  S.view=['today','quran','adhkar','sebha','alarms','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
@@ -1264,7 +1309,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   S.db=db;const timer=setTimeout(()=>setSave('تعذّر الوصول للبيانات حاليًا'),10000);
   const ok=()=>{clearTimeout(timer);if(!busy)setSave('محفوظ ✓')};
   const err=()=>{clearTimeout(timer);setSave('تعذّر تحميل البيانات')};
-  db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true)},err);
+  db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
