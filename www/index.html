@@ -186,7 +186,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .zk .zc{min-width:64px;height:44px;border-radius:12px;background:var(--teal2);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:22px;padding:0 10px}
 .zk.done{opacity:.55}.zk.done .zc{background:var(--soft);color:var(--teal2)}
 .zw{display:grid;gap:6px}
-.zfd{display:block;font-size:16px;line-height:1.8;margin:2px 0 10px;padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--ink);text-align:start}.zfd b{color:var(--teal2)}.zfd small{display:block;color:var(--mute);font-size:14px}
+.zfd{display:block;font-size:16px;line-height:1.8;margin:4px 0 10px;padding:10px 2px 0;border-top:1px solid var(--line);color:var(--mute);text-align:center}.zfd b{color:var(--teal2)}.zfd small{display:block;color:var(--mute);font-size:14px}
 .sublist.hz{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;padding-bottom:4px;align-items:stretch}.sublist.hz::-webkit-scrollbar{display:none}
 .hz>.zw{flex:0 0 100%;scroll-snap-align:center;align-content:start}.hz>.zw>.zk{min-height:52vh;display:flex;flex-direction:column;justify-content:space-between}.hz>.zw>.zk>p{margin:auto 0}
 .hzn{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.zx{display:flex;gap:6px;flex-wrap:wrap}
@@ -802,7 +802,7 @@ function renderAdhkar(){
     return`<div class="zw"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc((zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+zTimes(z.n):''}</span><span class="zc">${A.left[i]===0?CK():A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
   if(hz)AL.scrollLeft=sl}
 const FADL_HIDE=[80,81,83,87];
-function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd"><b>${/^كان النبي/.test(F.f)?'من السنّة':'فضله'}: </b>${esc(F.f)}</span>`}
+function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd">${esc(F.f)}</span>`}
 const lastP=()=>{try{const t=ptimes(today()),n=new Date();return[...P5].reverse().find(p=>t[p]<=n)||null}catch(e){return null}};
 const ck=()=>{const c=getCat(A.cat);return A.mark||c.k||(A.cat==='salah'&&lastP()?'as_'+lastP():null)};
 function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
