@@ -283,7 +283,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="strip" id="strip" aria-label="أيام الأسبوع"></div>
     <div class="grid" id="secs"></div>
     <details class="card mt" id="wkBox"><summary>عرض الأسبوع كله (من السبت للجمعة)</summary><div id="wkTbl" class="wkwrap"></div></details>
-    <div class="card mt"><h3 style="font-size:20px">محاسبة اليوم</h3><p class="sub" style="margin:4px 0 10px">ماذا أحسنت؟ فيمَ قصّرت؟ ماذا أصلح غدًا؟</p><textarea id="dayNote" placeholder="اكتب براحتك…"></textarea><div class="saveRow"><button class="btn sm" id="noteSave">حفظ</button><span class="sub" id="noteSt"></span></div></div>
+    <div class="card mt"><h3 style="font-size:20px">محاسبة اليوم</h3><p class="sub" style="margin:4px 0 10px">ماذا أحسنت؟ فيمَ قصّرت؟ ماذا أصلح غدًا؟</p><textarea id="dayNote" placeholder="اكتب براحتك…" data-pm="اكتب براحتك…" data-pf="اكتبي براحتك…"></textarea><div class="saveRow"><button class="btn sm" id="noteSave">حفظ</button><span class="sub" id="noteSt"></span></div></div>
     <details class="card mt cfg" id="cfgBox"><summary>تخصيص البنود</summary><div id="cfg"></div>
       <h3 class="mt" style="font-size:18px">إضافة بند خاص</h3>
       <form id="addItem" class="fg mt">
@@ -308,8 +308,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">الفهرس والبحث</h3><button class="btn ghost sm" id="qBoxX">إغلاق</button></div>
     <div class="qctl mt"><select id="qSura" aria-label="السورة"></select><select id="qJuz" aria-label="الجزء"></select><label class="row" style="gap:6px;flex:none">صفحة<input type="number" id="qPg" min="1" max="604" style="width:84px"></label></div>
     <div class="row mt" style="gap:6px"><span class="sub">خط التفسير</span><button class="btn ghost sm" id="qTo" aria-label="تصغير التفسير">أ−</button><button class="btn ghost sm" id="qTi" aria-label="تكبير التفسير">أ+</button><span style="flex:1"></span><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
-    <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="ابحث بكلمة من الآية" style="flex:1;min-width:180px"><button class="btn">بحث</button></form>
-    <label class="row mt" style="gap:8px"><input type="checkbox" id="qsT" checked style="width:22px;height:22px"> ابحث في التفسير كمان</label>
+    <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="ابحث بكلمة من الآية" data-pm="ابحث بكلمة من الآية" data-pf="ابحثي بكلمة من الآية" style="flex:1;min-width:180px"><button class="btn">بحث</button></form>
+    <label class="row mt" style="gap:8px"><input type="checkbox" id="qsT" checked style="width:22px;height:22px"> <span data-gm="ابحث في التفسير كمان" data-gf="ابحثي في التفسير كمان">ابحث في التفسير كمان</span></label>
     <div id="qsr" class="mt" style="display:grid;gap:6px"></div>
    </div></div>
    <div class="mqpanel" id="qTafBox" hidden><div class="mqin">
@@ -323,7 +323,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="chips" id="aChips"></div>
     <div class="card mt" id="aHead"></div>
     <div class="sublist mt" id="aList"></div>
-    <details class="card mt"><summary>+ أضف ذكر من عندك لهذا القسم</summary>
+    <details class="card mt"><summary><span data-gm="+ أضف ذكر من عندك لهذا القسم" data-gf="+ أضيفي ذكر من عندك لهذا القسم">+ أضف ذكر من عندك لهذا القسم</span></summary>
       <form id="azf" class="fg mt">
         <label class="f" style="grid-column:1/-1">نص الذكر<textarea name="t" required maxlength="1500" style="min-height:80px"></textarea></label>
         <label class="f">عدد المرات<input type="number" name="n" min="1" max="1000" value="1"></label>
@@ -340,15 +340,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
         <h3 style="font-size:18px;margin:14px 0 8px">أذكار تانية</h3><div class="chips" id="sbList"></div></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:10px">العدد</h3><div class="row"><div class="chips" id="sbT"></div><input type="number" id="sbTc" min="1" max="100000" placeholder="عدد آخر" style="width:130px"></div>
         <p class="sub mt" style="margin-bottom:0">الوميض والاهتزاز والتكّة مع كل عدّة: من <a href="#settings" style="color:var(--teal2)">الإعدادات</a>.</p></div>
-      <button class="sbgo" id="sbGo">ابدأ — اضغط في أي مكان على الشاشة</button>
-      <details class="card"><summary>+ أضف ذكر للسبحة</summary><form id="sbf" class="row mt"><input type="text" name="t" required maxlength="200" placeholder="اكتب الذكر" style="flex:1"><button class="btn">إضافة</button></form></details>
+      <button class="sbgo" id="sbGo"><span data-gm="ابدأ — اضغط في أي مكان على الشاشة" data-gf="ابدئي — اضغطي في أي مكان على الشاشة">ابدأ — اضغط في أي مكان على الشاشة</span></button>
+      <details class="card"><summary><span data-gm="+ أضف ذكر للسبحة" data-gf="+ أضيفي ذكر للسبحة">+ أضف ذكر للسبحة</span></summary><form id="sbf" class="row mt"><input type="text" name="t" required maxlength="200" placeholder="اكتب الذكر" data-pm="اكتب الذكر" data-pf="اكتبي الذكر" style="flex:1"><button class="btn">إضافة</button></form></details>
     </div>
   </section>
 
   <section class="view" id="v-alarms">
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">مواقيت الصلاة</h3><div id="ptSet"></div></div>
     <div class="card mt" id="wrSet"></div>
-    <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">قوالب جاهزة (اضغط وعدّل الوقت)</h3><div class="chips" id="alP"></div></div>
+    <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px"><span data-gm="قوالب جاهزة (اضغط وعدّل الوقت)" data-gf="قوالب جاهزة (اضغطي وعدّلي الوقت)">قوالب جاهزة (اضغط وعدّل الوقت)</span></h3><div class="chips" id="alP"></div></div>
     <details class="card mt" id="alBox"><summary id="alFT">+ منبه جديد</summary>
       <form id="alf" class="fg mt">
         <label class="f">اسم التنبيه<input type="text" name="label" required maxlength="100"></label>
@@ -393,18 +393,19 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
         <label class="f">ملاحظة<input type="text" name="note" maxlength="140"></label>
         <div style="align-self:end" class="row"><button class="btn" id="sfBtn">حفظ</button><button type="button" class="btn ghost" id="sfCancel">إلغاء</button></div>
       </form>
-      <p class="sub" id="sfMsg">الباسورد اختياري ويتحفظ متشفّر بالباسورد الرئيسي. متكتبش أرقام كروت.</p>
+      <p class="sub" id="sfMsg"><span data-gm="الباسورد اختياري ويتحفظ متشفّر بالباسورد الرئيسي. متكتبش أرقام كروت." data-gf="الباسورد اختياري ويتحفظ متشفّر بالباسورد الرئيسي. متكتبيش أرقام كروت.">الباسورد اختياري ويتحفظ متشفّر بالباسورد الرئيسي. متكتبش أرقام كروت.</span></p>
     </details>
     <div class="sublist mt" id="subList"></div>
   </section>
 
   <section class="view" id="v-settings">
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">خاطبني بصيغة</h3><p class="sub" style="margin:4px 0 10px">زي: أضف / أضيفي، كمّل / كمّلي. منفصلة عن المظهر.</p><div class="chips" id="stAddr"></div></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة الجاية والوقت الباقي عليها (صامت، من غير صوت ولا اهتزاز)</label>
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
-    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px">شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي.</p><div class="daysel" id="stTabs"></div></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي." data-gf="شيلي العلامة من أي قسم مش محتاجاه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعتيه هتلاقيها زي ما هي.">شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي.</span></p><div class="daysel" id="stTabs"></div></div>
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">اللون</h3><div class="sw" id="stTh"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">الوضع</h3><div class="chips" id="stMode"></div></div>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">خط التطبيق</h3><div class="chips" id="stFont"></div>
@@ -431,20 +432,20 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
         <div><button class="btn">حفظ</button></div>
       </form>
     </details>
-    <div class="row mt"><div class="chips" id="nChips"></div><div style="flex:1;min-width:200px"><input type="search" id="nSearch" placeholder="ابحث في مفكرتي…"></div></div>
+    <div class="row mt"><div class="chips" id="nChips"></div><div style="flex:1;min-width:200px"><input type="search" id="nSearch" placeholder="ابحث في مفكرتي…" data-pm="ابحث في مفكرتي…" data-pf="ابحثي في مفكرتي…"></div></div>
     <div class="sublist mt" id="noteList"></div>
   </section>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
-  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="hint2">اضغط في أي مكان للعد</div></div>
+  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
 <div class="qbc"><div class="qbdial" id="qbDial"><span class="n">ش</span><span class="e">ق</span><span class="s">ج</span><span class="w">غ</span></div><div class="qbneedle" id="qbNeedle"><i>🕋</i></div></div>
-<p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2">ابعد الموبايل عن أي مغناطيس أو حديد عشان الاتجاه يبقى دقيق</p></div>
+<p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2"><span data-gm="ابعد الموبايل عن أي مغناطيس أو حديد عشان الاتجاه يبقى دقيق" data-gf="ابعدي الموبايل عن أي مغناطيس أو حديد عشان الاتجاه يبقى دقيق">ابعد الموبايل عن أي مغناطيس أو حديد عشان الاتجاه يبقى دقيق</span></p></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">تمام</button></div></div>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
-<footer><details><summary>نسخة احتياطية</summary><p>انسخ كل بياناتك كنص واحفظه في أي مكان.</p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
-  <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></details></footer>
+<footer><details><summary>نسخة احتياطية</summary><p><span data-gm="انسخ كل بياناتك كنص واحفظه في أي مكان." data-gf="انسخي كل بياناتك كنص واحفظيه في أي مكان.">انسخ كل بياناتك كنص واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
+  <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></details></footer>
 
 <script>
 {
@@ -485,18 +486,24 @@ const HC={"27":{"id":27,"n":"أذكار الصباح والمساء","z":[{"t":"
 /* evening wording (Hisn al-Muslim) — the morning recordings say «أصبحنا», so these stay silent */
 const EVE={"77": "«أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ».", "78": "«اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ».", "80": "«اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ».", "81": "«اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ».", "89": "«أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا».", "90": "«أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ»."};
 /* virtue + source for each dhikr, from Hisn al-Muslim's own takhrij (keyed by its number) */
-const FADL={"75": {"f": "من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه الحاكم، وصححه الألباني في صحيح الترغيب، وعزاه للنسائي والطبراني"}, "76": {"f": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء.", "s": "الإخلاص والفلق والناس — الحديث رواه أبو داود والترمذي، وصححه الألباني"}, "77": {"f": "", "s": "رواه مسلم"}, "78": {"f": "", "s": "رواه الترمذي، وصححه الألباني"}, "79": {"f": "سيد الاستغفار: من قاله موقنًا به من النهار فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قاله من الليل وهو موقن به فمات قبل أن يصبح فهو من أهل الجنة.", "s": "رواه البخاري"}, "80": {"f": "من قالها حين يصبح أو يمسي أربع مرات أعتقه الله من النار.", "s": "رواه أبو داود، وحسّن إسناده ابن باز"}, "81": {"f": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته.", "s": "رواه أبو داود والنسائي، وحسّن إسناده ابن باز"}, "82": {"f": "", "s": "رواه أبو داود وأحمد، وحسّن إسناده ابن باز"}, "83": {"f": "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة.", "s": "رواه ابن السني مرفوعًا، وأبو داود موقوفًا على أبي الدرداء"}, "84": {"f": "", "s": "رواه أبو داود وابن ماجه، وصححه الألباني"}, "85": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "86": {"f": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضرّه شيء.", "s": "رواه أبو داود والترمذي وابن ماجه، وحسّن إسناده ابن باز"}, "87": {"f": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يُرضيه يوم القيامة.", "s": "رواه أحمد والنسائي والترمذي، وحسّن إسناده ابن باز"}, "88": {"f": "", "s": "رواه الحاكم، وحسّنه الألباني في صحيح الترغيب"}, "89": {"f": "", "s": "رواه أبو داود بإسناد حسن"}, "90": {"f": "", "s": "رواه أحمد والنسائي في عمل اليوم والليلة"}, "91": {"f": "من قالها حين يصبح وحين يمسي مائة مرة لم يأتِ أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.", "s": "رواه مسلم"}, "92": {"f": "من قالها عشر مرات كتب الله له عشر حسنات، ومحا عنه عشر سيئات، وكانت له عدل عشر رقاب، وأجاره من الشيطان.", "s": "رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "93": {"f": "من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.", "s": "متفق عليه"}, "94": {"f": "قالها النبي ﷺ لجويرية رضي الله عنها: لو وُزنت بما قلتِ منذ اليوم لوزنتهن.", "s": "رواه مسلم"}, "95": {"f": "", "s": "رواه ابن ماجه وابن السني، بإسناد حسن"}, "96": {"f": "قال ﷺ: «يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مائة مرة».", "s": "رواه مسلم"}, "97": {"f": "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة (لدغة) تلك الليلة.", "s": "رواه أحمد والترمذي وحسّنه"}, "98": {"f": "من صلى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي يوم القيامة.", "s": "رواه الطبراني، وأورده الألباني في صحيح الترغيب"}, "66": {"f": "", "s": "رواه مسلم"}, "67": {"f": "", "s": "متفق عليه"}, "68": {"f": "", "s": "رواه مسلم"}, "69": {"f": "من قالها دبر كل صلاة غُفرت خطاياه وإن كانت مثل زبد البحر.", "s": "رواه مسلم"}, "70": {"f": "تُقرأ دبر كل صلاة، وثلاث مرات بعد الفجر والمغرب.", "s": "رواه أبو داود والنسائي، وصححه الألباني"}, "71": {"f": "من قرأها دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "72": {"f": "تُقال عشر مرات بعد صلاة المغرب والفجر.", "s": "رواه الترمذي وأحمد"}, "73": {"f": "يُقال بعد السلام من صلاة الفجر.", "s": "رواه ابن ماجه، وصححه الألباني"}, "99": {"f": "كان النبي ﷺ يفعله كل ليلة إذا أوى إلى فراشه، ثم يمسح بكفيه ما استطاع من جسده.", "s": "متفق عليه"}, "100": {"f": "من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ، ولا يقربه شيطان حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه البخاري"}, "101": {"f": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه.", "s": "البقرة: 285–286 — الحديث متفق عليه"}, "102": {"f": "", "s": "متفق عليه"}, "103": {"f": "", "s": "رواه مسلم"}, "104": {"f": "كان النبي ﷺ يقوله إذا أراد أن يرقد.", "s": "رواه أبو داود، وصححه الألباني"}, "105": {"f": "", "s": "رواه البخاري"}, "106": {"f": "قالها النبي ﷺ لعلي وفاطمة رضي الله عنهما: «فهو خير لكما من خادم».", "s": "متفق عليه"}, "107": {"f": "", "s": "رواه مسلم"}, "108": {"f": "", "s": "رواه مسلم"}, "109": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "110": {"f": "كان النبي ﷺ لا ينام حتى يقرأهما.", "s": "رواه الترمذي والنسائي، وصححه الألباني"}, "111": {"f": "من قالها ثم مات من ليلته مات على الفطرة.", "s": "متفق عليه"}, "1": {"f": "", "s": "رواه البخاري"}, "2": {"f": "من تعارّ من الليل فقالها غُفر له، فإن دعا استُجيب له، فإن توضأ وصلى قُبلت صلاته.", "s": "رواه البخاري"}, "3": {"f": "", "s": "رواه الترمذي، وحسّنه الألباني"}, "4": {"f": "", "s": "آل عمران: 190–200 — الحديث متفق عليه"}, "22": {"f": "", "s": "متفق عليه"}, "23": {"f": "من قالها حين يسمع المؤذن غُفر له ذنبه.", "s": "رواه مسلم"}, "24": {"f": "«من صلى عليّ صلاة صلى الله عليه بها عشرًا».", "s": "رواه مسلم"}, "25": {"f": "من قالها حين يسمع النداء حلّت له شفاعة النبي ﷺ يوم القيامة.", "s": "رواه البخاري، والزيادة بين القوسين عند البيهقي بإسناد حسن"}, "26": {"f": "الدعاء بين الأذان والإقامة لا يُرد.", "s": "رواه الترمذي وأبو داود وأحمد، وصححه الألباني"}};
+const FADL={"75": {"f": "من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه الحاكم، وصححه الألباني في صحيح الترغيب، وعزاه للنسائي والطبراني"}, "76": {"f": "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء.", "s": "الإخلاص والفلق والناس — الحديث رواه أبو داود والترمذي، وصححه الألباني"}, "77": {"f": "", "s": "رواه مسلم"}, "78": {"f": "", "s": "رواه الترمذي، وصححه الألباني"}, "79": {"f": "سيد الاستغفار: من قاله موقنًا به من النهار فمات من يومه قبل أن يمسي فهو من أهل الجنة، ومن قاله من الليل وهو موقن به فمات قبل أن يصبح فهو من أهل الجنة.", "s": "رواه البخاري"}, "80": {"f": "من قالها حين يصبح أو يمسي أربع مرات أعتقه الله من النار.", "s": "رواه أبو داود؛ حسّن إسناده ابن باز، وضعّفه الألباني"}, "81": {"f": "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته.", "s": "رواه أبو داود والنسائي؛ حسّن إسناده ابن باز، وضعّفه الألباني في ضعيف الترغيب"}, "82": {"f": "", "s": "رواه أبو داود وأحمد، وحسّن إسناده ابن باز"}, "83": {"f": "من قالها إذا أصبح وإذا أمسى سبع مرات كفاه الله ما أهمّه.", "s": "موقوف على أبي الدرداء رضي الله عنه، رواه أبو داود؛ جوّد إسناده ابن باز وقال: له حكم الرفع، وضعّفه الألباني"}, "84": {"f": "", "s": "رواه أبو داود وابن ماجه، وصححه الألباني"}, "85": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "86": {"f": "من قالها ثلاثًا إذا أصبح وثلاثًا إذا أمسى لم يضرّه شيء.", "s": "رواه أبو داود والترمذي وابن ماجه، وحسّن إسناده ابن باز"}, "87": {"f": "من قالها ثلاثًا حين يصبح وحين يمسي كان حقًا على الله أن يُرضيه يوم القيامة.", "s": "رواه أحمد والترمذي؛ حسّن إسناده ابن باز، وضعّفه الألباني"}, "88": {"f": "", "s": "رواه الحاكم، وحسّنه الألباني في صحيح الترغيب"}, "89": {"f": "", "s": "رواه أبو داود، وحسّنه الألباني في صحيح الجامع"}, "90": {"f": "", "s": "رواه أحمد والنسائي في عمل اليوم والليلة"}, "91": {"f": "من قالها حين يصبح وحين يمسي مائة مرة لم يأتِ أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه.", "s": "رواه مسلم"}, "92": {"f": "من قالها عشر مرات كتب الله له عشر حسنات، ومحا عنه عشر سيئات، وكانت له عدل عشر رقاب، وأجاره من الشيطان.", "s": "رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "93": {"f": "من قالها في يوم مائة مرة كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي.", "s": "متفق عليه"}, "94": {"f": "قالها النبي ﷺ لجويرية رضي الله عنها: لو وُزنت بما قلتِ منذ اليوم لوزنتهن.", "s": "رواه مسلم"}, "95": {"f": "", "s": "رواه ابن ماجه وابن السني، بإسناد حسن"}, "96": {"f": "قال ﷺ: «يا أيها الناس توبوا إلى الله، فإني أتوب في اليوم إليه مائة مرة».", "s": "رواه مسلم"}, "97": {"f": "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة (لدغة) تلك الليلة.", "s": "رواه أحمد والترمذي وحسّنه"}, "98": {"f": "قال ﷺ: «من صلى عليّ صلاة صلى الله عليه بها عشرًا».", "s": "رواه مسلم — أما حديث «من صلى عليّ حين يصبح عشرًا وحين يمسي عشرًا أدركته شفاعتي» فضعّفه الألباني"}, "66": {"f": "", "s": "رواه مسلم"}, "67": {"f": "", "s": "متفق عليه"}, "68": {"f": "", "s": "رواه مسلم"}, "69": {"f": "من قالها دبر كل صلاة غُفرت خطاياه وإن كانت مثل زبد البحر.", "s": "رواه مسلم"}, "70": {"f": "تُقرأ دبر كل صلاة، وثلاث مرات بعد الفجر والمغرب.", "s": "رواه أبو داود والنسائي، وصححه الألباني"}, "71": {"f": "من قرأها دبر كل صلاة مكتوبة لم يمنعه من دخول الجنة إلا أن يموت.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه النسائي في عمل اليوم والليلة، وصححه الألباني"}, "72": {"f": "تُقال عشر مرات بعد صلاة المغرب والفجر.", "s": "رواه الترمذي وأحمد"}, "73": {"f": "يُقال بعد السلام من صلاة الفجر.", "s": "رواه ابن ماجه، وصححه الألباني"}, "99": {"f": "كان النبي ﷺ يفعله كل ليلة إذا أوى إلى فراشه، ثم يمسح بكفيه ما استطاع من جسده.", "s": "متفق عليه"}, "100": {"f": "من قرأها إذا أوى إلى فراشه لم يزل عليه من الله حافظ، ولا يقربه شيطان حتى يصبح.", "s": "آية الكرسي (البقرة: 255) — الحديث رواه البخاري"}, "101": {"f": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه.", "s": "البقرة: 285–286 — الحديث متفق عليه"}, "102": {"f": "", "s": "متفق عليه"}, "103": {"f": "", "s": "رواه مسلم"}, "104": {"f": "كان النبي ﷺ يقوله إذا أراد أن يرقد.", "s": "رواه أبو داود، وصححه الألباني"}, "105": {"f": "", "s": "رواه البخاري"}, "106": {"f": "قالها النبي ﷺ لعلي وفاطمة رضي الله عنهما: «فهو خير لكما من خادم».", "s": "متفق عليه"}, "107": {"f": "", "s": "رواه مسلم"}, "108": {"f": "", "s": "رواه مسلم"}, "109": {"f": "", "s": "رواه أبو داود والترمذي، وصححه الألباني"}, "110": {"f": "كان النبي ﷺ لا ينام حتى يقرأهما.", "s": "رواه الترمذي والنسائي، وصححه الألباني"}, "111": {"f": "من قالها ثم مات من ليلته مات على الفطرة.", "s": "متفق عليه"}, "1": {"f": "", "s": "رواه البخاري"}, "2": {"f": "من تعارّ من الليل فقالها غُفر له، فإن دعا استُجيب له، فإن توضأ وصلى قُبلت صلاته.", "s": "رواه البخاري"}, "3": {"f": "", "s": "رواه الترمذي، وحسّنه الألباني"}, "4": {"f": "", "s": "آل عمران: 190–200 — الحديث متفق عليه"}, "22": {"f": "", "s": "متفق عليه"}, "23": {"f": "من قالها حين يسمع المؤذن غُفر له ذنبه.", "s": "رواه مسلم"}, "24": {"f": "«من صلى عليّ صلاة صلى الله عليه بها عشرًا».", "s": "رواه مسلم"}, "25": {"f": "من قالها حين يسمع النداء حلّت له شفاعة النبي ﷺ يوم القيامة.", "s": "رواه البخاري، والزيادة بين القوسين عند البيهقي بإسناد حسن"}, "26": {"f": "الدعاء بين الأذان والإقامة لا يُرد.", "s": "رواه الترمذي وأبو داود وأحمد، وصححه الألباني"}};
 // in the morning list only the morning wording, in the evening list only the evening wording: no [وإذا أمسى…] or (ثلاث مرات) notes — the counter shows the count
 const zClean=t=>t.replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\([^()]*\)/g,m=>/مر|أصبح|أمسى|اليوم|الكسل/.test(m.replace(/[ً-ْٰـ]/g,''))?'':m).replace(/\s*،\s*أَوْ[\s.]*$/,'.').replace(/\s+([.،])/g,'$1').trim();
+const zTidy=z=>{let t=z.t;if(z.a===66)t=t.replace(/^«([^()«»]+?)\s*\([^()]*\)\s*/,(m,x)=>'«'+x+'، '+x+'، '+x+'، ');
+  if(z.a===70||z.a===71)t=t.replace(/﴾[^﴾]*$/,'﴾');
+  t=t.replace(/^\(\s*([\s\S]*?)\s*\)\.?$/,'«$1»');
+  // keep real additions in [ ] (e.g. «إنك لا تخلف الميعاد»), drop only count notes
+  t=t.replace(/\s*\[([^\]]*)\]/g,(m,x)=>/ثلاث|مر/.test(x.replace(/[\u064B-\u0652\u0670\u0640]/g,''))?'':m);
+  return{...z,t:t.replace(/\s*\([^()]*\)/g,m=>/مر|أصبح|أمسى|اليوم|الكسل/.test(m.replace(/[\u064B-\u0652\u0670\u0640]/g,''))?'':m).replace(/\s+([.،])/g,'$1').trim()}};
 const zSabah=()=>HC[27].z.filter(z=>z.a!==97).map(z=>({...z,t:zClean(z.t),fid:z.a}));
 const zMasaa=()=>HC[27].z.filter(z=>![93,94,95].includes(z.a)).map(z=>EVE[z.a]?{...z,t:EVE[z.a],a:0,fid:z.a}:{...z,t:zClean(z.t),fid:z.a});
 const ADHKAR=[
  {id:'sabah',n:'أذكار الصباح',k:'a_sabah',w:'بعد الفجر حتى طلوع الشمس، ويمتد إلى الضحى',z:zSabah()},
  {id:'masaa',n:'أذكار المساء',k:'a_masaa',w:'بعد العصر حتى المغرب',z:zMasaa()},
- {id:'salah',n:'بعد الصلاة',k:'a_salah',w:'بعد السلام من كل فريضة',z:HC[25].z},
- {id:'nawm',n:'أذكار النوم',k:'a_nawm',w:'عند النوم',z:HC[28].z},
- {id:'istiqaz',n:'الاستيقاظ',w:'عند الاستيقاظ من النوم',z:HC[1].z},
- {id:'adhan',n:'أذكار الأذان',w:'عند سماع الأذان وبعده',z:HC[15].z},
+ {id:'salah',n:'بعد الصلاة',k:'a_salah',w:'بعد السلام من كل فريضة',z:HC[25].z.map(zTidy)},
+ {id:'nawm',n:'أذكار النوم',k:'a_nawm',w:'عند النوم',z:HC[28].z.map(zTidy)},
+ {id:'istiqaz',n:'الاستيقاظ',w:'عند الاستيقاظ من النوم',z:HC[1].z.map(zTidy)},
+ {id:'adhan',n:'أذكار الأذان',w:'عند سماع الأذان وبعده',z:HC[15].z.map(zTidy)},
  {id:'ruqya',n:'الرقية الشرعية',w:'آيات من القرآن وأدعية صحيحة من السنة — تقرأها على نفسك أو على المريض',ruq:1},
  {id:'lib',n:'مكتبة حصن المسلم',lib:1}];
 let LIB=null,LIBq='';
@@ -572,7 +579,7 @@ function hint(i,k){const d=pk(k),wd=d.getDay(),h=hDay(k);
   if(i.id==='kahf')return'يوم الجمعة';return''}
 function renderToday(soft){
   renderDate();const k=S.cur,d=day(k),its=shown();
-  const lab=['سجّل','صليت ✓','جماعة ✓✓'];
+  const lab=[G('سجّل','سجّلي'),'صليت ✓','جماعة ✓✓'];
   $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${i.l}: ${lab[v]}"><b>${i.l}</b><small>${lab[v]}</small></button>`}).join('');
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
@@ -634,7 +641,7 @@ function renderSubs(){
     <div class="sub">من ${fmtS.format(pk(s.start))} إلى ${fmtS.format(pk(s.end))}${s.price?' · '+esc(s.price):''} · تنبيه قبل ${+s.notify||0} يوم</div>
     ${s.user?`<div class="sub">الحساب: <span dir="ltr">${esc(s.user)}</span></div>`:''}${s.note?`<div class="sub">${esc(s.note)}</div>`:''}${s.pw?`<div class="sub mt" style="margin-top:6px">الباسورد: ${V.shown[s.id]!=null?`<span class="pwv">${esc(V.shown[s.id])}</span> <button class="btn ghost sm" data-cp="${esc(s.id)}">نسخ</button> <button class="btn ghost sm" data-hidepw="${esc(s.id)}">إخفاء</button>`:`<button class="btn ghost sm" data-reveal="${esc(s.id)}">عرض</button>`} <button class="btn ghost sm" data-rmpw="${esc(s.id)}">حذف</button></div>`:''}<div class="bar"><i style="width:${Math.round(used*100)}%"></i></div></div>
     <div class="acts">${+s.dur?`<button class="btn sm" data-renew="${esc(s.id)}">تجديد ${durTxt(+s.dur)}</button>`:''}<button class="btn ghost sm" data-edit="${esc(s.id)}">تعديل</button><button class="btn ghost sm" data-dels="${esc(s.id)}">حذف</button></div></div>`}).join('')
-    :`<div class="empty">لسه مفيش اشتراكات. أضف أول اشتراك من فوق وهتشوف هنا كام يوم فاضل عليه.</div>`;
+    :`<div class="empty">${G('لسه مفيش اشتراكات. أضف أول اشتراك من فوق وهتشوف هنا كام يوم فاضل عليه.','لسه مفيش اشتراكات. أضيفي أول اشتراك من فوق وهتشوفي هنا كام يوم فاضل عليه.')}</div>`;
   $('#subStats').innerHTML=`<span class="stat"><b>${ok}</b>ساري</span><span class="stat"><b style="color:var(--coral)">${so}</b>قرب ينتهي</span><span class="stat"><b>${ex}</b>منتهي</span>`;
   renderAlert()}
 const durTxt=m=>({1:'شهر',3:'3 شهور',6:'6 شهور',12:'سنة',24:'سنتين'}[m]||m+' شهر');
@@ -650,7 +657,7 @@ sf.addEventListener('submit',async e=>{e.preventDefault();
   const s={id,name:sf.elements.name.value.trim(),cat:sf.elements.cat.value,start:sf.elements.start.value,dur:+sf.elements.dur.value,end:sf.elements.end.value,notify:+sf.elements.notify.value||0,price:sf.elements.price.value.trim(),user:sf.elements.user.value.trim(),note:sf.elements.note.value.trim(),updated:new Date().toISOString()};
   if(!s.name||!s.end)return;if(s.end<s.start){sf.elements.end.setCustomValidity('النهاية قبل البداية');sf.elements.end.reportValidity();sf.elements.end.setCustomValidity('');return}
   const pw=sf.elements.pw.value;
-  if(pw){if(!V.key){$('#sfMsg').textContent=V.cfg?'افتح الباسوردات الأول (فوق) عشان تحفظ الباسورد.':'فعّل الباسورد الرئيسي الأول (فوق) عشان تحفظ الباسورد.';$('#sfMsg').style.color='var(--coral)';return}
+  if(pw){if(!V.key){$('#sfMsg').textContent=V.cfg?G('افتح الباسوردات الأول (فوق) عشان تحفظ الباسورد.','افتحي الباسوردات الأول (فوق) عشان تحفظي الباسورد.'):G('فعّل الباسورد الرئيسي الأول (فوق) عشان تحفظ الباسورد.','فعّلي الباسورد الرئيسي الأول (فوق) عشان تحفظي الباسورد.');$('#sfMsg').style.color='var(--coral)';return}
     s.pw=await enc(V.key,pw);armLock()}else if(old&&old.pw)s.pw=old.pw;
   $('#sfMsg').style.color='';delete V.shown[id];
   S.subs=S.subs.filter(x=>x.id!==id).concat(s);put('subs/'+id,s,0);sfReset();$('#subForm').open=false;renderSubs()});
@@ -670,7 +677,7 @@ function aSave(){try{localStorage.setItem(aKey(),JSON.stringify(A.left))}catch(e
 function renderAdhkar(){
   $('#aChips').innerHTML=ADHKAR.map(x=>`<button class="chip${x.id===A.cat||(x.lib&&A.cat[0]==='h')?' on':''}" data-acat="${x.id}">${x.n}</button>`).join('');
   if(A.cat==='lib'||(A.cat[0]==='h'&&!LIB)){$('#aList').classList.remove('hz');if(!LIB){$('#aList').innerHTML='<p class="sub">جارِ التحميل…</p>';libLoad().then(renderAdhkar);return}
-    const q=LIBq.trim();$('#aHead').innerHTML=`<h3 style="font-size:24px">مكتبة حصن المسلم</h3><div class="sub">${LIB.length} قسم — اختار القسم اللي محتاجه</div><input type="search" id="libQ" class="mt" placeholder="ابحث: سفر، مرض، كرب، مطر…" value="${esc(q)}">`;
+    const q=LIBq.trim();$('#aHead').innerHTML=`<h3 style="font-size:24px">مكتبة حصن المسلم</h3><div class="sub">${LIB.length} قسم — اختار القسم اللي محتاجه</div><input type="search" id="libQ" class="mt" placeholder="${G('ابحث: سفر، مرض، كرب، مطر…','ابحثي: سفر، مرض، كرب، مطر…')}" value="${esc(q)}">`;
     const L=LIB.filter(c=>!q||c.n.includes(q)||c.z.some(z=>z.t.includes(q)));
     $('#aList').innerHTML=L.length?`<div class="chips">${L.map(c=>`<button class="chip" data-acat="h${c.id}">${esc(c.n)}${c.z.some(z=>z.a)?' 🔊':''}</button>`).join('')}</div>`:'<p class="sub">مفيش نتائج.</p>';
     const qi=$('#libQ');qi.oninput=()=>{LIBq=qi.value;const pos=qi.selectionStart;renderAdhkar();const n=$('#libQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};return}
@@ -760,10 +767,12 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`);
   if(UI.mode==='auto')delete r.dataset.mode;else r.dataset.mode=UI.mode;
   r.style.setProperty('--bf',`"${UI.font}"`);r.style.setProperty('--zf',`"${UI.zf}"`);r.style.setProperty('--zs',UI.zs+'px');r.style.setProperty('--qs',(UI.qs||28)+'px');r.style.setProperty('--qt',(UI.qt||18)+'px');
-  document.body.style.zoom=UI.sc/100;
+  document.body.style.zoom=UI.sc/100;try{applyAddr()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}
   if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}}
+function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
+function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
 const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
@@ -779,7 +788,8 @@ function renderSettings(){
   $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Noto Sans Arabic'?'واضح':FN[f]} — سبحان الله</button>`).join('');
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
   $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
-  $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?'لو مش ظاهر: اتأكد إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.':'الإشعار الثابت شغال في تطبيق أندرويد بس.';
+  $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
+  $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('لو مش ظاهر: اتأكد إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.','لو مش ظاهر: اتأكدي إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.'):'الإشعار الثابت شغال في تطبيق أندرويد بس.';
   $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
 $('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
 $('#stSc').addEventListener('change',saveUI);
@@ -850,7 +860,7 @@ const t12=t=>{const [h,m]=t.split(':').map(Number);return((h%12)||12)+':'+pad(m)
 function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
   $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div></div>
    <div class="acts"><button class="chk" role="switch" aria-checked="${a.on!==false}" data-alon="${esc(a.id)}" aria-label="تشغيل"></button><button class="btn ghost sm" data-aled="${esc(a.id)}">تعديل</button><button class="btn ghost sm" data-aldel="${esc(a.id)}">حذف</button></div></div>`).join('')
-   :`<div class="empty">مفيش منبهات لسه. اختار قالب من فوق أو اعمل تنبيه من عندك.</div>`}
+   :`<div class="empty">${G('مفيش منبهات لسه. اختار قالب من فوق أو اعمل تنبيه من عندك.','مفيش منبهات لسه. اختاري قالب من فوق أو اعملي تنبيه من عندك.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
 function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'تمام';if(kind!=='adhan')beep()}
@@ -912,7 +922,7 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقي <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?`الأذان الجاي: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`:'';
-  $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">📍 حدّد موقعك عشان مواقيت الصلاة والقبلة تبقى مظبوطة على مكانك.<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">هختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#alarms">تغيير</a> · <a href="#" data-qb="1">🧭 القبلة</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div>`;
+  $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">${G('📍 حدّد موقعك عشان مواقيت الصلاة والقبلة تبقى مظبوطة على مكانك.','📍 حدّدي موقعك عشان مواقيت الصلاة والقبلة تبقى مظبوطة على مكانك.')}<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">هختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#alarms">تغيير</a> · <a href="#" data-qb="1">🧭 القبلة</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
@@ -927,7 +937,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
    <p class="sub mt">الرسالة: «باقي ${PR.before} دقايق على أذان العصر — جهّز نفسك للصلاة»</p>
    <h3 style="font-size:18px" class="mt">وقت الإقامة</h3>
-   <p class="sub" style="margin:2px 0 8px">بعد الأذان هيظهر عدّاد «متبقي X على الإقامة». عدّل الدقايق حسب مسجدك.</p>
+   <p class="sub" style="margin:2px 0 8px">${G('بعد الأذان هيظهر عدّاد «متبقي X على الإقامة». عدّل الدقايق حسب مسجدك.','بعد الأذان هيظهر عدّاد «متبقي X على الإقامة». عدّلي الدقايق حسب مسجدك.')}</p>
    <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" max="90" inputmode="numeric" data-iq="${p}" value="${iqMin(p)}"><small class="sub">د</small></span></label>`).join('')}</div>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptIqN" ${PR.iqN?'checked':''} style="width:22px;height:22px"> نبّهني وقت الإقامة</label>
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة الجاية</h3>
@@ -990,23 +1000,23 @@ let geoMsg='';
 async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
   try{let pos;const G=GEO();
     if(G){let p=await G.checkPermissions();if(p.coarseLocation!=='granted'){if(quiet)return;p=await G.requestPermissions({permissions:['coarseLocation']})}
-      if(p.coarseLocation!=='granted'){geoMsg='محتاج إذن الموقع. تقدر تختار مدينتك من القائمة بدل كده.';renderPrayer();return}
+      if(p.coarseLocation!=='granted'){geoMsg=G('محتاج إذن الموقع. تقدر تختار مدينتك من القائمة بدل كده.','محتاجة إذن الموقع. تقدري تختاري مدينتك من القائمة بدل كده.');renderPrayer();return}
       pos=await G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:3600000})}
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع مش متاح هنا';renderPrayer();return}
       pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}))}
     const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
     let best=null,bd=1e9;CITIES.forEach(c=>{const d=kmTo(lat,lng,c[1],c[2]);if(d<bd){bd=d;best=c}});
     PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ اتحدد موقعك';savePR()}
-  catch(e){geoMsg=quiet?'':'مقدرتش أحدد الموقع. اتأكد إن الموقع (GPS) شغال وجرّب تاني، أو اختار مدينتك من القائمة.';renderPrayer()}}
+  catch(e){geoMsg=quiet?'':G('مقدرتش أحدد الموقع. اتأكد إن الموقع (GPS) شغال وجرّب تاني، أو اختار مدينتك من القائمة.','مقدرتش أحدد الموقع. اتأكدي إن الموقع (GPS) شغال وجرّبي تاني، أو اختاري مدينتك من القائمة.');renderPrayer()}}
 // keep the location fresh once a day for people who chose automatic location (no prompt)
 setTimeout(()=>{if(PR.gps&&PR.gpsDay!==today())gpsLocate(true)},3000);
 const QB={on:false,h:null};
 function qbHead(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
   const scr=(screen.orientation&&screen.orientation.angle)||0;QB.h=(h+scr+360)%360;qbDraw()}
 function qbDraw(){const q=qibla(PR.lat,PR.lng),el=$('#qbNeedle'),st=$('#qbSt');if(!el)return;
-  if(QB.h==null){el.style.transform=`rotate(${q}deg)`;$('#qbDial').style.transform='rotate(0deg)';st.textContent='حرّك الموبايل على شكل رقم 8 عشان البوصلة تشتغل، وحطّه مفرود';return}
+  if(QB.h==null){el.style.transform=`rotate(${q}deg)`;$('#qbDial').style.transform='rotate(0deg)';st.textContent=G('حرّك الموبايل على شكل رقم 8 عشان البوصلة تشتغل، وحطّه مفرود','حرّكي الموبايل على شكل رقم 8 عشان البوصلة تشتغل، وحطّيه مفرود');return}
   $('#qbDial').style.transform=`rotate(${-QB.h}deg)`;el.style.transform=`rotate(${q-QB.h}deg)`;
-  const off=((q-QB.h+540)%360)-180;st.textContent=Math.abs(off)<=5?'✓ أنت متّجه للقبلة':(off>0?'لفّ يمين شوية':'لفّ شمال شوية');$('#qbOv').classList.toggle('ok',Math.abs(off)<=5)}
+  const off=((q-QB.h+540)%360)-180;st.textContent=Math.abs(off)<=5?G('✓ أنت متّجه للقبلة','✓ إنتِ متّجهة للقبلة'):(off>0?G('لفّ يمين شوية','لفّي يمين شوية'):G('لفّ شمال شوية','لفّي شمال شوية'));$('#qbOv').classList.toggle('ok',Math.abs(off)<=5)}
 async function qbOpen(){$('#qbOv').hidden=false;QB.h=null;$('#qbDeg').textContent=`${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${PR.city}`;
   try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
   if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}qbDraw()}
@@ -1016,7 +1026,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
 
 function renderWird(){const el=$('#wrSet');if(!el)return;const w=PR.wird||{};
   el.innerHTML=`<h3 style="font-size:20px">تذكير الورد اليومي</h3><p class="sub" style="margin:4px 0 10px">إشعار كل يوم في الوقت اللي تختاره، ولما تدوس عليه يفتحلك المصحف على آخر صفحة وقفت عندها.</p>
-   <div class="row" style="gap:10px"><label class="row" style="gap:8px"><input type="checkbox" id="wrOn" ${w.on?'checked':''} style="width:22px;height:22px"> فعّل التذكير</label>
+   <div class="row" style="gap:10px"><label class="row" style="gap:8px"><input type="checkbox" id="wrOn" ${w.on?'checked':''} style="width:22px;height:22px">${G(' فعّل التذكير',' فعّلي التذكير')}</label>
    <label class="row" style="gap:6px">الساعة<input type="time" id="wrT" value="${w.time||'05:30'}" style="width:auto"></label></div>
    <div class="chips mt">${[['05:30','بعد الفجر'],['16:00','بعد العصر'],['21:30','قبل النوم']].map(([t,l])=>`<button class="chip${w.time===t?' on':''}" data-wrt="${t}">${l}</button>`).join('')}</div>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='wrOn'||t.id==='wrT'){PR.wird={...(PR.wird||{}),on:$('#wrOn').checked,time:$('#wrT').value||'05:30'};savePR()}});
@@ -1068,7 +1078,7 @@ async function qRender(){const p=Q.page,a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1
   $('#qMarkGo').hidden=!Q.mark||Q.mark===p;$('#qMarkGo').textContent='روح للعلامة (ص '+AR(Q.mark)+')';
   const pg=(day(today()).pg)||[];$('#qRead').textContent=pg.includes(p)?`✓ في وردك (${AR(pg.length)} صفحة)`:'قرأت الصفحة دي';$('#qRead').classList.toggle('ghost',pg.includes(p));
   if(!$('#qTafBox').hidden)qTafRender();
-  await qLib();if(!customElements.get('quran-madina-html')){$('#qPage').innerHTML='<p class="sub mqmsg">تعذّر تحميل المصحف. اقفل التطبيق وافتحه تاني.</p>';return}
+  await qLib();if(!customElements.get('quran-madina-html')){$('#qPage').innerHTML='<p class="sub mqmsg">'+G('تعذّر تحميل المصحف. اقفل التطبيق وافتحه تاني.','تعذّر تحميل المصحف. اقفلي التطبيق وافتحيه تاني.')+'</p>';return}
   if(!Q.tag){$('#qPage').innerHTML='';Q.tag=document.createElement('quran-madina-html');Q.tag.setAttribute('headless','');Q.tag.setAttribute('actions','none');
     Q.tag.setAttribute('page',p);new MutationObserver(()=>{clearTimeout(qRender.t);qRender.t=setTimeout(qMarkAya,20)}).observe(Q.tag,{childList:true});qFit();$('#qPage').appendChild(Q.tag)}
   qFit();if(Q.tag.getAttribute('page')!==String(p))Q.tag.setAttribute('page',p);else qMarkAya();
@@ -1109,7 +1119,7 @@ let QN=null;
 $('#qsf').addEventListener('submit',e=>{e.preventDefault();if(!Q.data){qLoad();return}const q=norm($('#qsq').value.trim());if(q.length<2)return;
   QN=QN||{t:(Q.data.e||Q.data.t).map(norm),f:Q.data.f.map(norm)};const inT=$('#qsT').checked,R=[];
   for(let i=0;i<6236&&R.length<60;i++){if(QN.t[i].includes(q)||(inT&&QN.f[i].includes(q)))R.push(i+1)}
-  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">أول 60 نتيجة بس — اكتب كلمة أدق.</p>':''):'<p class="sub">مفيش نتائج. جرّب كلمة تانية أو علّم على «ابحث في التفسير كمان».</p>'});
+  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+G('أول 60 نتيجة بس — اكتب كلمة أدق.','أول 60 نتيجة بس — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('مفيش نتائج. جرّب كلمة تانية أو علّم على «ابحث في التفسير كمان».','مفيش نتائج. جرّبي كلمة تانية أو علّمي على «ابحثي في التفسير كمان».')+'</p>'});
 
 /* ---------- local storage DB (used outside Claude, e.g. the Android app) ---------- */
 function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -1163,7 +1173,7 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
   catch(e){SY.busy=false;SY.msg='حصلت مشكلة، اتأكد من النت وجرّب تاني';renderSync()}}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
   const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
-  if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">اختياري. سجّل دخول بحساب جوجل وتقدّمك يتحفظ تلقائيًا، ولو غيّرت الموبايل أو مسحت التطبيق ترجعله زي ما هو. من غير تسجيل، كل حاجة بتفضل على جهازك بس.</p>
+  if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل دخول بحساب جوجل وتقدّمك يتحفظ تلقائيًا، ولو غيّرت الموبايل أو مسحت التطبيق ترجعله زي ما هو. من غير تسجيل، كل حاجة بتفضل على جهازك بس.','اختياري. سجّلي دخول بحساب جوجل وتقدّمك يتحفظ تلقائيًا، ولو غيّرتي الموبايل أو مسحتي التطبيق ترجعيله زي ما هو. من غير تسجيل، كل حاجة بتفضل على جهازك بس.')}</p>
     <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}<p style="margin:10px 0 0">${pv}</p>`;return}
   el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ ${esc(SY.user.email||'حساب جوجل')}. أي تغيير بيتحفظ تلقائيًا، ولو النت فاصل بيتحفظ على الجهاز ويترفع أول ما يرجع.</p>
     <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
@@ -1182,10 +1192,10 @@ function armLock(){clearTimeout(V.t);V.t=setTimeout(lock,15*60000)}
 function renderVault(){const el=$('#vault');const m=V.msg?`<p class="sub" style="color:var(--coral)">${esc(V.msg)}</p>`:'';
   if(!hasCrypto){el.innerHTML='<p class="sub">الباسوردات مش متاحة في المتصفح ده.</p>';return}
   if(!V.cfg){el.innerHTML=`<details><summary>حفظ باسوردات الاشتراكات (اختياري)</summary>
-   <p class="sub">اعمل باسورد رئيسي واحد. كل الباسوردات هتتشفّر بيه على جهازك قبل ما تتحفظ، ومحدش يقدر يقرأها من غيره. <strong>لو نسيته مفيش أي طريقة ترجّع الباسوردات.</strong></p>
+   <p class="sub">اعمل باسورد رئيسي واحد. كل الباسوردات هتتشفّر بيه على جهازك قبل ما تتحفظ، ومحدش يقدر يقرأها من غيره. <strong>${G('لو نسيته مفيش أي طريقة ترجّع الباسوردات.','لو نسيتيه مفيش أي طريقة ترجّعي الباسوردات.')}</strong></p>
    <form id="vSet" class="vrow"><label class="f">الباسورد الرئيسي<input type="password" name="a" minlength="6" required autocomplete="new-password"></label><label class="f">أكّده<input type="password" name="b" minlength="6" required autocomplete="new-password"></label><button class="btn">تفعيل</button></form>${m}</details>`;return}
-  if(!V.key){el.innerHTML=`<form id="vOpen" class="vrow"><label class="f">الباسوردات مقفولة — اكتب الباسورد الرئيسي<input type="password" name="a" required autocomplete="current-password"></label><button class="btn">فتح</button></form>${m}
-   <details class="mt"><summary class="sub">نسيت الباسورد الرئيسي؟</summary><p class="sub">تقدر تبدأ من جديد، بس ده هيمسح كل الباسوردات المحفوظة (باقي بيانات الاشتراكات هتفضل).</p><button class="btn ghost sm" data-vreset="1">امسح الباسوردات وابدأ من جديد</button></details>`;return}
+  if(!V.key){el.innerHTML=`<form id="vOpen" class="vrow"><label class="f">${G('الباسوردات مقفولة — اكتب الباسورد الرئيسي','الباسوردات مقفولة — اكتبي الباسورد الرئيسي')}<input type="password" name="a" required autocomplete="current-password"></label><button class="btn">فتح</button></form>${m}
+   <details class="mt"><summary class="sub">نسيت الباسورد الرئيسي؟</summary><p class="sub">${G('تقدر تبدأ من جديد، بس ده هيمسح كل الباسوردات المحفوظة (باقي بيانات الاشتراكات هتفضل).','تقدري تبدئي من جديد، بس ده هيمسح كل الباسوردات المحفوظة (باقي بيانات الاشتراكات هتفضل).')}</p><button class="btn ghost sm" data-vreset="1">امسح الباسوردات وابدأ من جديد</button></details>`;return}
   el.innerHTML=`<div class="row"><span>الباسوردات مفتوحة دلوقتي، وهتتقفل لوحدها بعد 15 دقيقة.</span><button class="btn ghost sm" data-vlock="1">قفل الآن</button></div>${m}`}
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='vSet'&&f.id!=='vOpen')return;e.preventDefault();V.msg='';
   try{if(f.id==='vSet'){if(f.elements.a.value!==f.elements.b.value){V.msg='الباسوردين مش زي بعض';renderVault();return}
@@ -1208,7 +1218,7 @@ function renderNotes(){const q=$('#nSearch').value.trim(),f=S.nf;
   $('#noteList').innerHTML=L.length?L.map(n=>`<div class="card note"><div><strong>${esc(n.title)}</strong><span class="tag">${esc(n.kind)}</span><span class="tag">${n.st==='seen'?'شفتها':'هشوفها'}</span>
    <div class="sub">${fmtS.format(new Date(n.t))}</div>${n.note?`<div style="white-space:pre-wrap;margin-top:4px">${esc(n.note)}</div>`:''}${/^https:\/\//.test(n.link||'')?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.link)}</a>`:n.link?`<div class="sub">${esc(n.link)}</div>`:''}</div>
    <div class="acts"><button class="btn sm${n.st==='seen'?' ghost':''}" data-tog="${esc(n.id)}">${n.st==='seen'?'رجّعها لهشوفها':'شفتها ✓'}</button><button class="btn ghost sm" data-deln="${esc(n.id)}">حذف</button></div></div>`).join('')
-   :`<div class="empty">${S.notes.length?'مفيش نتائج.':'سجّل هنا أي حاجة شفتها أو ناوي تشوفها — فيديو، كورس، كتاب، فكرة.'}</div>`}
+   :`<div class="empty">${S.notes.length?'مفيش نتائج.':G('سجّل هنا أي حاجة شفتها أو ناوي تشوفها — فيديو، كورس، كتاب، فكرة.','سجّلي هنا أي حاجة شفتيها أو ناوية تشوفيها — فيديو، كورس، كتاب، فكرة.')}</div>`}
 $('#nSearch').addEventListener('input',renderNotes);
 $('#azf').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements,t=E.t.value.trim();if(!t)return;
   CU.adhkar.push({id:'z'+Date.now().toString(36),cat:A.cat,t,n:Math.max(1,parseInt(E.n.value)||1),s:E.s.value.trim()});e.target.reset();A.left=null;saveCU();renderAdhkar()});
@@ -1228,7 +1238,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.renew){const s=S.subs.find(x=>x.id===ds.renew);if(!s)return;const n={...s,start:s.end<today()?today():s.end};n.end=addM(n.start,+s.dur);n.updated=new Date().toISOString();S.subs=S.subs.map(x=>x.id===s.id?n:x);put('subs/'+s.id,n,0);renderSubs()}
   else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','notify','price','user','note'].forEach(f=>sf.elements[f].value=s[f]??'');sf.elements.dur.value=String(s.dur||0);sf.elements.end.readOnly=!!s.dur;sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?'سيبه فاضي عشان يفضل زي ما هو':'يتحفظ متشفّر';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
   else if(ds.dels){askSure(b,()=>{S.subs=S.subs.filter(x=>x.id!==ds.dels);del('subs/'+ds.dels);renderSubs()})}
-  else if(ds.reveal){const s=S.subs.find(x=>x.id===ds.reveal);if(!s||!s.pw)return;if(!V.key){V.msg='افتح الباسوردات الأول';renderVault();$('#vault').scrollIntoView({behavior:'smooth'});return}
+  else if(ds.reveal){const s=S.subs.find(x=>x.id===ds.reveal);if(!s||!s.pw)return;if(!V.key){V.msg=G('افتح الباسوردات الأول','افتحي الباسوردات الأول');renderVault();$('#vault').scrollIntoView({behavior:'smooth'});return}
     dec(V.key,s.pw).then(t=>{V.shown[s.id]=t;armLock();renderSubs()}).catch(()=>{V.msg='مش قادر أفك الباسورد ده';renderVault()})}
   else if(ds.hidepw){delete V.shown[ds.hidepw];renderSubs()}
   else if(ds.cp){const t=V.shown[ds.cp];if(t!=null)navigator.clipboard.writeText(t).then(()=>{b.textContent='اتنسخ ✓'},()=>{b.textContent='تعذّر'})}
@@ -1254,6 +1264,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.md){UI.mode=ds.md;saveUI()}
   else if(ds.ft){UI.font=ds.ft;saveUI()}
   else if(ds.zfn){UI.zf=ds.zfn;saveUI()}
+  else if(ds.addr){UI.addr=ds.addr;saveUI();reAddr()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
@@ -1312,7 +1323,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
-  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings()},err);
+  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
