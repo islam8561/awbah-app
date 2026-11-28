@@ -15,8 +15,8 @@ import android.media.AudioAttributes;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.speech.tts.TextToSpeech;
-import android.speech.tts.UtteranceProgressListener;
+import android.content.res.AssetFileDescriptor;
+import android.media.MediaPlayer;
 import android.content.BroadcastReceiver;
 import java.util.Locale;
 import android.widget.RemoteViews;
@@ -29,7 +29,7 @@ import org.json.JSONObject;
  * Data comes from the web app (it already knows the calculation method, location and names):
  * { on: bool (persistent notification), iqn: bool, city: "…",
  *   sp: minutes before the adhan to say "بقي على صلاة … عشر دقائق" aloud (0 = off),
- *   ev:   [ { n: "الظهر", s: "12:05 م", t: epochMs, iq: minutes, v: 1 if this prayer's reminders are on }, … ]   sorted
+ *   ev:   [ { n: "الظهر", k: "dhuhr" (fajr|dhuhr|jumua|asr|maghrib|isha → audio/left/p_<k>.mp3), s: "12:05 م", t: epochMs, iq: minutes, v: 1 if this prayer's reminders are on }, … ]   sorted
  *   days: [ { d: "2026-11-28", p: [ [name, "5:01 ص", epochMs], … 6 ] }, … ] }
  */
 public final class PrayerCore {
@@ -119,6 +119,12 @@ public final class PrayerCore {
         return "بقي على صلاة " + name + " " + minutesWords(m);
     }
 
+    /** recorded clips (real human voice, no synthetic speech): "بقي على صلاة <name>" then "<duration>" */
+    static String clipsFor(String key, int m) {
+        if (key == null || key.isEmpty()) return null;
+        return "p_" + key + ",m_" + m;
+    }
+
     /** the next moment (after `from`) a reminder should be spoken, or 0 */
     static long nextSpeak(JSONObject d, long from) {
         if (d == null) return 0;
@@ -147,46 +153,59 @@ public final class PrayerCore {
             long t = e.optLong("t"), at = t - m * 60000L;
             if (now >= at - 5000 && now < at + 120000L && p.getLong("spoken", 0) != t) {
                 p.edit().putLong("spoken", t).apply();
-                return speechFor(e.optString("n"), m);
+                return clipsFor(e.optString("k", ""), m);
             }
         }
         return null;
     }
 
-    private static TextToSpeech tts;
+    private static MediaPlayer mp;
 
-    /** says `text` with the phone's own Arabic voice; plays as a notification sound, so it stays quiet when the phone is on silent */
-    static void speak(Context c, String text, BroadcastReceiver.PendingResult done) {
+    static boolean hasClip(Context c, String name) {
+        try { AssetFileDescriptor f = c.getAssets().openFd("public/audio/left/" + name + ".mp3"); f.close(); return true; }
+        catch (Exception e) { return false; }
+    }
+
+    /**
+     * plays recorded clips one after another ("p_maghrib,m_10"), as a notification sound, so it stays quiet when the
+     * phone is on silent. If any clip is missing it stays silent: the app uses no synthetic voices.
+     */
+    static void speak(Context c, String clips, BroadcastReceiver.PendingResult done) {
         final Context app = c.getApplicationContext();
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] over = {false};
         final Runnable finish = () -> {
             if (over[0]) return;
             over[0] = true;
-            try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
-            tts = null;
+            try { if (mp != null) mp.release(); } catch (Exception ignored) {}
+            mp = null;
             if (done != null) try { done.finish(); } catch (Exception ignored) {}
         };
+        final String[] list = clips == null ? new String[0] : clips.split(",");
+        for (String n : list) if (!hasClip(app, n)) { finish.run(); return; }
+        if (list.length == 0) { finish.run(); return; }
         h.postDelayed(finish, 9000); // a receiver may not stay awake longer than ~10 s
-        h.post(() -> {
+        final int[] i = {0};
+        final Runnable[] next = new Runnable[1];
+        next[0] = () -> {
+            if (over[0]) return;
+            if (i[0] >= list.length) { finish.run(); return; }
             try {
-                if (tts != null) tts.shutdown();
-                tts = new TextToSpeech(app, status -> {
-                    if (status != TextToSpeech.SUCCESS || tts == null) { finish.run(); return; }
-                    int r = tts.setLanguage(Locale.forLanguageTag("ar"));
-                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { finish.run(); return; }
-                    tts.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                        @Override public void onStart(String id) {}
-                        @Override public void onDone(String id) { h.post(finish); }
-                        @Override public void onError(String id) { h.post(finish); }
-                    });
-                    tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "awbah-left");
-                });
+                if (mp != null) mp.release();
+                AssetFileDescriptor f = app.getAssets().openFd("public/audio/left/" + list[i[0]++] + ".mp3");
+                mp = new MediaPlayer();
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                f.close();
+                mp.setOnCompletionListener(x -> h.post(next[0]));
+                mp.setOnErrorListener((x, a, b) -> { h.post(finish); return true; });
+                mp.prepare();
+                mp.start();
             } catch (Exception e) { finish.run(); }
-        });
+        };
+        h.post(next[0]);
     }
 
     static PendingIntent openApp(Context c) {

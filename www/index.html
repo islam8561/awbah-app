@@ -134,6 +134,7 @@ details>summary::-webkit-details-marker{display:none}
 /* Ramadan + daily message */
 .ramc{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 92%,#000),var(--teal));color:var(--onbrand);border:0}
 .ramc .sub,.ramc small{color:color-mix(in srgb,var(--onbrand) 80%,transparent)}.ramc a{color:var(--onbrand);font-weight:700}
+.nsh h3{font-size:22px}.nsi{font-family:var(--zf);font-size:19px;line-height:1.9;margin:6px 0}.nsc{margin-top:12px}.nsc h4{font-size:18px;margin:0 0 6px}.nsc .nr{font-size:15px;font-weight:700;color:var(--teal2)}.nsc .nx{font-family:var(--zf);font-size:var(--zs,22px);line-height:2;margin:6px 0}.nsc .nx.cl{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.nsc .ns{font-size:14px;color:var(--mute);margin:0}.nsc .nk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:17px;line-height:1.8}
 .ramc h3{font-size:21px}.ramc .rh{font-size:18px;line-height:1.9;margin:6px 0}
 .ramc .chk{border-color:var(--onbrand)}
 .rd2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
@@ -429,6 +430,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p></div>
   </section>
 
+  <section class="view" id="v-nisa">
+    <nav class="chips mineBar"></nav>
+    <div class="card nsh"><h3>لكِ</h3><p class="nsi" id="nsIntro"></p><p class="sub" style="margin:0">أحاديث صحيحة من سيرة النبي ﷺ وأمهات المؤمنين والصحابيات في شؤون المرأة. وما أشكل عليكِ من حالة خاصة فاسألي عنه أهل العلم.</p>
+      <nav class="chips mt" id="nsTabs"></nav></div>
+    <div id="nsList" class="mt"></div>
+  </section>
   <section class="view" id="v-ramadan">
     <nav class="chips mineBar"></nav>
     <div class="card ramc" id="ramHead"></div>
@@ -723,6 +730,15 @@ function renderRamCard(){const el=$('#ramCard');if(!el)return;const w=ramWin(),H
   if(w.pre){el.innerHTML=`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">${G('جهّز نيّتك — أعددنا لك سنّة أو تحدّيًا يسيرًا لكل يوم.','جهّزي نيّتك — أعددنا لكِ سنّة أو تحدّيًا يسيرًا لكل يوم.')} <a href="#ramadan">اعرض القائمة</a></p>`;return}
   const L=ramItems(w.day),dn=ramDone(w.y,w.day);
   el.innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><small>🌙 اليوم ${w.day} من رمضان</small><h3>${L[0]?esc(L[0].t):'رمضان كريم'}</h3>${L[0]&&L[0].h?`<p class="rh">${esc(L[0].h)}</p>`:''}${L.slice(1).map(c=>`<div class="sub">+ ${esc(c.t)}</div>`).join('')}<a href="#ramadan">كل أيام رمضان</a></div><button class="chk" role="checkbox" aria-checked="${dn}" data-ram="${w.y}:${w.day}" aria-label="فعلتها"></button></div>`}
+/* «لكِ»: hadith cards from www/data/nisa.json (texts copied letter for letter from dorar.net, sahih/hasan only) */
+let NS=null;const NSS={b:0,open:{}};
+async function renderNisa(){if(!NS){try{NS=await fetch('data/nisa.json').then(r=>r.json())}catch(e){$('#nsList').innerHTML='<div class="empty">تعذّر تحميل القسم</div>';return}}
+  $('#nsIntro').textContent=NS.intro;
+  $('#nsTabs').innerHTML=NS.b.map((b,i)=>`<button class="chip${NSS.b===i?' on':''}" data-nsb="${i}">${esc(b.t)}</button>`).join('');
+  const B=NS.b[NSS.b];$('#nsList').innerHTML=B.c.map((c,i)=>{const id=NSS.b+'-'+i,lg=c.x.length>380&&!NSS.open[id];
+    return`<div class="card nsc"><h4>${esc(c.h)}</h4><div class="nr">${esc(c.r)}</div><p class="nx${lg?' cl':''}">${esc(c.x)}</p>${lg?`<button class="btn ghost sm" data-nso="${id}">اقرئي الحديث كاملًا</button>`:''}<p class="ns">${esc(c.s)}</p>${c.k?`<div class="nk">${esc(c.k)}</div>`:''}${c.go?`<a class="btn sm mt" href="#${c.go}">سبّحي الآن</a>`:''}</div>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nsb]');if(b){NSS.b=+b.dataset.nsb;renderNisa();scrollTo(0,0);return}
+  const o=e.target.closest('[data-nso]');if(o){NSS.open[o.dataset.nso]=1;renderNisa()}});
 function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
   $('#ramHead').innerHTML=nx?`<h3>🌙 رمضان ${y} هـ</h3><p class="sub" style="margin:4px 0 0">بقي ${dayW(nx.left)} على رمضان. تصفّح ما أعددناه لكل يوم من سنّة أو نافلة أو تحدٍّ يسير، ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`:w&&w.pre?`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">لكل يوم سنّة أو نافلة أو تحدٍّ يسير. ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`
     :`<h3>🌙 رمضان ${y?y+' هـ':''}</h3><p class="sub" style="margin:4px 0 0">${cur?`اليوم ${cur} — `:''}${Object.keys(RM.done[y]||{}).length} من 30 يومًا أُنجزت</p>`;
@@ -934,6 +950,7 @@ const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Amiri',zf:'Amiri',zv:'lis
 let UI={...UI0};try{UI={...UI0,...JSON.parse(localStorage.getItem('ui')||'{}')}}catch(e){}
 if(!UI.brand1){UI.theme='awbah';UI.brand1=1}
 if(!UI.font3){UI.font='Amiri';UI.font3=1}
+if(!UI.nisa1){UI.hideTabs=UI.hideTabs||[];if(UI.addr!=='f'&&!UI.hideTabs.includes('nisa'))UI.hideTabs.push('nisa');UI.nisa1=1}
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   if(UI.look==='rose'){r.dataset.look='rose';r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
   if(UI.mode==='auto')delete r.dataset.mode;else r.dataset.mode=UI.mode;
@@ -945,11 +962,11 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
-const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
+const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['nisa','متابعتي: لكِ'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
-const MINE=[['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
+const MINE=[['nisa','لكِ'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
+const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -1112,8 +1129,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <p class="sub mt">الرسالة: «بقي ${PR.before} دقائق على أذان العصر — استعدّ للصلاة»</p>
    <h3 style="font-size:18px" class="mt">تنبيه صوتي بالوقت المتبقي</h3>
    <label class="f">يُنطق قبل الأذان بـ<select id="ptSpk">${[[0,'إيقاف'],[5,'5 دقائق'],[10,'10 دقائق'],[15,'ربع ساعة'],[20,'20 دقيقة'],[30,'نصف ساعة']].map(([m,l])=>`<option value="${m}"${(+PR.spk||0)===m?' selected':''}>${l}</option>`).join('')}</select></label>
-   <p class="sub" style="margin:6px 0 0">يقول: «${esc(spkText('maghrib',today(),+PR.spk||10))}» للصلوات المختارة أعلاه، ويعمل والتطبيق مغلق. ${AN()?'':'(يعمل في تطبيق أندرويد فقط) '}وإذا تغيّر وقت الصلاة أو غيّرت المدة تغيّر التنبيه معه.</p>
-   ${AN()?`<button type="button" class="btn ghost sm mt" data-spk="1">▶ استمع للتجربة</button>`:''}
+   <p class="sub" style="margin:6px 0 0">يقول: «${esc(spkText('maghrib',today(),+PR.spk||10))}» للصلوات المختارة أعلاه، ويعمل والتطبيق مغلق. ${AN()?'':'(يعمل في تطبيق أندرويد فقط) '}وإذا تغيّر وقت الصلاة أو غيّرت المدة تغيّر التنبيه معه. بصوت رجل مسجَّل، لا صوت آلي.</p>
+   <button type="button" class="btn ghost sm mt" data-spk="1">▶ استمع للتجربة</button>
    <h3 style="font-size:18px" class="mt">وقت الإقامة</h3>
    <p class="sub" style="margin:2px 0 8px">${G('بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّل الدقائق بحسب مسجدك.','بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّلي الدقائق بحسب مسجدك.')}</p>
    <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" max="90" inputmode="numeric" data-iq="${p}" value="${iqMin(p)}"><small class="sub">د</small></span></label>`).join('')}</div>
@@ -1168,11 +1185,16 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()])});
-  P5.forEach(p=>ev.push({n:pname(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
+  P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,ev,days}}
 const SPKW={5:'خمس دقائق',10:'عشر دقائق',15:'ربع ساعة',20:'عشرون دقيقة',30:'نصف ساعة'};
 function spkText(p,k,m){return`بقي على صلاة ${pname(p,k)} ${SPKW[m]||m+' دقيقة'}`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;const P=AN();if(P&&P.say)P.say({text:spkText('maghrib',today(),+PR.spk||10)}).catch(()=>{})});
+/* spoken reminder = recorded clips of a real (male) voice in audio/left/: p_<prayer>.mp3 «بقي على صلاة …» + m_<minutes>.mp3; no synthetic voice, silent while a clip is missing */
+const spkKey=(p,k)=>p==='dhuhr'&&pk(k).getDay()===5?'jumua':p;
+const spkClips=(p,k,m)=>['p_'+spkKey(p,k),'m_'+m];
+let SPKOK=null;fetch('audio/left/p_maghrib.mp3',{method:'HEAD'}).then(r=>{SPKOK=r.ok}).catch(()=>{SPKOK=false});
+function playClips(L){let i=0;const nx=()=>{if(i>=L.length)return;const a=new Audio('audio/left/'+L[i++]+'.mp3');a.onended=nx;a.play().catch(()=>sayMsg('تعذّر تشغيل الصوت'))};nx()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;if(!SPKOK){alert('لم تُضف تسجيلات التنبيه الصوتي بعد، فيبقى التنبيه صامتًا حتى تُضاف.');return}playClips(spkClips('maghrib',today(),+PR.spk||10))});
 async function natPrayer(){const P=AN();if(!P)return;try{await P.sync({data:JSON.stringify(natPrayerData())})}catch(e){}}
 // inside the app the alarms ring on their own; outside it, the phone takes over
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){natSched();natPrayer()}else natClear()});
@@ -1493,7 +1515,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.ft){UI.font=ds.ft;saveUI()}
   else if(ds.zfn){UI.zf=ds.zfn;saveUI()}
   else if(ds.look){UI.look=ds.look;saveUI();reAddr()}
-  else if(ds.addr){UI.addr=ds.addr;saveUI();reAddr()}
+  else if(ds.addr){UI.addr=ds.addr;if(ds.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');saveUI();reAddr()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
@@ -1530,8 +1552,8 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
-  S.view=['today','quran','adhkar','sebha','alarms','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();
+  S.view=['today','quran','adhkar','sebha','alarms','nisa','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));

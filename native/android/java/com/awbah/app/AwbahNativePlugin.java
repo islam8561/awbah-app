@@ -32,9 +32,9 @@ public class AwbahNativePlugin extends Plugin {
     /** "listen to a sample" button in the settings */
     @PluginMethod
     public void say(PluginCall call) {
-        String text = call.getString("text");
-        if (text == null || text.isEmpty()) { call.reject("no text"); return; }
-        PrayerCore.speak(getContext(), text, null);
+        String clips = call.getString("clips");
+        if (clips == null || clips.isEmpty()) { call.reject("no clips"); return; }
+        PrayerCore.speak(getContext(), clips, null);
         call.resolve();
     }
 }
