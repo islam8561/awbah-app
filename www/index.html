@@ -413,7 +413,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <h3 style="font-size:20px;margin:18px 0 6px">لما تدوس على الذكر</h3>
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
-      <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر ومصدره تحته</label></div>
+      <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
     <div class="card mt"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3><input type="range" id="stSc" min="85" max="135" step="5">
       <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3><input type="range" id="stZs" min="16" max="40" step="1">
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
@@ -690,7 +690,8 @@ function renderAdhkar(){
     return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?'✓':L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc(z.s||'حصن المسلم')} · اضغط على كل ذكر وهو يعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
     return`<div class="zw"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc(z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+z.n+' مرات':''}</span><span class="zc">${A.left[i]===0?'✓':A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
   if(hz)AL.scrollLeft=sl}
-function zFadl(z){const F=UI.zfd!==0&&FADL[z.fid||z.a];if(!F)return'';return`<span class="zfd">${F.f?`<b>فضله: </b>${esc(F.f)}`:''}<small>${F.f?'':'المصدر: '}${esc(F.s)}</small></span>`}
+const FADL_HIDE=[80,81,83,87];
+function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd"><b>فضله: </b>${esc(F.f)}</span>`}
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(c.k&&A.left.every(n=>n===0)&&!day(today()).v[c.k]){const keep=S.cur;S.cur=today();setV(c.k,1);S.cur=keep;renderToday(true)}renderAdhkar()}}
