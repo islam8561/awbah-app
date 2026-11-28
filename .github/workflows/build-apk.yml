@@ -1,7 +1,7 @@
 name: Build APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,8 +24,26 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Icons and splash
-        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0f3d2e' --splashBackgroundColor '#0f3d2e'
+      - name: Native code, icons, widget and splash (from native/android)
+        run: |
+          A=android/app/src/main
+          # app icon (logo large enough to fill the icon), splash, widget layout/resources
+          cp -r native/android/res/. $A/res/
+          rm -f $A/res/drawable-v24/ic_launcher_foreground.xml
+          # MainActivity (registers the AwbahNative plugin) + widget + persistent notification
+          mkdir -p $A/java/com/awbah/app && cp native/android/java/com/awbah/app/*.java $A/java/com/awbah/app/
+          python3 - <<'PY'
+          import re
+          m='android/app/src/main/AndroidManifest.xml'
+          s=open(m,encoding='utf8').read()
+          s=s.replace('</application>',open('native/android/manifest-application.xml',encoding='utf8').read()+'    </application>',1)
+          open(m,'w',encoding='utf8').write(s)
+          st='android/app/src/main/res/values/styles.xml'
+          s=open(st,encoding='utf8').read()
+          s=s.replace('<item name="android:background">@drawable/splash</item>','<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#0f3d2e</item>',1)
+          open(st,'w',encoding='utf8').write(s)
+          PY
+          grep -n "Prayer" $A/AndroidManifest.xml
       - name: Configure Android project
         run: |
           A=android/app
@@ -71,6 +89,7 @@ jobs:
             awbah.aab
           if-no-files-found: ignore
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
