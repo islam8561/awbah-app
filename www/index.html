@@ -131,6 +131,17 @@ details>summary::-webkit-details-marker{display:none}
 .tkf,.grf{display:flex;gap:8px;margin-top:10px}.tkf input,.grf input{flex:1}
 .it .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;flex:none}
 .dcell:disabled{opacity:.35}
+/* Ramadan + daily message */
+.ramc{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 92%,#000),var(--teal));color:var(--onbrand);border:0}
+.ramc .sub,.ramc small{color:color-mix(in srgb,var(--onbrand) 80%,transparent)}.ramc a{color:var(--onbrand);font-weight:700}
+.ramc h3{font-size:21px}.ramc .rh{font-size:18px;line-height:1.9;margin:6px 0}
+.ramc .chk{border-color:var(--onbrand)}
+.rd2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}
+.rd2 .num{width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:20px}
+.rd2.tdy{border:2px solid var(--teal2)}.rd2.tdy .num{background:var(--teal2);color:var(--onaccent)}.rd2.past{opacity:.75}
+.rd2 b{display:block;font-size:18px}.rd2 p{margin:2px 0 0;font-size:16px;line-height:1.8}.rd2 small{color:var(--mute)}
+.rd2 .cu{display:flex;align-items:center;gap:6px;font-size:16px;margin-top:4px}
+.dmc{border-inline-start:5px solid var(--gold)}.dmc .dt{font-size:14px;color:var(--mute)}.dmc p{margin:4px 0 0;font-size:19px;line-height:1.9}.dmc p.q{font-family:"Hafs","Amiri Quran",serif;font-size:21px}
 /* gratitude */
 .grl{display:flex;flex-wrap:wrap;gap:8px}.grl span{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:99px;background:color-mix(in srgb,var(--teal2) 14%,var(--card));border:1px solid color-mix(in srgb,var(--teal2) 40%,var(--line));font-size:17px}
 .grl span button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:18px}
@@ -297,6 +308,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 <main>
   <section class="view" id="v-today">
     <div class="card ptbar" id="ptBar" style="margin-bottom:14px"></div>
+    <div class="card ramc" id="ramCard" hidden></div>
+    <div class="card dmc" id="dmCard" hidden></div>
     <div class="hero">
       <div class="card arches" id="arches" aria-label="الفروض"></div>
       <div class="card score"><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
@@ -387,6 +400,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p></div>
   </section>
 
+  <section class="view" id="v-ramadan">
+    <nav class="chips mineBar"></nav>
+    <div class="card ramc" id="ramHead"></div>
+    <div id="ramList" class="sublist mt"></div>
+    <details class="card mt"><summary id="ramAddT"></summary>
+      <form id="ramF" class="fg mt"><label class="f">اليوم<select name="d" id="ramD"></select></label><label class="f" style="grid-column:span 2">السنّة أو التحدّي<input type="text" name="t" maxlength="100" required></label><div style="align-self:end"><button class="btn" id="ramBtn"></button></div></form></details>
+  </section>
   <section class="view" id="v-shukr">
     <nav class="chips mineBar"></nav>
     <div class="card"><h3 style="font-size:22px" id="grQ"></h3>
@@ -426,6 +446,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة الجاية والوقت الباقي عليها (صامت، من غير صوت ولا اهتزاز)</label>
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
+      <label class="row mt" style="gap:8px"><input type="checkbox" id="stDm" style="width:22px;height:22px"> رسالة يومية (حديث أو آية) الساعة <input type="time" id="stDmT" style="width:auto"></label>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي." data-gf="شيلي العلامة من أي قسم مش محتاجاه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعتيه هتلاقيها زي ما هي.">شيل العلامة من أي قسم مش محتاجه وهيختفي من فوق. بياناته بتفضل محفوظة، ولو رجّعته هتلاقيها زي ما هي.</span></p><div class="daysel" id="stTabs"></div></div>
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">المظهر</h3><div class="chips" id="stLook"></div>
@@ -552,6 +573,17 @@ function ruqLoad(){if(ruqP)return ruqP;ruqP=(async()=>{await libLoad();if(!Q.dat
   RUQ=z;A.left=null;if(S.view==='adhkar'&&A.cat==='ruqya')renderAdhkar()})().catch(()=>{ruqP=null});return ruqP}
 function getCat(cat){if(cat==='ruqya'){const c=ADHKAR.find(x=>x.id==='ruqya');if(!RUQ){ruqLoad();return{...c,z:[{t:'جارِ التحميل…',n:1}]}}return{...c,z:RUQ}}
 if(cat[0]==='h'&&LIB){const c=LIB.find(x=>'h'+x.id===cat);if(c)return{id:cat,n:c.n,w:'من حصن المسلم',z:c.z}}return ADHKAR.find(x=>x.id===cat)||ADHKAR[0]}
+const RAM=[{"t": "السحور", "h": "«تسحّروا فإن في السحور بركة»", "s": "متفق عليه"}, {"t": "تعجيل الفطر عند المغرب", "h": "«لا يزال الناس بخير ما عجّلوا الفطر»", "s": "متفق عليه"}, {"t": "استحضر فرحة الصائم", "h": "«للصائم فرحتان: فرحة عند فطره، وفرحة عند لقاء ربه»", "s": "متفق عليه"}, {"t": "احفظ لسانك وأنت صائم", "h": "«من لم يدع قول الزور والعمل به فليس لله حاجة في أن يدع طعامه وشرابه»", "s": "رواه البخاري"}, {"t": "لو حد ضايقك قل: إني صائم", "h": "«فإن امرؤ شاتمه أو قاتله فليقل: إني صائم، إني صائم»", "s": "متفق عليه"}, {"t": "صلاة التراويح", "h": "«من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه»", "s": "متفق عليه"}, {"t": "صلِّ مع الإمام حتى ينصرف", "h": "«من قام مع الإمام حتى ينصرف كُتب له قيام ليلة»", "s": "رواه أبو داود والترمذي، وقال: حسن صحيح"}, {"t": "اقرأ وتدبّر جزءًا من القرآن", "h": "كان جبريل يلقى النبي ﷺ في كل ليلة من رمضان فيدارسه القرآن", "s": "متفق عليه"}, {"t": "صدقة اليوم ولو قليلة", "h": "كان النبي ﷺ أجود الناس، وكان أجود ما يكون في رمضان", "s": "متفق عليه"}, {"t": "فطّر صائمًا", "h": "«من فطّر صائمًا كان له مثل أجره، غير أنه لا ينقص من أجر الصائم شيئًا»", "s": "رواه الترمذي، وقال: حسن صحيح"}, {"t": "السواك", "h": "«لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة»", "s": "متفق عليه"}, {"t": "سبحان الله وبحمده مائة مرة", "h": "«من قال: سبحان الله وبحمده، في يوم مائة مرة، حُطّت خطاياه وإن كانت مثل زبد البحر»", "s": "متفق عليه"}, {"t": "الاستغفار مائة مرة", "h": "«إنه ليُغان على قلبي، وإني لأستغفر الله في اليوم مائة مرة»", "s": "رواه مسلم"}, {"t": "أكثر من الصلاة على النبي ﷺ", "h": "«من صلى عليّ واحدة صلى الله عليه عشرًا»", "s": "رواه مسلم"}, {"t": "بر الوالدين", "h": "«رغم أنف، ثم رغم أنف، ثم رغم أنف: من أدرك أبويه عند الكبر أحدهما أو كليهما فلم يدخل الجنة»", "s": "رواه مسلم"}, {"t": "صلة الرحم", "h": "«من أحب أن يُبسط له في رزقه، ويُنسأ له في أثره، فليصل رحمه»", "s": "متفق عليه"}, {"t": "أفشِ السلام", "h": "«أوَلا أدلكم على شيء إذا فعلتموه تحاببتم؟ أفشوا السلام بينكم»", "s": "رواه مسلم"}, {"t": "زُر مريضًا أو اطمّن عليه", "h": "«إن المسلم إذا عاد أخاه المسلم لم يزل في خُرفة الجنة حتى يرجع»", "s": "رواه مسلم"}, {"t": "أمِط الأذى عن الطريق", "h": "«الإيمان بضع وسبعون شعبة… وأدناها إماطة الأذى عن الطريق»", "s": "رواه مسلم"}, {"t": "تحدّي اليوم: لا تغضب", "h": "«لا تغضب» — رددها النبي ﷺ مرارًا", "s": "رواه البخاري"}, {"t": "اجتهد في العشر الأواخر", "h": "كان النبي ﷺ إذا دخل العشر أحيا ليله، وأيقظ أهله، وشدّ مئزره", "s": "متفق عليه"}, {"t": "تحرَّ ليلة القدر", "h": "«تحرّوا ليلة القدر في الوتر من العشر الأواخر من رمضان»", "s": "رواه البخاري"}, {"t": "قيام ليلة القدر", "h": "«من قام ليلة القدر إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه»", "s": "متفق عليه"}, {"t": "دعاء ليلة القدر", "h": "«اللهم إنك عفوّ تحب العفو فاعفُ عني»", "s": "رواه الترمذي، وقال: حسن صحيح"}, {"t": "الاعتكاف ولو ساعة", "h": "كان النبي ﷺ يعتكف العشر الأواخر من رمضان حتى توفاه الله", "s": "متفق عليه"}, {"t": "أكثر من الدعاء في السجود", "h": "«أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء»", "s": "رواه مسلم"}, {"t": "أطعم الطعام", "h": "سُئل: أي الإسلام خير؟ قال: «تُطعم الطعام، وتقرأ السلام على من عرفت ومن لم تعرف»", "s": "متفق عليه"}, {"t": "صلاة الضحى", "h": "«ويُجزئ من ذلك ركعتان يركعهما من الضحى»", "s": "رواه مسلم"}, {"t": "زكاة الفطر قبل صلاة العيد", "h": "فرض رسول الله ﷺ زكاة الفطر، وأمر بها أن تؤدّى قبل خروج الناس إلى الصلاة", "s": "متفق عليه"}, {"t": "انوِ صيام ست من شوال", "h": "«من صام رمضان ثم أتبعه ستًّا من شوال كان كصيام الدهر»", "s": "رواه مسلم"}];
+const DM=[{"t": "«إنما الأعمال بالنيات»", "s": "متفق عليه"}, {"t": "«الكلمة الطيبة صدقة»", "s": "متفق عليه"}, {"t": "«من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت»", "s": "متفق عليه"}, {"t": "«لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه»", "s": "متفق عليه"}, {"t": "«أحب الأعمال إلى الله أدومها وإن قلّ»", "s": "متفق عليه"}, {"t": "﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾", "s": "البقرة: 152"}, {"t": "«الدين النصيحة»", "s": "رواه مسلم"}, {"t": "«من سلك طريقًا يلتمس فيه علمًا سهّل الله له به طريقًا إلى الجنة»", "s": "رواه مسلم"}, {"t": "﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾", "s": "الرعد: 28"}, {"t": "«خيركم من تعلّم القرآن وعلّمه»", "s": "رواه البخاري"}, {"t": "«المسلم من سلم المسلمون من لسانه ويده»", "s": "متفق عليه"}, {"t": "﴿فَإِنَّ مَعَ الْعُسْرِ يُسْرًا﴾", "s": "الشرح: 5"}, {"t": "«إن الله لا ينظر إلى صوركم وأموالكم، ولكن ينظر إلى قلوبكم وأعمالكم»", "s": "رواه مسلم"}, {"t": "«كلمتان خفيفتان على اللسان، ثقيلتان في الميزان، حبيبتان إلى الرحمن: سبحان الله وبحمده، سبحان الله العظيم»", "s": "متفق عليه"}, {"t": "﴿وَقُولُوا لِلنَّاسِ حُسْنًا﴾", "s": "البقرة: 83"}, {"t": "«يسّروا ولا تعسّروا، وبشّروا ولا تنفّروا»", "s": "متفق عليه"}, {"t": "«من لا يَرحم لا يُرحم»", "s": "متفق عليه"}, {"t": "﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾", "s": "الزمر: 53"}, {"t": "«ليس الشديد بالصُّرَعة، إنما الشديد الذي يملك نفسه عند الغضب»", "s": "متفق عليه"}, {"t": "«اتقوا النار ولو بشق تمرة»", "s": "متفق عليه"}, {"t": "﴿وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ﴾", "s": "الطلاق: 3"}, {"t": "«من دلّ على خير فله مثل أجر فاعله»", "s": "رواه مسلم"}, {"t": "«إن الله رفيق يحب الرفق في الأمر كله»", "s": "متفق عليه"}, {"t": "﴿وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ﴾", "s": "غافر: 60"}, {"t": "«ما نقصت صدقة من مال»", "s": "رواه مسلم"}, {"t": "«أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء»", "s": "رواه مسلم"}, {"t": "﴿إِنَّ اللَّهَ مَعَ الصَّابِرِينَ﴾", "s": "البقرة: 153"}, {"t": "«عجبًا لأمر المؤمن، إن أمره كله خير»", "s": "رواه مسلم"}, {"t": "«احرص على ما ينفعك، واستعن بالله ولا تعجز»", "s": "رواه مسلم"}, {"t": "﴿وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ﴾", "s": "الحديد: 4"}, {"t": "«الحياء شعبة من الإيمان»", "s": "متفق عليه"}, {"t": "«سبق المفرِّدون» قالوا: وما المفرِّدون؟ قال: «الذاكرون الله كثيرًا والذاكرات»", "s": "رواه مسلم"}, {"t": "«من صلّى البردين دخل الجنة»", "s": "متفق عليه"}, {"t": "﴿وَاصْبِرْ وَمَا صَبْرُكَ إِلَّا بِاللَّهِ﴾", "s": "النحل: 127"}, {"t": "«لا يدخل الجنة قاطع»", "s": "متفق عليه"}, {"t": "«الطهور شطر الإيمان»", "s": "رواه مسلم"}];
+const fmtHy=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{year:'numeric'})}catch(e){return null}})();
+const hYear=k=>{try{return parseInt(fmtHy.format(pk(k)))}catch(e){return 0}};
+/* Ramadan: visible from a week before it until it ends (Umm al-Qura calendar) */
+function ramWin(){const T=today();if(hMonth(T)===9)return{on:1,day:hDay(T),y:hYear(T)};for(let i=1;i<=7;i++){const k=addD(T,i);if(hMonth(k)===9)return{pre:1,left:i,y:hYear(k)}}return null}
+const RM={done:{},custom:[]};
+const ramSave=()=>put('config/ramadan',JSON.parse(JSON.stringify(RM)),300);
+const ramDone=(y,d)=>!!((RM.done[y]||{})[d]);
+/* a short hadith or ayah for each day */
+const dmOf=k=>DM[((diff(k,'2026-01-01')%DM.length)+DM.length)%DM.length];
 const OPEN=new Set();
 const S={cur:today(),days:{},subs:[],notes:[],cfg:{hidden:[],custom:[],targets:{}},db:null,view:'today',nf:'todo',editSub:null};
 
@@ -631,7 +663,7 @@ function renderToday(soft){
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
-  renderStreak();renderStrip();renderWeek();if(!soft)renderCfg();
+  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();if(!soft)renderCfg();
 }
 function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=i.s==='tasks'?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
   if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
@@ -649,6 +681,26 @@ function renderCfg(){const t=S.cfg.targets||{},hid=S.cfg.hidden||[];
   $('#secSel').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>`<option value="${s.id}">${s.n}</option>`).join('')}
 const saveCfg=()=>{put('config/items',JSON.parse(JSON.stringify(S.cfg)),300);renderToday()};
 
+/* ---------- Ramadan list ---------- */
+function ramItems(d){return(d<=RAM.length?[{id:'r'+d,...RAM[d-1]}]:[]).concat((RM.custom||[]).filter(c=>+c.d===d).map(c=>({id:c.id,t:c.t,cu:1})))}
+function renderRamCard(){const el=$('#ramCard');if(!el)return;const w=ramWin(),H=UI.hideTabs||[];if(!w||H.includes('ramadan')||H.includes('mine')){el.hidden=true;return}el.hidden=false;
+  if(w.pre){el.innerHTML=`<h3>🌙 باقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">${G('جهّز نيّتك — جهّزنالك سنّة أو تحدّي بسيط لكل يوم.','جهّزي نيّتك — جهّزنالك سنّة أو تحدّي بسيط لكل يوم.')} <a href="#ramadan">شوف القائمة</a></p>`;return}
+  const L=ramItems(w.day),dn=ramDone(w.y,w.day);
+  el.innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><small>🌙 اليوم ${w.day} من رمضان</small><h3>${L[0]?esc(L[0].t):'رمضان كريم'}</h3>${L[0]&&L[0].h?`<p class="rh">${esc(L[0].h)}</p>`:''}${L.slice(1).map(c=>`<div class="sub">+ ${esc(c.t)}</div>`).join('')}<a href="#ramadan">كل أيام رمضان</a></div><button class="chk" role="checkbox" aria-checked="${dn}" data-ram="${w.y}:${w.day}" aria-label="عملتها"></button></div>`}
+function renderRamadan(){const w=ramWin();if(!$('#ramHead'))return;const y=w?w.y:hYear(today()),cur=w&&w.on?w.day:0;
+  $('#ramHead').innerHTML=w&&w.pre?`<h3>🌙 باقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">لكل يوم سنّة أو نافلة أو تحدّي بسيط. ${G('تقدر تضيف من عندك تحت.','تقدري تضيفي من عندك تحت.')}</p>`
+    :`<h3>🌙 رمضان ${y?y+' هـ':''}</h3><p class="sub" style="margin:4px 0 0">${cur?`اليوم ${cur} — `:''}${Object.keys(RM.done[y]||{}).length} من 30 يوم اتعملوا</p>`;
+  $('#ramList').innerHTML=Array.from({length:30},(_,i)=>i+1).map(d=>{const L=ramItems(d),m=L[0]||{};return`<div class="card rd2${d===cur?' tdy':''}${cur&&d<cur?' past':''}"><span class="num">${d}</span><div>${m.cu?'':`<b>${esc(m.t)}</b><p>${esc(m.h)}</p><small>${esc(m.s)}</small>`}${L.filter(c=>c.cu).map(c=>`<div class="cu">• ${esc(c.t)} <button class="x" data-ramrm="${esc(c.id)}" aria-label="حذف">×</button></div>`).join('')}</div><button class="chk" role="checkbox" aria-checked="${ramDone(y,d)}" data-ram="${y}:${d}" aria-label="يوم ${d}"></button></div>`}).join('');
+  $('#ramAddT').textContent=G('+ أضف سنّة أو تحدّي ليوم معيّن','+ أضيفي سنّة أو تحدّي ليوم معيّن');$('#ramBtn').textContent=G('أضف','أضيفي');
+  if(!$('#ramD').options.length)$('#ramD').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">اليوم ${i+1}</option>`).join('');if(cur)$('#ramD').value=cur}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ram],[data-ramrm]');if(!b)return;
+  if(b.dataset.ram){const[y,d]=b.dataset.ram.split(':');RM.done[y]={...(RM.done[y]||{})};if(RM.done[y][d])delete RM.done[y][d];else{RM.done[y][d]=1;tapFx(b,true)}}
+  else askSure(b,()=>{RM.custom=(RM.custom||[]).filter(c=>c.id!==b.dataset.ramrm);ramSave();renderRamadan();renderRamCard()});
+  if(b.dataset.ram){ramSave();renderRamadan();renderRamCard()}});
+$('#ramF').addEventListener('submit',e=>{e.preventDefault();const f=e.target,t=f.elements.t.value.trim();if(!t)return;RM.custom=(RM.custom||[]).concat({id:'u'+Date.now().toString(36),d:+f.elements.d.value,t});f.elements.t.value='';ramSave();renderRamadan();renderRamCard()});
+/* ---------- daily message: a short hadith or ayah ---------- */
+function renderDm(){const el=$('#dmCard');if(!el)return;if(UI.dm===0){el.hidden=true;return}const m=dmOf(today());el.hidden=false;
+  el.innerHTML=`<div class="dt">رسالة اليوم</div><p class="${m.t.startsWith('﴿')?'q':''}">${esc(m.t)}</p><div class="dt">${esc(m.s)}</div>`}
 /* ---------- gratitude: «إيه نعمة حسيت بيها النهارده؟» ---------- */
 const GRS=['الصحة','العافية','أهلي','نوم مريح','أكل وشرب','الأمان','الإسلام والهداية','بيت يأويني','رزقي وشغلي','صحابي','صلاة في وقتها','لحظة هدوء'];
 const grOf=k=>(day(k).gr)||[];
@@ -820,11 +872,11 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
-const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
+const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['ramadan','متابعتي: رمضان (بيظهر قبله بأسبوع)'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
-const MINE=[['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
-const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',shukr:'متابعتي'};
+const MINE=[['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
+const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='ramadan'||ramWin()))};
+const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -836,6 +888,7 @@ function renderSettings(){
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
   $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
   $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
+  $('#stDm').checked=UI.dm!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('لو مش ظاهر: اتأكد إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.','لو مش ظاهر: اتأكدي إن إشعارات «أوبة» مسموحة من إعدادات الموبايل.'):'الإشعار الثابت شغال في تطبيق أندرويد بس.';
   $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
 $('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
@@ -844,6 +897,7 @@ $('#stZs').addEventListener('input',e=>{UI.zs=+e.target.value;applyUI();$('#stZs
 $('#stZs').addEventListener('change',saveUI);
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
+$('#stDm').addEventListener('change',e=>{UI.dm=e.target.checked?1:0;saveUI();renderDm()});$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI()});
 $('#stZfd').addEventListener('change',e=>{UI.zfd=e.target.checked?1:0;saveUI();A.left=null});
 $('#stReset').onclick=()=>{UI={...UI0};saveUI()};
 
@@ -1016,6 +1070,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-alarm',name:'المنبهات',importance:5,visibility:1,vibration:true});
   await LN.createChannel({id:'awbah-adhan',name:'الأذان',importance:5,visibility:1,vibration:true,sound:'adhan.mp3'});
   await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
+  await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
   LN.addListener('localNotificationActionPerformed',a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;if(g)location.hash='#'+g});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
@@ -1024,6 +1079,7 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm')});
+    if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     if(PR.wird&&PR.wird.on&&PR.wird.time){const[h,m]=PR.wird.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,'حان وقت وردك من القرآن','افتح المصحف واقرأ وردك 📖','awbah-alarm',{go:'quran'})}
     const t=ptimes(k);for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`باقي ${PR.before} دقايق على أذان ${pname(p,k)}`,'جهّز نفسك للصلاة','awbah-pre');
@@ -1350,8 +1406,8 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
-  S.view=['today','quran','adhkar','sebha','alarms','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();
+  S.view=['today','quran','adhkar','sebha','alarms','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
@@ -1376,10 +1432,11 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
+  db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
-  setInterval(()=>{const t=today();if(t!==S._t){S._t=t;renderSubs();renderStrip();natPrayer()}},60000);
+  setInterval(()=>{const t=today();if(t!==S._t){S._t=t;renderMineBar();applyUI();renderToday(true);renderSubs();renderStrip();natPrayer()}},60000);
 })();
 }
 </script>
