@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:background="@drawable/widget_bg"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#E9C46A"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:text="أوبة" />
+            <TextView
+                android:id="@+id/w_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#B3F4EBD4"
+                android:textSize="12sp"
+                android:maxLines="1" />
+        </LinearLayout>
+        <Chronometer
+            android:id="@+id/w_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#F4EBD4"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layoutDirection="ltr"
+            android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n0" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t0" style="@style/AwbahWidgetTime" /></LinearLayout>
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n1" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t1" style="@style/AwbahWidgetTime" /></LinearLayout>
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n2" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t2" style="@style/AwbahWidgetTime" /></LinearLayout>
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n3" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t3" style="@style/AwbahWidgetTime" /></LinearLayout>
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n4" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t4" style="@style/AwbahWidgetTime" /></LinearLayout>
+        <LinearLayout style="@style/AwbahWidgetCell"><TextView android:id="@+id/w_n5" style="@style/AwbahWidgetName" /><TextView android:id="@+id/w_t5" style="@style/AwbahWidgetTime" /></LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_city"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="#80F4EBD4"
+        android:textSize="10sp"
+        android:maxLines="1" />
+</LinearLayout>
