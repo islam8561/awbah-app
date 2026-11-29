@@ -3,7 +3,8 @@
   "appName": "أوبة",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "appendUserAgent": "AwbahApp/1.0 (+https://github.com/islam8561/awbah-app)"
   },
   "plugins": {
     "FirebaseAuthentication": {

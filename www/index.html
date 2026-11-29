@@ -1213,7 +1213,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">${G('📍 حدّد موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.','📍 حدّدي موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.')}<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">سأختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#alarms">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
+  box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">اسم مكانك (يظهر في التطبيق — عدّله إن لزم)<input type="text" id="ptName" maxlength="50" value="${esc(PR.city)}"></label><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
    <label class="f">خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f">خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoMethod()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>
@@ -1236,9 +1236,10 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
    <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`}
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ptSet'))return;
-  if(t.id==='ptMethod'){PR.method=t.value;savePR()}
+  if(t.id==='ptName'){const v=t.value.trim();if(v){PR.city=v.slice(0,50);PR.cityMan=1;savePR()}}
+  else if(t.id==='ptMethod'){PR.method=t.value;savePR()}
   else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
-  else if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR()}
+  else if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.cityMan=0;PR.asked=1;geoMsg='';savePR()}
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR()}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(t.value);if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
@@ -1303,15 +1304,31 @@ const kmTo=(a,b,c,d)=>{const R=Math.PI/180,x=(d-b)*R*Math.cos((a+c)/2*R),y=(c-a)
 let geoMsg='';
 async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
   try{let pos;const G=GEO();
-    if(G){let p=await G.checkPermissions();if(p.coarseLocation!=='granted'){if(quiet)return;p=await G.requestPermissions({permissions:['coarseLocation']})}
-      if(p.coarseLocation!=='granted'){geoMsg=G('يلزم إذن الوصول إلى الموقع، ويمكنك بدلًا من ذلك اختيار مدينتك من القائمة.','يلزم إذن الوصول إلى الموقع، ويمكنكِ بدلًا من ذلك اختيار مدينتك من القائمة.');renderPrayer();return}
-      pos=await G.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:3600000})}
+    let fine=false;
+    if(G){let p=await G.checkPermissions();if(p.coarseLocation!=='granted'&&p.location!=='granted'){if(quiet)return;p=await G.requestPermissions({permissions:['location','coarseLocation']})}
+      fine=p.location==='granted';
+      if(p.coarseLocation!=='granted'&&!fine){geoMsg=G('يلزم إذن الوصول إلى الموقع، ويمكنك بدلًا من ذلك اختيار مدينتك من القائمة.','يلزم إذن الوصول إلى الموقع، ويمكنكِ بدلًا من ذلك اختيار مدينتك من القائمة.');renderPrayer();return}
+      pos=await G.getCurrentPosition({enableHighAccuracy:fine,timeout:20000,maximumAge:600000})}
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع غير متاح هنا';renderPrayer();return}
-      pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}))}
-    const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
+      pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:20000,maximumAge:600000}))}
+    const lat=+pos.coords.latitude.toFixed(4),lng=+pos.coords.longitude.toFixed(4);
+    // the daily quiet refresh: same place (under 2 km) = keep the name the person sees, even one they typed
+    if(quiet&&PR.gps&&kmTo(lat,lng,PR.lat,PR.lng)<2){PR.gpsDay=today();savePR();return}
     let best=null,bd=1e9;CITIES.forEach(c=>{const d=kmTo(lat,lng,c[1],c[2]);if(d<bd){bd=d;best=c}});
-    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR()}
+    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cityMan=0;PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();
+    // the name of the village or district itself (not only the nearest city), when there is internet
+    const nm=await placeName(lat,lng);if(nm&&PR.lat===lat&&PR.lng===lng&&!PR.cityMan){PR.city=nm;geoMsg=quiet?'':'✓ تم تحديد موقعك: '+nm;savePR()}}
   catch(e){geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}}
+/* reverse geocoding: OpenStreetMap (Nominatim) first, then BigDataCloud; only the rounded point is sent (about 100 m), once per locate */
+async function placeName(lat,lng){const la=lat.toFixed(3),lo=lng.toFixed(3);
+  const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{const r=await fetch(u,{signal:c.signal});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}};
+  const clean=x=>String(x||'').replace(/^(قرية|مدينة|مركز|حي|قسم)\s+/,'').trim();
+  let j=await get(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${la}&lon=${lo}&zoom=16&addressdetails=1&accept-language=ar`);
+  if(j&&j.address){const a=j.address,v=clean(a.village||a.hamlet||a.town||a.suburb||a.neighbourhood||a.quarter||a.city_district||a.city||a.municipality),
+      m=clean(a.county||a.city||a.state_district);if(v)return m&&m!==v?v+'، '+m:v}
+  j=await get(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=ar`);
+  if(j){const v=clean(j.locality||j.city);if(v)return v}
+  return ''}
 // keep the location fresh once a day for people who chose automatic location (no prompt)
 setTimeout(()=>{if(PR.gps&&PR.gpsDay!==today())gpsLocate(true)},3000);
 const QB={on:false,h:null};

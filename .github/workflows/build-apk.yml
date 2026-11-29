@@ -52,7 +52,7 @@ jobs:
           [ -f firebase/google-services.json ] && cp firebase/google-services.json $A/google-services.json || echo "no google-services.json yet"
           # notifications: exact alarms + boot + post
           M=$A/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>#' $M
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>#' $M
           mkdir -p $A/src/main/res/raw
           mkdir -p $A/src/main/res/drawable && cp assets/ic_stat_awbah.png $A/src/main/res/drawable/ic_stat_awbah.png
           cp www/audio/adhan/abdulbasit.mp3 $A/src/main/res/raw/adhan.mp3
