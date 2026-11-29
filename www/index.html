@@ -221,7 +221,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .zread{display:inline-flex;margin:8px 4px 0 0}
 .saveRow{display:flex;align-items:center;gap:10px;margin-top:10px}
 .prsheet{position:fixed;inset:0;z-index:45;background:#0006;display:flex;align-items:flex-end}.prsheet[hidden]{display:none}
-.prsheet .card{width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + var(--sab))}
+.prsheet .card{width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + var(--sab));max-height:90vh;overflow:auto;overscroll-behavior:contain}
 .qys{max-height:88vh;overflow:auto}
 .qyb{margin-top:10px;padding:12px;border-radius:14px;background:var(--soft)}
 .qyt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.qyt b{font-size:22px;color:var(--teal2);font-variant-numeric:tabular-nums}.qyt small{flex-basis:100%;color:var(--mute);font-size:13px}
@@ -346,7 +346,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 .hzl{display:grid;gap:4px;padding:10px 14px}.hza{margin:0;padding:8px 10px;border-radius:12px;font-family:"Hafs","Amiri Quran",serif;font-size:var(--qs,26px);line-height:2;cursor:pointer}
 .hza.on{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}
 .tabs{display:none}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:34;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
 .bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;border-radius:12px;padding:2px 0}
 .bnav svg{width:24px;height:24px}.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bnav .on{color:var(--teal2)}.bnav .on svg{background:color-mix(in srgb,var(--teal2) 16%,transparent);border-radius:99px;padding:3px 10px;width:auto;height:30px;box-sizing:border-box}
