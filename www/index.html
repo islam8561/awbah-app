@@ -626,7 +626,8 @@ const zSplit=z=>{const m=z.t.match(/بسم الله الرحمن الرحيم\s*
   return m.map((t,i)=>{const b=t.replace(/[\u064B-\u0652\u0670\u0640]/g,''),nm=/الفلق/.test(b)?'الفلق':/الوسواس/.test(b)?'الناس':/الصمد/.test(b)?'الإخلاص':'';
     const f0=z.fid||z.a;return{...z,t:t.trim(),a:i===0?z.a:0,fid:f0,s:nm?'القرآن الكريم · سورة '+nm:z.s}})};
 const zSabah=()=>HC[27].z.filter(z=>z.a!==97).map(z=>({...z,t:zClean(z.t),fid:z.a})).flatMap(zSplit);
-const zMasaa=()=>HC[27].z.filter(z=>![93,94,95].includes(z.a)).map(z=>EVE[z.a]?{...z,t:EVE[z.a],a:0,fid:z.a}:{...z,t:zClean(z.t),fid:z.a}).flatMap(zSplit);
+/* «لا إله إلا الله وحده…» مائة مرة: «من قالها في يوم مائة مرة…» (البخاري ومسلم) — في المساء أيضًا لمن لم يقلها صباحًا */
+const zMasaa=()=>HC[27].z.filter(z=>![94,95].includes(z.a)).map(z=>EVE[z.a]?{...z,t:EVE[z.a],a:0,fid:z.a}:{...z,t:zClean(z.t),fid:z.a}).flatMap(zSplit);
 const ADHKAR=[
  {id:'sabah',n:'أذكار الصباح',k:'a_sabah',w:'بعد الفجر حتى طلوع الشمس، ويمتد إلى الضحى',z:zSabah()},
  {id:'masaa',n:'أذكار المساء',k:'a_masaa',w:'بعد العصر حتى المغرب',z:zMasaa()},
