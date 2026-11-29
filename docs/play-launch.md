@@ -33,13 +33,29 @@
 
 «أوبة» رفيقك اليومي في طريق العودة إلى الله، بسيط وواضح وبلا إعلانات.
 
-• المصحف الشريف مع التفسير الميسر وتكبير الخط.
-• أذكار الصباح والمساء والنوم وغيرها من «حصن المسلم»، بعدّاد لكل ذكر.
-• مواقيت الصلاة حسب مدينتك وطريقة الحساب المعتمدة في بلدك، مع الأذان وإشعار الصلاة القادمة واتجاه القبلة.
-• محاسبة النفس اليومية: الصلوات والسنن والورد، بأسلوب لطيف يشجّعك دون لوم.
-• السبحة الإلكترونية، والورد اليومي، والرقية الشرعية.
+📖 المصحف الشريف
+• مصحف المدينة النبوية بخط عثمان طه، صفحة بصفحة كما في المطبوع.
+• تكبير خط المصحف بزرّي + و −، وتصفّح بالصفحات أو بالتمرير للأسفل، وتمرير تلقائي.
+• التفسير الميسر بالضغط المطوّل على أي آية.
+• ختمات متعددة بأسمائك: لكل ختمة موضعها ومدتها، ووردك اليومي محسوب لتختم في موعدك.
+
+📿 الأذكار والسبحة
+• أذكار الصباح والمساء والنوم والاستيقاظ وبعد الصلاة من «حصن المسلم»، بعدّاد لكل ذكر.
+• «استمع وردّد»: يقرأ لك الذكر بصوت مسجَّل ثم يقف لتردّده، ويعدّ لك تلقائيًا — لمن لا يقرأ أو يحب الاستماع.
+• سبحة إلكترونية بأهداف يومية، وعدّاد دائم لمجموع أذكارك منذ بدأت.
+• الرقية الشرعية ومكتبة حصن المسلم كاملة.
+
+🕌 الصلاة
+• مواقيت الصلاة حسب موقعك الدقيق وطريقة الحساب المعتمدة في بلدك، مع الأذان والإقامة.
+• تنبيه صوتي قبل الصلاة، وإشعار ثابت بالصلاة القادمة، واتجاه القبلة.
+
+🔔 تذكيرات تلقائية في وقتها
+أذكار الصباح والمساء، والصلاة على النبي ﷺ، وسورة الكهف وساعة الإجابة يوم الجمعة، وصيام الاثنين والخميس والأيام البيض، ومواسم الطاعات: رمضان، والعشر الأواخر، والست من شوال، وعشر ذي الحجة، وعرفة، وعاشوراء. ويمكنك إيقاف أي تذكير من الإعدادات.
+
+🌱 محاسبة النفس ومتابعتي
+• محاسبة يومية للصلوات والسنن والورد، بأسلوب لطيف يشجّعك دون لوم.
 • ركن المرأة: أحاديث صحيحة في شؤون المرأة، وتسجيل خاص لأيامها يبقى سرًّا على جهازها.
-• متابعتي: رمضان، والامتنان، والمفكرة، وتذكير تجديد الاشتراكات.
+• رمضان، والامتنان، والمفكرة، وتذكير تجديد الاشتراكات.
 
 بياناتك على جهازك، والمزامنة مع حساب Google اختيارية. لا إعلانات ولا تتبّع.
 
@@ -50,15 +66,31 @@
 - **Short description:** Quran, adhkar, prayer times and daily self-review in one simple app. No ads.
 - **Full description:**
 
-Awbah is a simple, ad-free daily companion for every Muslim.
+Awbah is a simple, ad-free daily companion on the way back to Allah.
 
-• The Holy Quran with Tafsir al-Muyassar and adjustable font size.
-• Morning, evening, sleep and other adhkar from Hisn al-Muslim, with a counter for each.
-• Prayer times for your city using your country's calculation method, adhan, next-prayer notification and qibla.
-• Daily self-review (muhasaba): prayers, sunan and daily wird, with gentle, blame-free tracking.
-• Digital tasbeeh, daily wird and ruqyah.
+📖 The Holy Quran
+• The Madinah Mushaf (Uthman Taha script), page by page exactly as printed.
+• Bigger mushaf text with + and − buttons, page-turning or continuous scroll, and auto-scroll.
+• Tafsir al-Muyassar with a long press on any verse.
+• Several named khatmas, each with its own place and optional deadline, with your daily portion worked out.
+
+📿 Adhkar & tasbeeh
+• Morning, evening, sleep, waking and after-prayer adhkar from Hisn al-Muslim, with a counter for each.
+• "Listen & repeat": plays each dhikr in a recorded voice, pauses for you to repeat it and counts for you — for those who cannot read or prefer to listen.
+• Digital tasbeeh with daily goals and a lifetime total of your adhkar.
+• Ruqyah and the full Hisn al-Muslim library.
+
+🕌 Prayer
+• Prayer times for your exact location using your country's calculation method, with adhan and iqama.
+• Spoken reminder before each prayer, a persistent next-prayer notification and the qibla.
+
+🔔 Automatic reminders on time
+Morning and evening adhkar, salawat upon the Prophet ﷺ, Surat al-Kahf and the hour of response on Friday, Monday/Thursday and white-days fasting, and the seasons: Ramadan, the last ten nights, six days of Shawwal, the ten days of Dhul-Hijjah, Arafah and Ashura. Any reminder can be switched off in Settings.
+
+🌱 Self-review & more
+• Daily muhasaba of prayers, sunan and wird, with gentle, blame-free tracking.
 • Women's corner: authentic hadiths on women's matters and a private cycle log kept on the device.
-• My follow-up: Ramadan, gratitude, notes and subscription renewal reminders.
+• Ramadan, gratitude, notes and subscription renewal reminders.
 
 Your data stays on your device; Google sync is optional. No ads, no tracking.
 

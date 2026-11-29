@@ -1181,7 +1181,7 @@ function renderSebha(){const tb=(day(today()).tb)||{};
   $('#sbT').innerHTML=[33,100,1000,0].map(n=>`<button class="chip${SB.target===n?' on':''}" data-sbt="${n}">${n||'بدون عدد'}</button>`).join('');
   const it=tbAll().find(x=>x.id===SB.sel)||TB[0];$('#sbText').textContent=it.t;$('#sbSay').hidden=!it.a;$('#sbCount').textContent=SB.count;
   const gl=GL.includes(SB.sel)?` · اليوم ${tbCnt(SB.sel)} من ${tbGoal(SB.sel)}${tbCnt(SB.sel)>=tbGoal(SB.sel)?' ✓':''}`:` · اليوم ${tb[SB.sel]||0}`;
-  $('#sbTot').innerHTML=`<div class="tlb"><span>${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}</span><b class="tlAll">${tnf(TL.all)}</b></div><div class="sub" style="margin-top:4px">«${esc(it.t)}» وحده على السبحة: ${(n=>n===1?'مرة واحدة':n===2?'مرتان':tnf(n)+(n>2&&n<=10?' مرات':' مرة'))(+(TL.by||{})[SB.sel]||0)}</div>`;
+  document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all));$('#sbTot').innerHTML=`<div class="tlb"><span>${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}</span><b class="tlAll">${tnf(TL.all)}</b></div><div class="sub" style="margin-top:4px">«${esc(it.t)}» وحده على السبحة: ${(n=>n===1?'مرة واحدة':n===2?'مرتان':tnf(n)+(n>2&&n<=10?' مرات':' مرة'))(+(TL.by||{})[SB.sel]||0)}</div>`;
   $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.gl)return;const id=t.dataset.gl,n=Math.max(1,Math.min(100000,parseInt(t.value)||GL0[id]));const it=gItem(id);
   S.cfg.targets={...(S.cfg.targets||{}),[it?it.id:'tb_'+id]:n};saveCfg();renderSebha()});
