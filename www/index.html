@@ -281,6 +281,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .stpr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.stpr h3{font-size:20px;margin:0}
 .stpS .btn{min-width:40px;min-height:40px;font-size:20px}.stpS .stpv{min-width:2em}
 .zfs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:12px;background:var(--soft)}.mqkh[hidden]{display:none}
+.khc.on{border:2px solid var(--teal2)}
 .mqz{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}.mqz .btn{min-width:52px;font-size:22px}.mqz .btn:disabled{opacity:.35}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
@@ -382,7 +384,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="mqf"><span id="mqN"></span></div>
     <div class="mqbar mqtop" id="mqTop" hidden><button class="btn ghost sm" id="mqBack">→ رجوع</button><button class="qht" id="qTools" aria-expanded="false"><b id="qHT"></b><span class="sub" id="qHS"></span></button><button class="btn ghost sm" id="qMark"></button></div>
     <div class="mauto" id="mAuto" hidden><button class="btn sm" id="mAutoX">■ إيقاف</button><button class="btn ghost sm" id="mAutoM" aria-label="أبطأ">−</button><span>السرعة <b id="mAutoV">3</b></span><button class="btn ghost sm" id="mAutoP" aria-label="أسرع">+</button></div>
-    <div class="mqbar mqbot" id="mqBot" hidden><button class="btn ghost sm" id="qPrev2" aria-label="الصفحة السابقة">→ السابقة</button><button class="btn sm" id="qRead">قرأتُ هذه الصفحة</button><button class="btn ghost sm" id="qTafBtn">تفسير الصفحة</button><button class="btn ghost sm" id="qAutoBtn">▶ تمرير تلقائي</button><button class="btn ghost sm" id="qMode">↕ تمرير للأسفل</button><button class="btn ghost sm" id="qNext2" aria-label="الصفحة التالية">التالية ←</button><div class="mqz"><button class="btn ghost sm mqzm" aria-label="تصغير المصحف">−</button><span>حجم المصحف <b class="mqzv"></b></span><button class="btn ghost sm mqzp" aria-label="تكبير المصحف">+</button></div></div>
+    <div class="mqbar mqbot" id="mqBot" hidden><button class="btn ghost sm" id="qPrev2" aria-label="الصفحة السابقة">→ السابقة</button><button class="btn sm" id="qRead">قرأتُ هذه الصفحة</button><button class="btn ghost sm" id="qTafBtn">تفسير الصفحة</button><button class="btn ghost sm" id="qAutoBtn">▶ تمرير تلقائي</button><button class="btn ghost sm" id="qMode">↕ تمرير للأسفل</button><button class="btn ghost sm" id="qKhBtn">📖 ختماتي</button><button class="btn ghost sm" id="qNext2" aria-label="الصفحة التالية">التالية ←</button><div class="mqkh" id="qKhRow" hidden></div><div class="mqz"><button class="btn ghost sm mqzm" aria-label="تصغير المصحف">−</button><span>حجم المصحف <b class="mqzv"></b></span><button class="btn ghost sm mqzp" aria-label="تكبير المصحف">+</button></div></div>
    </div>
    <div class="mqpanel" id="qToolBox" hidden><div class="mqin">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">الفهرس والبحث</h3><button class="btn ghost sm" id="qBoxX">إغلاق</button></div>
@@ -395,6 +397,19 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
    <div class="mqpanel" id="qTafBox" hidden><div class="mqin">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">التفسير الميسر لهذه الصفحة</h3><button class="btn ghost sm" id="qTafX">إغلاق</button></div><div id="qTaf" class="taf mt"></div>
     <p class="sub mt">النص القرآني: مصحف المدينة النبوية (الإصدار ١٤٤١هـ) بخط عثمان طه، من مجمع الملك فهد لطباعة المصحف الشريف (خطوط QCF4) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p>
+   </div></div>
+   <div class="mqpanel" id="qKhBox" hidden><div class="mqin">
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">ختماتي</h3><button class="btn ghost sm" id="qKhX">إغلاق</button></div>
+    <p class="sub" style="margin:6px 0 0">لكل ختمة موضعها الخاص. اختر ختمة ثم اقرأ، وكلما انتقلت إلى الصفحة التالية تقدّمت الختمة وحدها. والتنقّل من الفهرس لا يغيّر موضعها إلا إذا ضغطت «احفظ موضع الختمة هنا».</p>
+    <div id="qKhList" class="mt" style="display:grid;gap:12px"></div>
+    <details class="card mt" id="qKhNew"><summary>+ ختمة جديدة</summary>
+     <form id="qKhF" class="fg mt">
+      <label class="f">اسم الختمة<input type="text" name="n" maxlength="40" placeholder="مثلًا: ختمة رمضان"></label>
+      <label class="f">المدة<select name="d"><option value="0">بدون مدة محددة</option><option value="7">أسبوع</option><option value="10">10 أيام</option><option value="15">15 يومًا</option><option value="30" selected>شهر (30 يومًا)</option><option value="60">شهرين</option><option value="90">3 شهور</option><option value="-1">عدد أيام آخر…</option></select></label>
+      <label class="f" id="qKhDc" hidden>عدد الأيام<input type="number" name="dc" min="1" max="1000" value="40"></label>
+      <label class="f">تبدأ من<select name="s"><option value="1">أول المصحف (الفاتحة)</option><option value="cur">الصفحة المفتوحة الآن</option></select></label>
+      <div style="align-self:end"><button class="btn">إنشاء الختمة</button></div>
+     </form></details>
    </div></div>
    <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><div class="stp stpS" data-k="qt"></div><button class="btn ghost sm" id="qShP" aria-label="الآية السابقة">→</button><button class="btn ghost sm" id="qShN" aria-label="الآية التالية">←</button><button class="btn ghost sm" id="qShX">إغلاق</button></div><p id="qShB"></p></div></div>
   </section>
@@ -1368,7 +1383,7 @@ function mVisible(){const sc=$('#mqs');if(!sc||!M.data)return;const y=sc.scrollT
   const p=M.mode==='h'?Math.round(Math.abs(sc.scrollLeft)/sc.clientWidth)+1:mZ()>100?mVTop(sc,y):Math.floor(y/M.ph)+1;
   const q=Math.min(604,Math.max(1,p));for(let i=q-2;i<=q+2;i++)if(i>=1&&i<=604)mShow(i);
   sc.querySelectorAll('.mpg[data-on]').forEach(e=>{if(Math.abs(+e.dataset.p-q)>4)mHide(e)});
-  if(q!==Q.page){Q.page=q;try{localStorage.setItem('qpage',q)}catch(e){}put('config/quran',{page:q,mark:Q.mark},2000);qMeta(q)}}
+  if(q!==Q.page){Q.page=q;try{localStorage.setItem('qpage',q)}catch(e){}put('config/quran',{page:q,mark:Q.mark},2000);khFollow(q);qMeta(q)}}
 function mScroll(p,smooth){const sc=$('#mqs');if(!sc)return;M.lock=Date.now();
   if(M.mode==='h')sc.scrollTo({left:-(p-1)*sc.clientWidth,behavior:smooth?'smooth':'instant'});
   else{const el=sc.children[p-1];sc.scrollTo({top:mZ()>100&&el?el.offsetTop:(p-1)*M.ph,behavior:smooth?'smooth':'instant'})}mVisible();
@@ -1417,7 +1432,7 @@ function qMeta(p){const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   $('#qMarkGo').hidden=!Q.mark||Q.mark===p;$('#qMarkGo').textContent='اذهب إلى العلامة (ص '+AR(Q.mark)+')';
   const pg=(day(today()).pg)||[];$('#qRead').textContent=pg.includes(p)?`✓ في وردك (${AR(pg.length)} صفحة)`:'قرأتُ هذه الصفحة';$('#qRead').classList.toggle('ghost',pg.includes(p));
   $('#qMode').textContent=M.mode==='h'?'↕ تمرير للأسفل':'↔ صفحات بالجنب';
-  if(!$('#qTafBox').hidden)qTafRender()}
+  if(!$('#qTafBox').hidden)qTafRender();try{khRow()}catch(e){}}
 async function qRender(){const p=Q.page;qMeta(p);if(!await mMount())return;mScroll(p);mMark();if(!Q.data)qLoad();
   try{if(!localStorage.getItem('qlpOk')&&(+localStorage.getItem('qlpHint')||0)<3){localStorage.setItem('qlpHint',(+localStorage.getItem('qlpHint')||0)+1);toast(G('للتفسير: اضغط مطوّلًا على الآية','للتفسير: اضغطي مطوّلًا على الآية'),4500)}}catch(e){}}
 function qSheet(g){if(!Q.data){qLoad().then(()=>Q.data&&qSheet(g));return}Q.hi=g;qMarkAya();const s=gs(g);
@@ -1432,6 +1447,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('.mqzm,.mqzp');if
 
 $('#qMark').onclick=()=>{Q.mark=Q.mark===Q.page?0:Q.page;try{localStorage.setItem('qmark',Q.mark)}catch(e){}put('config/quran',{page:Q.page,mark:Q.mark},0);qRender()};
 $('#qMarkGo').onclick=()=>{$('#qToolBox').hidden=true;qGo(Q.mark)};
+/* ---------- khatmat: several readings of the whole Quran, each with its own place ---------- */
+let KH={list:[],a:''};try{KH={list:[],a:'',...JSON.parse(localStorage.getItem('khatmat')||'{}')}}catch(e){}
+const khA=()=>KH.list.find(k=>k.id===KH.a&&!k.done);
+function khSave(){try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}put('config/khatmat',KH,800);khRow();if(!$('#qKhBox').hidden)khRender()}
+function khPlan(k){if(!k.d)return'';const end=addD(k.st,k.d-1),left=Math.max(1,diff(end,today())+1),rem=604-k.p+1,per=Math.ceil(rem/left);
+  const cnt=(n,one,two,few,many)=>n===1?one:n===2?two:AR(n)+' '+(n<=10?few:many);
+  return diff(end,today())<0?`انتهت المدة المحددة، وباقي ${cnt(rem,'صفحة واحدة','صفحتان','صفحات','صفحة')}`:`وردك اليوم: ${cnt(per,'صفحة واحدة','صفحتان','صفحات','صفحة')} لتختمها في موعدها (باقي ${cnt(left,'يوم واحد','يومان','أيام','يومًا')})`}
+function khRow(){const r=$('#qKhRow');if(!r)return;const k=khA();r.hidden=!k;if(!k)return;
+  r.innerHTML=`<span>الختمة: <b>${esc(k.n)}</b> · ص ${AR(k.p)}</span>${k.p!==Q.page?`<button class="btn ghost sm" id="qKhHere">احفظ موضع الختمة هنا</button>`:'<span class="sub">✓ موضعها هنا</span>'}`}
+function khRender(){const L=$('#qKhList');const ks=KH.list.slice().sort((a,b)=>(!!a.done-!!b.done)||(b.id===KH.a)-(a.id===KH.a));
+  L.innerHTML=ks.length?ks.map(k=>{const pc=Math.round((k.done?604:k.p-1)/604*100),on=k.id===KH.a&&!k.done;
+    return`<div class="card khc${on?' on':''}"><div class="row" style="justify-content:space-between"><b style="font-size:19px">${esc(k.n)}${on?' <span class="sub">(تقرؤها الآن)</span>':''}</b><span class="sub">${AR(pc)}٪</span></div>
+      <div class="bar mt"><i style="width:${pc}%"></i></div>
+      <p class="sub" style="margin:8px 0 0">${k.done?`✓ خُتمت في ${fmtS.format(pk(k.done))} — تقبّل الله`:`صفحة ${AR(k.p)} من ٦٠٤ · ${esc(QM.N[gs(QM.PL[k.p])])} · الجزء ${AR(gjuz(QM.PL[k.p]))}`}</p>
+      ${!k.done&&k.d?`<p style="margin:4px 0 0;font-weight:600;color:var(--teal2)">${khPlan(k)}</p>`:''}
+      <div class="row mt" style="gap:8px">${k.done?`<button class="btn sm" data-khre="${k.id}">ابدأها من جديد</button>`:`<button class="btn sm" data-khgo="${k.id}">${on?'تابع القراءة':'اقرأ في هذه الختمة'}</button>${k.p>=604?`<button class="btn sm" data-khdone="${k.id}">أتممتُ الختمة ✓</button>`:''}`}
+        <button class="btn ghost sm" data-khren="${k.id}">تغيير الاسم</button><button class="btn ghost sm" data-khdel="${k.id}">حذف</button></div></div>`}).join('')
+    :`<p class="sub">${G('لا توجد ختمات بعد. أنشئ أول ختمة من الأسفل.','لا توجد ختمات بعد. أنشئي أول ختمة من الأسفل.')}</p>`;
+  $('#qKhNew').open=!ks.length}
+// reading forward page by page moves the open khatma with you; a jump from the index does not
+function khFollow(q){const k=khA();if(!k||q<=k.p||q>k.p+2)return;k.p=q;k.last=today();khSave();if(q===604)toast('بلغتَ آخر صفحة في «'+k.n+'» — اضغط «أتممتُ الختمة» من ختماتي')}
+$('#qKhBtn').onclick=()=>{khRender();$('#qKhBox').hidden=false;qTools(false)};$('#qKhX').onclick=()=>{$('#qKhBox').hidden=true};
+$('#qKhF').elements.d.onchange=e=>{$('#qKhDc').hidden=e.target.value!=='-1'};
+$('#qKhF').addEventListener('submit',e=>{e.preventDefault();const f=e.target.elements;let d=+f.d.value;if(d<0)d=Math.max(1,+f.dc.value||30);
+  const n=f.n.value.trim()||('ختمة '+AR(KH.list.length+1));const k={id:'k'+Date.now().toString(36),n,p:f.s.value==='cur'?Q.page:1,st:today(),d,done:null};
+  KH.list.push(k);KH.a=k.id;e.target.reset();$('#qKhDc').hidden=true;khSave();toast('أُنشئت «'+n+'»')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-khgo],[data-khre],[data-khdone],[data-khren],[data-khdel],#qKhHere');if(!b)return;const ds=b.dataset;
+  if(b.id==='qKhHere'){const k=khA();if(k){k.p=Q.page;khSave();toast('حُفظ موضع «'+k.n+'» في صفحة '+AR(Q.page))}return}
+  const id=ds.khgo||ds.khre||ds.khdone||ds.khren||ds.khdel,k=KH.list.find(x=>x.id===id);if(!k)return;
+  if(ds.khgo){KH.a=k.id;khSave();$('#qKhBox').hidden=true;qGo(k.p)}
+  else if(ds.khre){k.done=null;k.p=1;k.st=today();KH.a=k.id;khSave()}
+  else if(ds.khdone){k.done=today();if(KH.a===k.id)KH.a='';khSave();buzz(true);toast('تقبّل الله منك — أتممت «'+k.n+'»',5000)}
+  else if(ds.khren){const n=prompt('الاسم الجديد',k.n);if(n&&n.trim()){k.n=n.trim().slice(0,40);khSave()}}
+  else if(ds.khdel)askSure(b,()=>{KH.list=KH.list.filter(x=>x.id!==id);if(KH.a===id)KH.a='';khSave()})});
 $('#qRead').onclick=()=>{const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.pg=d.pg||[];const i=d.pg.indexOf(Q.page);if(i<0)d.pg.push(Q.page);else d.pg.splice(i,1);d.v.wird=d.pg.length;S.days[k]=d;put('days/'+k,d,600);qRender();renderToday(true)};
 $('#qShX').onclick=()=>{$('#qSheet').hidden=true;Q.hi=0;qMarkAya()};
 $('#qShN').onclick=()=>{if(Q.hi<6236){const g=Q.hi+1;if(gpage(g)!==Q.page)qGo(gpage(g),g);else qSheet(g)}};
@@ -1634,14 +1683,14 @@ $('#wkBox').addEventListener('toggle',renderWeek);
 $('#prev').onclick=()=>{S.cur=addD(S.cur,-1);renderToday()};
 $('#next').onclick=()=>{if(S.cur<today()){S.cur=addD(S.cur,1);renderToday()}};
 $('#tod').onclick=()=>{S.cur=today();renderToday()};
-$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark}});
+$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},khatmat:KH});
   try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='تم النسخ ✓'}catch(e){$('#bkMsg').textContent='تعذّر النسخ'}};
 
 $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e){$('#bkMsg').textContent='هذا النص ليس نسخة احتياطية صحيحة';return}
   if(!S.db){$('#bkMsg').textContent='الحفظ لا يعمل';return}const w=(p,d)=>S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
   for(const x of o.subs||[])await w('subs/'+x.id,x);for(const x of o.notes||[])await w('notes/'+x.id,x);for(const x of o.alarms||[])await w('alarms/'+x.id,x);
   for(const [k,d] of Object.entries(o.days||{}))await w('days/'+k,d);if(o.config)await w('config/items',o.config);if(o.custom)await w('config/custom',o.custom);if(o.nisa)await w('config/nisa',o.nisa);if(o.ramadan)await w('config/ramadan',o.ramadan);
-  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);
+  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.khatmat)await w('config/khatmat',o.khatmat);
   $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value=''};
 /* ---------- routing ---------- */
 function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
@@ -1674,6 +1723,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
+  db.doc('config/khatmat').onSnapshot(s=>{if(dirty('config/khatmat')||!s.exists)return;KH={list:[],a:'',...s.data()};try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}try{khRow();if(!$('#qKhBox').hidden)khRender()}catch(e){}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
