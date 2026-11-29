@@ -8,6 +8,7 @@ import android.content.Intent;
 public class PrayerReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        PrayerCore.refresh(context);
+        // stays alive a few seconds when a spoken reminder is due
+        PrayerCore.refresh(context, goAsync());
     }
 }

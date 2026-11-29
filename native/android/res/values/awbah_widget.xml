@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="awbah_widget_desc">مواقيت الصلاة والوقت الباقي على الصلاة الجاية</string>
+    <string name="awbah_widget_desc">مواقيت الصلاة والوقت المتبقي على الصلاة القادمة</string>
     <style name="AwbahWidgetCell">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
