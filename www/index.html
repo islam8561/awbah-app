@@ -243,6 +243,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 /* alarm overlay */
 .alov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.alov[hidden]{display:none}
 .alov .card{max-width:420px;width:100%;text-align:center;padding:28px}
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--sab,0px));transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:color-mix(in srgb,var(--ink) 92%,transparent);color:var(--bg);font-size:17px;line-height:1.6;text-align:center;box-shadow:0 4px 20px #0004;opacity:0;pointer-events:none;transition:opacity .25s}.toast.show{opacity:1}
 .stopsay{position:fixed;bottom:16px;inset-inline-start:16px;z-index:70}.stopsay[hidden]{display:none}
 .daysel{display:flex;gap:4px;flex-wrap:wrap}.daysel label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:64px;height:64px;border-radius:16px;border:3px solid transparent;display:grid;place-items:end center;padding:6px;font-size:14px;color:#fff}
@@ -251,7 +252,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 input[type=range]{width:100%;accent-color:var(--teal2);min-height:44px}
 input[type=checkbox]{accent-color:var(--teal2)}
 /* mushaf: Madinah print 1441H (QCF4 fonts), full screen */
-.mq{position:fixed;inset:var(--sat) 0 0 0;z-index:30;background:light-dark(#fffaf0,#0d1a16);color:light-dark(#1b1b1b,#ece6d6);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.mq{position:fixed;inset:var(--sat) 0 0 0;z-index:30;background:light-dark(#fffaf0,#0d1a16);color:light-dark(#1b1b1b,#ece6d6);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .view#v-quran:not(.on) .mq{display:none}
 .mqh,.mqf{flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 12px;font-size:15px;line-height:22px;color:light-dark(#7a5a0e,#d9bf7a);font-weight:600}
 .mqf{justify-content:center;padding-bottom:max(2px,var(--sab))}
@@ -265,7 +266,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mpi{width:100%;padding:0 var(--pad);font-size:var(--fs);line-height:var(--lh);direction:rtl;font-feature-settings:normal;text-rendering:optimizeLegibility}
 .ml{display:flex;justify-content:space-between;align-items:center;height:var(--lh);white-space:nowrap;overflow:visible}
 .ml span{display:inline-block;border-radius:6px}
-.ml span.mqon{background:light-dark(#f1df9f,#4a3f17)}
+.ml span.mqon{background:light-dark(#f1df9f,#4a3f17)}.ml span.mqpress{background:light-dark(#efe5c2,#332d14);transition:background .3s}
 .mlh{justify-content:center;font-family:q4bs,serif;font-size:calc(var(--hs)*.8);color:light-dark(#1b1b1b,#ece6d6);margin:calc(var(--lh)*.08) 0;height:calc(var(--lh)*.84);border:3px double light-dark(#b08d3a,#c9a95a);border-radius:calc(var(--lh)*.42);background:light-dark(#f6ecd0,#1c2a24)}
 .mlb{justify-content:center;font-family:q41,serif}
 #mq.mvt .mqf{display:none}
@@ -860,6 +861,7 @@ $('#sfCancel').onclick=()=>{sfReset();$('#subForm').open=false};
 
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
 const HP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+function toast(m,ms){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),ms||3500)}
 function buzz(strong){try{const H=HP();if(H){strong?H.notification({type:'SUCCESS'}):H.impact({style:'LIGHT'});return}if(navigator.vibrate)navigator.vibrate(strong?[60,50,60]:15)}catch(e){}}
 function tick(strong){const a=audio();if(!a)return;try{const t=a.currentTime+.005;(strong?[880,1320]:[1700]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(strong?.25:.18,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+(strong?.25:.035));o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+(strong?.26:.04))})}catch(e){}}
 function tapFx(el,strong){if(el&&UI.fxf!==0){el.classList.remove('tapfx');void el.offsetWidth;el.classList.add('tapfx')}if(UI.fxv!==0)buzz(strong);if(UI.fxt===1)tick(strong)}
@@ -1386,7 +1388,8 @@ function qMeta(p){const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   const pg=(day(today()).pg)||[];$('#qRead').textContent=pg.includes(p)?`✓ في وردك (${AR(pg.length)} صفحة)`:'قرأتُ هذه الصفحة';$('#qRead').classList.toggle('ghost',pg.includes(p));
   $('#qMode').textContent=M.mode==='h'?'↕ تمرير للأسفل':'↔ صفحات بالجنب';
   if(!$('#qTafBox').hidden)qTafRender()}
-async function qRender(){const p=Q.page;qMeta(p);if(!await mMount())return;mScroll(p);mMark();if(!Q.data)qLoad()}
+async function qRender(){const p=Q.page;qMeta(p);if(!await mMount())return;mScroll(p);mMark();if(!Q.data)qLoad();
+  try{if(!localStorage.getItem('qlpOk')&&(+localStorage.getItem('qlpHint')||0)<3){localStorage.setItem('qlpHint',(+localStorage.getItem('qlpHint')||0)+1);toast(G('للتفسير: اضغط مطوّلًا على الآية','للتفسير: اضغطي مطوّلًا على الآية'),4500)}}catch(e){}}
 function qSheet(g){if(!Q.data){qLoad().then(()=>Q.data&&qSheet(g));return}Q.hi=g;qMarkAya();const s=gs(g);
   $('#qShT').textContent=`تفسير ${QM.N[s]} ﴿${AR(g-QM.SL[s][0]+1)}﴾`;$('#qShB').textContent=Q.data.f[g-1];$('#qSheet').hidden=false;$('#qSheet .card').scrollTop=0}
 function qTafRender(){if(!Q.data){qLoad().then(()=>Q.data&&qTafRender());return}const p=Q.page;let t='';
@@ -1407,9 +1410,18 @@ $('#qPrev2').onclick=()=>qGo(Q.page-1);$('#qNext2').onclick=()=>qGo(Q.page+1);
 $('#qTools').onclick=()=>{$('#qToolBox').hidden=false};$('#qBoxX').onclick=()=>{$('#qToolBox').hidden=true};
 $('#qTafBtn').onclick=()=>{qTafRender();$('#qTafBox').hidden=false};$('#qTafX').onclick=()=>{$('#qTafBox').hidden=true};
 $('#mqBack').onclick=()=>{qTools(false);location.hash='#'+(Q.from&&Q.from!=='quran'?Q.from:'today')};
-/* taps: a word opens the tafsir of its verse, anywhere else shows/hides the tools; the finger scrolls the pages */
-{$('#qPage').addEventListener('click',e=>{const w=e.target.closest('span[data-g]');
-   if(w&&!M.auto){qSheet(+w.dataset.g);return}
+/* a long press (about half a second) on a word opens the tafsir of its verse, so a tap while reading never opens it by mistake;
+   a tap anywhere shows/hides the tools; the finger scrolls the pages */
+{const pg=$('#qPage'),LPMS=550;let lp=null;
+ const lpEnd=()=>{if(lp){clearTimeout(lp.t);pg.querySelectorAll('.mqpress').forEach(e=>e.classList.remove('mqpress'))}lp=null};
+ pg.addEventListener('pointerdown',e=>{lpEnd();const w=e.target.closest('span[data-g]');if(!w||M.auto)return;const g=+w.dataset.g;
+   lp={x:e.clientX,y:e.clientY,g};
+   lp.p=setTimeout(()=>{if(lp&&lp.g===g)pg.querySelectorAll(`span[data-g="${g}"]`).forEach(x=>x.classList.add('mqpress'))},150);
+   lp.t=setTimeout(()=>{if(!lp||lp.g!==g)return;clearTimeout(lp.p);lpEnd();M.lpAt=Date.now();buzz();qSheet(g);try{localStorage.setItem('qlpOk','1')}catch(e){}},LPMS)});
+ pg.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10){clearTimeout(lp.p);lpEnd()}});
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>pg.addEventListener(n,()=>{if(lp)clearTimeout(lp.p);lpEnd()}));
+ pg.addEventListener('contextmenu',e=>e.preventDefault());
+ pg.addEventListener('click',e=>{if(Date.now()-(M.lpAt||0)<800)return;
    if(!$('#qSheet').hidden){$('#qShX').click();return}qTools($('#mqTop').hidden)});
  $('#mqH').onclick=$('.mqf').onclick=()=>qTools($('#mqTop').hidden);
  $('#qMode').onclick=()=>mMode(M.mode==='h'?'v':'h');
