@@ -389,6 +389,10 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 @keyframes cld{to{transform:translateX(calc(100vw + 240px))}}
 .sky .hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:30px;fill:#00000038}
 @media (prefers-reduced-motion:reduce){.sky .stars,.sky .cloud{animation:none}.sky .sun{transition:none}}
+.cheer{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--sab));z-index:80;max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid color-mix(in srgb,var(--gold) 60%,var(--line));box-shadow:0 10px 30px #0004;cursor:pointer}
+.cheer[hidden]{display:none}.cheer.in{animation:chin .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes chin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.cheer .chi{font-size:28px;line-height:1}.cheer b{display:block;font-size:17px;line-height:1.7}.cheer p{margin:4px 0 0;font-family:"Hafs","Amiri Quran",var(--zf,Amiri),serif;font-size:19px;line-height:1.9;color:var(--teal2)}.cheer small{color:var(--mute);font-size:13px}
+body.mqread .cheer{bottom:calc(16px + var(--sab))}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -568,6 +572,7 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة القادمة والوقت المتبقي عليها (صامت، بلا صوت ولا اهتزاز)</label>
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
+      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stCh" style="width:22px;height:22px;flex:none"> رسائل تشجيع عند إتمام الأذكار، وترحيب عند العودة إلى طاعة غبت عنها</label>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stDm" style="width:22px;height:22px"> رسالة يومية (حديث أو آية) الساعة <input type="time" id="stDmT" style="width:auto"></label>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
@@ -614,6 +619,7 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <nav class="bnav" id="bnav" aria-label="الأقسام"></nav>
+<div class="cheer" id="cheer" hidden role="status" aria-live="polite"><span class="chi" aria-hidden="true">🌿</span><div><b id="chT"></b><p id="chQ"></p><small id="chS"></small></div></div>
 <div class="prsheet" id="moreSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">كل الأقسام</h3><button class="btn ghost sm" id="moreX">إغلاق</button></div><div class="mgrid mt" id="moreG"></div></div></div>
 <footer><details><summary>نسخة احتياطية</summary><p><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
   <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></details></footer>
@@ -774,7 +780,8 @@ const applies=(i,k)=>!i.fri||pk(k).getDay()===5;
 const day=k=>S.days[k]||{d:k,v:{},note:''};
 function frac(i,v){if(i.k==='count')return Math.min((+v||0)/tgt(i),1);return v?1:0}
 function score(k){const d=day(k),its=shown().filter(i=>applies(i,k)&&!(udDay(k)&&UDI.has(i.id)));if(!its.length)return 0;return Math.round(its.reduce((a,i)=>a+frac(i,d.v[i.id]),0)/its.length*100)}
-function setV(id,v){const d=JSON.parse(JSON.stringify(day(S.cur)));d.v[id]=v;S.days[S.cur]=d;put('days/'+S.cur,d);renderToday(true)}
+function setV(id,v){const was=+day(S.cur).v[id]||0;if(v&&!was&&S.cur===today()){try{const it=allItems().find(i=>i.id===id);if(it)cheer('d:'+id,it.s==='fard'?'صلاة '+it.l:'«'+it.l+'»',it.s==='fard'?'done':'mark')}catch(e){}}
+  const d=JSON.parse(JSON.stringify(day(S.cur)));d.v[id]=v;S.days[S.cur]=d;put('days/'+S.cur,d);renderToday(true)}
 
 /* ---------- today view ---------- */
 // how to address the user (مذكر/مؤنث) — the setting comes in its own step; masculine until then
@@ -1005,6 +1012,7 @@ document.addEventListener('change',e=>{if(e.target.id==='aFs')saveUI()});
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
+  if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
 
@@ -1029,7 +1037,7 @@ function subKey(){return aKey()+':sub'}
 function subLoad(){try{return JSON.parse(localStorage.getItem(subKey()))||{}}catch(e){return{}}}
 function subSave(o){try{localStorage.setItem(subKey(),JSON.stringify(o))}catch(e){}}
 function zSub(i,j){const z=zl(A.cat)[i],P=zParts(z.t);if(!P)return;const o=subLoad();const L=o[i]||P.map(x=>x.n);if(L[j]<=0)return;L[j]--;o[i]=L;subSave(o);
-  if(L.every(n=>n<=0)){A.left[i]=0;aSave();aNext(i);const c=getCat(A.cat);if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}}
+  if(L.every(n=>n<=0)){A.left[i]=0;aSave();aNext(i);const c=getCat(A.cat);if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}}
   renderAdhkar();tapFx(document.querySelector(`[data-zs="${i}:${j}"]`),L[j]===0)}
 
 /* ---------- night prayer (inspired by «قانت»): last third of the night, verse levels 10 / 100 / 1000, where to stop ---------- */
@@ -1149,7 +1157,7 @@ function renderSettings(){
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
   $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
   $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
-  $('#stDm').checked=UI.dm!==0;$('#stDmT').value=UI.dmt||'09:00';
+  $('#stDm').checked=UI.dm!==0;$('#stCh').checked=UI.cheer!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
   $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
 $('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
@@ -1158,6 +1166,7 @@ $('#stZs').addEventListener('input',e=>{UI.zs=+e.target.value;applyUI();$('#stZs
 $('#stZs').addEventListener('change',saveUI);
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
+$('#stCh').addEventListener('change',e=>{UI.cheer=e.target.checked?1:0;saveUI()});
 $('#stDm').addEventListener('change',e=>{UI.dm=e.target.checked?1:0;saveUI();renderDm()});$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI()});
 $('#stZfd').addEventListener('change',e=>{UI.zfd=e.target.checked?1:0;saveUI();A.left=null});
 $('#stReset').onclick=()=>{UI={...UI0};saveUI()};
@@ -1189,7 +1198,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.datase
 // add (or set) today's count of a dhikr; goal adhkar linked to «يومي» move its counter too
 function sbAdd(id,dl,set){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb||{};const cur=tbCnt(id),nv=Math.max(0,set!=null?set:cur+dl);
   d.tb[id]=nv;const lk=TBLINK[id];if(lk)d.v[lk]=nv;S.days[k]=d;put('days/'+k,d,1500)}
-function sbInc(){sbAdd(SB.sel,1);
+function sbInc(){sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCnt(SB.sel)===tbGoal(SB.sel))cheer('g:'+SB.sel,'هدفك من «'+GLN[SB.sel]+'»','done');
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
   SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
   tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
@@ -1522,7 +1531,7 @@ $('#qPg').onchange=e=>qGo(+e.target.value);
 $('#qTi').onclick=()=>qZoom('qt',2);$('#qTo').onclick=()=>qZoom('qt',-2);
 $('#qMark').onclick=()=>{Q.mark=Q.mark===Q.page?0:Q.page;try{localStorage.setItem('qmark',Q.mark)}catch(e){}put('config/quran',{page:Q.page,mark:Q.mark},0);qRender()};
 $('#qMarkGo').onclick=()=>{$('#qToolBox').hidden=true;qGo(Q.mark)};
-$('#qRead').onclick=()=>{const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.pg=d.pg||[];const i=d.pg.indexOf(Q.page);if(i<0)d.pg.push(Q.page);else d.pg.splice(i,1);d.v.wird=d.pg.length;S.days[k]=d;put('days/'+k,d,600);qRender();renderToday(true)};
+$('#qRead').onclick=()=>{const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.pg=d.pg||[];const i=d.pg.indexOf(Q.page);if(i<0){d.pg.push(Q.page);cheer('wird','وِرد القرآن','mark')}else d.pg.splice(i,1);d.v.wird=d.pg.length;S.days[k]=d;put('days/'+k,d,600);qRender();renderToday(true)};
 $('#qShX').onclick=()=>{$('#qSheet').hidden=true;Q.hi=0;qMarkAya()};
 $('#qShN').onclick=()=>{if(Q.hi<6236){const g=Q.hi+1;if(gpage(g)!==Q.page)qGo(gpage(g),g);else qSheet(g)}};
 $('#qShP').onclick=()=>{if(Q.hi>1){const g=Q.hi-1;if(gpage(g)!==Q.page)qGo(gpage(g),g);else qSheet(g)}};
@@ -1682,7 +1691,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
   else if(ds.azrm){askSure(b,()=>{CU.adhkar=CU.adhkar.filter(x=>x.id!==ds.azrm);A.left=null;saveCU();renderAdhkar()})}
   else if(ds.sb){SB.sel=ds.sb;SB.count=0;SB.round=0;renderSebha()}
-  else if(ds.sbg){const id=ds.sbg,was=tbCnt(id)<tbGoal(id);sbAdd(id,1);const fin=was&&tbCnt(id)>=tbGoal(id);renderSebha();const nb=document.querySelector(`[data-sbg="${id}"]`);tapFx(nb,fin);try{renderToday(true)}catch(e){}}
+  else if(ds.sbg){const id=ds.sbg,was=tbCnt(id)<tbGoal(id);sbAdd(id,1);const fin=was&&tbCnt(id)>=tbGoal(id);if(fin)cheer('g:'+id,'هدفك من «'+GLN[id]+'»','done');else if(tbCnt(id)===1)cheer('g:'+id,'«'+GLN[id]+'»','mark');renderSebha();const nb=document.querySelector(`[data-sbg="${id}"]`);tapFx(nb,fin);try{renderToday(true)}catch(e){}}
   else if(ds.sbgm){sbAdd(ds.sbgm,-1);renderSebha();try{renderToday(true)}catch(e){}}
   else if(ds.sbt!=null&&ds.sbt!==undefined&&b.hasAttribute('data-sbt')){SB.target=+ds.sbt;renderSebha()}
   else if(ds.sbrm){askSure(b,()=>{CU.tasbih=CU.tasbih.filter(x=>x.id!==ds.sbrm);if(SB.sel===ds.sbrm)SB.sel='subhan';saveCU();renderSebha();renderRp()})}
@@ -1921,6 +1930,30 @@ function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view)
   $('#moreG').innerHTML=more.map(([k,n])=>k==='qibla'?`<button class="mtile" data-mq="1">${svgI(k)}<span>${n}</span></button>`:`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
 $('#bnav').addEventListener('click',e=>{if(e.target.closest('#bnMore')){renderBnav();$('#moreSheet').hidden=false}else if(e.target.closest('[data-mq]'))qbOpen()});
 $('#moreSheet').addEventListener('click',e=>{if(e.target.id==='moreSheet'||e.target.id==='moreX'||e.target.closest('a.mtile'))$('#moreSheet').hidden=true;if(e.target.closest('[data-mq]')){$('#moreSheet').hidden=true;qbOpen()}});
+/* ---------- encouragement: a kind word when a dhikr is completed, and a warm welcome back to a deed left for some days ----------
+   wording is plain Fusha; every ayah and hadith here is quoted as it is, with its source */
+const CHQ={done:[['﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾','البقرة: 152'],['﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾','الرعد: 28'],['﴿وَالذَّاكِرِينَ اللَّهَ كَثِيرًا وَالذَّاكِرَاتِ أَعَدَّ اللَّهُ لَهُم مَّغْفِرَةً وَأَجْرًا عَظِيمًا﴾','الأحزاب: 35'],['«لا يزالُ لسانُك رطبًا من ذكرِ الله»','رواه الترمذي (3375)'],['«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»','متفق عليه']],
+  back:[['﴿وَهُوَ الَّذِي يَقْبَلُ التَّوْبَةَ عَنْ عِبَادِهِ﴾','الشورى: 25'],['«لَلّهُ أشدُّ فرحًا بتوبةِ عبدِه»','متفق عليه'],['«وإنْ أتاني يمشي أتيتُه هرولةً»','حديث قدسي — متفق عليه'],['﴿لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ﴾','الزمر: 53'],['﴿إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ﴾','البقرة: 222']],
+  first:[['«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»','متفق عليه'],['﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾','البقرة: 152']]};
+const CHT={done:[x=>G(`ما شاء الله، أتممتَ ${x}. جعلها الله في ميزان حسناتك.`,`ما شاء الله عليكِ يا غالية، أتممتِ ${x}. جعلها الله في ميزان حسناتكِ.`),
+    x=>G(`بارك الله فيك، تمّت ${x}. قلبٌ ذاكرٌ لا يخيب.`,`بارك الله فيكِ يا أمة الله، تمّت ${x}. قلبٌ ذاكرٌ لا يخيب.`),
+    x=>G(`أحسنت! ${x} زادٌ لقلبك اليوم، تقبّل الله منك.`,`أحسنتِ يا غالية! ${x} زادٌ لقلبكِ اليوم، تقبّل الله منكِ.`),
+    x=>G(`تقبّل الله منك ${x}، ونوّر بها يومك.`,`تقبّل الله منكِ ${x}، ونوّر بها يومكِ وبيتكِ.`)],
+  back:[x=>G(`أهلًا بعودتك إلى ${x}! افتقدناك، والعودة إلى الله أجمل البدايات.`,`أهلًا بعودتكِ إلى ${x} يا غالية! افتقدناكِ، والعودة إلى الله أجمل البدايات.`),
+    x=>G(`مرحبًا بك من جديد في ${x}. الباب لم يُغلق يومًا، وها أنت تطرقه.`,`مرحبًا بكِ من جديد في ${x}. الباب لم يُغلق يومًا، وها أنتِ تطرقينه.`),
+    x=>G(`غبتَ عن ${x} أيامًا، ثم رجعت… وما أحبَّ الرجوعَ إلى الله!`,`غبتِ عن ${x} أيامًا، ثم رجعتِ… وما أحبَّ الرجوعَ إلى الله!`)],
+  first:[x=>G(`بداية مباركة في ${x}. قليلٌ دائم خيرٌ من كثيرٍ منقطع.`,`بداية مباركة في ${x} يا غالية. قليلٌ دائم خيرٌ من كثيرٍ منقطع.`)]};
+const CH=(()=>{try{return JSON.parse(localStorage.getItem('cheer'))||{}}catch(e){return{}}})();CH.l=CH.l||{};CH.s=CH.s||{};
+const chPick=a=>a[Math.floor(Math.random()*a.length)];
+let chT=0,chLast=0;
+// mode 'done': finishing a set of adhkar, a goal or a prayer (praise every day, once a day each); 'mark': other deeds (only welcome back after 3+ days)
+function cheer(key,label,mode){const T=today(),last=CH.l[key];CH.l[key]=T;let kind=null;
+  if(last&&last<T&&Math.round((pk(T)-pk(last))/864e5)>=3)kind='back';else if(!last&&mode==='done')kind='first';else if(mode==='done'&&CH.s[key]!==T)kind='done';
+  if(kind&&CH.s[key]!==T&&UI.cheer!==0&&Date.now()-chLast>3500){CH.s[key]=T;chLast=Date.now();const q=chPick(CHQ[kind]);
+    $('#chT').textContent=chPick(CHT[kind])(label);$('#chQ').textContent=q[0];$('#chS').textContent=q[1];const el=$('#cheer');el.hidden=false;el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+    clearTimeout(chT);chT=setTimeout(()=>{el.hidden=true},7000)}
+  try{localStorage.setItem('cheer',JSON.stringify(CH))}catch(e){}}
+$('#cheer').onclick=()=>{$('#cheer').hidden=true};
 /* ---------- routing ---------- */
 function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
