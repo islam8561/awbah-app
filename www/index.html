@@ -243,7 +243,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 /* alarm overlay */
 .alov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.alov[hidden]{display:none}
 .alov .card{max-width:420px;width:100%;text-align:center;padding:28px}
-.toast{position:fixed;left:50%;bottom:calc(80px + var(--sab,0px));transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:color-mix(in srgb,var(--ink) 92%,transparent);color:var(--bg);font-size:17px;line-height:1.6;text-align:center;box-shadow:0 4px 20px #0004;opacity:0;pointer-events:none;transition:opacity .25s}.toast.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--sab,0px));transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:#16302a;color:#fff;font-size:17px;line-height:1.6;text-align:center;box-shadow:0 4px 20px #0004;opacity:0;pointer-events:none;transition:opacity .25s}.toast.show{opacity:1}
 .stopsay{position:fixed;bottom:16px;inset-inline-start:16px;z-index:70}.stopsay[hidden]{display:none}
 .daysel{display:flex;gap:4px;flex-wrap:wrap}.daysel label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:64px;height:64px;border-radius:16px;border:3px solid transparent;display:grid;place-items:end center;padding:6px;font-size:14px;color:#fff}
@@ -270,6 +270,18 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mlh{justify-content:center;font-family:q4bs,serif;font-size:calc(var(--hs)*.8);color:light-dark(#1b1b1b,#ece6d6);margin:calc(var(--lh)*.08) 0;height:calc(var(--lh)*.84);border:3px double light-dark(#b08d3a,#c9a95a);border-radius:calc(var(--lh)*.42);background:light-dark(#f6ecd0,#1c2a24)}
 .mlb{justify-content:center;font-family:q41,serif}
 #mq.mvt .mqf{display:none}
+.mqs.mzoom .mpi{text-align:justify;padding:0 calc(var(--pad) + .3em)}
+.mqs.mzoom .ml:not(.mlh):not(.mlb){display:inline;height:auto;white-space:normal}
+.mqs.mzoom .ml span{line-height:var(--lh)}
+.mqs.mzoom .mlh,.mqs.mzoom .mlb{display:flex;text-align:center}
+.mqs.mzoom .mpi.mp12{display:block;height:auto;text-align:center;padding-top:calc(var(--lh)*.5)}.mqs.mzoom .mpi.mp12 .ml{display:block!important;text-align:center}
+.mqs.mzoom.mhz .mpg{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:calc(var(--lh)*1.5)}
+.mqs.mzoom.mvt .mpg[data-on]{height:auto;padding-bottom:6px}
+.stp{display:inline-flex;align-items:center;gap:6px;flex:none}.stp .btn{min-width:48px;min-height:44px;font-size:22px;padding:0 10px;line-height:1}.stp .btn:disabled{opacity:.35}.stp .stpv{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.stpr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.stpr h3{font-size:20px;margin:0}
+.stpS .btn{min-width:40px;min-height:40px;font-size:20px}.stpS .stpv{min-width:2em}
+.zfs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.mqz{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}.mqz .btn{min-width:52px;font-size:22px}.mqz .btn:disabled{opacity:.35}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
 .mpn{text-align:center;font-size:15px;color:light-dark(#7a5a0e,#d9bf7a);padding:6px 0;font-weight:600}
@@ -370,12 +382,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="mqf"><span id="mqN"></span></div>
     <div class="mqbar mqtop" id="mqTop" hidden><button class="btn ghost sm" id="mqBack">→ رجوع</button><button class="qht" id="qTools" aria-expanded="false"><b id="qHT"></b><span class="sub" id="qHS"></span></button><button class="btn ghost sm" id="qMark"></button></div>
     <div class="mauto" id="mAuto" hidden><button class="btn sm" id="mAutoX">■ إيقاف</button><button class="btn ghost sm" id="mAutoM" aria-label="أبطأ">−</button><span>السرعة <b id="mAutoV">3</b></span><button class="btn ghost sm" id="mAutoP" aria-label="أسرع">+</button></div>
-    <div class="mqbar mqbot" id="mqBot" hidden><button class="btn ghost sm" id="qPrev2" aria-label="الصفحة السابقة">→ السابقة</button><button class="btn sm" id="qRead">قرأتُ هذه الصفحة</button><button class="btn ghost sm" id="qTafBtn">تفسير الصفحة</button><button class="btn ghost sm" id="qAutoBtn">▶ تمرير تلقائي</button><button class="btn ghost sm" id="qMode">↕ تمرير للأسفل</button><button class="btn ghost sm" id="qNext2" aria-label="الصفحة التالية">التالية ←</button></div>
+    <div class="mqbar mqbot" id="mqBot" hidden><button class="btn ghost sm" id="qPrev2" aria-label="الصفحة السابقة">→ السابقة</button><button class="btn sm" id="qRead">قرأتُ هذه الصفحة</button><button class="btn ghost sm" id="qTafBtn">تفسير الصفحة</button><button class="btn ghost sm" id="qAutoBtn">▶ تمرير تلقائي</button><button class="btn ghost sm" id="qMode">↕ تمرير للأسفل</button><button class="btn ghost sm" id="qNext2" aria-label="الصفحة التالية">التالية ←</button><div class="mqz"><button class="btn ghost sm mqzm" aria-label="تصغير المصحف">−</button><span>حجم المصحف <b class="mqzv"></b></span><button class="btn ghost sm mqzp" aria-label="تكبير المصحف">+</button></div></div>
    </div>
    <div class="mqpanel" id="qToolBox" hidden><div class="mqin">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">الفهرس والبحث</h3><button class="btn ghost sm" id="qBoxX">إغلاق</button></div>
     <div class="qctl mt"><select id="qSura" aria-label="السورة"></select><select id="qJuz" aria-label="الجزء"></select><label class="row" style="gap:6px;flex:none">صفحة<input type="number" id="qPg" min="1" max="604" style="width:84px"></label></div>
-    <div class="row mt" style="gap:6px"><span class="sub">خط التفسير</span><button class="btn ghost sm" id="qTo" aria-label="تصغير التفسير">أ−</button><button class="btn ghost sm" id="qTi" aria-label="تكبير التفسير">أ+</button><span style="flex:1"></span><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
+    <div class="row mt" style="gap:6px"><span class="sub">خط التفسير</span><div class="stp" data-k="qt"></div><span style="flex:1"></span><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
     <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="ابحث بكلمة من الآية" data-pm="ابحث بكلمة من الآية" data-pf="ابحثي بكلمة من الآية" style="flex:1;min-width:180px"><button class="btn">بحث</button></form>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="qsT" checked style="width:22px;height:22px"> <span data-gm="ابحث في التفسير أيضًا" data-gf="ابحثي في التفسير أيضًا">ابحث في التفسير أيضًا</span></label>
     <div id="qsr" class="mt" style="display:grid;gap:6px"></div>
@@ -384,7 +396,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">التفسير الميسر لهذه الصفحة</h3><button class="btn ghost sm" id="qTafX">إغلاق</button></div><div id="qTaf" class="taf mt"></div>
     <p class="sub mt">النص القرآني: مصحف المدينة النبوية (الإصدار ١٤٤١هـ) بخط عثمان طه، من مجمع الملك فهد لطباعة المصحف الشريف (خطوط QCF4) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p>
    </div></div>
-   <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><button class="btn ghost sm" id="qShP" aria-label="الآية السابقة">→</button><button class="btn ghost sm" id="qShN" aria-label="الآية التالية">←</button><button class="btn ghost sm" id="qShX">إغلاق</button></div><p id="qShB"></p></div></div>
+   <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><div class="stp stpS" data-k="qt"></div><button class="btn ghost sm" id="qShP" aria-label="الآية السابقة">→</button><button class="btn ghost sm" id="qShN" aria-label="الآية التالية">←</button><button class="btn ghost sm" id="qShX">إغلاق</button></div><p id="qShB"></p></div></div>
   </section>
 
   <section class="view" id="v-adhkar">
@@ -498,8 +510,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
-    <div class="card mt"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3><input type="range" id="stSc" min="85" max="135" step="5">
-      <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3><input type="range" id="stZs" min="16" max="40" step="1">
+    <div class="card mt"><div class="stpr"><h3>حجم التطبيق كله</h3><div class="stp" data-k="sc"></div></div>
+      <div class="stpr"><h3>حجم خط الأذكار</h3><div class="stp" data-k="zs"></div></div>
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
       <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
   </section>
@@ -882,7 +894,7 @@ function renderAdhkar(){
   const c={...getCat(A.cat),z:zl(A.cat)};if(!A.left||A.left.length!==c.z.length)aLoad();
   const done=A.left.filter(n=>n===0).length,tot=c.z.length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
   $('#aHead').classList.add('zhd');
-  $('#aHead').innerHTML=`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<label class="zfs"><small>أ</small><input type="range" id="aFs" min="16" max="40" step="1" value="${UI.zs}" aria-label="حجم خط الأذكار"><b>أ</b><span id="aFsV">${UI.zs}</span></label>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
+  $('#aHead').innerHTML=`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<div class="zfs"><span>حجم الخط</span>${stpHTML('zs','خط الأذكار')}</div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
     return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
@@ -895,8 +907,7 @@ const ck=()=>{const c=getCat(A.cat);return A.mark||c.k||(A.cat==='salah'&&lastP(
 function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
   const it=allItems().find(x=>x.id===id);$('#azT').textContent=(it&&it.s&&it.s.startsWith('p_')?pname(it.s.slice(2),S.cur)+' — ':'')+(getCat(cat).n||'');renderAdhkar();$('#azOv').hidden=false;$('#azOv .azin').scrollTop=0}
 function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
-document.addEventListener('input',e=>{if(e.target.id!=='aFs')return;UI.zs=+e.target.value;applyUI();const v=$('#aFsV');if(v)v.textContent=UI.zs});
-document.addEventListener('change',e=>{if(e.target.id==='aFs')saveUI()});
+
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
@@ -1006,6 +1017,13 @@ let UI={...UI0};try{UI={...UI0,...JSON.parse(localStorage.getItem('ui')||'{}')}}
 if(!UI.brand1){UI.theme='awbah';UI.brand1=1}
 if(!UI.font3){UI.font='Amiri';UI.font3=1}
 if(!UI.nisa1){UI.hideTabs=UI.hideTabs||[];if(UI.addr!=='f'&&!UI.hideTabs.includes('nisa'))UI.hideTabs.push('nisa');UI.nisa1=1}
+/* sizes change one step per press of − or + (no slider that runs away under the finger) */
+const STP={sc:{min:85,max:140,st:5,u:'٪'},zs:{min:16,max:44,st:2},qt:{min:14,max:40,st:2}};
+const stpIn=k=>{const c=STP[k],v=+UI[k]||c.min;return`<button type="button" class="btn ghost sm" data-d="-1" aria-label="أصغر"${v<=c.min?' disabled':''}>−</button><b class="stpv">${String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])+(c.u||'')}</b><button type="button" class="btn ghost sm" data-d="1" aria-label="أكبر"${v>=c.max?' disabled':''}>+</button>`};
+function stpHTML(k){return`<div class="stp" data-k="${k}">${stpIn(k)}</div>`}
+function stpShow(){document.querySelectorAll('.stp').forEach(e=>{if(STP[e.dataset.k])e.innerHTML=stpIn(e.dataset.k)})}
+document.addEventListener('click',e=>{const b=e.target.closest('.stp [data-d]');if(!b)return;e.stopPropagation();const k=b.closest('.stp').dataset.k,c=STP[k];
+  const v=Math.min(c.max,Math.max(c.min,(+UI[k]||c.min)+c.st*b.dataset.d));if(v===+UI[k]){buzz();return}UI[k]=v;applyUI();clearTimeout(stpShow.t);stpShow.t=setTimeout(saveUI,700)},true);
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   if(UI.look==='rose'){r.dataset.look='rose';r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
   if(UI.mode==='auto')delete r.dataset.mode;else r.dataset.mode=UI.mode;
@@ -1013,7 +1031,7 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   document.body.style.zoom=UI.sc/100;try{applyAddr()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}
-  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}}
+  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{stpShow();mZoomShow()}catch(e){}}
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
@@ -1035,11 +1053,7 @@ function renderSettings(){
   $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
   $('#stDm').checked=UI.dm!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
-  $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
-$('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
-$('#stSc').addEventListener('change',saveUI);
-$('#stZs').addEventListener('input',e=>{UI.zs=+e.target.value;applyUI();$('#stZsV').textContent=UI.zs+'px'});
-$('#stZs').addEventListener('change',saveUI);
+  stpShow()}
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
 $('#stDm').addEventListener('change',e=>{UI.dm=e.target.checked?1:0;saveUI();renderDm()});$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI()});
@@ -1316,7 +1330,7 @@ function hizbTxt(g){const q=grub(g),hz=Math.ceil(q/4),f=['','¼ ','½ ','¾ '][(
 async function qLoad(){if(Q.data||Q.loading)return;Q.loading=true;try{const r=await fetch('data/quran.json');Q.data=await r.json()}catch(e){}Q.loading=false;if(S.view==='quran')qRender()}
 /* ---------- the mushaf: the King Fahd Complex Madinah print (1441H, QCF4 fonts), every line exactly as printed ----------
    two ways to read: pages side by side (swipe) or one long downward scroll; both can scroll by themselves */
-const M={data:null,fonts:{},mode:'h',spd:3,auto:0,raf:0,tm:0,k:0,kh:0,fs:20,lh:36,ph:600,W:0,H:0,cur:0,built:'',lock:0};
+const M={data:null,fonts:{},mode:'h',z:100,spd:3,auto:0,raf:0,tm:0,k:0,kh:0,fs:20,lh:36,ph:600,W:0,H:0,cur:0,built:'',lock:0};
 try{M.mode=localStorage.getItem('qmode')==='v'?'v':'h';M.spd=Math.min(7,Math.max(1,+localStorage.getItem('qspd')||3))}catch(e){}
 const MSPD=[0,10,15,22,30,40,52,68],MSEC=[0,90,70,55,45,36,28,22];// px per second (down) / seconds per page (side)
 function mLoad(){return M.lp||(M.lp=fetch('data/mushaf.json').then(r=>r.json()).then(d=>{M.data=d}).catch(()=>{M.lp=null}))}
@@ -1327,7 +1341,7 @@ function mPageHTML(p){const P=M.data[p];let h='';
   for(const L of P.l){
     if(L[0]==='h')h+=`<div class="ml mlh">${mch(L[2])}</div>`;
     else if(L[0]==='b')h+=`<div class="ml mlb">${L[1].map(mch).join('')}</div>`;
-    else{let w='';const t=L[1];for(let i=0;i<t.length;i+=3)w+=`<span${t[i+1]?` data-g="${t[i+1]}"`:''}${t[i+2]===1?' class="me"':''}>${mch(t[i])}</span>`;h+=`<div class="ml">${w}</div>`}}
+    else{let w='';const t=L[1];for(let i=0;i<t.length;i+=3)w+=`<span${t[i+1]?` data-g="${t[i+1]}"`:''}${t[i+2]===1?' class="me"':''}>${mch(t[i])}</span> `;h+=`<div class="ml">${w}</div> `}}
   return`<div class="mpi${p<3?' mp12':''}" style="font-family:q4${P.f},serif">${h}</div>${M.mode==='v'?`<div class="mpn">${AR(p)}</div>`:''}`}
 // the width of a full printed line, in em of the page font (measured once on page 3)
 async function mMeasure(){if(M.k)return;await mFont(1);await mFont('bs');const d=document.createElement('div');d.className='mmeas';
@@ -1337,23 +1351,35 @@ async function mMeasure(){if(M.k)return;await mFont(1);await mFont('bs');const d
 function mSize(){const sc=$('#mqs');if(!sc)return false;const W=sc.clientWidth,H=sc.clientHeight;if(!W||!H)return false;
   const pad=Math.max(8,W*0.025);let fs=(W-2*pad)/M.k,lh;
   if(M.mode==='h'){lh=(H-8)/15;if(lh<fs*1.55)fs=lh/1.55}else lh=fs*1.85;
+  const z=mZ()/100;if(z>1){fs*=z;lh=fs*1.95}
   fs=Math.floor(fs*100)/100;lh=Math.floor(lh*100)/100;
-  const hs=Math.min(fs*1.12,(W-2*pad)/M.kh),ph=M.mode==='h'?H:Math.ceil(15*lh+36);
+  const hs=Math.min(fs*1.12,(W-2*pad)/M.kh),ph=M.mode==='h'?H:Math.ceil(15*lh*(z>1?z*1.08:1)+36);
   const ch=fs!==M.fs||lh!==M.lh||W!==M.W||H!==M.H;Object.assign(M,{fs,lh,ph,W,H});
   sc.style.setProperty('--fs',fs+'px');sc.style.setProperty('--lh',lh+'px');sc.style.setProperty('--hs',hs+'px');sc.style.setProperty('--ph',ph+'px');sc.style.setProperty('--pad',pad+'px');return ch}
 // a line that still does not fit (a wider page than page 3) gets a slightly smaller size of its own
-function mFix(el){el.querySelectorAll('.ml:not(.mlh)').forEach(l=>{if(l.scrollWidth>l.clientWidth+1){const k=l.clientWidth/l.scrollWidth;l.style.fontSize=(M.fs*k*0.99).toFixed(2)+'px'}})}
-function mBuild(){const sc=$('#mqs');if(!sc||M.built===M.mode)return;M.built=M.mode;$('#mq').classList.toggle('mvt',M.mode==='v');
-  sc.className='mqs '+(M.mode==='h'?'mhz':'mvt');sc.innerHTML=Array.from({length:604},(_,i)=>`<section class="mpg" data-p="${i+1}"></section>`).join('');M.cur=0}
+function mFix(el){if(mZ()>100)return;el.querySelectorAll('.ml:not(.mlh)').forEach(l=>{if(l.scrollWidth>l.clientWidth+1){const k=l.clientWidth/l.scrollWidth;l.style.fontSize=(M.fs*k*0.99).toFixed(2)+'px'}})}
+function mBuild(){const sc=$('#mqs'),b=M.mode+mZ();if(!sc||M.built===b)return;M.built=b;$('#mq').classList.toggle('mvt',M.mode==='v');
+  sc.className='mqs '+(M.mode==='h'?'mhz':'mvt')+(mZ()>100?' mzoom':'');sc.innerHTML=Array.from({length:604},(_,i)=>`<section class="mpg" data-p="${i+1}"></section>`).join('');M.cur=0}
 async function mShow(p){const el=$(`#mqs .mpg[data-p="${p}"]`);if(!el||el.dataset.on)return;el.dataset.on='1';await Promise.all([mFont(M.data[p].f),mFont(1),mFont('bs')]);
   if(!el.dataset.on)return;el.innerHTML=mPageHTML(p);mFix(el);mMark(el)}
 function mHide(el){delete el.dataset.on;el.innerHTML=''}
-function mVisible(){const sc=$('#mqs');if(!sc||!M.data)return;const p=M.mode==='h'?Math.round(Math.abs(sc.scrollLeft)/sc.clientWidth)+1:Math.floor((sc.scrollTop+sc.clientHeight*0.4)/M.ph)+1;
+function mVTop(sc,y){const P=sc.children;let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P[m].offsetTop<=y)lo=m;else hi=m-1}return lo+1}
+function mVisible(){const sc=$('#mqs');if(!sc||!M.data)return;const y=sc.scrollTop+sc.clientHeight*0.4;
+  const p=M.mode==='h'?Math.round(Math.abs(sc.scrollLeft)/sc.clientWidth)+1:mZ()>100?mVTop(sc,y):Math.floor(y/M.ph)+1;
   const q=Math.min(604,Math.max(1,p));for(let i=q-2;i<=q+2;i++)if(i>=1&&i<=604)mShow(i);
   sc.querySelectorAll('.mpg[data-on]').forEach(e=>{if(Math.abs(+e.dataset.p-q)>4)mHide(e)});
   if(q!==Q.page){Q.page=q;try{localStorage.setItem('qpage',q)}catch(e){}put('config/quran',{page:q,mark:Q.mark},2000);qMeta(q)}}
 function mScroll(p,smooth){const sc=$('#mqs');if(!sc)return;M.lock=Date.now();
-  if(M.mode==='h')sc.scrollTo({left:-(p-1)*sc.clientWidth,behavior:smooth?'smooth':'instant'});else sc.scrollTo({top:(p-1)*M.ph,behavior:smooth?'smooth':'instant'});mVisible()}
+  if(M.mode==='h')sc.scrollTo({left:-(p-1)*sc.clientWidth,behavior:smooth?'smooth':'instant'});
+  else{const el=sc.children[p-1];sc.scrollTo({top:mZ()>100&&el?el.offsetTop:(p-1)*M.ph,behavior:smooth?'smooth':'instant'})}mVisible();
+  if(M.mode==='h'&&mZ()>100){const el=sc.children[p-1];if(el)el.scrollTop=0}}
+/* mushaf size: 100% = every line exactly as printed; bigger = the same words, larger, flowing onto more lines */
+const MZ=[100,115,130,150,170,200,230];
+function mZ(){return MZ.includes(+UI.qz)?+UI.qz:100}
+function mZoom(d){const i=MZ.indexOf(mZ()),n=MZ[Math.min(MZ.length-1,Math.max(0,i+d))];if(n===mZ()){buzz();return}
+  UI.qz=n;clearTimeout(mZoom.t);mZoom.t=setTimeout(saveUI,600);mZoomShow();if(S.view!=='quran'||!M.k)return;const p=Q.page,a=M.auto;mAuto(0);
+  M.built='';mBuild();mSize();$('#mqs').querySelectorAll('.mpg[data-on]').forEach(mHide);mScroll(p);mMark();if(a)mAuto(1)}
+function mZoomShow(){document.querySelectorAll('.mqzv').forEach(e=>e.textContent=AR(mZ())+'٪');document.querySelectorAll('.mqzm').forEach(e=>e.disabled=mZ()===MZ[0]);document.querySelectorAll('.mqzp').forEach(e=>e.disabled=mZ()===MZ[MZ.length-1])}
 function mMark(root){(root||$('#mqs')||document).querySelectorAll('.mqon').forEach(e=>e.classList.remove('mqon'));if(!Q.hi)return;
   (root||$('#mqs')||document).querySelectorAll(`span[data-g="${Q.hi}"]`).forEach(e=>e.classList.add('mqon'))}
 function qMarkAya(){mMark()}
@@ -1370,6 +1396,10 @@ function mAuto(on){M.auto=on?1:0;cancelAnimationFrame(M.raf);clearInterval(M.tm)
   if(!on)return;$('#mAutoV').textContent=M.spd;qTools(false);
   if(M.mode==='v'){let t0=0,acc=0;const step=t=>{if(!M.auto)return;const sc=$('#mqs');if(t0){acc+=MSPD[M.spd]*(t-t0)/1000;if(acc>=1){const d=Math.floor(acc);acc-=d;sc.scrollTop+=d}}t0=t;
       if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2){mAuto(0);return}M.raf=requestAnimationFrame(step)};M.raf=requestAnimationFrame(step)}
+  else if(mZ()>100){let t0=0,acc=0,wait=0;const step=t=>{if(!M.auto)return;const el=$(`#mqs .mpg[data-p="${Q.page}"]`);
+      if(el&&t>wait){if(t0){acc+=MSPD[M.spd]*(t-t0)/1000;if(acc>=1){const d=Math.floor(acc);acc-=d;el.scrollTop+=d}}
+        if(el.scrollTop+el.clientHeight>=el.scrollHeight-2){if(Q.page>=604){mAuto(0);return}wait=t+2500;mScroll(Q.page+1,true)}}
+      t0=t;M.raf=requestAnimationFrame(step)};M.raf=requestAnimationFrame(step)}
   else M.tm=setInterval(()=>{if(Q.page>=604){mAuto(0);return}mScroll(Q.page+1,true)},MSEC[M.spd]*1000)}
 function mSpd(d){M.spd=Math.min(7,Math.max(1,M.spd+d));try{localStorage.setItem('qspd',M.spd)}catch(e){}$('#mAutoV').textContent=M.spd;if(M.auto&&M.mode==='h')mAuto(1)}
 function qInit(){
@@ -1395,11 +1425,11 @@ function qSheet(g){if(!Q.data){qLoad().then(()=>Q.data&&qSheet(g));return}Q.hi=g
 function qTafRender(){if(!Q.data){qLoad().then(()=>Q.data&&qTafRender());return}const p=Q.page;let t='';
   for(let g=QM.PL[p];g<QM.PL[p+1];g++){const s=gs(g),a=g-QM.SL[s][0]+1;if(a===1)t+=`<h4 class="tsh">سورة ${QM.N[s]}</h4>`;
     t+=`<p class="tf${Q.hi===g?' on':''}" data-tg="${g}"><b>${AR(a)}</b> ${esc(Q.data.f[g-1])}</p>`}$('#qTaf').innerHTML=t}
-function qZoom(k,d){UI[k]=Math.min(40,Math.max(14,(UI[k]||18)+d));applyUI();clearTimeout(qZoom.t);qZoom.t=setTimeout(saveUI,800)}
 $('#qSura').onchange=e=>qGo(gpage(QM.SL[+e.target.value][0]));
 $('#qJuz').onchange=e=>qGo(gpage(QM.JL[+e.target.value]));
 $('#qPg').onchange=e=>qGo(+e.target.value);
-$('#qTi').onclick=()=>qZoom('qt',2);$('#qTo').onclick=()=>qZoom('qt',-2);
+document.addEventListener('click',e=>{const b=e.target.closest('.mqzm,.mqzp');if(b)mZoom(b.classList.contains('mqzp')?1:-1)});mZoomShow();
+
 $('#qMark').onclick=()=>{Q.mark=Q.mark===Q.page?0:Q.page;try{localStorage.setItem('qmark',Q.mark)}catch(e){}put('config/quran',{page:Q.page,mark:Q.mark},0);qRender()};
 $('#qMarkGo').onclick=()=>{$('#qToolBox').hidden=true;qGo(Q.mark)};
 $('#qRead').onclick=()=>{const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.pg=d.pg||[];const i=d.pg.indexOf(Q.page);if(i<0)d.pg.push(Q.page);else d.pg.splice(i,1);d.v.wird=d.pg.length;S.days[k]=d;put('days/'+k,d,600);qRender();renderToday(true)};
