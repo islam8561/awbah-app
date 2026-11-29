@@ -77,7 +77,7 @@ public final class PrayerCore {
             }
             if (t > now) {
                 st.name = n; st.target = t; st.nextChange = t;
-                st.title = n + " " + e.optString("s"); st.label = "بقي على أذان " + n;
+                st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n;
                 return st;
             }
         }
@@ -234,15 +234,21 @@ public final class PrayerCore {
             }
         }
         String city = d.optString("city", "");
+        // the countdown sits right beside "متبقٍّ على أذان …" instead of in the header
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif_prayer);
+        v.setTextViewText(R.id.n_title, st.title);
+        v.setTextViewText(R.id.n_label, st.label);
+        v.setChronometer(R.id.n_count, SystemClock.elapsedRealtime() + (st.target - System.currentTimeMillis()), null, true);
+        v.setChronometerCountDown(R.id.n_count, true);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH)
             .setSmallIcon(R.drawable.ic_stat_awbah)
             .setColor(0xFF0F3D2E)
             .setContentTitle(st.title)
-            .setContentText(st.label + (city.isEmpty() ? "" : " · " + city))
-            .setWhen(st.target)
-            .setShowWhen(true)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
+            .setContentText(st.label)
+            .setSubText(city.isEmpty() ? null : city)   // city sits in the small header line, away from the main text
+            .setShowWhen(false)
+            .setCustomContentView(v)
+            .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
