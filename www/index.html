@@ -285,6 +285,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .khc.on{border:2px solid var(--teal2)}
 .tlr{margin-top:6px;font-size:15px;color:var(--mute)}.tlr b{color:var(--teal2);font-variant-numeric:tabular-nums}
 .tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
+.remr{gap:10px;flex-wrap:nowrap;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.remr input{width:22px;height:22px;flex:none;margin-top:3px}.remr span{display:flex;flex-direction:column}.remr small{font-size:14px}
+.remx{gap:8px;padding:0 32px 8px}.remx select{width:auto}
 .mqz{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}.mqz .btn{min-width:52px;font-size:22px}.mqz .btn:disabled{opacity:.35}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
@@ -518,6 +520,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stDm" style="width:22px;height:22px"> رسالة يومية (حديث أو آية) الساعة <input type="time" id="stDmT" style="width:auto"></label>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
+    <div class="card" style="margin-bottom:14px" id="remSet"></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
     <div class="card"><h3 style="font-size:20px;margin-bottom:10px">المظهر</h3><div class="chips" id="stLook"></div>
       <div id="stThBox"><h3 style="font-size:20px;margin:18px 0 10px">اللون</h3><div class="sw" id="stTh"></div></div>
@@ -1068,7 +1071,7 @@ const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
 const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
-function renderSettings(){
+function renderSettings(){try{renderRem()}catch(e){}
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
@@ -1156,7 +1159,7 @@ function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();$('#stopSay').click()};
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
   S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k))fire(a)});
-  try{prayerTick()}catch(e){}
+  try{prayerTick()}catch(e){}try{remTick()}catch(e){}
   if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
   if(RP.on&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it)}}
 
@@ -1190,7 +1193,8 @@ function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.ke
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();if(same)return;const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
-const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}try{natPrayer()}catch(e){}};
+if(!PR.rem1){PR.spk=+PR.spk||10;PR.rem1=1}
+const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}try{renderRem()}catch(e){}try{natPrayer()}catch(e){}};
 let PTc={};
 const METHODS={egypt:['الهيئة المصرية العامة للمساحة',19.5,17.5],mwl:['رابطة العالم الإسلامي',18,17],makkah:['أم القرى (مكة)',18.5,0,90],gulf:['الخليج (الإمارات وعُمان والبحرين)',18.2,18.2],kuwait:['الكويت',18,17.5],qatar:['قطر',18,0,90],turkey:['رئاسة الشؤون الدينية التركية',18,17],karachi:['جامعة العلوم الإسلامية بكراتشي',18,18],isna:['أمريكا الشمالية (ISNA)',15,15],jordan:['الأردن',18,18],algeria:['الجزائر',18,17],morocco:['المغرب',19,17],tunisia:['تونس',18,18],sea:['سنغافورة وماليزيا وإندونيسيا',20,18]};
 const TZM={'Africa/Cairo':'egypt','Africa/Khartoum':'egypt','Asia/Gaza':'egypt','Asia/Hebron':'egypt','Africa/Tripoli':'egypt','Asia/Riyadh':'makkah','Asia/Aden':'makkah','Asia/Dubai':'gulf','Asia/Muscat':'gulf','Asia/Bahrain':'gulf','Asia/Kuwait':'kuwait','Asia/Qatar':'qatar','Europe/Istanbul':'turkey','Asia/Karachi':'karachi','Asia/Kolkata':'karachi','Asia/Dhaka':'karachi','Asia/Kabul':'karachi','Asia/Amman':'jordan','Asia/Damascus':'jordan','Asia/Beirut':'jordan','Asia/Baghdad':'jordan','Africa/Algiers':'algeria','Africa/Casablanca':'morocco','Africa/Tunis':'tunisia','Asia/Singapore':'sea','Asia/Kuala_Lumpur':'sea','Asia/Jakarta':'sea','Asia/Makassar':'sea','Asia/Brunei':'sea'};
@@ -1265,8 +1269,63 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
-  LN.addListener('localNotificationActionPerformed',a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;if(g)location.hash='#'+g});
+  await LN.createChannel({id:'awbah-remind',name:'التذكير بالأذكار والعبادات',importance:4,visibility:1,vibration:true});
+  await LN.createChannel({id:'awbah-salawat',name:'الصلاة على النبي ﷺ (بصوت)',importance:4,visibility:1,vibration:false,sound:'salawat.mp3'});
+  LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra;if(x&&(x.cat||x.kahf))remGo(x);else if(x&&x.go)location.hash='#'+x.go});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
+/* ---------- automatic reminders (on from the first run, each one can be switched off in the settings) ---------- */
+const REM=[
+ {id:'sabah',n:'أذكار الصباح',w:'بعد الفجر بنحو نصف ساعة',on:1},
+ {id:'masaa',n:'أذكار المساء',w:'بعد العصر',on:1},
+ {id:'salawat',n:'الصلاة على النبي ﷺ',w:'بصوت مسجَّل، عدة مرات في اليوم (تختار العدد)',on:1},
+ {id:'kahf',n:'سورة الكهف يوم الجمعة',w:'صباح الجمعة',on:1},
+ {id:'jsal',n:'الإكثار من الصلاة على النبي يوم الجمعة',w:'ظهر الجمعة',on:1},
+ {id:'jdua',n:'ساعة الإجابة يوم الجمعة',w:'آخر ساعة قبل المغرب',on:1},
+ {id:'mt',n:'صيام الاثنين والخميس',w:'مساء الأحد والأربعاء الساعة 9',on:1},
+ {id:'bid',n:'صيام الأيام البيض (13 و14 و15 هجري)',w:'الليلة السابقة لكل يوم',on:1},
+ {id:'season',n:'المواسم: رمضان، العشر الأواخر، الست من شوال، عشر ذي الحجة، عرفة، تاسوعاء وعاشوراء',w:'في وقت كل موسم',on:1},
+ {id:'duha',n:'صلاة الضحى',w:'بعد الشروق بساعة',on:0},
+ {id:'nawm',n:'أذكار النوم',w:'في الساعة التي تختارها',on:0},
+ {id:'qiyam',n:'قيام الليل والوتر',w:'قبل الفجر بساعة',on:0}];
+const remOn=id=>{const r=(PR.rem||{})[id];return r==null?!!(REM.find(x=>x.id===id)||{}).on:!!r};
+const SALT=['اللهم صلِّ وسلِّم على نبينا محمد','«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا» — رواه مسلم','صلِّ على النبي ﷺ'];
+const SALH={0:[],3:['10:00','15:30','20:30'],5:['09:00','12:00','15:00','18:00','21:00'],8:['08:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00']};
+const HMN=['','محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذي القعدة','ذي الحجة'];// as said after «من»
+// everything due on day k: {at:Date, t:title, b:text, ch:channel, x:{go,cat}}
+function remDay(k){const R=[],t=ptimes(k),wd=pk(k).getDay(),at=(hhmm)=>{const[h,m]=hhmm.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);return d},plus=(d,min)=>new Date(d.getTime()+min*60000);
+  const k1=addD(k,1),h1=hDay(k1),m1=hMonth(k1),wd1=pk(k1).getDay(),ram1=m1===9,
+    eid1=(m1===10&&h1===1)||(m1===12&&h1>=10&&h1<=13);// no fasting on the two Eids and the days of Tashreeq
+  if(remOn('sabah'))R.push({at:plus(t.fajr,25),t:'أذكار الصباح ☀️',b:G('حصّن يومك بأذكار الصباح','حصّني يومكِ بأذكار الصباح'),ch:'awbah-remind',x:{go:'adhkar',cat:'sabah'}});
+  if(remOn('masaa'))R.push({at:new Date(Math.min(plus(t.asr,40),plus(t.maghrib,-20))),t:'أذكار المساء 🌙',b:G('حان وقت أذكار المساء','حان وقت أذكار المساء'),ch:'awbah-remind',x:{go:'adhkar',cat:'masaa'}});
+  if(remOn('salawat'))(SALH[PR.remSal??3]||SALH[3]).forEach((x,i)=>R.push({at:at(x),t:'الصلاة على النبي ﷺ',b:SALT[(i+pk(k).getDate())%SALT.length],ch:'awbah-salawat',x:{go:'sebha'}}));
+  if(wd===5){
+    if(remOn('kahf'))R.push({at:at('09:30'),t:'سورة الكهف 📖',b:'«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين»',ch:'awbah-remind',x:{go:'quran',kahf:1}});
+    if(remOn('jsal'))R.push({at:plus(t.dhuhr,90),t:'أكثِروا من الصلاة على النبي ﷺ',b:'«إن من أفضل أيامكم يوم الجمعة… فأكثروا عليّ من الصلاة فيه»',ch:'awbah-remind',x:{go:'sebha'}});
+    if(remOn('jdua'))R.push({at:plus(t.maghrib,-50),t:'ساعة الإجابة 🤲',b:'آخر ساعة من يوم الجمعة — أكثِر من الدعاء',ch:'awbah-remind',x:{go:'adhkar'}})}
+  // fasting: the night before, one message even when two reasons meet
+  const fast=[];if(!ram1&&!eid1){if(remOn('mt')&&(wd1===1||wd1===4))fast.push(wd1===1?'الاثنين':'الخميس');if(remOn('bid')&&h1>=13&&h1<=15)fast.push(`يوم ${h1} من ${HMN[m1]} (من الأيام البيض)`)}
+  if(remOn('season')){if(m1===12&&h1===9)fast.unshift('يوم عرفة');if(m1===1&&(h1===9||h1===10))fast.unshift(h1===9?'يوم تاسوعاء':'يوم عاشوراء')}
+  if(fast.length)R.push({at:at('21:00'),t:'غدًا '+fast.join(' و')+' 🌙',b:G('من سنن الصيام — انوِ الصيام وتسحّر','من سنن الصيام — انوي الصيام وتسحّري')+' (بحسب التقويم الهجري، وقد يختلف يومًا عن بلدك)',ch:'awbah-remind',x:{go:'today'}});
+  if(remOn('season')){const h=hDay(k),m=hMonth(k);
+    if(m1===9&&h1===1)R.push({at:plus(t.maghrib,30),t:'رمضان على الأبواب 🌙',b:'بحسب التقويم يبدأ رمضان غدًا — تابع إعلان رؤية الهلال في بلدك',ch:'awbah-remind',x:{go:'today'}});
+    if(m1===9&&h1===21)R.push({at:plus(t.maghrib,30),t:'العشر الأواخر من رمضان ✨',b:'الليلة أول العشر الأواخر — التمس ليلة القدر',ch:'awbah-remind',x:{go:'today'}});
+    if(m===10&&h===2)R.push({at:at('10:00'),t:'صيام ست من شوال',b:'«من صام رمضان ثم أتبعه ستًّا من شوال كان كصيام الدهر» — رواه مسلم',ch:'awbah-remind',x:{go:'today'}});
+    if(m===12&&h===1)R.push({at:at('09:00'),t:'بدأت العشر من ذي الحجة',b:'أفضل أيام الدنيا — أكثِر من التكبير والتهليل والعمل الصالح',ch:'awbah-remind',x:{go:'sebha'}})}
+  if(remOn('duha'))R.push({at:plus(t.sunrise,60),t:'صلاة الضحى ☀️',b:'ركعتان تُجزئان عن صدقة كل مفاصلك',ch:'awbah-remind',x:{go:'today'}});
+  if(remOn('nawm'))R.push({at:at(PR.remNawm||'22:30'),t:'أذكار النوم 🌙',b:'نَم على ذكر الله',ch:'awbah-remind',x:{go:'adhkar',cat:'nawm'}});
+  if(remOn('qiyam'))R.push({at:plus(t.fajr,-60),t:'قيام الليل 🌌',b:'«ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر»',ch:'awbah-remind',x:{go:'today'}});
+  return R}
+// a notification tapped: open the right place (adhkar category, the Kahf page…)
+function renderRem(){const el=$('#remSet');if(!el)return;
+  el.innerHTML=`<h3 style="font-size:20px">التذكيرات التلقائية</h3><p class="sub" style="margin:4px 0 6px">${G('تصلك في شريط الإشعارات في وقتها، وأزِل العلامة عن أي تذكير لا تريده.','تصلكِ في شريط الإشعارات في وقتها، وأزيلي العلامة عن أي تذكير لا تريدينه.')}</p>
+   ${REM.map(r=>`<label class="row remr"><input type="checkbox" data-rem="${r.id}"${remOn(r.id)?' checked':''}><span><b>${r.n}</b><small class="sub">${r.w}</small></span></label>${r.id==='salawat'&&remOn('salawat')?`<label class="row remx">عدد المرات في اليوم<select id="remSal">${[[3,'3 مرات'],[5,'5 مرات'],[8,'كل ساعتين (8 مرات)']].map(([v,l])=>`<option value="${v}"${(PR.remSal??3)===v?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-remsay="1">▶ استمع</button></label>`:''}${r.id==='nawm'&&remOn('nawm')?`<label class="row remx">الساعة<input type="time" id="remNawm" value="${PR.remNawm||'22:30'}" style="width:auto"></label>`:''}`).join('')}
+   <p class="sub" style="margin:8px 0 0">مواعيد الصيام بحسب التقويم الهجري (أم القرى)، وقد تختلف يومًا عن إعلان بلدك.</p>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.rem){PR.rem={...(PR.rem||{}),[t.dataset.rem]:t.checked?1:0};savePR();renderRem()}
+  else if(t.id==='remSal'){PR.remSal=+t.value;savePR()}else if(t.id==='remNawm'&&t.value){PR.remNawm=t.value;savePR()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-remsay]'))playA(98,'remsal')});
+function remGo(x){if(!x)return;if(x.cat&&typeof A!=='undefined'){A.cat=x.cat;A.left=null}if(x.kahf){Q.page=gpage(QM.SL[18][0]);Q.hi=0;try{localStorage.setItem('qpage',Q.page)}catch(e){}}if(x.go)location.hash='#'+x.go;if(x.go==='quran'&&S.view==='quran')qRender();if(x.go==='adhkar'&&S.view==='adhkar')renderAdhkar()}
+// while the app is open the reminders show inside it
+function remTick(){const now=Date.now(),k=today();remDay(k).forEach(r=>{const d=now-r.at.getTime(),fk='rem:'+r.t+r.at.getHours()+':'+r.at.getMinutes();if(d>=0&&d<70000&&fired[fk]!==k){markFired(fk);if(document.visibilityState!=='visible')return;toast(r.t+' — '+r.b,7000);if(r.ch==='awbah-salawat'&&!AU.el)playA(98,'remsal')}})}
 async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
 async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
@@ -1279,7 +1338,8 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
       if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا','awbah-pre');
       if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}}
-  N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
+  for(let i=0;i<7;i++)remDay(addD(today(),i)).forEach(r=>add(r.at,r.t,r.b,r.ch,r.x));
+  N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,240)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
@@ -1755,7 +1815,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/tally').onSnapshot(s=>{if(dirty('config/tally')||!s.exists)return;tlMerge(s.data());document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))},err);
   db.doc('config/khatmat').onSnapshot(s=>{if(dirty('config/khatmat')||!s.exists)return;KH={list:[],a:'',...s.data()};try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}try{khRow();if(!$('#qKhBox').hidden)khRender()}catch(e){}},err);
-  db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
+  db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}if(!PR.rem1){PR.spk=+PR.spk||10;PR.rem1=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
