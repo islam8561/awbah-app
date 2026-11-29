@@ -134,7 +134,7 @@ details>summary::-webkit-details-marker{display:none}
 /* Ramadan + daily message */
 .ramc{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 92%,#000),var(--teal));color:var(--onbrand);border:0}
 .ramc .sub,.ramc small{color:color-mix(in srgb,var(--onbrand) 80%,transparent)}.ramc a{color:var(--onbrand);font-weight:700}
-.udc h3,.udt h3{font-size:20px;margin:0 0 6px}.udc ul,.udt ol{margin:6px 0 0;padding-inline-start:22px;line-height:1.9;font-size:17px}.udt .row{gap:8px;flex-wrap:wrap}.udt .qd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.udt .qd b{font-size:24px}.udt .hist{font-size:15px;color:var(--mute);margin:6px 0 0}
+.udc h3,.udt h3{font-size:20px;margin:0 0 6px}.udc ul,.udt ol,.udt ul{margin:6px 0 0;padding-inline-start:22px;line-height:1.9;font-size:17px}.udt .row{gap:8px;flex-wrap:wrap}.udt .qd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.udt .qd b{font-size:24px}.udt .hist{font-size:15px;color:var(--mute);margin:6px 0 0}
 .nsh h3{font-size:22px}.nsi{font-family:var(--zf);font-size:19px;line-height:1.9;margin:6px 0}.nsc{margin-top:12px}.nsc h4{font-size:18px;margin:0 0 6px}.nsc .nr{font-size:15px;font-weight:700;color:var(--teal2)}.nsc .nx{font-family:var(--zf);font-size:var(--zs,22px);line-height:2;margin:6px 0}.nsc .nx.cl{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.nsc .ns{font-size:14px;color:var(--mute);margin:0}.nsc .nk{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:17px;line-height:1.8}
 .ramc h3{font-size:21px}.ramc .rh{font-size:18px;line-height:1.9;margin:6px 0}
 .ramc .chk{border-color:var(--onbrand)}
@@ -434,7 +434,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 
   <section class="view" id="v-nisa">
     <nav class="chips mineBar"></nav>
-    <div class="card nsh"><h3>لكِ</h3><p class="nsi" id="nsIntro"></p><p class="sub" style="margin:0">أحاديث صحيحة من سيرة النبي ﷺ وأمهات المؤمنين والصحابيات في شؤون المرأة. وما أشكل عليكِ من حالة خاصة فاسألي عنه أهل العلم.</p>
+    <div class="card nsh"><h3>ركن المرأة</h3><p class="nsi" id="nsIntro"></p><p class="sub" style="margin:0">أحاديث صحيحة من سيرة النبي ﷺ وأمهات المؤمنين والصحابيات في شؤون المرأة. وما أشكل عليكِ من حالة خاصة فاسألي عنه أهل العلم.</p>
       <nav class="chips mt" id="nsTabs"></nav></div>
     <div class="card mt udt" id="udTrack"></div>
     <div id="nsList" class="mt"></div>
@@ -630,13 +630,14 @@ function ramWin(){const T=today();if(hMonth(T)===9)return{on:1,day:hDay(T),y:hYe
 const RM={done:{},custom:[]};
 const ramSave=()=>put('config/ramadan',JSON.parse(JSON.stringify(RM)),300);
 const ramDone=(y,d)=>!!((RM.done[y]||{})[d]);
-/* ---------- «لكِ»: days of عذر (period / نفاس) — private, kept with the user's own data ----------
+/* ---------- «ركن المرأة»: days of عذر (period / نفاس) — private, kept with the user's own data ----------
    log: [{s:'YYYY-MM-DD' start, e:'YYYY-MM-DD' day she became pure (null = still on), n:1 if نفاس}]
    a day k counts as عذر when s <= k < e (the day of purity is a normal day: she prays after the ghusl) */
 const UD={log:[],qa:{},qd:{},gh:null};
 const udSave=()=>put('config/nisa',JSON.parse(JSON.stringify(UD)),300);
 const udCur=()=>{const L=UD.log;return L.length&&!L[L.length-1].e?L[L.length-1]:null};
-const udDay=k=>UD.log.some(x=>x.s<=k&&(x.e?k<x.e:k<=today()));
+const FEM=()=>UI.addr==='f'&&!(UI.hideTabs||[]).includes('nisa');
+const udDay=k=>FEM()&&UD.log.some(x=>x.s<=k&&(x.e?k<x.e:k<=today()));
 /* fasts owed per Hijri year: عذر days that fell in Ramadan, plus the user's own correction */
 function udOwed(){const o={};for(const x of UD.log){const end=x.e||addD(today(),1);for(let k=x.s;k<end;k=addD(k,1)){if(hMonth(k)===9){const y=hYear(k);o[y]=(o[y]||0)+1}}}
   for(const [y,a] of Object.entries(UD.qa||{}))o[y]=Math.max(0,(o[y]||0)+(+a||0));return o}
@@ -653,19 +654,22 @@ const saveEl=$('#save');let busy=0;
 const setSave=t=>saveEl.textContent=t;
 const W={};// per-doc write queue
 function put(path,body,delay=500){
-  if(!S.db){setSave('غير متصل — لن يُحفظ');return}
   const w=W[path]||(W[path]={t:0,run:false,body:null});
   w.body=body;clearTimeout(w.t);setSave('جارِ الحفظ…');
   w.t=setTimeout(()=>flush(path),delay);
 }
 async function flush(path){
-  const w=W[path];if(w.run||!w.body)return;w.run=true;
-  const b=w.body;w.body=null;busy++;
-  try{await S.db.doc(path).set(b);setSave('محفوظ ✓')}
+  const w=W[path];if(w.run||!w.body)return;
+  if(!S.db){clearTimeout(w.t);w.t=setTimeout(()=>flush(path),400);return}// still connecting: keep the change and try again shortly
+  w.run=true;const b=w.body;w.body=null;busy++;
+  try{const pr=S.db.doc(path).set(b);let done=false;pr.then(()=>{done=true});
+    // offline, Firestore keeps the write on the phone and uploads it later; say so instead of waiting
+    const t=setTimeout(()=>{if(!done)setSave('محفوظ على الجهاز — يُرفع عند الاتصال')},1500);
+    await pr;clearTimeout(t);setSave('محفوظ ✓')}
   catch(e){setSave(e&&e.code==='quota_exceeded'?'المساحة امتلأت':'تعذّر الحفظ — حاول مرة أخرى')}
   busy--;w.run=false;if(w.body)flush(path);
 }
-async function del(path){if(!S.db)return;try{await S.db.doc(path).delete();setSave('محفوظ ✓')}catch(e){setSave('تعذّر الحذف')}}
+async function del(path){if(!S.db){setTimeout(()=>del(path),400);return}try{await S.db.doc(path).delete();setSave('محفوظ ✓')}catch(e){setSave('تعذّر الحذف')}}
 const dirty=p=>{const w=W[p];return w&&(w.run||w.body)};
 
 /* ---------- items ---------- */
@@ -749,16 +753,18 @@ function renderRamCard(){const el=$('#ramCard');if(!el)return;const w=ramWin(),H
   if(w.pre){el.innerHTML=`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">${G('جهّز نيّتك — أعددنا لك سنّة أو تحدّيًا يسيرًا لكل يوم.','جهّزي نيّتك — أعددنا لكِ سنّة أو تحدّيًا يسيرًا لكل يوم.')} <a href="#ramadan">اعرض القائمة</a></p>`;return}
   const L=ramItems(w.day),dn=ramDone(w.y,w.day);
   el.innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1"><small>🌙 اليوم ${w.day} من رمضان</small><h3>${L[0]?esc(L[0].t):'رمضان كريم'}</h3>${L[0]&&L[0].h?`<p class="rh">${esc(L[0].h)}</p>`:''}${L.slice(1).map(c=>`<div class="sub">+ ${esc(c.t)}</div>`).join('')}<a href="#ramadan">كل أيام رمضان</a></div><button class="chk" role="checkbox" aria-checked="${dn}" data-ram="${w.y}:${w.day}" aria-label="فعلتها"></button></div>`}
-/* «لكِ»: hadith cards from www/data/nisa.json (texts copied letter for letter from dorar.net, sahih/hasan only) */
-const GHUSL=['النية بالقلب.','غسل الفرج وما أصابه الأذى.','الوضوء كوضوء الصلاة.','إفاضة الماء على الرأس ثلاثًا حتى يبلغ أصول الشعر.','ثم غسل سائر الجسد، ويُستحب تطييب موضع الدم بعد الغسل.'];
+/* «ركن المرأة»: hadith cards from www/data/nisa.json (texts copied letter for letter from dorar.net, sahih/hasan only) */
+const GHUSL=['النية بالقلب.','غسل الفرج وما أصابه الأذى.','الوضوء كوضوء الصلاة.','إفاضة الماء على الرأس ثلاثًا حتى يبلغ أصول الشعر.','ثم غسل سائر الجسد، ويُستحب تطييب الموضع بعد الغسل.'];
 const UDW=['أذكار الصباح والمساء وأذكار النوم','الاستغفار والصلاة على النبي ﷺ','التسبيح والتحميد والتكبير والتهليل','الدعاء — وهو العبادة','سماع القرآن وتدبّره','الصدقة وبرّ الوالدين وصلة الرحم'];
 function renderUdCard(){const el=$('#udCard');if(!el)return;const k=S.cur;
-  if(UD.gh&&k===today()){el.hidden=false;el.innerHTML=`<h3>تذكير بالغسل</h3><p class="sub" style="margin:0">سجّلتِ الطهر، فإذا اغتسلتِ صلّي ما أدركتِ وقته.</p><ol>${GHUSL.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn sm mt" data-ud="gh">اغتسلت ✓</button>`;return}
-  if(!udDay(k)){el.hidden=true;return}const c=UD.log.find(x=>x.s<=k&&(x.e?k<x.e:true));
-  el.hidden=false;el.innerHTML=`<h3>${c&&c.n?'أيام النفاس':'أيام العذر'} — أجركِ لا ينقطع</h3><p class="sub" style="margin:0">الصلاة موقوفة هذه الأيام ولا تُحسب فائتة، وهذه عبادات تبقين بها على صلة:</p><ul>${UDW.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row mt" style="gap:8px"><a class="btn sm" href="#adhkar">الأذكار</a><a class="btn ghost sm" href="#sebha">السبحة</a><a class="btn ghost sm" href="#nisa">لكِ</a></div>`}
+  if(!FEM()||UI.udHome===0||!((UD.gh&&k===today())||udDay(k))){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<a href="#nisa" class="row" style="justify-content:space-between;text-decoration:none;color:inherit"><span style="font-size:18px">لديكِ تذكير خاص</span><span class="sub">ركن المرأة ←</span></a>`}
 function renderUdTrack(){const el=$('#udTrack');if(!el)return;const c=udCur(),T=today(),nx=udNext(),ow=udOwed(),ys=Object.keys(ow).filter(y=>ow[y]>0||(UD.qd||{})[y]).sort();
   const dur=x=>diff(x.e||addD(T,1),x.s);
-  let h=`<h3>أيامي</h3>`;
+  let h='';
+  if(UD.gh)h+=`<h3>تذكير بالغسل</h3><p class="sub" style="margin:0">سجّلتِ الطهر، فإذا اغتسلتِ صلّي ما أدركتِ وقته.</p><ol>${GHUSL.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn sm mt" data-ud="gh">اغتسلت ✓</button><hr style="border:0;border-top:1px solid var(--line,#ddd);margin:16px 0">`;
+  if(c)h+=`<h3>${c.n?'أيام النفاس':'أيام العذر'} — أجركِ لا ينقطع</h3><p class="sub" style="margin:0">الصلاة موقوفة هذه الأيام ولا تُحسب فائتة، وهذه عبادات تبقين بها على صلة:</p><ul>${UDW.map(x=>`<li>${x}</li>`).join('')}</ul><hr style="border:0;border-top:1px solid var(--line,#ddd);margin:16px 0">`;
+  h+=`<h3>أيامي</h3>`;
   if(c){const n=dur(c);h+=`<p style="margin:0 0 8px">${c.n?'النفاس':'العذر'} منذ ${dayW(n)} (من ${fmtS.format(pk(c.s))}).</p><div class="row"><button class="btn" data-ud="end">طهرت</button><button class="btn ghost sm" data-ud="undo">إلغاء التسجيل</button></div>`;
     if(n>(c.n?40:15))h+=`<p class="sub mt" style="margin-bottom:0">طالت المدة عن المعتاد؛ فاسألي أهل العلم عن حالتكِ.</p>`}
   else h+=`<div class="row"><button class="btn" data-ud="start">بدأ العذر اليوم</button><button class="btn ghost sm" data-ud="nifas">بدأ النفاس</button></div><details class="mt"><summary class="sub">بدأ في يوم سابق؟</summary><div class="row mt"><input type="date" id="udD" max="${T}" value="${T}"><button class="btn ghost sm" data-ud="startd">تسجيل</button></div></details>`;
@@ -767,8 +773,9 @@ function renderUdTrack(){const el=$('#udTrack');if(!el)return;const c=udCur(),T=
   h+=`<h3 class="mt">قضاء رمضان</h3>`;
   if(!ys.length)h+=`<p class="sub" style="margin:0">لا أيام عليكِ. أيام العذر التي تقع في رمضان تُحسب هنا تلقائيًّا، ويمكنكِ تعديل العدد.</p><button class="btn ghost sm mt" data-ud="qadd" data-y="${hYear(T)}">إضافة أيام من رمضان سابق</button>`;
   else h+=ys.map(y=>{const o=ow[y]||0,d=Math.min(o,+(UD.qd||{})[y]||0),r=o-d;return`<div class="qd"><span>رمضان ${y}هـ:</span><b>${r}</b><span>${r===1?'يوم باقٍ':r===2?'يومان باقيان':'أيام باقية'} من ${o}</span><button class="btn sm" data-ud="qdone" data-y="${y}"${r?'':' disabled'}>قضيت يومًا ✓</button><button class="btn ghost sm" data-ud="qadd" data-y="${y}" aria-label="زيادة يوم">+</button><button class="btn ghost sm" data-ud="qsub" data-y="${y}" aria-label="إنقاص يوم">−</button></div>`}).join('')+(ys.every(y=>(ow[y]||0)<=(+(UD.qd||{})[y]||0))?'<p class="sub mt">تقبّل الله منكِ ✓</p>':'');
-  h+=`<p class="sub mt" style="margin-bottom:0">ما تسجّلينه هنا خاص بكِ، والإشعارات تظهر بنص عام: «تذكير من أوبة».</p>`;
+  h+=`<p class="sub mt" style="margin-bottom:0">ما تسجّلينه هنا خاص بكِ، والإشعارات تظهر بنص عام: «تذكير من أوبة».</p><label class="sub mt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-udhome="1" ${UI.udHome===0?'':'checked'}> إظهار سطر «لديكِ تذكير خاص» في الصفحة الرئيسية</label>`;
   el.innerHTML=h}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.udhome){UI.udHome=e.target.checked?1:0;saveUI();renderToday(true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;const a=b.dataset.ud,T=today(),y=b.dataset.y;
   if(a==='start'||a==='nifas'||a==='startd'){if(udCur())return;let s0=a==='startd'?($('#udD').value||T):T;if(s0>T)s0=T;UD.log.push({s:s0,e:null,n:a==='nifas'?1:0});UD.gh=null}
   else if(a==='end'){const c=udCur();if(!c)return;c.e=T<=c.s?addD(c.s,1):T;UD.gh=T}
@@ -1008,14 +1015,14 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
-const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['nisa','متابعتي: لكِ'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
+const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
-const MINE=[['nisa','لكِ'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
-const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k))};
+const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
+const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
 const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
-  const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
+  const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
   $('#stMode').innerHTML=[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button class="chip${UI.mode===k?' on':''}" data-md="${k}">${l}</button>`).join('');
@@ -1218,7 +1225,7 @@ async function natInit(){if(!LN)return;try{
 async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
 async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
-  if(UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في قسم «لكِ»','awbah-alarm',{go:'nisa'})}
+  if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm')});
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
@@ -1562,7 +1569,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.ft){UI.font=ds.ft;saveUI()}
   else if(ds.zfn){UI.zf=ds.zfn;saveUI()}
   else if(ds.look){UI.look=ds.look;saveUI();reAddr()}
-  else if(ds.addr){UI.addr=ds.addr;if(ds.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');saveUI();reAddr()}
+  else if(ds.addr){UI.addr=ds.addr;if(ds.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');saveUI();reAddr();renderSettings();renderToday(true);route()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
@@ -1616,7 +1623,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
 (async()=>{
   let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=(await cloudDB())||makeLocalDB()}renderSync();
   if(!db){setSave('الحفظ غير متاح هنا');return}
-  S.db=db;const timer=setTimeout(()=>setSave('تعذّر الوصول للبيانات حاليًا'),10000);
+  S.db=db;const timer=setTimeout(()=>setSave('بياناتك على الجهاز — تُزامن عند الاتصال'),10000);
   const ok=()=>{clearTimeout(timer);if(!busy)setSave('محفوظ ✓')};
   const err=()=>{clearTimeout(timer);setSave('تعذّر تحميل البيانات')};
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
