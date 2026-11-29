@@ -256,6 +256,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .view#v-quran:not(.on) .mq{display:none}
 .mqh,.mqf{flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 12px;font-size:15px;line-height:22px;color:light-dark(#7a5a0e,#d9bf7a);font-weight:600}
 .mqf{justify-content:center;padding-bottom:max(2px,var(--sab))}
+.mqpos{font-size:14px;padding:0 8px;border-radius:10px;background:light-dark(#f3e7c4,#1f2e28);white-space:nowrap}
 .mqh span:first-child{font-family:"Amiri Quran",Amiri,serif;font-size:15px}
 .mqp{flex:1;min-height:0;overflow:hidden;position:relative}
 .mqs{position:absolute;inset:0;touch-action:auto;overscroll-behavior:contain;scrollbar-width:none}.mqs::-webkit-scrollbar{display:none}
@@ -388,7 +389,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 
   <section class="view" id="v-quran">
    <div class="mq" id="mq">
-    <div class="mqh" id="mqH"><span id="mqS"></span><span id="mqJ"></span></div>
+    <div class="mqh" id="mqH"><span id="mqS"></span><span id="mqP" class="mqpos"></span><span id="mqJ"></span></div>
     <div class="mqp" id="qPage" aria-live="polite"><p class="sub mqmsg">جارِ تحميل المصحف…</p></div>
     <div class="mqf"><span id="mqN"></span></div>
     <div class="mqbar mqtop" id="mqTop" hidden><button class="btn ghost sm" id="mqBack">→ رجوع</button><button class="qht" id="qTools" aria-expanded="false"><b id="qHT"></b><span class="sub" id="qHS"></span></button><button class="btn ghost sm" id="qMark"></button></div>
@@ -1586,7 +1587,7 @@ function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));Q.page=p;Q.hi=hi||0;try{local
   if(hi){$('#qToolBox').hidden=true;$('#qTafBox').hidden=true;qTools(false)}qRender();if(hi)qSheet(hi)}
 function qMeta(p){const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   const nm=s0===s1?`سورة ${QM.N[s0]}`:`${QM.N[s0]} · ${QM.N[s1]}`;
-  $('#mqS').textContent=nm;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbTxt(a0)}`;$('#mqN').textContent=AR(p);
+  $('#mqS').textContent=nm;$('#mqP').textContent=`ص ${AR(p)} · ${p%2?'يمين':'شمال'}`;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbTxt(a0)}`;$('#mqN').textContent=AR(p);
   $('#qSura').value=s0;$('#qJuz').value=gjuz(a0);$('#qPg').value=p;
   $('#qHT').textContent=nm;$('#qHS').textContent=`صفحة ${AR(p)} · الفهرس والبحث`;
   $('#qMark').textContent=Q.mark===p?'علامة ✓':'ضع علامة';
