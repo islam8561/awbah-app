@@ -283,6 +283,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .zfs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
 .mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:12px;background:var(--soft)}.mqkh[hidden]{display:none}
 .khc.on{border:2px solid var(--teal2)}
+.tlr{margin-top:6px;font-size:15px;color:var(--mute)}.tlr b{color:var(--teal2);font-variant-numeric:tabular-nums}
+.tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
 .mqz{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}.mqz .btn{min-width:52px;font-size:22px}.mqz .btn:disabled{opacity:.35}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
@@ -433,6 +435,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <div class="card"><h3 style="font-size:20px;margin-bottom:4px">أهداف اليوم</h3><p class="sub" style="margin:0 0 6px" id="sbGHint"></p><div id="sbGoals" class="sbg"></div>
         <details class="mt" id="sbGEd"><summary>تعديل الأهداف</summary><div class="iqg mt" id="sbGIn"></div></details>
         <h3 style="font-size:18px;margin:14px 0 8px">أذكار أخرى</h3><div class="chips" id="sbList"></div></div>
+      <div class="card tlc" id="sbTot"></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:10px">العدد</h3><div class="row"><div class="chips" id="sbT"></div><input type="number" id="sbTc" min="1" max="100000" placeholder="عدد آخر" style="width:130px"></div>
         <p class="sub mt" style="margin-bottom:0">الوميض والاهتزاز والتكّة مع كل عدّة: من <a href="#settings" style="color:var(--teal2)">الإعدادات</a>.</p></div>
       <button class="sbgo" id="sbGo"><span data-gm="ابدأ — اضغط في أي مكان على الشاشة" data-gf="ابدئي — اضغطي في أي مكان على الشاشة">ابدأ — اضغط في أي مكان على الشاشة</span></button>
@@ -548,7 +551,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
   </section>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
-  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
+  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
 <div class="azov" id="azOv" hidden><div class="azin"><div class="row azh"><b id="azT" style="font-size:20px"></b><button class="btn sm" id="azX">تم — رجوع</button></div><div id="azBody"></div></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
@@ -910,7 +913,7 @@ function renderAdhkar(){
   const c={...getCat(A.cat),z:zl(A.cat)};if(!A.left||A.left.length!==c.z.length)aLoad();
   const done=A.left.filter(n=>n===0).length,tot=c.z.length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
   $('#aHead').classList.add('zhd');
-  $('#aHead').innerHTML=`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<div class="zfs"><span>حجم الخط</span>${stpHTML('zs','خط الأذكار')}</div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
+  $('#aHead').innerHTML=`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div><div class="tlr">${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}: <b class="tlAll">${tnf(TL.all)}</b></div>${A.fs?`<div class="zfs"><span>حجم الخط</span>${stpHTML('zs','خط الأذكار')}</div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
     return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
@@ -926,7 +929,15 @@ function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips
 
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
-function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
+/* ---------- lifetime tally: every dhikr said in «الأذكار» or on the sebha is added and never reset ---------- */
+let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
+const tnf=n=>(+n||0).toLocaleString('ar-EG-u-nu-latn');
+function tlAdd(kind,id){TL.all=(TL.all||0)+1;TL[kind]=(TL[kind]||0)+1;if(id){TL.by=TL.by||{};TL.by[id]=(TL.by[id]||0)+1}
+  try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}put('config/tally',TL,3000);document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))}
+// two phones (or an old copy) never lower the tally: keep the bigger number of each
+function tlMerge(o){if(!o)return;const by={...(TL.by||{})};for(const[k,v]of Object.entries(o.by||{}))by[k]=Math.max(by[k]||0,+v||0);
+  TL={all:Math.max(TL.all||0,+o.all||0),az:Math.max(TL.az||0,+o.az||0),sb:Math.max(TL.sb||0,+o.sb||0),by};try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}}
+function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
 
@@ -1095,10 +1106,11 @@ function renderSebha(){const tb=(day(today()).tb)||{};
   $('#sbT').innerHTML=[33,100,1000,0].map(n=>`<button class="chip${SB.target===n?' on':''}" data-sbt="${n}">${n||'بدون عدد'}</button>`).join('');
   const it=tbAll().find(x=>x.id===SB.sel)||TB[0];$('#sbText').textContent=it.t;$('#sbSay').hidden=!it.a;$('#sbCount').textContent=SB.count;
   const gl=GL.includes(SB.sel)?` · اليوم ${tbCnt(SB.sel)} من ${tbGoal(SB.sel)}${tbCnt(SB.sel)>=tbGoal(SB.sel)?' ✓':''}`:` · اليوم ${tb[SB.sel]||0}`;
+  $('#sbTot').innerHTML=`<div class="tlb"><span>${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}</span><b class="tlAll">${tnf(TL.all)}</b></div><div class="sub" style="margin-top:4px">«${esc(it.t)}» وحده على السبحة: ${(n=>n===1?'مرة واحدة':n===2?'مرتان':tnf(n)+(n>2&&n<=10?' مرات':' مرة'))(+(TL.by||{})[SB.sel]||0)}</div>`;
   $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.gl)return;const id=t.dataset.gl,n=Math.max(1,Math.min(100000,parseInt(t.value)||GL0[id]));const it=gItem(id);
   S.cfg.targets={...(S.cfg.targets||{}),[it?it.id:'tb_'+id]:n};saveCfg();renderSebha()});
-function sbInc(){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb||{};d.tb[SB.sel]=(d.tb[SB.sel]||0)+1;
+function sbInc(){tlAdd('sb',SB.sel);const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb||{};d.tb[SB.sel]=(d.tb[SB.sel]||0)+1;
   const lk=TBLINK[SB.sel];if(lk)d.v[lk]=(+d.v[lk]||0)+1;S.days[k]=d;put('days/'+k,d,1500);
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
   SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
@@ -1684,14 +1696,14 @@ $('#wkBox').addEventListener('toggle',renderWeek);
 $('#prev').onclick=()=>{S.cur=addD(S.cur,-1);renderToday()};
 $('#next').onclick=()=>{if(S.cur<today()){S.cur=addD(S.cur,1);renderToday()}};
 $('#tod').onclick=()=>{S.cur=today();renderToday()};
-$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},khatmat:KH});
+$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},khatmat:KH,tally:TL});
   try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='تم النسخ ✓'}catch(e){$('#bkMsg').textContent='تعذّر النسخ'}};
 
 $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e){$('#bkMsg').textContent='هذا النص ليس نسخة احتياطية صحيحة';return}
   if(!S.db){$('#bkMsg').textContent='الحفظ لا يعمل';return}const w=(p,d)=>S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
   for(const x of o.subs||[])await w('subs/'+x.id,x);for(const x of o.notes||[])await w('notes/'+x.id,x);for(const x of o.alarms||[])await w('alarms/'+x.id,x);
   for(const [k,d] of Object.entries(o.days||{}))await w('days/'+k,d);if(o.config)await w('config/items',o.config);if(o.custom)await w('config/custom',o.custom);if(o.nisa)await w('config/nisa',o.nisa);if(o.ramadan)await w('config/ramadan',o.ramadan);
-  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.khatmat)await w('config/khatmat',o.khatmat);
+  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.khatmat)await w('config/khatmat',o.khatmat);if(o.tally){tlMerge(o.tally);await w('config/tally',TL)}
   $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value=''};
 /* ---------- routing ---------- */
 function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
@@ -1724,6 +1736,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
+  db.doc('config/tally').onSnapshot(s=>{if(dirty('config/tally')||!s.exists)return;tlMerge(s.data());document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))},err);
   db.doc('config/khatmat').onSnapshot(s=>{if(dirty('config/khatmat')||!s.exists)return;KH={list:[],a:'',...s.data()};try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}try{khRow();if(!$('#qKhBox').hidden)khRender()}catch(e){}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
