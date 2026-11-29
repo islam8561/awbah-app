@@ -57,6 +57,7 @@ jobs:
           mkdir -p $A/src/main/res/drawable && cp assets/ic_stat_awbah.png $A/src/main/res/drawable/ic_stat_awbah.png
           cp www/audio/adhan/abdulbasit.mp3 $A/src/main/res/raw/adhan.mp3
           cp www/audio/adhan/fajr-makkah.mp3 $A/src/main/res/raw/adhan_fajr.mp3
+          cp www/audio/adhkar_rem.mp3 $A/src/main/res/raw/adhkar_rem.mp3
           # every build gets a higher version number (required by Google Play)
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $A/build.gradle
           grep -n "versionCode\|versionName" $A/build.gradle
