@@ -291,6 +291,16 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
 .remr{gap:10px;flex-wrap:nowrap;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.remr input{width:22px;height:22px;flex:none;margin-top:3px}.remr span{display:flex;flex-direction:column}.remr small{font-size:14px}
 .remx{gap:8px;padding:0 32px 8px}.remx select{width:auto}
+.stsr input{width:100%;min-height:48px;border-radius:14px;font-size:17px;margin-bottom:8px}
+.stg.dim .chip{opacity:.5}
+.dal .dalh{display:flex;gap:12px;align-items:flex-start}.dal .dalh>span{font-size:26px;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft)}
+.dal .dalh b{font-size:20px;display:block}.dal .dalh small{color:var(--mute);font-size:15px;line-height:1.7}
+.dalb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.dalb .btn{min-height:50px;font-size:17px}.btn.gold{background:#e9a23b;color:#fff;border-color:#e9a23b}
+.dtg{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;padding:12px;border-radius:14px;border:1px solid light-dark(#bfe3f5,#24495a);background:light-dark(#eef8fd,#14303b);color:var(--ink);font:inherit;text-align:start}
+.dtg>span{font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#2aa3e0;flex:none}.dtg b{display:block;font-size:17px}.dtg small{color:var(--mute);font-size:14px}
+#fbBox textarea,#fbBox input{width:100%;font-size:17px}
+.socr{display:flex;justify-content:center;gap:14px;margin:4px 0 14px}.soc{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;color:var(--teal2)}
+.abf{text-align:center;color:var(--mute);font-size:15px;line-height:1.9;padding:6px 0 20px}.abf img{display:block;margin:0 auto 4px;opacity:.9}.abf a{color:var(--teal2)}
 .stg{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
 .abl{display:grid;gap:0;padding:4px 14px}.abi{display:grid;grid-template-columns:36px 1fr;align-items:center;text-align:start;gap:0 10px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:inherit}.abi:first-child{border-top:0}
 .abi span{grid-row:span 2;font-size:24px;text-align:center}.abi b{font-size:18px}.abi small{color:var(--mute);font-size:14px}
@@ -522,6 +532,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
   </section>
 
   <section class="view" id="v-settings">
+    <div class="stsr"><input type="search" id="stQ" placeholder="🔍 ابحث في الإعدادات… مثل: الخط" aria-label="بحث في الإعدادات"></div>
+    <p class="sub" id="stNone" hidden>لا يوجد إعداد بهذا الاسم.</p>
     <nav class="chips stg" id="stGroups" aria-label="أقسام الإعدادات"><button class="chip" data-stg="notif">🔔 الإشعارات</button><button class="chip" data-stg="look">🎨 الشكل</button><button class="chip" data-stg="font">🔠 الخط والحجم</button><button class="chip" data-stg="sound">🔊 الصوت والاهتزاز</button><button class="chip" data-stg="gen">⚙️ عام</button><button class="chip" data-stg="about">💬 عن التطبيق</button></nav>
     <div data-sg="notif">
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
@@ -551,7 +563,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
     <div data-sg="sound">
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin:0 0 6px">عند الضغط على الذكر</h3>
       <div class="daysel" id="stFx"></div></div>
-    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">أصوات الأذان والتنبيه قبل الصلاة</h3><p class="sub" style="margin:4px 0 10px">اختيار المؤذن، وصوت «بقي على الصلاة…»، ووقت الإقامة.</p><a class="btn ghost sm" href="#alarms">افتح إعدادات الصلاة</a></div>
+    <div class="card" style="margin-bottom:14px" data-kw="مؤذن صوت الاذان الاقامه الصلاه"><h3 style="font-size:20px">أصوات الأذان والتنبيه قبل الصلاة</h3><p class="sub" style="margin:4px 0 10px">اختيار المؤذن، وصوت «بقي على الصلاة…»، ووقت الإقامة.</p><a class="btn ghost sm" href="#alarms">افتح إعدادات الصلاة</a></div>
     </div>
     <div data-sg="gen">
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
@@ -1117,35 +1129,51 @@ let STG='notif';try{STG=localStorage.getItem('stg')||'notif'}catch(e){}
 function stGroup(g){if(g)STG=g;try{localStorage.setItem('stg',STG)}catch(e){}
   document.querySelectorAll('#stGroups [data-stg]').forEach(b=>b.classList.toggle('on',b.dataset.stg===STG));
   document.querySelectorAll('#v-settings [data-sg]').forEach(d=>d.hidden=d.dataset.sg!==STG);if(STG==='about')renderAbout()}
-document.addEventListener('click',e=>{const b=e.target.closest('#stGroups [data-stg]');if(b){stGroup(b.dataset.stg);scrollTo(0,0)}});
+document.addEventListener('click',e=>{const b=e.target.closest('#stGroups [data-stg]');if(b){const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}stGroup(b.dataset.stg);scrollTo(0,0)}});
 /* about: contact, share, official channel, support */
-const APPI={mail:'awbah.notes@gmail.com',tg:'',dev:'',play:'https://play.google.com/store/apps/details?id=com.awbah.app'};
+const APPI={mail:'awbah.notes@gmail.com',tg:'',social:{},play:'https://play.google.com/store/apps/details?id=com.awbah.app'};
+// social: {facebook:'https://…',instagram:'…',tiktok:'…',youtube:'…'} — the app's own pages, separate from the video pages; a row appears once one is filled
 const CAP=n=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];
 function openOut(u){try{const B=CAP('Browser');if(B&&/^https?:/.test(u)){B.open({url:u});return}}catch(e){}location.href=u}
 async function shareApp(){const text=G('أنصحك بتطبيق «أوبة»: محاسبة النفس، المصحف، الأذكار، السبحة، ومواقيت الصلاة — بلا إعلانات.','أنصحكِ بتطبيق «أوبة»: محاسبة النفس، المصحف، الأذكار، السبحة، ومواقيت الصلاة — بلا إعلانات.');
   try{const S=CAP('Share');if(S){await S.share({title:'تطبيق أوبة',text,url:APPI.play,dialogTitle:'شارك أوبة'});return}if(navigator.share){await navigator.share({title:'تطبيق أوبة',text,url:APPI.play});return}}catch(e){if(e&&/cancel/i.test(e.message||''))return}
   try{await navigator.clipboard.writeText(text+'\n'+APPI.play);toast('نُسخ الرابط — الصقه حيث تشاء')}catch(e){toast(APPI.play,6000)}}
-let APPV='';(async()=>{try{const A=CAP('App');if(A){const i=await A.getInfo();APPV=i.version+' ('+i.build+')'}}catch(e){}})();
-function renderAbout(){const el=$('#stAbout');if(!el)return;
-  el.innerHTML=`<div class="card abt" style="margin-bottom:14px"><div class="row" style="gap:12px;flex-wrap:nowrap"><img src="img/logo.png" alt="" width="56" height="56" style="border-radius:14px;flex:none"><div><b style="font-size:20px">أوبة</b><div class="sub">${APPV?'الإصدار '+esc(APPV):''}</div></div></div>
-   <p class="sub" style="margin:10px 0 0">تطبيق مجاني بلا إعلانات. صُنع صدقةً جارية — نسألكم الدعاء.</p></div>
-   <div class="card abl" style="margin-bottom:14px">
-    <button class="abi" data-ab="share"><span>📤</span><b>${G('شارك التطبيق مع من تحب','شاركي التطبيق مع من تحبين')}</b><small>«الدالّ على الخير كفاعله»</small></button>
-    <button class="abi" data-ab="rate"><span>⭐</span><b>${G('قيّم التطبيق على Google Play','قيّمي التطبيق على Google Play')}</b><small>التقييم يساعد غيرك على الوصول إليه</small></button>
-    ${APPI.tg?`<button class="abi" data-ab="tg"><span>📢</span><b>قناة التطبيق الرسمية على تيليجرام</b><small>التحديثات والمزايا الجديدة أولًا بأول</small></button>`:''}
-    <button class="abi" data-ab="mail"><span>✉️</span><b>تواصل مع المطوّر</b><small>${G('اقتراح، مشكلة، أو خطأ في نص — راسلنا','اقتراح، مشكلة، أو خطأ في نص — راسلينا')}${APPI.dev?' · تيليجرام أو البريد':' · '+APPI.mail}</small></button>
-    ${APPI.dev?`<button class="abi" data-ab="dev"><span>💬</span><b>راسل المطوّر على تيليجرام</b><small>@${esc(APPI.dev)}</small></button>`:''}
-    <button class="abi" data-ab="support"><span>🤍</span><b>ادعم المطوّر</b><small>${G('بالدعاء، والنشر، والتقييم','بالدعاء، والنشر، والتقييم')}</small></button>
-    <a class="abi" href="https://islam8561.github.io/awbah-app/privacy.html" data-ab="privacy"><span>🔒</span><b>سياسة الخصوصية</b><small>بياناتك على جهازك، والمزامنة اختيارية</small></a>
-   </div><div class="card" id="abSup" hidden></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;const k=b.dataset.ab;
+let APPV='';(async()=>{try{const A=CAP('App');if(A){const i=await A.getInfo();APPV=i.version+' ('+i.build+')';const v=$('#abVer');if(v)v.textContent='الإصدار '+APPV}}catch(e){}})();
+const FBT=[['iq','اقتراح'],['bug','مشكلة'],['err','خطأ في نص'],['oth','حاجة تانية']];let FBK='iq';
+const SOC={facebook:['فيسبوك','f'],instagram:['إنستجرام','◎'],tiktok:['تيك توك','♪'],youtube:['يوتيوب','▶']};
+function renderAbout(){const el=$('#stAbout');if(!el)return;const soc=Object.entries(APPI.social||{}).filter(([k,u])=>u&&SOC[k]);
+  el.innerHTML=`<div class="card dal" style="margin-bottom:14px"><div class="dalh"><span>🤍</span><div><b>الدالّ على الخير كفاعله</b><small>${G('ساهم في نشر التطبيق ليعمّ الخير ولك الأجر بإذن الله','ساهمي في نشر التطبيق ليعمّ الخير ولكِ الأجر بإذن الله')}</small></div></div>
+     <div class="dalb"><button class="btn" data-ab="share">📤 شارك التطبيق</button><button class="btn gold" data-ab="rate">⭐ قيّم التطبيق</button></div>
+     ${APPI.tg?`<button class="dtg" data-ab="tg"><span>✈️</span><div><b>قناة تطبيق أوبة</b><small>التحديثات والمزايا الجديدة أولًا بأول</small></div></button>`:''}</div>
+   <div class="card" style="margin-bottom:14px" id="fbBox"><h3 style="font-size:20px">رأيك يهمنا</h3><p class="sub" style="margin:4px 0 10px">${G('اقتراح أو مشكلة أو خطأ في نص — اكتب لنا، والرسالة تصلنا على البريد.','اقتراح أو مشكلة أو خطأ في نص — اكتبي لنا، والرسالة تصلنا على البريد.')}</p>
+     <div class="chips" id="fbT">${FBT.map(([k,l])=>`<button class="chip${k===FBK?' on':''}" data-fbk="${k}">${l}</button>`).join('')}</div>
+     <textarea id="fbMsg" rows="5" class="mt" placeholder="${G('اكتب رسالتك هنا…','اكتبي رسالتكِ هنا…')}" maxlength="1500"></textarea>
+     <input type="text" id="fbWho" class="mt" placeholder="إيميلك أو رقمك لو حابب ردّ شخصي (اختياري)" maxlength="80">
+     <button class="btn mt" id="fbSend" style="width:100%" disabled>ابعت</button></div>
+   ${soc.length?`<div class="socr">${soc.map(([k,u])=>`<button class="soc" data-soc="${esc(u)}" aria-label="${SOC[k][0]}">${SOC[k][1]}</button>`).join('')}</div>`:''}
+   <div class="abf"><img src="img/logo.png" alt="" width="84" height="43"><div id="abVer">${APPV?'الإصدار '+esc(APPV):''}</div>
+     <div>تطبيق مجاني بلا إعلانات — صدقة جارية، نسألكم الدعاء</div>
+     <a href="https://islam8561.github.io/awbah-app/privacy.html" data-ab="privacy">سياسة الخصوصية</a></div>`}
+document.addEventListener('input',e=>{if(e.target.id==='fbMsg'){const b=$('#fbSend');if(b)b.disabled=e.target.value.trim().length<3}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fbk]');if(t){FBK=t.dataset.fbk;document.querySelectorAll('#fbT .chip').forEach(c=>c.classList.toggle('on',c===t));return}
+  const so=e.target.closest('[data-soc]');if(so){openOut(so.dataset.soc);return}
+  if(e.target.closest('#fbSend')){const m=$('#fbMsg').value.trim(),w=$('#fbWho').value.trim(),ty=(FBT.find(x=>x[0]===FBK)||FBT[0])[1];if(m.length<3)return;
+    const body=m+'\n\n—\n'+(w?'للتواصل: '+w+'\n':'')+'الإصدار: '+(APPV||'—')+'\nالجهاز: '+(navigator.userAgent.match(/Android [\d.]+[^;)]*;?[^;)]*/)||[''])[0];
+    location.href='mailto:'+APPI.mail+'?subject='+encodeURIComponent(`[${ty}] تطبيق أوبة`)+'&body='+encodeURIComponent(body);
+    setTimeout(()=>{$('#fbMsg').value='';$('#fbWho').value='';$('#fbSend').disabled=true;toast(G('جزاك الله خيرًا — اضغط «إرسال» في تطبيق البريد','جزاكِ الله خيرًا — اضغطي «إرسال» في تطبيق البريد'),5000)},800);return}
+  const b=e.target.closest('[data-ab]');if(!b)return;const k=b.dataset.ab;
   if(k==='privacy'){e.preventDefault();openOut(b.href);return}
   if(k==='share')shareApp();
   else if(k==='rate')location.href='market://details?id=com.awbah.app';
-  else if(k==='tg'&&APPI.tg)openOut(APPI.tg);
-  else if(k==='dev'&&APPI.dev)openOut('https://t.me/'+APPI.dev);
-  else if(k==='mail')location.href='mailto:'+APPI.mail+'?subject='+encodeURIComponent('أوبة — '+(APPV||'تطبيق'));
-  else if(k==='support'){const x=$('#abSup');x.hidden=!x.hidden;x.innerHTML=`<h3 style="font-size:19px">${G('جزاك الله خيرًا على رغبتك في الدعم','جزاكِ الله خيرًا على رغبتكِ في الدعم')}</h3><p style="margin:8px 0 0;line-height:1.9">أعظم دعم: دعوة صالحة بظهر الغيب، ونشر التطبيق بين أهلك وأصحابك، وتقييمه على المتجر.</p>`}});
+  else if(k==='tg'&&APPI.tg)openOut(APPI.tg)});
+/* search across all the settings: shows every card that mentions the words, whatever group it is in */
+const stN=x=>String(x||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+function stSearch(q){const n=stN(q).trim(),G2=document.querySelectorAll('#v-settings [data-sg]');$('#stGroups').classList.toggle('dim',!!n);
+  if(!n){G2.forEach(g=>g.querySelectorAll(':scope>.card:not(#syncCard)').forEach(c=>c.hidden=false));$('#stNone').hidden=true;stGroup();return}
+  if(!$('#stAbout').innerHTML)renderAbout();let any=0;
+  G2.forEach(g=>{let hit=0;g.querySelectorAll(':scope>.card:not(#syncCard)').forEach(c=>{const ok=n.split(/\s+/).map(w=>w.length>3?w.replace(/^(وال|بال|ال)/,''):w).every(w=>stN(c.textContent+' '+(c.dataset.kw||'')).includes(w));c.hidden=!ok;if(ok)hit=1});g.hidden=!hit;if(hit)any=1});
+  $('#stNone').hidden=!!any}
+document.addEventListener('input',e=>{if(e.target.id==='stQ')stSearch(e.target.value)});
 function renderSettings(){try{renderRem()}catch(e){}try{stGroup()}catch(e){}
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
