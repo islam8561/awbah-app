@@ -287,6 +287,9 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
 .remr{gap:10px;flex-wrap:nowrap;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.remr input{width:22px;height:22px;flex:none;margin-top:3px}.remr span{display:flex;flex-direction:column}.remr small{font-size:14px}
 .remx{gap:8px;padding:0 32px 8px}.remx select{width:auto}
+.stg{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 10px;margin-bottom:6px}
+.abl{display:grid;gap:0;padding:4px 14px}.abi{display:grid;grid-template-columns:36px 1fr;align-items:center;text-align:start;gap:0 10px;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:inherit}.abi:first-child{border-top:0}
+.abi span{grid-row:span 2;font-size:24px;text-align:center}.abi b{font-size:18px}.abi small{color:var(--mute);font-size:14px}
 .mqz{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}.mqz .btn{min-width:52px;font-size:22px}.mqz .btn:disabled{opacity:.35}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
@@ -513,28 +516,44 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
   </section>
 
   <section class="view" id="v-settings">
-    <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
-    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">خاطبني بصيغة</h3><p class="sub" style="margin:4px 0 10px">مثل: أضف / أضيفي، أكمل / أكملي. وهي مستقلة عن المظهر.</p><div class="chips" id="stAddr"></div></div>
+    <nav class="chips stg" id="stGroups" aria-label="أقسام الإعدادات"><button class="chip" data-stg="notif">🔔 الإشعارات</button><button class="chip" data-stg="look">🎨 الشكل</button><button class="chip" data-stg="font">🔠 الخط والحجم</button><button class="chip" data-stg="sound">🔊 الصوت والاهتزاز</button><button class="chip" data-stg="gen">⚙️ عام</button><button class="chip" data-stg="about">💬 عن التطبيق</button></nav>
+    <div data-sg="notif">
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة القادمة والوقت المتبقي عليها (صامت، بلا صوت ولا اهتزاز)</label>
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stDm" style="width:22px;height:22px"> رسالة يومية (حديث أو آية) الساعة <input type="time" id="stDmT" style="width:auto"></label>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
     <div class="card" style="margin-bottom:14px" id="remSet"></div>
-    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
-    <div class="card"><h3 style="font-size:20px;margin-bottom:10px">المظهر</h3><div class="chips" id="stLook"></div>
+    </div>
+    <div data-sg="look">
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:10px">المظهر</h3><div class="chips" id="stLook"></div>
       <div id="stThBox"><h3 style="font-size:20px;margin:18px 0 10px">اللون</h3><div class="sw" id="stTh"></div></div>
       <h3 style="font-size:20px;margin:18px 0 10px">الوضع</h3><div class="chips" id="stMode"></div></div>
-    <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px">خط التطبيق</h3><div class="chips" id="stFont"></div>
-      <h3 style="font-size:20px;margin:18px 0 10px">خط الأذكار والسبحة</h3><div class="chips" id="stZf"></div>
-      <h3 style="font-size:20px;margin:18px 0 6px">عند الضغط على الذكر</h3>
-      <div class="daysel" id="stFx"></div>
-      <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
-    <div class="card mt"><div class="stpr"><h3>حجم التطبيق كله</h3><div class="stp" data-k="sc"></div></div>
+    </div>
+    <div data-sg="font">
+    <div class="card" style="margin-bottom:14px"><div class="stpr"><h3>حجم المصحف</h3><div class="stp mqzs"><button type="button" class="btn ghost sm mqzm" aria-label="تصغير المصحف">−</button><b class="stpv mqzv"></b><button type="button" class="btn ghost sm mqzp" aria-label="تكبير المصحف">+</button></div></div>
+      <p class="sub" style="margin:-4px 0 12px">١٠٠٪ = كل سطر كما في المصحف المطبوع، وما فوقها يكبّر الكلمات وتنتقل إلى سطور أكثر.</p>
+      <div class="stpr"><h3>حجم خط التفسير</h3><div class="stp" data-k="qt"></div></div>
       <div class="stpr"><h3>حجم خط الأذكار</h3><div class="stp" data-k="zs"></div></div>
-      <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
-      <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
+      <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:0 0 12px">سبحان الله وبحمده، سبحان الله العظيم</p>
+      <div class="stpr"><h3>حجم التطبيق كله</h3><div class="stp" data-k="sc"></div></div></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin-bottom:10px">خط التطبيق</h3><div class="chips" id="stFont"></div>
+      <h3 style="font-size:20px;margin:18px 0 10px">خط الأذكار والسبحة</h3><div class="chips" id="stZf"></div></div>
+    </div>
+    <div data-sg="sound">
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px;margin:0 0 6px">عند الضغط على الذكر</h3>
+      <div class="daysel" id="stFx"></div></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">أصوات الأذان والتنبيه قبل الصلاة</h3><p class="sub" style="margin:4px 0 10px">اختيار المؤذن، وصوت «بقي على الصلاة…»، ووقت الإقامة.</p><a class="btn ghost sm" href="#alarms">افتح إعدادات الصلاة</a></div>
+    </div>
+    <div data-sg="gen">
+    <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">خاطبني بصيغة</h3><p class="sub" style="margin:4px 0 10px">مثل: أضف / أضيفي، أكمل / أكملي. وهي مستقلة عن المظهر.</p><div class="chips" id="stAddr"></div></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
+    <div class="card" style="margin-bottom:14px"><button class="btn ghost sm" id="stReset">استعادة الإعدادات الأصلية (الشكل والخطوط)</button></div>
+    </div>
+    <div data-sg="about" id="stAbout"></div>
   </section>
 
   <section class="view" id="v-notes">
@@ -1071,7 +1090,41 @@ const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
 const TTL={today:'محاسبة النفس',quran:'المصحف',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
-function renderSettings(){try{renderRem()}catch(e){}
+/* settings in groups: one group shown at a time */
+let STG='notif';try{STG=localStorage.getItem('stg')||'notif'}catch(e){}
+function stGroup(g){if(g)STG=g;try{localStorage.setItem('stg',STG)}catch(e){}
+  document.querySelectorAll('#stGroups [data-stg]').forEach(b=>b.classList.toggle('on',b.dataset.stg===STG));
+  document.querySelectorAll('#v-settings [data-sg]').forEach(d=>d.hidden=d.dataset.sg!==STG);if(STG==='about')renderAbout()}
+document.addEventListener('click',e=>{const b=e.target.closest('#stGroups [data-stg]');if(b){stGroup(b.dataset.stg);scrollTo(0,0)}});
+/* about: contact, share, official channel, support */
+const APPI={mail:'awbah.notes@gmail.com',tg:'',dev:'',play:'https://play.google.com/store/apps/details?id=com.awbah.app'};
+const CAP=n=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n];
+function openOut(u){try{const B=CAP('Browser');if(B&&/^https?:/.test(u)){B.open({url:u});return}}catch(e){}location.href=u}
+async function shareApp(){const text=G('أنصحك بتطبيق «أوبة»: محاسبة النفس، المصحف، الأذكار، السبحة، ومواقيت الصلاة — بلا إعلانات.','أنصحكِ بتطبيق «أوبة»: محاسبة النفس، المصحف، الأذكار، السبحة، ومواقيت الصلاة — بلا إعلانات.');
+  try{const S=CAP('Share');if(S){await S.share({title:'تطبيق أوبة',text,url:APPI.play,dialogTitle:'شارك أوبة'});return}if(navigator.share){await navigator.share({title:'تطبيق أوبة',text,url:APPI.play});return}}catch(e){if(e&&/cancel/i.test(e.message||''))return}
+  try{await navigator.clipboard.writeText(text+'\n'+APPI.play);toast('نُسخ الرابط — الصقه حيث تشاء')}catch(e){toast(APPI.play,6000)}}
+let APPV='';(async()=>{try{const A=CAP('App');if(A){const i=await A.getInfo();APPV=i.version+' ('+i.build+')'}}catch(e){}})();
+function renderAbout(){const el=$('#stAbout');if(!el)return;
+  el.innerHTML=`<div class="card abt" style="margin-bottom:14px"><div class="row" style="gap:12px;flex-wrap:nowrap"><img src="img/logo.png" alt="" width="56" height="56" style="border-radius:14px;flex:none"><div><b style="font-size:20px">أوبة</b><div class="sub">${APPV?'الإصدار '+esc(APPV):''}</div></div></div>
+   <p class="sub" style="margin:10px 0 0">تطبيق مجاني بلا إعلانات. صُنع صدقةً جارية — نسألكم الدعاء.</p></div>
+   <div class="card abl" style="margin-bottom:14px">
+    <button class="abi" data-ab="share"><span>📤</span><b>${G('شارك التطبيق مع من تحب','شاركي التطبيق مع من تحبين')}</b><small>«الدالّ على الخير كفاعله»</small></button>
+    <button class="abi" data-ab="rate"><span>⭐</span><b>${G('قيّم التطبيق على Google Play','قيّمي التطبيق على Google Play')}</b><small>التقييم يساعد غيرك على الوصول إليه</small></button>
+    ${APPI.tg?`<button class="abi" data-ab="tg"><span>📢</span><b>قناة التطبيق الرسمية على تيليجرام</b><small>التحديثات والمزايا الجديدة أولًا بأول</small></button>`:''}
+    <button class="abi" data-ab="mail"><span>✉️</span><b>تواصل مع المطوّر</b><small>${G('اقتراح، مشكلة، أو خطأ في نص — راسلنا','اقتراح، مشكلة، أو خطأ في نص — راسلينا')}${APPI.dev?' · تيليجرام أو البريد':' · '+APPI.mail}</small></button>
+    ${APPI.dev?`<button class="abi" data-ab="dev"><span>💬</span><b>راسل المطوّر على تيليجرام</b><small>@${esc(APPI.dev)}</small></button>`:''}
+    <button class="abi" data-ab="support"><span>🤍</span><b>ادعم المطوّر</b><small>${G('بالدعاء، والنشر، والتقييم','بالدعاء، والنشر، والتقييم')}</small></button>
+    <a class="abi" href="https://islam8561.github.io/awbah-app/privacy.html" data-ab="privacy"><span>🔒</span><b>سياسة الخصوصية</b><small>بياناتك على جهازك، والمزامنة اختيارية</small></a>
+   </div><div class="card" id="abSup" hidden></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;const k=b.dataset.ab;
+  if(k==='privacy'){e.preventDefault();openOut(b.href);return}
+  if(k==='share')shareApp();
+  else if(k==='rate')location.href='market://details?id=com.awbah.app';
+  else if(k==='tg'&&APPI.tg)openOut(APPI.tg);
+  else if(k==='dev'&&APPI.dev)openOut('https://t.me/'+APPI.dev);
+  else if(k==='mail')location.href='mailto:'+APPI.mail+'?subject='+encodeURIComponent('أوبة — '+(APPV||'تطبيق'));
+  else if(k==='support'){const x=$('#abSup');x.hidden=!x.hidden;x.innerHTML=`<h3 style="font-size:19px">${G('جزاك الله خيرًا على رغبتك في الدعم','جزاكِ الله خيرًا على رغبتكِ في الدعم')}</h3><p style="margin:8px 0 0;line-height:1.9">أعظم دعم: دعوة صالحة بظهر الغيب، ونشر التطبيق بين أهلك وأصحابك، وتقييمه على المتجر.</p>`}});
+function renderSettings(){try{renderRem()}catch(e){}try{stGroup()}catch(e){}
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
