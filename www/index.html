@@ -263,6 +263,9 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mqs.mhz{display:flex;direction:rtl;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
 .mqs.mhz .mpg{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
 .mqs.mvt{overflow-y:auto;overflow-x:hidden}
+.mqs .mpg{position:relative}.mqs .mpg::before{content:'';position:absolute;top:0;bottom:0;width:20px;pointer-events:none;z-index:1}
+.mqs .mpg:nth-child(odd)::before{left:0;background:linear-gradient(to right,light-dark(#00000047,#00000080),light-dark(#0000000f,#00000026) 45%,transparent)}
+.mqs .mpg:nth-child(even)::before{right:0;background:linear-gradient(to left,light-dark(#00000047,#00000080),light-dark(#0000000f,#00000026) 45%,transparent)}
 .mqs.mvt .mpg{height:var(--ph);display:flex;flex-direction:column;justify-content:flex-start;border-bottom:1px solid light-dark(#e6d9b6,#2a3a33)}
 .mpi{width:100%;padding:0 var(--pad);font-size:var(--fs);line-height:var(--lh);direction:rtl;font-feature-settings:normal;text-rendering:optimizeLegibility}
 .ml{display:flex;justify-content:space-between;align-items:center;height:var(--lh);white-space:nowrap;overflow:visible}
@@ -1342,13 +1345,15 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
   await LN.createChannel({id:'awbah-remind',name:'التذكير بالأذكار والعبادات',importance:4,visibility:1,vibration:true});
+  await LN.createChannel({id:'awbah-sabah',name:'أذكار الصباح (بصوت)',importance:4,visibility:1,vibration:true,sound:'rem_sabah.mp3'});
+  await LN.createChannel({id:'awbah-masaa',name:'أذكار المساء (بصوت)',importance:4,visibility:1,vibration:true,sound:'rem_masaa.mp3'});
   await LN.createChannel({id:'awbah-salawat',name:'الصلاة على النبي ﷺ (بصوت)',importance:4,visibility:1,vibration:false,sound:'salawat.mp3'});
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra;if(x&&(x.cat||x.kahf))remGo(x);else if(x&&x.go)location.hash='#'+x.go});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
 /* ---------- automatic reminders (on from the first run, each one can be switched off in the settings) ---------- */
 const REM=[
- {id:'sabah',n:'أذكار الصباح',w:'بعد الفجر بنحو نصف ساعة',on:1},
- {id:'masaa',n:'أذكار المساء',w:'بعد العصر',on:1},
+ {id:'sabah',n:'أذكار الصباح',w:'بعد الفجر بنحو نصف ساعة — بتنبيه صوتي',on:1},
+ {id:'masaa',n:'أذكار المساء',w:'بعد العصر — بتنبيه صوتي',on:1},
  {id:'salawat',n:'الصلاة على النبي ﷺ',w:'بصوت مسجَّل، عدة مرات في اليوم (تختار العدد)',on:1},
  {id:'kahf',n:'سورة الكهف يوم الجمعة',w:'صباح الجمعة',on:1},
  {id:'jsal',n:'الإكثار من الصلاة على النبي يوم الجمعة',w:'ظهر الجمعة',on:1},
@@ -1367,8 +1372,8 @@ const HMN=['','محرم','صفر','ربيع الأول','ربيع الآخر','�
 function remDay(k){const R=[],t=ptimes(k),wd=pk(k).getDay(),at=(hhmm)=>{const[h,m]=hhmm.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);return d},plus=(d,min)=>new Date(d.getTime()+min*60000);
   const k1=addD(k,1),h1=hDay(k1),m1=hMonth(k1),wd1=pk(k1).getDay(),ram1=m1===9,
     eid1=(m1===10&&h1===1)||(m1===12&&h1>=10&&h1<=13);// no fasting on the two Eids and the days of Tashreeq
-  if(remOn('sabah'))R.push({at:plus(t.fajr,25),t:'أذكار الصباح ☀️',b:G('حصّن يومك بأذكار الصباح','حصّني يومكِ بأذكار الصباح'),ch:'awbah-remind',x:{go:'adhkar',cat:'sabah'}});
-  if(remOn('masaa'))R.push({at:new Date(Math.min(plus(t.asr,40),plus(t.maghrib,-20))),t:'أذكار المساء 🌙',b:G('حان وقت أذكار المساء','حان وقت أذكار المساء'),ch:'awbah-remind',x:{go:'adhkar',cat:'masaa'}});
+  if(remOn('sabah'))R.push({at:plus(t.fajr,25),t:'أذكار الصباح ☀️',b:G('حصّن يومك بأذكار الصباح','حصّني يومكِ بأذكار الصباح'),ch:'awbah-sabah',x:{go:'adhkar',cat:'sabah'}});
+  if(remOn('masaa'))R.push({at:new Date(Math.min(plus(t.asr,40),plus(t.maghrib,-20))),t:'أذكار المساء 🌙',b:G('حان وقت أذكار المساء','حان وقت أذكار المساء'),ch:'awbah-masaa',x:{go:'adhkar',cat:'masaa'}});
   if(remOn('salawat'))(SALH[PR.remSal??3]||SALH[3]).forEach((x,i)=>R.push({at:at(x),t:'الصلاة على النبي ﷺ',b:SALT[(i+pk(k).getDate())%SALT.length],ch:'awbah-salawat',x:{go:'sebha'}}));
   if(wd===5){
     if(remOn('kahf'))R.push({at:at('09:30'),t:'سورة الكهف 📖',b:'«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين»',ch:'awbah-remind',x:{go:'quran',kahf:1}});
@@ -1397,7 +1402,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 document.addEventListener('click',e=>{if(e.target.closest('[data-remsay]'))playA(98,'remsal')});
 function remGo(x){if(!x)return;if(x.cat&&typeof A!=='undefined'){A.cat=x.cat;A.left=null}if(x.kahf){Q.page=gpage(QM.SL[18][0]);Q.hi=0;try{localStorage.setItem('qpage',Q.page)}catch(e){}}if(x.go)location.hash='#'+x.go;if(x.go==='quran'&&S.view==='quran')qRender();if(x.go==='adhkar'&&S.view==='adhkar')renderAdhkar()}
 // while the app is open the reminders show inside it
-function remTick(){const now=Date.now(),k=today();remDay(k).forEach(r=>{const d=now-r.at.getTime(),fk='rem:'+r.t+r.at.getHours()+':'+r.at.getMinutes();if(d>=0&&d<70000&&fired[fk]!==k){markFired(fk);if(document.visibilityState!=='visible')return;toast(r.t+' — '+r.b,7000);if(r.ch==='awbah-salawat'&&!AU.el)playA(98,'remsal')}})}
+function remTick(){const now=Date.now(),k=today();remDay(k).forEach(r=>{const d=now-r.at.getTime(),fk='rem:'+r.t+r.at.getHours()+':'+r.at.getMinutes();if(d>=0&&d<70000&&fired[fk]!==k){markFired(fk);if(document.visibilityState!=='visible')return;toast(r.t+' — '+r.b,7000);if(!AU.el){if(r.ch==='awbah-salawat')playA(98,'remsal');else if(r.ch==='awbah-sabah'||r.ch==='awbah-masaa')remVoice(r.ch==='awbah-sabah'?'sabah':'masaa')}}})}
+// the spoken announcement: a recorded «حان وقت أذكار …» when it exists, otherwise «سبحان الله وبحمده» from Hisn al-Muslim
+function remVoice(k){const a=new Audio('audio/left/r_'+k+'.mp3');a.onerror=()=>{try{new Audio('audio/91.mp3').play()}catch(e){}};a.play().catch(()=>{})}
 async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
 async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
@@ -1502,6 +1509,7 @@ const gs=g=>{let lo=1,hi=114;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.SL[m][0]<=g
 const gpage=g=>{let lo=1,hi=604;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.PL[m]<=g)lo=m;else hi=m-1}return lo};
 const gjuz=g=>{let j=1;while(j<30&&QM.JL[j+1]<=g)j++;return j};
 const grub=g=>{let lo=1,hi=240;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.HQ[m]<=g)lo=m;else hi=m-1}return lo};
+function hizbW(g){const q=grub(g),hz=Math.ceil(q/4);return['','ربع ','نصف ','ثلاثة أرباع '][(q-1)%4]+'الحزب '+AR(hz)}
 function hizbTxt(g){const q=grub(g),hz=Math.ceil(q/4),f=['','¼ ','½ ','¾ '][(q-1)%4];return f+'الحزب '+AR(hz)}
 // tafsir text + Tanzil text (search, tafsir sheet, ruqyah)
 async function qLoad(){if(Q.data||Q.loading)return;Q.loading=true;try{const r=await fetch('data/quran.json');Q.data=await r.json()}catch(e){}Q.loading=false;if(S.view==='quran')qRender()}
@@ -1587,7 +1595,7 @@ function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));Q.page=p;Q.hi=hi||0;try{local
   if(hi){$('#qToolBox').hidden=true;$('#qTafBox').hidden=true;qTools(false)}qRender();if(hi)qSheet(hi)}
 function qMeta(p){const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   const nm=s0===s1?`سورة ${QM.N[s0]}`:`${QM.N[s0]} · ${QM.N[s1]}`;
-  $('#mqS').textContent=nm;$('#mqP').textContent=`ص ${AR(p)} · ${p%2?'يمين':'شمال'}`;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbTxt(a0)}`;$('#mqN').textContent=AR(p);
+  $('#mqS').textContent=nm;$('#mqP').textContent=`ص ${AR(p)} · ${p%2?'يمين':'شمال'}`;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbW(a0)}`;$('#mqN').textContent=AR(p);
   $('#qSura').value=s0;$('#qJuz').value=gjuz(a0);$('#qPg').value=p;
   $('#qHT').textContent=nm;$('#qHS').textContent=`صفحة ${AR(p)} · الفهرس والبحث`;
   $('#qMark').textContent=Q.mark===p?'علامة ✓':'ضع علامة';
