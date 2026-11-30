@@ -299,6 +299,9 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
 .imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
 .imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
+.smg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smg>div{background:var(--soft);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.smg b{font-size:20px;color:var(--teal2);font-variant-numeric:tabular-nums}
 .qig{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .qd{position:relative;display:grid;place-items:center;height:27px;border-radius:8px;background:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
 .qd.t{background:var(--teal2);color:var(--onaccent)}
@@ -616,6 +619,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="card ramc" id="ramHead"></div>
     <div class="card mt" id="khCard"></div>
     <div class="card mt" id="qiCard"></div>
+    <div class="card mt" id="smCard"></div>
     <div id="ramList" class="sublist mt"></div>
     <details class="card mt"><summary id="ramAddT"></summary>
       <form id="ramF" class="fg mt"><label class="f">اليوم<select name="d" id="ramD"></select></label><label class="f" style="grid-column:span 2">السنّة أو التحدّي<input type="text" name="t" maxlength="100" required></label><div style="align-self:end"><button class="btn" id="ramBtn"></button></div></form></details>
@@ -1040,6 +1044,23 @@ function renderKh(){const el=$('#khCard');if(!el)return;const k=khCfg(),w=ramWin
   <p class="sub" style="margin:6px 0 0">${k.p} صفحة كل يوم · تُتمّ الختمة في ${days} يومًا${days>30?' (أكثر من شهر رمضان — زد الصفحات لتختم فيه)':''} · ${doneN===0?'لم تبدأ بعد':doneN===1?'أنجزت يومًا واحدًا':doneN===2?'أنجزت يومين':'أنجزت '+doneN+' يومًا'}</p>
   ${day?`<div class="khw mt"><div><b>وِرد اليوم ${day}</b><div class="sub">صفحة ${a}${b>a?' إلى '+b:''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-khopen="1">افتح المصحف</button><button class="btn sm${dn?' ghost':''}" data-khdone="1">${dn?'✓ أتممته':'أتممت ورد اليوم'}</button></div></div>`
     :`<p class="sub" style="margin:8px 0 0">${w&&w.pre?`يبدأ الوِرد مع أول يوم من رمضان (بعد ${dayW(w.left)}).`:'الوِرد اليومي يعمل في رمضان.'}</p>`}`}
+/* ---------- السحور والإفطار ---------- */
+function smCfg(){if(!RM.sm||typeof RM.sm!=='object')RM.sm={s:1,i:1};const k=RM.sm;if(k.s==null)k.s=1;if(k.i==null)k.i=1;return k}
+function smTimes(k){const t=ptimes(k);return{suh:new Date(t.fajr.getTime()-imkMin()*60000),ift:t.maghrib}}
+function smNext(){const now=new Date(),T=today(),a=smTimes(T),b=smTimes(addD(T,1));
+  if(now<a.suh)return{lab:'الإمساك',at:a.suh};
+  if(now<a.ift)return{lab:'الإفطار',at:a.ift};
+  return{lab:'الإمساك',at:b.suh}}
+function fmtLeft(ms){if(ms<0)ms=0;const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h?h+' س '+m+' د':m+' د'}
+function renderSm(){const el=$('#smCard');if(!el)return;const w=ramWin(),k=smCfg(),a=smTimes(today()),nx=smNext();
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:20px;margin:0">السحور والإفطار</h3>${w&&w.on?`<span class="sub">اليوم ${w.day}</span>`:''}</div>
+  <div class="smg mt"><div><small class="sub">السحور حتى (الإمساك)</small><b>${t12(hm(a.suh))}</b></div><div><small class="sub">الإفطار</small><b>${t12(hm(a.ift))}</b></div></div>
+  <p class="sub" style="margin:8px 0 0">باقي على ${nx.lab}: <b id="smLeft">${fmtLeft(nx.at-new Date())}</b></p>
+  <label class="row mt" style="gap:8px"><input type="checkbox" id="smS" ${k.s?'checked':''} style="width:22px;height:22px"> تذكير عند الإمساك</label>
+  <label class="row mt" style="gap:8px"><input type="checkbox" id="smI" ${k.i?'checked':''} style="width:22px;height:22px"> تذكير عند الإفطار</label>
+  ${w&&w.on?'':'<p class="sub" style="margin:6px 0 0">التنبيهات تعمل في رمضان.</p>'}`}
+function smTick(){const el=$('#smLeft');if(!el)return;const nx=smNext();el.textContent=fmtLeft(nx.at-new Date())}
+document.addEventListener('change',e=>{const t=e.target;if(!t||(t.id!=='smS'&&t.id!=='smI'))return;const k=smCfg();if(t.id==='smS')k.s=t.checked?1:0;else k.i=t.checked?1:0;ramSave();try{natSched()}catch(e){}});
 /* ---------- التراويح والقيام: علامة لكل ليلة ---------- */
 function qiCfg(){const w=ramWin();if(!RM.qi||typeof RM.qi!=='object')RM.qi={y:0,t:{},q:{}};const o=RM.qi;if(!o.t||typeof o.t!=='object')o.t={};if(!o.q||typeof o.q!=='object')o.q={};
   if(w&&w.on&&o.y!==w.y){o.y=w.y;o.t={};o.q={}}return o}
@@ -1057,7 +1078,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-khp],[data
   else if(b.dataset.khdone){if(!w||!w.on)return;const d=w.day;if(k.done[d])delete k.done[d];else{k.done[d]=1;tapFx(b,true)}ramSave();renderKh()}
   else if(b.dataset.khopen){if(!w||!w.on)return;const pg=Math.min((w.day-1)*k.p+1,KHT);qGo(pg);location.hash='#quran'}});
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='khP')return;const v=parseInt(e.target.value);if(v>=1&&v<=60){khCfg().p=v;ramSave();renderKh()}});
-function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}try{renderQi()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
+function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}try{renderQi()}catch(e){}try{renderSm()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
   $('#ramHead').innerHTML=nx?`<h3>🌙 رمضان ${y} هـ</h3><p class="sub" style="margin:4px 0 0">بقي ${dayW(nx.left)} على رمضان. تصفّح ما أعددناه لكل يوم من سنّة أو نافلة أو تحدٍّ يسير، ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`:w&&w.pre?`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">لكل يوم سنّة أو نافلة أو تحدٍّ يسير. ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`
     :`<h3>🌙 رمضان ${y?y+' هـ':''}</h3><p class="sub" style="margin:4px 0 0">${cur?`اليوم ${cur} — `:''}${Object.keys(RM.done[y]||{}).length} من 30 يومًا أُنجزت</p>`;
   $('#ramList').innerHTML=Array.from({length:30},(_,i)=>i+1).map(d=>{const L=ramItems(d),m=L[0]||{};return`<div class="card rd2${d===cur?' tdy':''}${cur&&d<cur?' past':''}"><span class="num">${d}</span><div>${m.cu?'':`<b>${esc(m.t)}</b><p>${esc(m.h)}</p><small>${esc(m.s)}</small>`}${L.filter(c=>c.cu).map(c=>`<div class="cu">• ${esc(c.t)} <button class="x" data-ramrm="${esc(c.id)}" aria-label="حذف">×</button></div>`).join('')}</div><button class="chk" role="checkbox" aria-checked="${ramDone(y,d)}" data-ram="${y}:${d}" aria-label="يوم ${d}"></button></div>`}).join('');
@@ -1411,6 +1432,7 @@ $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();$('#stopSay').click()
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
   S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k))fire(a)});
   try{prayerTick()}catch(e){}
+  try{if(S.view==='ramadan')smTick()}catch(e){}
   if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
   if(RP.on&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it)}}
 
@@ -1574,7 +1596,10 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
       if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا','awbah-pre');
-      if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}}
+      if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}
+    if(hMonth(k)===9){const sm=smCfg();
+      if(sm.s)add(new Date(t.fajr.getTime()-imkMin()*60000),'الإمساك','انتهى وقت السحور — أمسك عن الطعام والشراب','awbah-pre',{go:'ramadan'});
+      if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
