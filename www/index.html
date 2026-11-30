@@ -2192,7 +2192,8 @@ function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hi
   $('#lsPrev').setAttribute('aria-label',it.m==='h'?'الآية السابقة':'السابق');$('#lsNext').setAttribute('aria-label',it.m==='h'?'الآية التالية':'التالي');
   mini.innerHTML=`🎧 <span class="lst">${esc(it.t)}</span> <b>${pl?'❚❚':'▶'}</b>`}
 const fmtT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.duration)?el.duration:0;$('#lsTm').textContent=fmtT(el.currentTime)+(d?' / '+fmtT(d):'');if(!LP.drag)$('#lsSeek').value=d?Math.round(el.currentTime/d*1000):0;
+function lsBarSync(t,d){const s=$('#lsSeek');if(!s||LP.drag)return;s.value=d>0?Math.max(0,Math.min(1000,Math.round(t/d*1000))):0}
+function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.duration)?el.duration:0;if(LP.drag&&Date.now()-(LP.dragT||0)>4000)LP.drag=0;$('#lsTm').textContent=fmtT(el.currentTime)+(d?' / '+fmtT(d):'');lsBarSync(el.currentTime,d);
   if(LP.it.m!=='h'&&LP.it.m!=='r'&&Math.abs((LS.pos&&LS.pos.t||0)-el.currentTime)>5){LS.pos={url:LP.it.url,t:el.currentTime|0};if(LP.it.m==='q')LS.wird={r:LP.it.r,s:LP.it.s,t:el.currentTime|0};lsSave()}
   lsSleepChk()}
 function lsSleepChk(){const z=LP.sleep;if(z&&z.at&&Date.now()>=z.at){LP.sleep=null;lsPause();lsBar()}else if(z&&z.at)$('#lsSl').textContent=slpTxt()}
@@ -2210,7 +2211,8 @@ async function lsSrc(url){if(LP.obj){URL.revokeObjectURL(LP.obj);LP.obj=''}try{c
 async function lsPlay(it){LP.msg='';try{stopAU();stopAdhan()}catch(e){}
   if(LP.it&&LP.it.url===it.url&&LP.it.m===it.m&&LP.el){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}
   const el=lsEl();el.pause();LP.hz=null;LP.it=it;const src=await lsSrc(it.url);
-  if(LP.it!==it)return;el.src=src;const t0=LS.pos&&LS.pos.url===it.url?LS.pos.t:0;if(t0>10)el.addEventListener('loadedmetadata',()=>{if(t0<(el.duration||0)-5)el.currentTime=t0},{once:true});
+  if(LP.it!==it)return;LP.drag=0;LP.pend=null;lsBarSync(0,0);$('#lsTm').textContent='0:00';
+  el.src=src;const t0=LS.pos&&LS.pos.url===it.url?LS.pos.t:0;el.addEventListener('loadedmetadata',()=>{if(t0>10&&t0<(el.duration||0)-5)el.currentTime=t0;if(LP.pend!=null&&isFinite(el.duration)&&el.duration>0){el.currentTime=LP.pend*el.duration;LP.pend=null}lsBarSync(el.currentTime,el.duration)},{once:true});
   if(it.m==='q'){LS.wird={r:it.r,s:it.s,t:t0>10?t0:0}}lsSave();el.play().catch(()=>{});lsMeta(it);renderListen()}
 function lsStep(d){if(!LP.it)return;if(LP.it.m==='h'){hzJump(d);return}const L=lsItems(LP.it.m),i=LP.it.i+d;if(i<0||i>=L.length){renderListen();return}lsPlay(L[i])}
 function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
@@ -2292,7 +2294,9 @@ $('#lsB').onclick=()=>lsSkip(-10);$('#lsF').onclick=()=>lsSkip(10);
 $('#lsRep').onclick=()=>{LS.rep=LS.rep?0:1;lsSave();lsBar()};
 $('#lsSl').onclick=()=>{const z=LP.sleep,cur=!z?0:z.end?'end':z.min,i=(SLP.indexOf(cur)+1)%SLP.length,v=SLP[i];LP.sleep=!v?null:v==='end'?{end:1}:{min:v,at:Date.now()+v*60000};lsBar()};
 $('#lsX').onclick=()=>{lsPause();LP.it=null;LP.hz=null;LP.sleep=null;lsBar();renderListen()};
-$('#lsSeek').oninput=()=>{LP.drag=1};$('#lsSeek').onchange=e=>{LP.drag=0;const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=e.target.value/1000*el.duration};
+$('#lsSeek').oninput=()=>{LP.drag=1;LP.dragT=Date.now()};
+$('#lsSeek').onchange=e=>{LP.drag=0;const el=LP.el,f=+e.target.value/1000;if(el&&isFinite(el.duration)&&el.duration>0)el.currentTime=f*el.duration;else LP.pend=f;lsBarSync(el?el.currentTime:0,el&&isFinite(el.duration)?el.duration:0)};
+['pointerup','touchend','mouseup','pointercancel','touchcancel','blur'].forEach(ev=>$('#lsSeek').addEventListener(ev,()=>{LP.drag=0}));
 $('#lsMini').onclick=()=>{location.hash='#listen'};
 $('#qListen').onclick=()=>{const s=gs(QM.PL[Q.page]);LS.m='q';lsSave();location.hash='#listen';const it=lsFind(s);if(!(LP.it&&LP.it.url===it.url&&LP.el&&!LP.el.paused))lsPlay(it)};
 lsScan().then(()=>{if(S.view==='listen')renderListen()});
