@@ -1741,7 +1741,7 @@ function playClips(L){let i=0;const nx=()=>{if(i>=L.length)return;const a=new Au
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;if(!SPKOK){alert('لم تُضف تسجيلات التنبيه الصوتي بعد، فيبقى التنبيه صامتًا حتى تُضاف.');return}playClips(spkClips('maghrib',today(),+PR.spk||10))});
 async function natPrayer(){const P=AN();if(!P)return;try{await P.sync({data:JSON.stringify(natPrayerData())})}catch(e){}}
 // inside the app the alarms ring on their own; outside it, the phone takes over
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){natSched();natPrayer()}else{natClear();if(LP.intent==='play'){lsWake(true);setTimeout(lsResume,300)}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){natSched();natPrayer()}else{natClear();if(LP.el&&!LP.el.paused)lsWake(true)}});
 
 /* ---------- automatic location (approximate) + qibla compass ---------- */
 const GEO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
@@ -2204,8 +2204,8 @@ function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.
   el.ontimeupdate=lsTick;
   el.onplay=()=>{LP.intent='play';LP.tries=0;LP.retry=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
   el.onpause=()=>{
-    if(LP.intent==='play'&&!el.ended&&!ADP.el&&(LP.retry||0)<3){
-      LP.retry=(LP.retry||0)+1;setTimeout(lsResume,600*LP.retry)}
+    /* a pause nobody asked for comes from the phone (another app's audio, a call): respect it, never fight it */
+    if(LP.intent==='play'&&!el.ended&&!ADP.el)LP.intent='pause';
     try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}
     if(LP.intent!=='play')lsWake(false);
     lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
