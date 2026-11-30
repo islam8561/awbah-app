@@ -105,7 +105,7 @@ label.f{display:block;font-size:15px;color:var(--mute)}label.f>*{margin-top:4px}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--teal2);color:var(--onaccent);font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:var(--coral)}
-.btn.sm{min-height:38px;padding:0 12px;font-size:15px}
+.btn.sm{min-height:38px;padding:0 12px;font-size:15px}.stp{display:flex;align-items:center;gap:10px;margin-top:6px}.stp .btn{min-width:66px;font-size:22px;font-weight:700}
 details>summary{cursor:pointer;list-style:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 details>summary::-webkit-details-marker{display:none}
 .mt{margin-top:16px}
@@ -586,8 +586,10 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
-    <div class="card mt"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3><input type="range" id="stSc" min="85" max="135" step="5">
-      <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3><input type="range" id="stZs" min="16" max="40" step="1">
+    <div class="card mt"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3>
+      <div class="stp"><button class="btn ghost sm" data-st="sc" data-d="-1" aria-label="تصغير حجم التطبيق">−</button><button class="btn ghost sm" data-st="sc" data-d="1" aria-label="تكبير حجم التطبيق">+</button></div>
+      <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3>
+      <div class="stp"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">−</button><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">+</button></div>
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
       <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
   </section>
@@ -995,7 +997,7 @@ function renderAdhkar(){
   const c={...getCat(A.cat),z:zl(A.cat)};if(!A.left||A.left.length!==c.z.length)aLoad();
   const done=A.left.filter(n=>n===0).length,tot=c.z.length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
   $('#aHead').classList.add('zhd');
-  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<label class="zfs"><small>أ</small><input type="range" id="aFs" min="16" max="40" step="1" value="${UI.zs}" aria-label="حجم خط الأذكار"><b>أ</b><span id="aFsV">${UI.zs}</span></label>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
+  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
     return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
@@ -1008,8 +1010,6 @@ const ck=()=>{const c=getCat(A.cat);return A.mark||c.k||(A.cat==='salah'&&lastP(
 function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
   const it=allItems().find(x=>x.id===id);$('#azT').textContent=(it&&it.s&&it.s.startsWith('p_')?pname(it.s.slice(2),S.cur)+' — ':'')+(getCat(cat).n||'');renderAdhkar();$('#azOv').hidden=false;$('#azOv .azin').scrollTop=0}
 function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
-document.addEventListener('input',e=>{if(e.target.id!=='aFs')return;UI.zs=+e.target.value;applyUI();const v=$('#aFsV');if(v)v.textContent=UI.zs});
-document.addEventListener('change',e=>{if(e.target.id==='aFs')saveUI()});
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
@@ -1160,11 +1160,9 @@ function renderSettings(){
   $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
   $('#stDm').checked=UI.dm!==0;$('#stCh').checked=UI.cheer!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
-  $('#stSc').value=UI.sc;$('#stScV').textContent=UI.sc+'%';$('#stZs').value=UI.zs;$('#stZsV').textContent=UI.zs+'px'}
-$('#stSc').addEventListener('input',e=>{UI.sc=+e.target.value;applyUI();$('#stScV').textContent=UI.sc+'%'});
-$('#stSc').addEventListener('change',saveUI);
-$('#stZs').addEventListener('input',e=>{UI.zs=+e.target.value;applyUI();$('#stZsV').textContent=UI.zs+'px'});
-$('#stZs').addEventListener('change',saveUI);
+  $('#stScV').textContent=UI.sc+'%';$('#stZsV').textContent=UI.zs+'px'}
+function stStep(k,d){if(k==='sc')UI.sc=Math.min(135,Math.max(85,(+UI.sc||100)+d*5));else UI.zs=Math.min(40,Math.max(16,(+UI.zs||22)+d));saveUI();const v=$('#aFsV');if(v)v.textContent=UI.zs}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stStep(b.dataset.st,+b.dataset.d)});
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
 $('#stCh').addEventListener('change',e=>{UI.cheer=e.target.checked?1:0;saveUI()});
