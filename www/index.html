@@ -577,6 +577,8 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 
   <section class="view" id="v-settings">
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
+    <div class="card mt" id="bkCard"><h3 style="font-size:20px">نسخة احتياطية</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
+      <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">خاطبني بصيغة</h3><p class="sub" style="margin:4px 0 10px">مثل: أضف / أضيفي، أكمل / أكملي. وهي مستقلة عن المظهر.</p><div class="chips" id="stAddr"></div></div>
     <div class="card" style="margin-bottom:14px"><h3 style="font-size:20px">الإشعارات</h3>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة القادمة والوقت المتبقي عليها (صامت، بلا صوت ولا اهتزاز)</label>
@@ -632,8 +634,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 <nav class="bnav" id="bnav" aria-label="الأقسام"></nav>
 <div class="cheer" id="cheer" hidden role="status" aria-live="polite"><span class="chi" aria-hidden="true">🌿</span><div><b id="chT"></b><p id="chQ"></p><small id="chS"></small></div></div>
 <div class="prsheet" id="moreSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">كل الأقسام</h3><button class="btn ghost sm" id="moreX">إغلاق</button></div><div class="mgrid mt" id="moreG"></div></div></div>
-<footer><details><summary>نسخة احتياطية</summary><p><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
-  <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></details></footer>
+
 
 <script>
 {
