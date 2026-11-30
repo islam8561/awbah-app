@@ -1816,9 +1816,15 @@ let ADHLOG='',ADHLOGt=0;
 const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',end:'خلص لآخره',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
 const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);
 function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
-  if(!o||!o.start)return'';
-  const at=t12(hm(new Date(o.start))),v=ADHNAME[o.file]||'';
-  let line=`آخر أذان${o.test?' تجريبي':''}${v?' بصوت '+v:''}: بدأ ${at}`;
+  if(!o)return'';
+  const v=ADHNAME[o.file]||'',kind=`آخر أذان${o.test?' تجريبي':''}${v?' بصوت '+v:''}`;
+  if(!o.start){if(!o.sched)return'';
+    return `${kind}: اتجدول ${t12(hm(new Date(o.sched)))} · ${Date.now()-o.sched>120000?'ماجاش خالص':'لسه ماجاش'}`}
+  let line=`${kind}: `;
+  if(o.sched)line+=`اتجدول ${t12(hm(new Date(o.sched)))} · `;
+  line+=`بدأ ${t12(hm(new Date(o.start)))}`;
+  if(o.sched&&o.start-o.sched>90000)line+=` (اتأخر ${Math.round((o.start-o.sched)/60000)} دقيقة)`;
+  if(o.exact===false)line+=' · المنبّه الدقيق مش ممنوح';
   if(o.end)line+=` · اتوقف بعد ${mmss(o.dur*1000)} — ${ADHWHY[o.why]||o.why}`;
   else line+=(Date.now()-o.start<8*60000)?' · شغّال دلوقتي':' · مافيش سبب مسجّل (النظام أوقفه)';
   if(o.ignored>0)line+=` (اتجاهل قفل الشاشة ${o.ignored})`;

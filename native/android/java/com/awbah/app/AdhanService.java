@@ -1,5 +1,6 @@
 package com.awbah.app;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -61,17 +62,12 @@ public class AdhanService extends Service {
     boolean test = false;
     int[] volBase = null;
     long startWall = 0;
+    long sched = 0;               // when the alarm was meant to fire (test only), to show a late or lost alarm
 
     /** start the adhan: `file` is a name in public/audio/adhan/ without .mp3 (abdulbasit, fajr-makkah …) */
     static void play(Context c, String file, String name, boolean fajr) {
-        Intent i = new Intent(c, AdhanService.class).putExtra("file", file).putExtra("name", name);
-        try {
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
-            else c.startService(i);
-        } catch (Exception e) {
-            // the phone refused to start the service: ring the old notification instead, so the adhan is never lost
-            PrayerCore.adhanFallback(c, name, fajr);
-        }
+        // one path for every adhan, with the fallback when the phone refuses a background start
+        PrayerCore.startAdhan(c, file, name, "", false, 0, fajr);
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
@@ -84,6 +80,7 @@ public class AdhanService extends Service {
         name = intent == null ? "" : intent.getStringExtra("name");
         title = intent == null ? "" : intent.getStringExtra("title");
         test = intent != null && intent.getBooleanExtra("test", false);
+        sched = intent == null ? 0 : intent.getLongExtra("sched", 0);
         if (f == null || f.isEmpty()) { stop("startfail"); return START_NOT_STICKY; }
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
@@ -254,6 +251,11 @@ public class AdhanService extends Service {
             o.put("why", ended ? why : "");
             o.put("ignored", ignoredScreenOff);
             o.put("locked", screenOffAtStart);
+            o.put("sched", sched);
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                o.put("exact", am == null || Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+            } catch (Exception e) { o.put("exact", true); }
             getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE).edit().putString("adhanLog", o.toString()).apply();
         } catch (Exception ignored) { }
     }

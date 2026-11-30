@@ -143,6 +143,8 @@ public final class PrayerCore {
         }
     }
 
+    static final String ACTION_TEST = "com.awbah.app.ADHAN_TEST";
+
     /** «جرّب الأذان بعد دقيقة»: the same service and the same voice as a real adhan, on a timer.
      *  It never touches the prayer times or the "already played" mark — it only plays a sound. */
     static void testAdhan(Context c, int sec) {
@@ -161,22 +163,45 @@ public final class PrayerCore {
         String voice = fajr ? (d == null ? "fajr-makkah" : d.optString("fvoice", "fajr-makkah"))
                             : (d == null ? "abdulbasit" : d.optString("voice", "abdulbasit"));
         if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
-        Intent i = new Intent(c, AdhanService.class)
-            .putExtra("file", voice)
-            .putExtra("name", "")
-            .putExtra("test", true)
-            .putExtra("title", fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان");
+        String title = fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان";
+        long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        int code = 7403;
-        PendingIntent pi = Build.VERSION.SDK_INT >= 26
-            ? PendingIntent.getForegroundService(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
-            : PendingIntent.getService(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        // the alarm wakes the receiver, not the service directly: a phone that refuses to start a service
+        // from the background then still has a receiver that can ring the fallback instead of nothing at all
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION_TEST)
+            .putExtra("file", voice)
+            .putExtra("title", title)
+            .putExtra("test", true)
+            .putExtra("sched", at);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try {
-            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (SecurityException e) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+        // the line is written now, so «جرّبت ومفيش حاجة» can be told apart from «جرّبت ومتأخر»
+        try {
+            JSONObject o = new JSONObject();
+            o.put("file", voice); o.put("test", true); o.put("sched", at);
+            o.put("start", 0); o.put("end", 0); o.put("dur", 0); o.put("why", "");
+            o.put("ignored", 0); o.put("locked", false); o.put("exact", exact);
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("adhanLog", o.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    /** start the adhan from anywhere (page, alarm receiver), and never lose it: if the phone refuses to
+     *  start a service in the background, the old notification rings instead */
+    static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr) {
+        Intent i = new Intent(c, AdhanService.class)
+            .putExtra("file", file).putExtra("name", name).putExtra("title", title)
+            .putExtra("test", test).putExtra("sched", sched);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+            else c.startService(i);
+        } catch (Exception e) {
+            adhanFallback(c, name, fajr);
+        }
     }
 
     /** the last adhan line for the settings: which voice, was it the test, when, and why it stopped */
