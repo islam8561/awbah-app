@@ -299,6 +299,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
 .imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
 .imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
+.rt{padding-inline-start:20px;margin:6px 0 0;font-size:15px;line-height:1.9}.rt li{margin:3px 0}.rt a{color:var(--teal2)}
+.notice{white-space:pre-wrap;direction:ltr;text-align:left;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:10px;padding:12px;overflow:auto;max-height:300px;margin:8px 0 0}
 .mwrap{margin-top:10px}
 .mtab{border-collapse:collapse;font-size:13px;width:100%;table-layout:fixed}
 .mtab th,.mtab td{padding:6px 1px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -669,6 +671,35 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
       <div class="stp"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">−</button><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">+</button></div>
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
       <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
+    <details class="card mt" id="rightsCard"><summary><span data-gm="المصادر والحقوق" data-gf="المصادر والحقوق">المصادر والحقوق</span></summary>
+      <p class="sub" style="margin:10px 0 4px">كل ما في التطبيق من نصوص وأصوات وخطوط من مصادره الأصلية:</p>
+      <ul class="rt">
+        <li><b>النص القرآني:</b> مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>، يُستعمل كما هو دون تغيير</li>
+        <li><b>التفسير الميسر وخطوط المصحف:</b> <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a></li>
+        <li><b>الأذكار والأدعية:</b> كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني</li>
+        <li><b>أحاديث ركن المرأة:</b> <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a></li>
+        <li><b>أصوات الأذان:</b> <a href="https://www.islamweb.net" target="_blank" rel="noopener">إسلام ويب</a></li>
+        <li><b>التلاوات والتفسير الصوتي:</b> <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran</a></li>
+        <li><b>خطوط الواجهة:</b> Amiri وCairo وTajawal وAlmarai وNoto وIBM Plex Sans Arabic، برخصة <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License</a></li>
+        <li><b>المزامنة:</b> خدمة Firebase من Google · <b>بناء التطبيق:</b> Capacitor (MIT)</li>
+      </ul>
+      <details class="mt"><summary class="sub">إشعار حقوق النص القرآني (Tanzil)</summary><pre class="notice">Tanzil Quran Text
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+
+This copy of the Quran text is carefully produced, highly verified and continuously monitored by a group of specialists in Tanzil Project.
+
+TERMS OF USE:
+
+- Permission is granted to copy and distribute verbatim copies of this text, but CHANGING IT IS NOT ALLOWED.
+
+- This Quran text can be used in any website or application, provided that its source (Tanzil Project) is clearly indicated, and a link is made to tanzil.net to enable users to keep track of changes.
+
+- This copyright notice shall be included in all verbatim copies of the text, and shall be reproduced appropriately in all files derived from or containing substantial portion of this text.
+
+Please check updates at: http://tanzil.net/updates/</pre></details>
+      <p class="sub" style="margin:12px 0 0"><a href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · للمراسلة: awbah.notes@gmail.com</p>
+    </details>
   </section>
 
   <section class="view" id="v-notes">
