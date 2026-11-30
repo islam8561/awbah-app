@@ -174,6 +174,47 @@ public final class PrayerCore {
         }
     }
 
+    // ---------- «ذكر صوتي متكرر»: one setAlarmClock alarm for the next turn, straight to DhikrService ----------
+    static boolean dhikrOn(JSONObject d) {
+        JSONObject rp = d == null ? null : d.optJSONObject("rp");
+        return rp != null && rp.optBoolean("on", false) && rp.optInt("ev", 0) > 0 && !rp.optString("a", "").isEmpty();
+    }
+
+    private static PendingIntent dhikrPi(Context c, JSONObject rp, long at) {
+        Intent x = new Intent(c, DhikrService.class);
+        if (rp != null) x.putExtra("file", rp.optString("a", "")).putExtra("t", rp.optString("t", "")).putExtra("at", at);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7406, x, fl) : PendingIntent.getService(c, 7406, x, fl);
+    }
+
+    /** arm (or cancel) the next dhikr turn. The turn time is kept in the prefs, so a page sync never pushes it away;
+     *  a changed choice (another dhikr or another interval) starts a new count from now. */
+    static void scheduleDhikr(Context c, JSONObject d, long now) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!dhikrOn(d)) { am.cancel(dhikrPi(c, null, 0)); p.edit().remove("rpSig").remove("rpNext").apply(); return; }
+        JSONObject rp = d.optJSONObject("rp");
+        long ev = rp.optInt("ev") * 60000L;
+        String sig = rp.optString("a") + "|" + rp.optInt("ev");
+        long next = p.getLong("rpNext", 0);
+        if (!sig.equals(p.getString("rpSig", "")) || next <= now + 1000) {
+            next = now + ev;
+            p.edit().putString("rpSig", sig).putLong("rpNext", next).apply();
+        }
+        try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(next, openApp(c)), dhikrPi(c, rp, next)); }
+        catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, dhikrPi(c, rp, next)); } catch (Exception ignored) { }
+        }
+    }
+
+    /** a turn arrived: the next one is armed before anything else */
+    static void dhikrFired(Context c, JSONObject d, long now) {
+        if (!dhikrOn(d)) { scheduleDhikr(c, d, now); return; }
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("rpNext", now + d.optJSONObject("rp").optInt("ev") * 60000L).apply();
+        scheduleDhikr(c, d, now);
+    }
+
     static final String ACTION_TEST = "com.awbah.app.ADHAN_TEST";
 
     /** «جرّب الأذان بعد دقيقة»: the same service and the same voice as a real adhan, on a timer.

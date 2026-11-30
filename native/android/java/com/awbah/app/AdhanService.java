@@ -92,6 +92,7 @@ public class AdhanService extends Service {
             }
             sp.edit().putLong("adhanAt", at).apply();
         }
+        DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
         finished = false;
