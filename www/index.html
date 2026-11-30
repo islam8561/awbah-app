@@ -501,7 +501,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
   </section>
 
   <section class="view" id="v-alarms">
-    <div class="card"><h3 style="font-size:20px;margin-bottom:10px">مواقيت الصلاة</h3><div id="ptSet"></div></div>
+    <div class="card"><h3 style="font-size:20px;margin-bottom:6px">مواقيت الصلاة</h3><p class="sub" id="ptLoc" style="margin:0 0 10px"></p><div id="ptSet"></div></div>
     <div class="card mt" id="wrSet"></div>
     <div class="card mt" id="azSet"></div>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px"><span data-gm="قوالب جاهزة (اضغط وعدّل الوقت)" data-gf="قوالب جاهزة (اضغطي وعدّلي الوقت)">قوالب جاهزة (اضغط وعدّل الوقت)</span></h3><div class="chips" id="alP"></div></div>
@@ -519,6 +519,10 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="card mt"><h3 style="font-size:20px">ذكر صوتي متكرر</h3><p class="sub" style="margin:4px 0 10px">يُشغَّل الذكر بصوت حصن المسلم كل مدة ما دام التطبيق مفتوحًا.</p>
       <div class="fg"><label class="f">الذكر<select id="rpSel"></select></label><label class="f">كل<select id="rpEv"><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15" selected>15 دقيقة</option><option value="30">نصف ساعة</option><option value="60">ساعة</option></select></label>
       <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p></div>
+  </section>
+
+  <section class="view" id="v-qibla">
+    <div class="card"><h3 style="font-size:20px;margin-bottom:6px">القبلة والموقع</h3><p class="sub" style="margin:0 0 10px">من هنا يُضبط الموقع الذي تُحسب منه مواقيت الصلاة، ومنه تُفتح بوصلة القبلة.</p><div id="qbSet"></div></div>
   </section>
 
   <section class="view" id="v-nisa">
@@ -1147,7 +1151,7 @@ const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['liste
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
+const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -1297,13 +1301,14 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`:'';
-  $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">${G('📍 حدّد موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.','📍 حدّدي موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.')}<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">سأختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#alarms">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  $('#ptBar').innerHTML=(PR.asked||PR.gps?'':`<div class="info" style="margin-bottom:10px">${G('📍 حدّد موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.','📍 حدّدي موقعك لتكون مواقيت الصلاة واتجاه القبلة مضبوطة على مكانك.')}<div class="row mt" style="gap:6px"><button class="btn sm" data-gps="1">حدّد موقعي</button><button class="btn ghost sm" data-geoskip="1">سأختار المدينة بنفسي</button></div></div>`)+`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  box.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
+  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
+  const qb=$('#qbSet');if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">المدينة<select id="ptCity">${CITIES.map(c=>`<option${c[0]===PR.city?' selected':''}>${c[0]}</option>`).join('')}<option value="__"${CITIES.some(c=>c[0]===PR.city)?'':' selected'}>مكان آخر (إحداثيات)</option></select></label>
    <label class="f">خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f">خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
-   <div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoMethod()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
-   <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>
+   <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
+  box.innerHTML=`<div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoMethod()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
    <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
    <label class="row" style="gap:8px"><input type="checkbox" id="ptPre" ${PR.pre?'checked':''} style="width:22px;height:22px"> نبّهني قبل الأذان بـ <select id="ptBefore" style="width:auto">${[5,10,15,20,30].map(m=>`<option value="${m}"${PR.before==m?' selected':''}>${m} دقائق</option>`).join('')}${[5,10,15,20,30].includes(+PR.before)?'':`<option selected value="${PR.before}">${PR.before} دقيقة</option>`}</select> <input type="number" id="ptBeforeC" min="1" max="120" placeholder="رقم آخر" style="width:110px"></label>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptAdhan" ${PR.adhan?'checked':''} style="width:22px;height:22px"> تشغيل الأذان عند دخول الوقت</label>
@@ -1322,7 +1327,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
    <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`}
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ptSet'))return;
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.closest('#ptSet')&&!t.closest('#qbSet')))return;
   if(t.id==='ptMethod'){PR.method=t.value;savePR()}
   else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
   else if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR()}
@@ -1418,7 +1423,7 @@ async function qbOpen(){$('#qbOv').hidden=false;QB.h=null;$('#qbDeg').textConten
   if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}qbDraw()}
 function qbClose(){$('#qbOv').hidden=true;if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-geoskip]');if(!b)return;e.preventDefault();
-  if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#alarms'}});
+  if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
 
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */
@@ -1942,14 +1947,14 @@ const ICO={today:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2
  subs:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 15h3"/>',notes:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',more:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.more}</svg>`;
-const BNN={today:'المحاسبة',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة'};
+const BNN={today:'المحاسبة',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة',qibla:'القبلة'};
 function bnLists(){const H=UI.hideTabs||[],main=['today','quran','listen','adhkar','alarms','sebha'].filter(k=>!H.includes(k)),bar=main.slice(0,5);
   const more=main.slice(5).map(k=>[k,BNN[k]]).concat([['qibla','القبلة']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
 function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view);
   $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
-  $('#moreG').innerHTML=more.map(([k,n])=>k==='qibla'?`<button class="mtile" data-mq="1">${svgI(k)}<span>${n}</span></button>`:`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
-$('#bnav').addEventListener('click',e=>{if(e.target.closest('#bnMore')){renderBnav();$('#moreSheet').hidden=false}else if(e.target.closest('[data-mq]'))qbOpen()});
-$('#moreSheet').addEventListener('click',e=>{if(e.target.id==='moreSheet'||e.target.id==='moreX'||e.target.closest('a.mtile'))$('#moreSheet').hidden=true;if(e.target.closest('[data-mq]')){$('#moreSheet').hidden=true;qbOpen()}});
+  $('#moreG').innerHTML=more.map(([k,n])=>`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
+$('#bnav').addEventListener('click',e=>{if(e.target.closest('#bnMore')){renderBnav();$('#moreSheet').hidden=false}});
+$('#moreSheet').addEventListener('click',e=>{if(e.target.id==='moreSheet'||e.target.id==='moreX'||e.target.closest('a.mtile'))$('#moreSheet').hidden=true});
 /* ---------- encouragement: a kind word when a dhikr is completed, and a warm welcome back to a deed left for some days ----------
    wording is plain Fusha; every ayah and hadith here is quoted as it is, with its source */
 const CHQ={done:[['﴿فَاذْكُرُونِي أَذْكُرْكُمْ﴾','البقرة: 152'],['﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾','الرعد: 28'],['﴿وَالذَّاكِرِينَ اللَّهَ كَثِيرًا وَالذَّاكِرَاتِ أَعَدَّ اللَّهُ لَهُم مَّغْفِرَةً وَأَجْرًا عَظِيمًا﴾','الأحزاب: 35'],['«لا يزالُ لسانُك رطبًا من ذكرِ الله»','رواه الترمذي (3375)'],['«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»','متفق عليه']],
@@ -1979,8 +1984,8 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
-  S.view=['today','quran','listen','adhkar','sebha','alarms','nisa','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();
+  S.view=['today','quran','listen','adhkar','sebha','alarms','qibla','nisa','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
