@@ -65,6 +65,14 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** the last adhan line, shown quietly under the test button: when it started and why it stopped */
+    @PluginMethod
+    public void adhanLog(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("log", PrayerCore.adhanLog(getContext()));
+        call.resolve(r);
+    }
+
     /** "listen to a sample" button in the settings */
     @PluginMethod
     public void say(PluginCall call) {

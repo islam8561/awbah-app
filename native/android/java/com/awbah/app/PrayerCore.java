@@ -164,6 +164,7 @@ public final class PrayerCore {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", voice)
             .putExtra("name", "")
+            .putExtra("test", true)
             .putExtra("title", fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان");
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -176,6 +177,12 @@ public final class PrayerCore {
             if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (SecurityException e) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+    }
+
+    /** the last adhan line for the settings: which voice, was it the test, when, and why it stopped */
+    static String adhanLog(Context c) {
+        try { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("adhanLog", ""); }
+        catch (Exception e) { return ""; }
     }
 
     /** last resort when the phone refuses to start the adhan service: the old notification with a channel sound */

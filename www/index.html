@@ -1642,6 +1642,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <button type="button" class="btn ghost sm mt" data-tadhan="1">▶ جرّب الأذان بعد دقيقة</button>
    <p class="sub" style="margin:6px 0 0">يشغّل الأذان بنفس صوت الصلاة القادمة بعد دقيقة — اقفل التطبيق أو اقفل الشاشة عشان تجرّبه زي الحقيقي. مابيغيّرش مواعيد الصلاة.</p>
    <p class="sub" id="tadhanMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>
+   <p class="sub" id="adhanLog" style="margin:2px 0 0;opacity:.72;font-size:12px"></p>
    <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
    <p class="sub mt">الرسالة: «بقي ${PR.before} دقائق على أذان العصر — استعدّ للصلاة»</p>
    <h3 style="font-size:18px" class="mt">تنبيه صوتي بالوقت المتبقي</h3>
@@ -1654,7 +1655,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptIqN" ${PR.iqN?'checked':''} style="width:22px;height:22px"> نبّهني وقت الإقامة</label>
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
-   <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`}
+   <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`;
+  if(document.getElementById('adhanLog')){adhanLogPaint();adhanLogFetch()}}
 /* ---------- مواقيت الشهر + التقويم الهجري + المناسبات ---------- */
 const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 const WDF=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -1807,6 +1809,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
     if(m)m.textContent='جارِ الجدولة…';
     P.testAdhan({sec:60}).then(()=>{if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة — اقفل التطبيق أو اقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّر جدولة التجربة، جرّب تاني'})}
   else if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
+
+/* one quiet line under the test button: the last adhan (real or test), when it started, and why it stopped.
+   It reads what the service wrote, so a cut adhan can be explained instead of guessed. No behaviour, no setting. */
+let ADHLOG='',ADHLOGt=0;
+const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',end:'خلص لآخره',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
+const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);
+function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
+  if(!o||!o.start)return'';
+  const at=t12(hm(new Date(o.start))),v=ADHNAME[o.file]||'';
+  let line=`آخر أذان${o.test?' تجريبي':''}${v?' بصوت '+v:''}: بدأ ${at}`;
+  if(o.end)line+=` · اتوقف بعد ${mmss(o.dur*1000)} — ${ADHWHY[o.why]||o.why}`;
+  else line+=(Date.now()-o.start<8*60000)?' · شغّال دلوقتي':' · مافيش سبب مسجّل (النظام أوقفه)';
+  if(o.ignored>0)line+=` (اتجاهل قفل الشاشة ${o.ignored})`;
+  return line}
+function adhanLogPaint(){const m=document.getElementById('adhanLog');if(m)m.textContent=adhanLogText(ADHLOG)}
+async function adhanLogFetch(){const P=AN();if(!P||!P.adhanLog)return;const now=Date.now();if(now-ADHLOGt<4000)return;ADHLOGt=now;
+  try{const r=await P.adhanLog();ADHLOG=(r&&r.log)||''}catch(e){return}adhanLogPaint()}
 
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */
