@@ -1807,7 +1807,7 @@ function renderListen(){
   if(LS.m==='h'){renderHz();lsBar();return}
   const nSaved=[...LP.saved].length,W=LS.wird;
   $('#lsHead').innerHTML=(LS.m==='q'&&W&&W.s?`<div class="lswd"><div style="flex:1;min-width:0"><b>وِرد الاستماع</b><div class="sub">سورة ${QM.N[W.s]} · ${esc(lsRc(W.r)[1])}${W.t>5?' · من '+fmtT(W.t):''}</div></div><button class="btn sm" data-lsw="1">▶ تابع</button></div>`:'')
-   +(LS.m==='r'?`<h3 style="font-size:20px">الإذاعات</h3><p class="sub" style="margin:4px 0 0">بث مباشر على مدار الساعة من MP3Quran.net، ويحتاج إلى الإنترنت.</p>`:LS.m==='q'?`<label class="f">القارئ<select id="lsR">${RCT.map(r=>`<option value="${r[0]}"${r[0]===LS.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
+   +(LS.m==='r'?`<h3 style="font-size:20px">الإذاعات</h3><p class="sub" style="margin:4px 0 0">بث مباشر على مدار الساعة، ويحتاج إلى الإنترنت.</p>`:LS.m==='q'?`<label class="f">القارئ<select id="lsR">${RCT.map(r=>`<option value="${r[0]}"${r[0]===LS.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء السورة شغّل التي بعدها</span></label>`
    :`<h3 style="font-size:20px">الخلاصة من تفسير الطبري</h3><p class="sub" style="margin:4px 0 0">تفسير صوتي مقسّم على السور والآيات.</p>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
@@ -1817,7 +1817,7 @@ function renderListen(){
   $('#lsList').innerHTML=L.map(x=>{const on=LP.it&&LP.it.url===x.url&&LP.it.m===x.m,pl=on&&LP.el&&!LP.el.paused,sv=LP.saved.has(x.url),d=LP.dl[x.url];
     return `<div class="lsrow${on?' on':''}"><button class="lsp" data-lsi="${x.i}" aria-label="${pl?'إيقاف مؤقت':'تشغيل'} ${esc(x.t)}"><span class="lsn">${x.live?'📻':AR(x.s)}</span><span class="lsx"><b>${esc(x.t)}</b><span class="sub">${esc(x.sub)}</span></span><span class="lsic">${pl?'❚❚':'▶'}</span></button>`
      +(x.live?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
-  $('#lsSrc').textContent=LS.m==='r'?'الإذاعات من MP3Quran.net.':LS.m==='q'?'التلاوات من MP3Quran.net (المكتبة الصوتية للقرآن الكريم) — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري» من MP3Quran.net.';
+  $('#lsSrc').textContent=LS.m==='r'?'إذاعات القرآن الكريم، بث مباشر ٢٤ ساعة.':LS.m==='q'?'تلاوات القرآن الكريم — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري».';
   lsBar()}
 function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');return}
   const inV=S.view==='listen';bar.hidden=!inV;document.body.classList.toggle('lson',!bar.hidden);mini.hidden=inV||S.view==='quran'&&!$('#mqTop').hidden;
@@ -1885,7 +1885,7 @@ function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m=
   else{const g0=QM.SL[h.s][0],cur=on&&H&&H.s===h.s?H.cur:0;
     $('#lsList').innerHTML=`<div class="card hzl">${Array.from({length:h.b-h.a+1},(_,k)=>{const a=h.a+k;return`<p class="hza${a===cur?' on':''}" data-hzi="${a}">${esc(Q.data.t[g0+a-2])}</p>`}).join('')}</div>`;
     const c=$('#lsList .hza.on');if(c&&LP.hzScroll){LP.hzScroll=0;c.scrollIntoView({block:'center',behavior:'smooth'})}}
-  $('#lsSrc').textContent='التلاوة وتوقيت الآيات من MP3Quran.net. اضغط على أي آية لتبدأ منها.'}
+  $('#lsSrc').textContent='اضغط على أي آية لتبدأ منها.'}
 async function hzStart(from){hzFix();const h=LS.h,rc=lsRc(h.r);LP.msg='';try{stopAU();stopAdhan()}catch(e){}
   let tm;try{tm=await hzTiming(rc[4],h.s)}catch(e){LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. استمع للمقطع مرة وأنت متصل، أو احفظ السورة من «التلاوة».':'تعذّر تحميل توقيت الآيات، حاول بعد قليل.';renderListen();return}
   const T={};tm.forEach(([a,st,en])=>{T[a]=[st/1000,en/1000]});
