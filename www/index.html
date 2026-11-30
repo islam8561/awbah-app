@@ -1760,11 +1760,12 @@ $('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.no
   try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='تم النسخ ✓'}catch(e){$('#bkMsg').textContent='تعذّر النسخ'}};
 
 $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e){$('#bkMsg').textContent='هذا النص ليس نسخة احتياطية صحيحة';return}
-  if(!S.db){$('#bkMsg').textContent='الحفظ لا يعمل';return}const w=(p,d)=>S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
+  if(!S.db)S.db=makeLocalDB();const w=(p,d)=>S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
   for(const x of o.subs||[])await w('subs/'+x.id,x);for(const x of o.notes||[])await w('notes/'+x.id,x);for(const x of o.alarms||[])await w('alarms/'+x.id,x);
   for(const [k,d] of Object.entries(o.days||{}))await w('days/'+k,d);if(o.config)await w('config/items',o.config);if(o.custom)await w('config/custom',o.custom);if(o.nisa)await w('config/nisa',o.nisa);if(o.ramadan)await w('config/ramadan',o.ramadan);
   if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);
-  $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value=''};
+  $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value='';
+  try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(S.view==='adhkar')renderAdhkar()}catch(e){}};
 /* ---------- «الاستماع»: tilawa and audio tafsir from mp3quran.net (streamed; each one can be saved on the phone for listening without internet) ---------- */
 const LSB='https://cdn.mp3quran.net/audio/',LCN='awbah-listen';
 // [key, sheikh, kind, folder on mp3quran's CDN, id of mp3quran's per-ayah timing (for «الحفظ والتكرار»), surahs it has (when not all 114)] — Hafs an Asim
