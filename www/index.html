@@ -400,6 +400,17 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 .cheer[hidden]{display:none}.cheer.in{animation:chin .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes chin{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .cheer .chi{font-size:28px;line-height:1}.cheer b{display:block;font-size:17px;line-height:1.7}.cheer p{margin:4px 0 0;font-family:"Hafs","Amiri Quran",var(--zf,Amiri),serif;font-size:19px;line-height:1.9;color:var(--teal2)}.cheer small{color:var(--mute);font-size:13px}
 body.mqread .cheer{bottom:calc(16px + var(--sab))}
+.hfq{font-family:"Hafs","Amiri Quran",var(--zf,Amiri),serif;font-size:20px;line-height:2;margin:6px 0 12px}
+.hfopts{display:grid;gap:8px}
+.hfopt{text-align:start;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-family:"Hafs","Amiri Quran",var(--zf,Amiri),serif;font-size:18px;line-height:1.9}
+.hfopt.ok{border-color:var(--teal2);background:color-mix(in srgb,var(--teal2) 14%,var(--card))}
+.hfopt.bad{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--card))}
+.hfopt.off{opacity:.45}
+.hfseq{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center;padding:8px;border:1px dashed var(--line);border-radius:12px}
+.hfchip{background:var(--soft);border-radius:10px;padding:6px 10px;font-family:"Hafs","Amiri Quran",var(--zf,Amiri),serif;font-size:17px}
+.hfres{margin:12px 0 0;font-weight:600;color:var(--teal2)}
+.hfbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0}
+.hfbar>i{display:block;height:100%;background:var(--teal2);border-radius:99px}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -466,6 +477,13 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <p class="sub mt">النص القرآني: مصحف المدينة النبوية (الإصدار ١٤٤١هـ) بخط عثمان طه، من مجمع الملك فهد لطباعة المصحف الشريف (خطوط QCF4) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p>
    </div></div>
    <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><button class="btn ghost sm" id="qShP" aria-label="الآية السابقة">→</button><button class="btn ghost sm" id="qShN" aria-label="الآية التالية">←</button><button class="btn ghost sm" id="qShX">إغلاق</button></div><div class="row mt" style="gap:6px"><button class="btn ghost sm" id="qShL">▶ استمع من هذه الآية</button><button class="btn ghost sm" id="qShM">🔁 كرّرها للحفظ</button></div><p id="qShB"></p></div></div>
+  </section>
+
+  <section class="view" id="v-hifz">
+    <nav class="chips mineBar"></nav>
+    <div class="card" id="hfPlan"></div>
+    <div class="card mt" id="hfRev"></div>
+    <div class="card mt" id="hfQuiz"></div>
   </section>
 
   <section class="view" id="v-listen">
@@ -1158,11 +1176,11 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
-const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
+const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['hifz','الحفظ'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
+const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -1763,16 +1781,16 @@ $('#wkBox').addEventListener('toggle',renderWeek);
 $('#prev').onclick=()=>{S.cur=addD(S.cur,-1);renderToday()};
 $('#next').onclick=()=>{if(S.cur<today()){S.cur=addD(S.cur,1);renderToday()}};
 $('#tod').onclick=()=>{S.cur=today();renderToday()};
-$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark}});
+$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF});
   try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='تم النسخ ✓'}catch(e){$('#bkMsg').textContent='تعذّر النسخ'}};
 
 $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e){$('#bkMsg').textContent='هذا النص ليس نسخة احتياطية صحيحة';return}
   if(!S.db)S.db=makeLocalDB();const w=(p,d)=>S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
   for(const x of o.subs||[])await w('subs/'+x.id,x);for(const x of o.notes||[])await w('notes/'+x.id,x);for(const x of o.alarms||[])await w('alarms/'+x.id,x);
   for(const [k,d] of Object.entries(o.days||{}))await w('days/'+k,d);if(o.config)await w('config/items',o.config);if(o.custom)await w('config/custom',o.custom);if(o.nisa)await w('config/nisa',o.nisa);if(o.ramadan)await w('config/ramadan',o.ramadan);
-  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);
+  if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.hifz){await w('config/hifz',o.hifz);HF={...HF0,...o.hifz};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){}}
   $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value='';
-  try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(S.view==='adhkar')renderAdhkar()}catch(e){}};
+  try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(S.view==='adhkar')renderAdhkar();if(S.view==='hifz')renderHifz()}catch(e){}};
 /* ---------- «الاستماع»: tilawa and audio tafsir from mp3quran.net (streamed; each one can be saved on the phone for listening without internet) ---------- */
 const LSB='https://cdn.mp3quran.net/audio/',LCN='awbah-listen';
 // [key, sheikh, kind, folder on mp3quran's CDN, id of mp3quran's per-ayah timing (for «الحفظ والتكرار»), surahs it has (when not all 114)] — Hafs an Asim
@@ -1954,14 +1972,14 @@ $('#qShL').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,0)};$('#qShM').onclick=()=>{if(Q
 const ICO={today:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 12l2.5 2.5L16 9"/>',quran:'<path d="M12 6c-2-1.6-5-2-8-1.6V19c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6z"/><path d="M12 6v14.6"/>',
  listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',adhkar:'<path d="M7 11c0-3 2-6 5-8 3 2 5 5 5 8"/><path d="M5 21v-6a3 3 0 0 1 6 0v6M13 21v-6a3 3 0 0 1 6 0v6M3 21h18"/>',
  alarms:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M4 4l3 2.5M20 4l-3 2.5"/>',sebha:'<circle cx="12" cy="5" r="2"/><circle cx="6.5" cy="8.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><circle cx="6.5" cy="15" r="2"/><circle cx="17.5" cy="15" r="2"/><path d="M12 17v5"/><circle cx="12" cy="17" r="1.6"/>',
- qibla:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',tadhkirat:'<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>',mine:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+ qibla:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',hifz:'<path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.5 8.5h5"/>',tadhkirat:'<path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2.2 2.2 0 0 0 4 0"/>',mine:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
  nisa:'<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 3.8-6 7-6s6 2 7 6"/>',ramadan:'<path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/>',shukr:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
  subs:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 15h3"/>',notes:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 13h8M8 17h6"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',more:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.more}</svg>`;
-const BNN={today:'المحاسبة',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة',qibla:'القبلة',tadhkirat:'التذكيرات'};
+const BNN={today:'المحاسبة',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ'};
 function bnLists(){const H=UI.hideTabs||[],main=['today','quran','listen','adhkar','alarms','sebha'].filter(k=>!H.includes(k)),bar=main.slice(0,5);
-  const more=main.slice(5).map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
+  const more=main.slice(5).map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات'],['hifz','الحفظ']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
 function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view);
   $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
   $('#moreG').innerHTML=more.map(([k,n])=>`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
@@ -1996,8 +2014,8 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
-  S.view=['today','quran','listen','adhkar','sebha','alarms','qibla','tadhkirat','nisa','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();
+  S.view=['today','quran','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','notes','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
@@ -2005,6 +2023,154 @@ function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}
   $('#dateBar').style.display=S.view==='today'?'':'none';renderMineBar();
   $('#vTitle').textContent=TTL[S.view]||'أوبة';document.body.classList.toggle('mqread',S.view==='quran'&&$('#mqTop').hidden);try{renderBnav()}catch(e){}}
 addEventListener('hashchange',route);
+
+/* ---------- «الحفظ»: خطة حفظ، مراجعة بالأخطاء، واختبارات نصية — كل نص الآيات من ملف القرآن الموجود أصلًا ---------- */
+const HF0={plan:null,wrong:{},ok:0,bad:0,days:0,last:''};
+let HF={...HF0};try{HF={...HF0,...JSON.parse(localStorage.getItem('hifz')||'{}')}}catch(e){}
+function hfSave(){try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){}try{put('config/hifz',JSON.parse(JSON.stringify(HF)),700)}catch(e){}}
+const hfT=g=>String((Q.data&&Q.data.t&&Q.data.t[g-1])||'').replace(/\s*[\u0660-\u0669]+\s*$/,'').trim();
+const hfW=g=>hfT(g).split(/\s+/).filter(Boolean);
+const hfN=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function hfShuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=x[i];x[i]=x[j];x[j]=t}return x}
+const hfAya=g=>g-QM.SL[gs(g)][0]+1;
+function hfRng(){const p=HF.plan;if(!p)return null;const s0=QM.SL[p.s][0];return[Math.max(1,s0+p.a-1),Math.min(6236,s0+p.b-1)]}
+function hfPool(){const r=hfRng();return r?{a:r[0],b:r[1]}:{a:1,b:6236}}
+const HQ={t:'fill',q:null,done:false,rev:false,sel:[],lastOk:false};
+const HFQT=[['fill','أكمل الآية'],['next','الآية التالية'],['sura','في أي سورة'],['order','رتّب الآيات']];
+function hfBuild(g){
+  const P=hfPool();
+  if(HQ.t==='fill'){
+    const W=hfW(g);if(W.length<4)return false;
+    const cut=Math.max(2,Math.floor(W.length*0.45));
+    const head=W.slice(0,cut).join(' '),rest=W.slice(cut).join(' ');
+    const opts=[rest];let k=0;
+    while(opts.length<3&&k<80){k++;const g2=hfN(P.a,P.b);if(g2===g)continue;const w2=hfW(g2);if(w2.length<4)continue;
+      const c2=Math.max(2,Math.floor(w2.length*0.45)),r2=w2.slice(c2).join(' ');
+      if(r2!==rest&&!opts.includes(r2))opts.push(r2)}
+    if(opts.length<2)return false;
+    HQ.q={g,head,ans:rest,opts:hfShuf(opts)}
+  } else if(HQ.t==='next'){
+    const s=gs(g),cnt=QM.SL[s][1];if(hfAya(g)>=cnt)return false;
+    const nx=g+1,ans=hfT(nx);if(hfW(nx).length<2)return false;
+    const opts=[ans];let k=0;
+    while(opts.length<3&&k<80){k++;const g2=hfN(QM.SL[s][0],QM.SL[s][0]+cnt-1);if(g2===nx||g2===g)continue;
+      const t=hfT(g2);if(!opts.includes(t))opts.push(t)}
+    if(opts.length<2)return false;
+    HQ.q={g,head:hfT(g),ans,opts:hfShuf(opts)}
+  } else if(HQ.t==='sura'){
+    const s=gs(g),opts=[QM.N[s]];let k=0;
+    while(opts.length<4&&k<120){k++;const s2=hfN(1,114);if(!opts.includes(QM.N[s2]))opts.push(QM.N[s2])}
+    HQ.q={g,head:hfT(g),ans:QM.N[s],opts:hfShuf(opts)}
+  } else {
+    const s=gs(g),cnt=QM.SL[s][1],s0=QM.SL[s][0];
+    if(cnt<3)return false;
+    let a=hfAya(g);if(a>cnt-2)a=cnt-2;
+    const seq=[];for(let i=0;i<3;i++)seq.push({g:s0+a-1+i,t:hfT(s0+a-1+i)});
+    if(seq.some(x=>x.t.length<4))return false;
+    HQ.q={g:seq[0].g,seq,ans:seq.map(x=>x.t),opts:hfShuf(seq.map(x=>x.t))}
+  }
+  return true;
+}
+function hfStart(rev){
+  HQ.rev=!!rev;HQ.done=false;HQ.sel=[];HQ.lastOk=false;
+  if(!Q.data){HQ.q=null;hfDrawQ();return}
+  if(HQ.rev){
+    HQ.t='fill';
+    const L=Object.keys(HF.wrong||{}).map(Number).filter(g=>g>0&&(+HF.wrong[String(g)]||0)<3);
+    if(!L.length){HQ.q=null;hfDrawQ();return}
+    const g=L[Math.floor(Math.random()*L.length)];
+    if(!hfBuild(g)){HQ.q=null;hfDrawQ();return}
+  } else {
+    const P=hfPool();let ok=false,k=0;
+    while(!ok&&k<60){k++;ok=hfBuild(hfN(P.a,P.b))}
+    if(!ok){HQ.q=null;hfDrawQ();return}
+  }
+  hfDrawQ();
+}
+function hfAnswer(ok,g){
+  if(HQ.done)return;
+  HQ.done=true;HQ.lastOk=!!ok;
+  if(ok)HF.ok=(+HF.ok||0)+1;else HF.bad=(+HF.bad||0)+1;
+  if(HQ.rev){const k=String(g),n=ok?((+HF.wrong[k]||0)+1):0;if(ok&&n>=3)delete HF.wrong[k];else HF.wrong[k]=n}
+  else if(!ok)HF.wrong[String(g)]=0;
+  hfSave();hfDrawQ();hfDrawRev();
+}
+function hfDrawQ(){
+  const el=$('#hfQ');if(!el)return;
+  if(!Q.data){el.innerHTML='<p class="sub">جارِ تحميل الآيات…</p>';return}
+  const q=HQ.q;
+  if(!q){el.innerHTML=HQ.rev?'<p class="sub" style="margin:0">لا شيء للمراجعة الآن ✓</p>':'<p class="sub" style="margin:0">جارِ تحضير سؤال…</p>';return}
+  let h='';
+  if(HQ.t==='fill')h=`<p class="sub" style="margin:0 0 6px">${HQ.rev?'مراجعة — ':''}أكمل الآية</p><p class="hfq">${esc(q.head)} …</p>`;
+  else if(HQ.t==='next')h=`<p class="sub" style="margin:0 0 6px">ما الآية التي بعدها؟</p><p class="hfq">${esc(q.head)}</p>`;
+  else if(HQ.t==='sura')h=`<p class="sub" style="margin:0 0 6px">من أي سورة هذه الآية؟</p><p class="hfq">${esc(q.head)}</p>`;
+  else h=`<p class="sub" style="margin:0 0 6px">رتّب الآيات كما في المصحف</p><div class="hfseq">${HQ.sel.length?HQ.sel.map(t=>`<span class="hfchip">${esc(t)}</span>`).join(''):'<span class="sub">اضغط الآيات بالترتيب</span>'}</div>`;
+  if(HQ.t==='order')h+=`<div class="hfopts">${q.opts.map(t=>`<button class="hfopt${HQ.sel.includes(t)?' off':''}" data-hfo="${esc(t)}"${HQ.done?' disabled':''}>${esc(t)}</button>`).join('')}</div>`;
+  else h+=`<div class="hfopts">${q.opts.map(t=>{const r=HQ.done&&t===q.ans,b=HQ.done&&t!==q.ans;return`<button class="hfopt${r?' ok':''}${b?' bad':''}" data-hfa="${esc(t)}"${HQ.done?' disabled':''}>${esc(t)}</button>`}).join('')}</div>`;
+  if(HQ.done)h+=`<p class="hfres">${HQ.lastOk?'أحسنت ✓':'الصواب: '+esc(HQ.t==='order'?q.ans.join(' ﴿ '):q.ans)}</p><button class="btn mt" id="hfNextQ">التالي</button>`;
+  el.innerHTML=h;
+}
+function hfDrawPlan(){
+  const el=$('#hfPlan');if(!el)return;const p=HF.plan;
+  if(!p){el.innerHTML=`<h3>خطة الحفظ</h3><p class="sub" style="margin:4px 0 10px">حدّد ما تحفظه وهدفك اليومي، ويتابع معك خطوة بخطوة.</p>
+   <form id="hfForm" class="fg mt"><label class="f">السورة<select name="s" id="hfS">${Array.from({length:114},(_,i)=>`<option value="${i+1}">${QM.N[i+1]}</option>`).join('')}</select></label>
+   <label class="f">من آية<input type="number" name="a" id="hfA" min="1" value="1" required></label>
+   <label class="f">إلى آية<input type="number" name="b" id="hfB" min="1" value="5" required></label>
+   <label class="f">الهدف اليومي<select name="per" id="hfPer">${[1,2,3,5,10].map(n=>`<option value="${n}">${AR(n)} آية</option>`).join('')}</select></label>
+   <div style="align-self:end"><button class="btn">ابدأ الخطة</button></div></form>`;return}
+  const tot=p.b-p.a+1,done=Math.min(tot,+p.done||0),pct=Math.round(done/tot*100),todayDone=HF.last===today();
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><h3>خطة الحفظ</h3><button class="btn ghost sm" id="hfEdit">تغيير</button></div>
+   <p class="sub" style="margin:4px 0 0">${QM.N[p.s]} — من الآية ${AR(p.a)} إلى ${AR(p.b)} · الهدف ${AR(p.per)} آية يوميًّا</p>
+   <div class="hfbar"><i style="width:${pct}%"></i></div>
+   <p style="margin:0">حفظت ${AR(done)} من ${AR(tot)} آية <span class="sub">(${AR(pct)}٪ · ${AR(HF.days||0)} ورد)</span></p>
+   <div class="row mt"><button class="btn" id="hfDone"${done>=tot?' disabled':''}>${todayDone?'سجّلت ورد اليوم ✓':'أنجزت ورد اليوم ✓'}</button><a class="btn ghost sm" href="#quran">افتح المصحف</a></div>`;
+}
+function hfDrawRev(){
+  const el=$('#hfRev');if(!el)return;
+  const L=Object.keys(HF.wrong||{}).map(Number).filter(g=>g>0&&(+HF.wrong[String(g)]||0)<3);
+  el.innerHTML=`<h3>المراجعة</h3><p class="sub" style="margin:4px 0 10px">كل آية تخطئ فيها ترجع لك حتى تصيب فيها ثلاث مرات متتالية.</p>
+   ${L.length?`<p style="margin:0 0 8px">عندك <b>${AR(L.length)}</b> ${L.length===1?'آية تحتاج':'آيات تحتاج'} مراجعة.</p><button class="btn" id="hfRev">راجع الآن</button>`:'<p class="sub" style="margin:0">لا شيء للمراجعة الآن — تظهر هنا أخطاء الاختبارات.</p>'}
+   <p class="sub mt" style="margin-bottom:0">إجابات صحيحة: ${AR(HF.ok||0)} · أخطاء: ${AR(HF.bad||0)}</p>`;
+}
+function hfDrawQuiz(){
+  const el=$('#hfQuiz');if(!el)return;
+  el.innerHTML=`<h3>الاختبارات</h3><p class="sub" style="margin:4px 0 0">أسئلة من الآيات، كلها من نص المصحف نفسه.</p>
+   <nav class="chips mt" id="hfTypes">${HFQT.map(([k,n])=>`<button class="chip${HQ.t===k?' on':''}" data-hft="${k}">${n}</button>`).join('')}</nav>
+   <div id="hfQ" class="mt"></div>`;
+  hfDrawQ();
+}
+function renderHifz(){
+  if(!Q.data){qLoad().then(()=>{if(Q.data&&S.view==='hifz')renderHifz()})}
+  hfDrawPlan();hfDrawRev();hfDrawQuiz();
+  if(!HQ.q&&Q.data)hfStart(false);
+}
+function hfDoneDay(){
+  const p=HF.plan;if(!p)return;const tot=p.b-p.a+1;
+  if(HF.last===today())return;
+  HF.plan.done=Math.min(tot,(+p.done||0)+(+p.per||1));
+  HF.days=(+HF.days||0)+1;HF.last=today();hfSave();hfDrawPlan();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hft]');
+  if(t){HQ.t=t.dataset.hft;HQ.q=null;hfDrawQuiz();hfStart(false);return}
+  const a=e.target.closest('[data-hfa]');
+  if(a&&!HQ.done){const v=a.dataset.hfa;hfAnswer(v===HQ.q.ans,HQ.q.g);return}
+  const o=e.target.closest('[data-hfo]');
+  if(o&&HQ.t==='order'&&!HQ.done){const v=o.dataset.hfo;if(HQ.sel.includes(v))return;HQ.sel.push(v);
+    if(HQ.sel.length===3){hfAnswer(HQ.sel.join('\u0001')===HQ.q.ans.join('\u0001'),HQ.q.g);return}
+    hfDrawQ();return}
+  if(e.target.id==='hfNextQ'){hfStart(HQ.rev);return}
+  if(e.target.id==='hfRev'){hfStart(true);return}
+  if(e.target.id==='hfDone'){hfDoneDay();return}
+  if(e.target.id==='hfEdit'){HF.plan=null;hfSave();hfDrawPlan();return}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='hfForm')return;e.preventDefault();
+  const s=+$('#hfS').value||1,a=Math.max(1,+$('#hfA').value||1),cnt=QM.SL[s][1];
+  const b=Math.min(cnt,Math.max(a,+$('#hfB').value||a));
+  HF.plan={s,a,b,per:+$('#hfPer').value||1,done:0,start:today()};
+  HF.last=HF.last||'';hfSave();hfDrawPlan();hfDrawRev();
+});
 
 /* ---------- boot ---------- */
 qInit();renderPrayer();renderWird();renderAzk();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
@@ -2025,6 +2191,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
+  db.doc('config/hifz').onSnapshot(s=>{if(dirty('config/hifz')||!s.exists)return;HF={...HF0,...s.data()};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){};if(S.view==='hifz')renderHifz()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
