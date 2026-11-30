@@ -181,6 +181,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .zhd{position:sticky;top:var(--sat);z-index:6;padding:10px 14px 12px;box-shadow:0 6px 18px -12px #0006}
 .azin .zhd{top:var(--azh,64px)}
 .zhr{display:flex;align-items:center;gap:8px}.zhr h3{flex:1;font-size:22px}.zct{font-variant-numeric:tabular-nums;font-size:17px;color:var(--teal2);white-space:nowrap}
+.pall{margin-top:10px;width:100%;justify-content:center;gap:6px}.pall.playing{background:var(--warn,#8a4b2a);color:#fff;border-color:transparent}
 .zib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:20px;font-family:Georgia,serif;line-height:1}.zib small{font-size:.65em}.zib.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
 .zfs{display:flex;align-items:center;gap:10px;margin-top:8px}.zfs input{flex:1;min-height:36px}.zfs small{font-size:14px}.zfs b{font-size:22px}.zfs span{min-width:2em;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
 .zw1{margin-top:6px;font-size:13px}
@@ -1035,9 +1036,9 @@ function renderAdhkar(){
     const qi=$('#libQ');qi.oninput=()=>{LIBq=qi.value;const pos=qi.selectionStart;renderAdhkar();const n=$('#libQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};return}
   const AL=$('#aList'),hz=UI.zv==='cards',sl=A._sc===A.cat?AL.scrollLeft:0;A._sc=A.cat;AL.classList.toggle('hz',hz);
   const c={...getCat(A.cat),z:zl(A.cat)};if(!A.left||A.left.length!==c.z.length)aLoad();
-  const done=A.left.filter(n=>n===0).length,tot=c.z.length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
+  const done=A.left.filter(n=>n===0).length,tot=c.z.length,aN=c.z.filter(z=>z.a).length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
   $('#aHead').classList.add('zhd');
-  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
+  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${aN?`<button class="btn sm pall${PA.cat===A.cat?' playing':' ghost'}" data-pall="1">${PA.cat===A.cat?'■ إيقاف التشغيل':'▶ تشغيل كل الأذكار صوتيًا'} <span class="sub">(${aN})</span></button>`:''}${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
     return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
@@ -1146,7 +1147,16 @@ const zl=cat=>{const c=getCat(cat);return(c.z||[]).concat(CU.adhkar.filter(x=>x.
 let TTS=null,ttsOff=false;
 const sayMsg=t=>{const m=$('#rpMsg');if(m)m.textContent=t};
 const AU={el:null,key:''};
-function stopAU(){if(AU.el){try{AU.el.pause()}catch(e){}}AU.el=null;AU.key=''}
+const PA={cat:'',i:-1};
+function stopAU(){if(AU.el){try{AU.el.pause()}catch(e){}}AU.el=null;AU.key='';PA.cat='';PA.i=-1}
+/* تشغيل كل الأذكار صوتيًا في القسم واحدًا بعد الآخر */
+function paList(){return zl(A.cat).map((z,i)=>({z,i})).filter(x=>x.z&&x.z.a)}
+function paStop(){stopAU();refreshAU()}
+function paNext(n,L){if(PA.cat!==A.cat||!L||n>=L.length){PA.cat='';PA.i=-1;stopAU();refreshAU();return}
+  const it=L[n],el=new Audio('audio/'+it.z.a+'.mp3');stopAU();PA.cat=A.cat;PA.i=it.i;AU.el=el;AU.key='pa:'+A.cat+':'+it.i;$('#stopSay').hidden=false;
+  el.onended=()=>{if(AU.el===el)paNext(n+1,L)};el.onerror=()=>{if(AU.el===el)paNext(n+1,L)};
+  el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت');PA.cat='';PA.i=-1;refreshAU()});refreshAU()}
+function paStart(){const L=paList();if(!L.length)return;PA.cat=A.cat;PA.i=-1;paNext(0,L)}
 function playA(a,key){const same=AU.key===key;stopAU();try{lsPause()}catch(e){}if(same){refreshAU();return}
   const el=new Audio('audio/'+a+'.mp3');AU.el=el;AU.key=key;$('#stopSay').hidden=false;el.onended=()=>{if(AU.el===el){AU.el=null;AU.key='';$('#stopSay').hidden=true;refreshAU()}};el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت')});refreshAU()}
 function refreshAU(){if(S.view==='adhkar')renderAdhkar()}
@@ -1762,6 +1772,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
+  else if(ds.pall){PA.cat===A.cat?paStop():paStart()}
   else if(ds.azrm){askSure(b,()=>{CU.adhkar=CU.adhkar.filter(x=>x.id!==ds.azrm);A.left=null;saveCU();renderAdhkar()})}
   else if(ds.sb){SB.sel=ds.sb;SB.count=0;SB.round=0;renderSebha()}
   else if(ds.sbg){const id=ds.sbg,was=tbCnt(id)<tbGoal(id);sbAdd(id,1);const fin=was&&tbCnt(id)>=tbGoal(id);if(fin)cheer('g:'+id,'هدفك من «'+GLN[id]+'»','done');else if(tbCnt(id)===1)cheer('g:'+id,'«'+GLN[id]+'»','mark');renderSebha();const nb=document.querySelector(`[data-sbg="${id}"]`);tapFx(nb,fin);try{renderToday(true)}catch(e){}}
