@@ -450,6 +450,12 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .hfbar>i{display:block;height:100%;background:var(--teal2);border-radius:99px}
 .tlr{margin-top:6px;font-size:15px;color:var(--mute)}.tlr b{color:var(--teal2);font-variant-numeric:tabular-nums}
 .tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
+.preplist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.prepit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);text-decoration:none;color:var(--ink)}
+.prepit .prept{font-size:15px;font-weight:600;line-height:1.5}
+.prepit .preps{font-size:12px;color:var(--mute);white-space:nowrap}
+.prepit .prepa{font-size:15px;color:var(--teal2);flex:0 0 auto}
+.prepempty{margin:8px 0 0;font-size:13.5px;line-height:1.75;color:var(--mute)}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -620,6 +626,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="card mt" id="khCard"></div>
     <div class="card mt" id="qiCard"></div>
     <div class="card mt" id="smCard"></div>
+    <div class="card mt" id="prepCard"></div>
     <div id="ramList" class="sublist mt"></div>
     <details class="card mt"><summary id="ramAddT"></summary>
       <form id="ramF" class="fg mt"><label class="f">اليوم<select name="d" id="ramD"></select></label><label class="f" style="grid-column:span 2">السنّة أو التحدّي<input type="text" name="t" maxlength="100" required></label><div style="align-self:end"><button class="btn" id="ramBtn"></button></div></form></details>
@@ -1033,6 +1040,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nsb]');if(
 /* ---------- خطة الختمة: عدد صفحات الورد اليومي وتقدّم الختمة ---------- */
 const KHT=604;
 function khCfg(){if(!RM.kh||typeof RM.kh!=='object')RM.kh={p:20,done:{}};const k=RM.kh;if(!k.done||typeof k.done!=='object')k.done={};if(!(k.p>0))k.p=20;return k}
+/* ---------- الاستعداد لرمضان ---------- */
+const PREPL=[]; /* دروس الاستعداد: {t:'العنوان', u:'https://…', s:'المصدر'} */
+function rpOk(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}}
+function renderPrep(){const el=$('#prepCard');if(!el)return;
+  const L=(PREPL||[]).filter(x=>x&&x.t&&rpOk(x.u));
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:20px;margin:0">الاستعداد لرمضان</h3></div>
+  <p class="sub" style="margin:6px 0 0">دروس ومحاضرات مختارة للاستعداد لرمضان.</p>
+  ${L.length?`<div class="preplist">${L.map(x=>`<a class="prepit" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="prept">${esc(x.t)}</span>${x.s?`<span class="preps">${esc(x.s)}</span>`:''}<span class="prepa">↗</span></a>`).join('')}</div>`
+    :`<p class="prepempty">لسه مفيش دروس مضافة هنا. أول ما تتضاف هتلاقيها في المكان ده.</p>`}`}
 function renderKh(){const el=$('#khCard');if(!el)return;const k=khCfg(),w=ramWin(),day=w&&w.on?w.day:0;
   const days=Math.max(1,Math.ceil(KHT/k.p)),doneN=Object.keys(k.done).length;
   const a=day?Math.min((day-1)*k.p+1,KHT):1,b=day?Math.min(day*k.p,KHT):Math.min(k.p,KHT),dn=day&&k.done[day];
@@ -1078,7 +1094,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-khp],[data
   else if(b.dataset.khdone){if(!w||!w.on)return;const d=w.day;if(k.done[d])delete k.done[d];else{k.done[d]=1;tapFx(b,true)}ramSave();renderKh()}
   else if(b.dataset.khopen){if(!w||!w.on)return;const pg=Math.min((w.day-1)*k.p+1,KHT);qGo(pg);location.hash='#quran'}});
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='khP')return;const v=parseInt(e.target.value);if(v>=1&&v<=60){khCfg().p=v;ramSave();renderKh()}});
-function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}try{renderQi()}catch(e){}try{renderSm()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
+function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}try{renderQi()}catch(e){}try{renderSm()}catch(e){}try{renderPrep()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
   $('#ramHead').innerHTML=nx?`<h3>🌙 رمضان ${y} هـ</h3><p class="sub" style="margin:4px 0 0">بقي ${dayW(nx.left)} على رمضان. تصفّح ما أعددناه لكل يوم من سنّة أو نافلة أو تحدٍّ يسير، ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`:w&&w.pre?`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">لكل يوم سنّة أو نافلة أو تحدٍّ يسير. ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`
     :`<h3>🌙 رمضان ${y?y+' هـ':''}</h3><p class="sub" style="margin:4px 0 0">${cur?`اليوم ${cur} — `:''}${Object.keys(RM.done[y]||{}).length} من 30 يومًا أُنجزت</p>`;
   $('#ramList').innerHTML=Array.from({length:30},(_,i)=>i+1).map(d=>{const L=ramItems(d),m=L[0]||{};return`<div class="card rd2${d===cur?' tdy':''}${cur&&d<cur?' past':''}"><span class="num">${d}</span><div>${m.cu?'':`<b>${esc(m.t)}</b><p>${esc(m.h)}</p><small>${esc(m.s)}</small>`}${L.filter(c=>c.cu).map(c=>`<div class="cu">• ${esc(c.t)} <button class="x" data-ramrm="${esc(c.id)}" aria-label="حذف">×</button></div>`).join('')}</div><button class="chk" role="checkbox" aria-checked="${ramDone(y,d)}" data-ram="${y}:${d}" aria-label="يوم ${d}"></button></div>`}).join('');
