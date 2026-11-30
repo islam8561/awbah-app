@@ -411,6 +411,8 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .hfres{margin:12px 0 0;font-weight:600;color:var(--teal2)}
 .hfbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0}
 .hfbar>i{display:block;height:100%;background:var(--teal2);border-radius:99px}
+.tlr{margin-top:6px;font-size:15px;color:var(--mute)}.tlr b{color:var(--teal2);font-variant-numeric:tabular-nums}
+.tlb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600}.tlb b{font-size:28px;color:var(--teal2);font-variant-numeric:tabular-nums}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -517,6 +519,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="sbh">
       <div class="card"><h3 style="font-size:20px;margin-bottom:4px">أهداف اليوم</h3><p class="sub" style="margin:0 0 6px" id="sbGHint"></p><div id="sbGoals" class="sbg"></div>
         <details class="mt" id="sbGEd"><summary>تعديل الأهداف وعدد اليوم</summary><div class="iqg mt" id="sbGIn"></div></details></div>
+      <div class="card" id="sbTot"></div>
       <div class="card"><h3 style="font-size:20px;margin-bottom:4px">السبحة</h3><p class="sub" style="margin:0 0 8px" id="sbLHint"></p><div class="chips" id="sbList"></div>
         <h3 style="font-size:18px;margin:14px 0 8px">العدد</h3><div class="row"><div class="chips" id="sbT"></div><input type="number" id="sbTc" min="1" max="100000" placeholder="عدد آخر" style="width:130px"></div>
         <p class="sub mt" style="margin-bottom:0">الوميض والاهتزاز والتكّة مع كل عدّة: من <a href="#settings" style="color:var(--teal2)">الإعدادات</a>.</p></div>
@@ -646,7 +649,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
   </section>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
-  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
+  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
 <div class="azov" id="azOv" hidden><div class="azin"><div class="row azh"><b id="azT" style="font-size:20px"></b><button class="btn sm" id="azX">تم — رجوع</button></div><div id="azBody"></div></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
@@ -1045,8 +1048,16 @@ function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)
   const it=allItems().find(x=>x.id===id);$('#azT').textContent=(it&&it.s&&it.s.startsWith('p_')?pname(it.s.slice(2),S.cur)+' — ':'')+(getCat(cat).n||'');renderAdhkar();$('#azOv').hidden=false;$('#azOv .azin').scrollTop=0}
 function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
+/* ---------- lifetime tally: every dhikr said in «الأذكار» or on the سبحة is added and never reset ---------- */
+let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
+const tnf=n=>(+n||0).toLocaleString('ar-EG-u-nu-latn');
+function tlAdd(kind,id){TL.all=(TL.all||0)+1;TL[kind]=(TL[kind]||0)+1;if(id){TL.by=TL.by||{};TL.by[id]=(TL.by[id]||0)+1}
+  try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}put('config/tally',TL,3000);document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))}
+// two phones (or an old copy) never lower the tally: keep the bigger number of each
+function tlMerge(o){if(!o)return;const by={...(TL.by||{})};for(const[k,v]of Object.entries(o.by||{}))by[k]=Math.max(by[k]||0,+v||0);
+  TL={all:Math.max(TL.all||0,+o.all||0),az:Math.max(TL.az||0,+o.az||0),sb:Math.max(TL.sb||0,+o.sb||0),by};try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}}
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
-function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
+function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
@@ -1224,14 +1235,17 @@ function renderSebha(){const tb=(day(today()).tb)||{};
   $('#sbT').innerHTML=[33,100,1000,0].map(n=>`<button class="chip${SB.target===n?' on':''}" data-sbt="${n}">${n||'بدون عدد'}</button>`).join('');
   const it=tbAll().find(x=>x.id===SB.sel)||TB[0];$('#sbText').textContent=it.t;$('#sbSay').hidden=!it.a;$('#sbCount').textContent=SB.count;
   const gl=GL.includes(SB.sel)?` · اليوم ${tbCnt(SB.sel)} من ${tbGoal(SB.sel)}${tbCnt(SB.sel)>=tbGoal(SB.sel)?' ✓':''}`:` · اليوم ${tb[SB.sel]||0}`;
-  $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl}
+  $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl
+  document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all));
+  const mine=+((TL.by||{})[SB.sel]||0),nw=n=>n===1?'مرة واحدة':n===2?'مرتان':n<=10?n+' مرات':tnf(n)+' مرة';
+  $('#sbTot').innerHTML=`<div class="tlb"><span>${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}</span><b class="tlAll">${tnf(TL.all)}</b></div><div class="sub" style="margin-top:4px">منها على السبحة: ${tnf(TL.sb||0)} · في الأذكار: ${tnf(TL.az||0)}</div>${mine?`<div class="sub" style="margin-top:2px">«${esc(it.t)}» وحده: ${nw(mine)}</div>`:''}`}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.glc)return;sbAdd(t.dataset.glc,0,Math.max(0,parseInt(t.value)||0));renderSebha();try{renderToday(true)}catch(e){}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.gl)return;const id=t.dataset.gl,n=Math.max(1,Math.min(100000,parseInt(t.value)||GL0[id]));const it=gItem(id);
   S.cfg.targets={...(S.cfg.targets||{}),[it?it.id:'tb_'+id]:n};saveCfg();renderSebha()});
 // add (or set) today's count of a dhikr; goal adhkar linked to «يومي» move its counter too
 function sbAdd(id,dl,set){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb||{};const cur=tbCnt(id),nv=Math.max(0,set!=null?set:cur+dl);
   d.tb[id]=nv;const lk=TBLINK[id];if(lk)d.v[lk]=nv;S.days[k]=d;put('days/'+k,d,1500)}
-function sbInc(){sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCnt(SB.sel)===tbGoal(SB.sel))cheer('g:'+SB.sel,'هدفك من «'+GLN[SB.sel]+'»','done');
+function sbInc(){tlAdd('sb',SB.sel);sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCnt(SB.sel)===tbGoal(SB.sel))cheer('g:'+SB.sel,'هدفك من «'+GLN[SB.sel]+'»','done');
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
   SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
   tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
@@ -1781,7 +1795,7 @@ $('#wkBox').addEventListener('toggle',renderWeek);
 $('#prev').onclick=()=>{S.cur=addD(S.cur,-1);renderToday()};
 $('#next').onclick=()=>{if(S.cur<today()){S.cur=addD(S.cur,1);renderToday()}};
 $('#tod').onclick=()=>{S.cur=today();renderToday()};
-$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF});
+$('#bk').onclick=async()=>{const data=JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF,tally:TL});
   try{await navigator.clipboard.writeText(data);$('#bkMsg').textContent='تم النسخ ✓'}catch(e){$('#bkMsg').textContent='تعذّر النسخ'}};
 
 $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e){$('#bkMsg').textContent='هذا النص ليس نسخة احتياطية صحيحة';return}
@@ -1789,6 +1803,7 @@ $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e)
   for(const x of o.subs||[])await w('subs/'+x.id,x);for(const x of o.notes||[])await w('notes/'+x.id,x);for(const x of o.alarms||[])await w('alarms/'+x.id,x);
   for(const [k,d] of Object.entries(o.days||{}))await w('days/'+k,d);if(o.config)await w('config/items',o.config);if(o.custom)await w('config/custom',o.custom);if(o.nisa)await w('config/nisa',o.nisa);if(o.ramadan)await w('config/ramadan',o.ramadan);
   if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.hifz){await w('config/hifz',o.hifz);HF={...HF0,...o.hifz};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){}}
+  if(o.tally){tlMerge(o.tally);await w('config/tally',TL);document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))}
   $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value='';
   try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(S.view==='adhkar')renderAdhkar();if(S.view==='hifz')renderHifz()}catch(e){}};
 /* ---------- «الاستماع»: tilawa and audio tafsir from mp3quran.net (streamed; each one can be saved on the phone for listening without internet) ---------- */
@@ -2191,6 +2206,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
+  db.doc('config/tally').onSnapshot(s=>{if(dirty('config/tally')||!s.exists)return;tlMerge(s.data());document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))},err);
   db.doc('config/hifz').onSnapshot(s=>{if(dirty('config/hifz')||!s.exists)return;HF={...HF0,...s.data()};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){};if(S.view==='hifz')renderHifz()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
