@@ -2,7 +2,9 @@
   "name": "awbah-app",
   "version": "1.0.0",
   "private": true,
-  "scripts": {},
+  "scripts": {
+    "capacitor:sync:after": "node native/addperm.js"
+  },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0",

@@ -10,6 +10,35 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *  persistent notification are then kept up to date natively, even when the app is closed. */
 @CapacitorPlugin(name = "AwbahNative")
 public class AwbahNativePlugin extends Plugin {
+    static AwbahNativePlugin INST;
+
+    @Override
+    public void load() { INST = this; }
+
+    /** a button of the media notification was pressed: tell the page */
+    static void emit(String a) {
+        AwbahNativePlugin p = INST;
+        if (p == null) return;
+        JSObject o = new JSObject();
+        o.put("a", a);
+        p.notifyListeners("media", o);
+    }
+
+    /** title / artist / state of the player, for the media notification */
+    @PluginMethod
+    public void media(PluginCall call) {
+        MediaService.push(getContext(), call.getString("title", ""), call.getString("artist", ""),
+            Boolean.TRUE.equals(call.getBoolean("playing", false)));
+        call.resolve();
+    }
+
+    /** nothing is loaded any more: remove the media notification */
+    @PluginMethod
+    public void mediaStop(PluginCall call) {
+        MediaService.halt();
+        call.resolve();
+    }
+
     @PluginMethod
     public void sync(PluginCall call) {
         String data = call.getString("data");

@@ -2185,14 +2185,19 @@ function renderListen(){
   lsBar()}
 async function lsWake(on){try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
 function lsResume(){const el=LP.el;if(!el||LP.intent!=='play'||!el.getAttribute('src')||!el.paused||ADP.el)return;if(LP.sleep&&LP.sleep.at&&Date.now()>=LP.sleep.at)return;try{const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');return}
+function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');lsNat();return}
   const inV=S.view==='listen';bar.hidden=!inV||!!LP.min;document.body.classList.toggle('lson',!bar.hidden);mini.hidden=!bar.hidden||S.view==='quran'&&!$('#mqTop').hidden;
   const pl=LP.el&&!LP.el.paused,H=LP.hz;$('#lsT').textContent=it.t+(it.m==='t'?' · تفسير':'');
   $('#lsS').textContent=H&&it.m==='h'?`الآية ${AR(H.cur||H.a)}${H.ra>1?` · التكرار ${AR(H.rep)} من ${AR(H.ra)}`:''}${H.rr!==1?` · الجولة ${AR(H.round)}${H.rr?' من '+AR(H.rr):''}`:''} · ${lsRc(H.r)[1]}`:it.sub;
   $('#lsPlay').textContent=pl?'❚❚':'▶';$('#lsPlay').setAttribute('aria-label',pl?'إيقاف مؤقت':'تشغيل');$('#lsRep').classList.toggle('on',!!LS.rep);$('#lsRep').hidden=it.m==='h'||it.m==='r';$('#lsSeek').disabled=!!it.live;$('#lsB').hidden=$('#lsF').hidden=!!it.live;
   $('#lsSl').textContent=slpTxt();$('#lsSl').classList.toggle('on',!!LP.sleep);
   $('#lsPrev').setAttribute('aria-label',it.m==='h'?'الآية السابقة':'السابق');$('#lsNext').setAttribute('aria-label',it.m==='h'?'الآية التالية':'التالي');
-  mini.innerHTML=`🎧 <span class="lst">${esc(it.t)}</span> <b data-lsmp aria-label="${pl?'إيقاف مؤقت':'تشغيل'}">${pl?'❚❚':'▶'}</b> <i data-lsstop aria-label="إيقاف التشغيل وإغلاق">✕</i>`}
+  mini.innerHTML=`🎧 <span class="lst">${esc(it.t)}</span> <b data-lsmp aria-label="${pl?'إيقاف مؤقت':'تشغيل'}">${pl?'❚❚':'▶'}</b> <i data-lsstop aria-label="إيقاف التشغيل وإغلاق">✕</i>`;lsNat()}
+var LNK='';
+function lsNat(){const P=AN();if(!P||!P.media)return;const it=LP.it;
+  if(!it){if(LNK){LNK='';try{P.mediaStop()}catch(e){}}return}
+  const pl=!!(LP.el&&!LP.el.paused),t=it.t+(it.m==='t'?' · تفسير':''),a=it.sub||'',k=t+'|'+a+'|'+pl;if(k===LNK)return;LNK=k;try{P.media({title:t,artist:a,playing:pl})}catch(e){}}
+(function(){const P=AN();if(!P||!P.addListener)return;try{P.addListener('media',e=>{const a=e&&e.a;if(a==='play'){LP.intent='play';if(LP.el)LP.el.play().catch(()=>{})}else if(a==='pause')lsPause();else if(a==='stop')lsStopAll();else if(a==='next')lsStep(1);else if(a==='prev')lsStep(-1)})}catch(e){}})();
 const fmtT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function lsBarSync(t,d){const s=$('#lsSeek');if(!s||LP.drag)return;s.value=d>0?Math.max(0,Math.min(1000,Math.round(t/d*1000))):0}
 function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.duration)?el.duration:0;if(LP.drag&&Date.now()-(LP.dragT||0)>4000)LP.drag=0;$('#lsTm').textContent=fmtT(el.currentTime)+(d?' / '+fmtT(d):'');lsBarSync(el.currentTime,d);
