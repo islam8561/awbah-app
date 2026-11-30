@@ -1032,7 +1032,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!
     if(a==='delr'){if(!confirm('حذف هذه المرة من السجل؟'))return;UD.log.splice(i,1)}
     else{const s0=$('#udS'+i).value,e0=$('#udE'+i).value,pv=UD.log[i-1],nx=UD.log[i+1];
       if(!s0||!e0||e0<=s0||e0>T)UD._msg='تأكدي من التاريخين: يوم الطهر بعد يوم البداية، ولا يتجاوز اليوم.';
-      else if((pv&&pv.e&&s0<pv.e)||(nx&&e0>nx.s))UD._msg='هذان التاريخان يتداخلان مع مرة أخرى في السجل.';
+      else if((pv&&pv.e&&s0<pv.e)||(nx&&e0>nx.s))UD._msg='هذان التاريخان يتداخلان مع فترة أخرى في السجل.';
       else{x.s=s0;x.e=e0;x.n=$('#udN'+i).checked?1:0}}}
   else if(a==='undo'){const c=udCur();if(c&&confirm('إلغاء هذا التسجيل؟'))UD.log.pop();else return}
   else if(a==='gh')UD.gh=null;
@@ -1058,7 +1058,7 @@ function renderPrep(){const el=$('#prepCard');if(!el)return;
   el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:20px;margin:0">الاستعداد لرمضان</h3></div>
   <p class="sub" style="margin:6px 0 0">دروس ومحاضرات مختارة للاستعداد لرمضان.</p>
   ${L.length?`<div class="preplist">${L.map(x=>`<a class="prepit" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="prept">${esc(x.t)}</span>${x.s?`<span class="preps">${esc(x.s)}</span>`:''}<span class="prepa">↗</span></a>`).join('')}</div>`
-    :`<p class="prepempty">لسه مفيش دروس مضافة هنا. أول ما تتضاف هتلاقيها في المكان ده.</p>`}`}
+    :`<p class="prepempty">لم تُضَف دروس بعد، وستظهر هنا فور إضافتها.</p>`}`}
 function renderKh(){const el=$('#khCard');if(!el)return;const k=khCfg(),w=ramWin(),day=w&&w.on?w.day:0;
   const days=Math.max(1,Math.ceil(KHT/k.p)),doneN=Object.keys(k.done).length;
   const a=day?Math.min((day-1)*k.p+1,KHT):1,b=day?Math.min(day*k.p,KHT):Math.min(k.p,KHT),dn=day&&k.done[day];
@@ -2434,7 +2434,7 @@ function hfDrawPlan(){
 function hfDrawRev(){
   const el=$('#hfRev');if(!el)return;
   const L=Object.keys(HF.wrong||{}).map(Number).filter(g=>g>0&&(+HF.wrong[String(g)]||0)<3);
-  el.innerHTML=`<h3>المراجعة</h3><p class="sub" style="margin:4px 0 10px">كل آية تخطئ فيها ترجع لك حتى تصيب فيها ثلاث مرات متتالية.</p>
+  el.innerHTML=`<h3>المراجعة</h3><p class="sub" style="margin:4px 0 10px">كل آية تخطئ فيها تُعاد إليك حتى تصيب فيها ثلاث مرات متتالية.</p>
    ${L.length?`<p style="margin:0 0 8px">عندك <b>${AR(L.length)}</b> ${L.length===1?'آية تحتاج':'آيات تحتاج'} مراجعة.</p><button class="btn" id="hfRev">راجع الآن</button>`:'<p class="sub" style="margin:0">لا شيء للمراجعة الآن — تظهر هنا أخطاء الاختبارات.</p>'}
    <p class="sub mt" style="margin-bottom:0">إجابات صحيحة: ${AR(HF.ok||0)} · أخطاء: ${AR(HF.bad||0)}</p>`;
 }
