@@ -1553,11 +1553,13 @@ function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.s
 function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')beep()}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();$('#stopSay').click()};
+/* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
+const natOwns=()=>!!(NAT.ready&&document.visibilityState==='hidden');
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
-  S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k))fire(a)});
+  S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k)){if(natOwns())markFired(a.id);else fire(a)}});
   try{prayerTick()}catch(e){}
   try{if(S.view==='ramadan')smTick()}catch(e){}
-  if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
+  if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');if(!natOwns())showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
   if(RP.on&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it)}}
 
 /* ---------- prayer times ---------- */
@@ -1686,9 +1688,9 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   else if(t.dataset.ptp){PR.list={...PR.list,[t.dataset.ptp]:t.checked?1:0};savePR()}});
 function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
   for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
-    if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
-    if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا',true)}}
-    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
+    if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
+    if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا',true)}}
+    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(natOwns())continue;showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
 
 
