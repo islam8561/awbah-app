@@ -411,6 +411,13 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .hfres{margin:12px 0 0;font-weight:600;color:var(--teal2)}
 .hfbar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0}
 .hfbar>i{display:block;height:100%;background:var(--teal2);border-radius:99px}
+/* short sections: centre what is there instead of leaving a dead band at the bottom.
+   the auto margins collapse to zero as soon as the content is taller than the screen, so long sections are untouched */
+main{display:flex;flex-direction:column}
+.view.on{display:flex;flex-direction:column;flex:1 0 auto}
+.view.on>*{flex:0 0 auto}
+.view.on>:first-child{margin-top:auto}
+.view.on>:last-child{margin-bottom:auto}
 </style>
 <script src="firebase-config.js"></script>
 </head>
