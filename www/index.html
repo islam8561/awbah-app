@@ -1741,7 +1741,7 @@ function playClips(L){let i=0;const nx=()=>{if(i>=L.length)return;const a=new Au
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;if(!SPKOK){alert('لم تُضف تسجيلات التنبيه الصوتي بعد، فيبقى التنبيه صامتًا حتى تُضاف.');return}playClips(spkClips('maghrib',today(),+PR.spk||10))});
 async function natPrayer(){const P=AN();if(!P)return;try{await P.sync({data:JSON.stringify(natPrayerData())})}catch(e){}}
 // inside the app the alarms ring on their own; outside it, the phone takes over
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){natSched();natPrayer()}else natClear()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){natSched();natPrayer()}else{natClear();if(LP.intent==='play'){lsWake(true);setTimeout(lsResume,300)}}});
 
 /* ---------- automatic location (approximate) + qibla compass ---------- */
 const GEO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
@@ -2143,7 +2143,7 @@ const TFS='001 002-1-25 002-26-43 002-44-59 002-60-74 002-75-91 002-92-105 002-1
 const LS=Object.assign({m:'q',r:'husary_r1',auto:1,rep:0,pos:null,wird:null,h:null},(()=>{try{return JSON.parse(localStorage.getItem('listen'))||{}}catch(e){return{}}})());
 LS.h=Object.assign({r:'husary_r1',s:1,a:1,b:7,ra:3,rr:1},LS.h||{});
 const lsSave=()=>{try{localStorage.setItem('listen',JSON.stringify(LS))}catch(e){}};
-const LP={el:null,it:null,obj:'',q:'',saved:new Set(),dl:{},msg:'',sleep:null,hz:null};
+const LP={el:null,it:null,obj:'',q:'',saved:new Set(),dl:{},msg:'',sleep:null,hz:null,intent:'pause',tries:0,retry:0,src:'',u:'',wake:null};
 const p3=n=>String(n).padStart(3,'0');
 const lsRc=k=>RCT.find(r=>r[0]===(k||LS.r))||RCT[0];
 const lsUrl=(r,s)=>LSB+r[3]+p3(s)+'.mp3';
@@ -2183,6 +2183,8 @@ function renderListen(){
      +(x.live?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
   $('#lsSrc').textContent=LS.m==='r'?'إذاعات القرآن الكريم، بث مباشر ٢٤ ساعة.':LS.m==='q'?'تلاوات القرآن الكريم — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري».';
   lsBar()}
+async function lsWake(on){try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
+function lsResume(){const el=LP.el;if(!el||LP.intent!=='play'||!el.getAttribute('src')||!el.paused||ADP.el)return;if(LP.sleep&&LP.sleep.at&&Date.now()>=LP.sleep.at)return;try{const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');return}
   const inV=S.view==='listen';bar.hidden=!inV;document.body.classList.toggle('lson',!bar.hidden);mini.hidden=inV||S.view==='quran'&&!$('#mqTop').hidden;
   const pl=LP.el&&!LP.el.paused,H=LP.hz;$('#lsT').textContent=it.t+(it.m==='t'?' · تفسير':'');
@@ -2199,28 +2201,37 @@ function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.durat
 function lsSleepChk(){const z=LP.sleep;if(z&&z.at&&Date.now()>=z.at){LP.sleep=null;lsPause();lsBar()}else if(z&&z.at)$('#lsSl').textContent=slpTxt()}
 setInterval(()=>{if(LP.sleep)lsSleepChk()},5000);
 function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.el=el;
-  el.ontimeupdate=lsTick;el.onplay=el.onpause=()=>{lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
+  el.ontimeupdate=lsTick;
+  el.onplay=()=>{LP.intent='play';LP.tries=0;LP.retry=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
+  el.onpause=()=>{
+    if(LP.intent==='play'&&!el.ended&&!ADP.el&&(LP.retry||0)<3){
+      LP.retry=(LP.retry||0)+1;setTimeout(lsResume,600*LP.retry)}
+    try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}
+    if(LP.intent!=='play')lsWake(false);
+    lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
   el.onended=()=>{const it=LP.it;if(!it)return;if(it.m==='h'){hzAdvance(true);return}
     if(LS.rep&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
     if(it.m==='q'){const nx=lsItems('q',it.r)[it.i+1];LS.wird=nx?{r:it.r,s:nx.s,t:0}:null}lsSave();
     if(LP.sleep&&LP.sleep.end){LP.sleep=null;renderListen();return}
     if(LS.auto)lsStep(1);else renderListen()};
-  el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
+  el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;
+    if(LP.intent==='play'&&(LP.tries||0)<2&&LP.src){LP.tries=(LP.tries||0)+1;const at=el.currentTime||0;setTimeout(()=>{if(!LP.it||LP.u!==LP.it.url||LP.intent!=='play')return;try{el.src=LP.src;el.addEventListener('loadedmetadata',()=>{if(at>1&&at<(el.duration||0)-1)el.currentTime=at},{once:true});el.play().catch(()=>{})}catch(e){}},1500*LP.tries);return}
+    try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
   return el}
 async function lsSrc(url){if(LP.obj){URL.revokeObjectURL(LP.obj);LP.obj=''}try{const c=await caches.open(LCN),r=await c.match(url);if(r){LP.obj=URL.createObjectURL(await r.blob());return LP.obj}}catch(e){}return url}
 async function lsPlay(it){LP.msg='';try{stopAU();stopAdhan()}catch(e){}
   if(LP.it&&LP.it.url===it.url&&LP.it.m===it.m&&LP.el){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}
   const el=lsEl();el.pause();LP.hz=null;LP.it=it;const src=await lsSrc(it.url);
-  if(LP.it!==it)return;LP.drag=0;LP.pend=null;lsBarSync(0,0);$('#lsTm').textContent='0:00';
+  if(LP.it!==it)return;LP.drag=0;LP.pend=null;LP.intent='play';LP.tries=0;LP.retry=0;LP.src=src;LP.u=it.url;lsBarSync(0,0);$('#lsTm').textContent='0:00';
   el.src=src;const t0=LS.pos&&LS.pos.url===it.url?LS.pos.t:0;el.addEventListener('loadedmetadata',()=>{if(t0>10&&t0<(el.duration||0)-5)el.currentTime=t0;if(LP.pend!=null&&isFinite(el.duration)&&el.duration>0){el.currentTime=LP.pend*el.duration;LP.pend=null}lsBarSync(el.currentTime,el.duration)},{once:true});
   if(it.m==='q'){LS.wird={r:it.r,s:it.s,t:t0>10?t0:0}}lsSave();el.play().catch(()=>{});lsMeta(it);renderListen()}
 function lsStep(d){if(!LP.it)return;if(LP.it.m==='h'){hzJump(d);return}const L=lsItems(LP.it.m),i=LP.it.i+d;if(i<0||i>=L.length){renderListen();return}lsPlay(L[i])}
 function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
   try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:it.t+(it.m==='t'?' · تفسير':''),artist:it.sub,album:'أوبة',artwork:[{src:'img/logo.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
-  const H={play:()=>LP.el&&LP.el.play(),pause:()=>LP.el&&LP.el.pause(),previoustrack:()=>lsStep(-1),nexttrack:()=>lsStep(1),seekbackward:()=>lsSkip(-10),seekforward:()=>lsSkip(10)};
+  const H={play:()=>{LP.intent='play';LP.el&&LP.el.play()},pause:()=>lsPause(),previoustrack:()=>lsStep(-1),nexttrack:()=>lsStep(1),seekbackward:()=>lsSkip(-10),seekforward:()=>lsSkip(10)};
   for(const [k,f] of Object.entries(H)){try{ms.setActionHandler(k,f)}catch(e){}}}
 function lsSkip(s){const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+s))}
-function lsPause(){if(LP.el&&!LP.el.paused)LP.el.pause()}
+function lsPause(){LP.intent='pause';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
 async function lsDl(it){if(!('caches' in window)){LP.msg='الحفظ في الهاتف غير متاح على هذا الجهاز.';renderListen();return}
   LP.dl[it.url]=0;LP.msg='';renderListen();
   try{const r=await fetch(it.url);if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0,rd=r.body&&r.body.getReader?r.body.getReader():null;let blob;
