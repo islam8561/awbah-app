@@ -1044,7 +1044,7 @@ async function renderNisa(){renderUdTrack();if(!NS){try{NS=await fetch('data/nis
   $('#nsIntro').textContent=NS.intro;
   $('#nsTabs').innerHTML=NS.b.map((b,i)=>`<button class="chip${NSS.b===i?' on':''}" data-nsb="${i}">${esc(b.t)}</button>`).join('');
   const B=NS.b[NSS.b];$('#nsList').innerHTML=B.c.map((c,i)=>{const id=NSS.b+'-'+i,lg=c.x.length>380&&!NSS.open[id];
-    return`<div class="card nsc"><h4>${esc(c.h)}</h4><div class="nr">${esc(c.r)}</div><p class="nx${lg?' cl':''}">${esc(c.x)}</p>${lg?`<button class="btn ghost sm" data-nso="${id}">اقرئي الحديث كاملًا</button>`:''}<p class="ns">${esc(c.s)}</p>${c.k?`<div class="nk">${esc(c.k)}</div>`:''}${c.go?`<a class="btn sm mt" href="#${c.go}">سبّحي الآن</a>`:''}</div>`}).join('')}
+    return`<div class="card nsc"><h4>${esc(c.h)}</h4>${c.r?`<div class="nr">${esc(c.r)}</div>`:''}<p class="nx${lg?' cl':''}">${esc(c.x)}</p>${lg?`<button class="btn ghost sm" data-nso="${id}">اقرئي الحديث كاملًا</button>`:''}<p class="ns">${esc(c.s)}</p>${c.k?`<div class="nk">${esc(c.k)}</div>`:''}${c.u?`<a class="btn ghost sm mt" href="${esc(c.u)}" target="_blank" rel="noopener noreferrer">الفتوى كاملة ↗</a>`:''}${c.go?`<a class="btn sm mt" href="#${c.go}">سبّحي الآن</a>`:''}</div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nsb]');if(b){NSS.b=+b.dataset.nsb;renderNisa();scrollTo(0,0);return}
   const o=e.target.closest('[data-nso]');if(o){NSS.open[o.dataset.nso]=1;renderNisa()}});
 /* ---------- خطة الختمة: عدد صفحات الورد اليومي وتقدّم الختمة ---------- */
