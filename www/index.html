@@ -501,6 +501,19 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
       <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3><input type="range" id="stZs" min="16" max="40" step="1">
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
       <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
+    <div class="card mt" id="aboutCard">
+      <h3 style="font-size:20px;margin-bottom:10px">عن التطبيق</h3>
+      <p class="sub" style="margin:0 0 10px"><span data-gm="عندك ملاحظة أو اقتراح، أو لقيت خطأ؟ اكتب لي على الإيميل، وأنا أقرأ كل رسالة." data-gf="عندك ملاحظة أو اقتراح، أو لقيتِ خطأ؟ اكتبي لي على الإيميل، وأنا أقرأ كل رسالة.">عندك ملاحظة أو اقتراح، أو لقيت خطأ؟ اكتب لي على الإيميل، وأنا أقرأ كل رسالة.</span></p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="abMail">تواصل مع المطور</button>
+        <button class="btn ghost sm" id="abShare" hidden>شارك التطبيق</button>
+        <a class="btn ghost sm" id="abTg" hidden href="#" target="_blank" rel="noopener">قناة التليجرام</a>
+      </div>
+      <p class="sub" id="abMsg" style="margin:8px 0 0"></p>
+      <h3 style="font-size:20px;margin:18px 0 8px">ادعم المطور</h3>
+      <p class="sub" style="margin:0">إن نفعك التطبيق، فادعُ لي؛ هذا أحبُّ ما تدعمه به.</p>
+      <a class="btn ghost sm" id="abSupport" hidden href="#" target="_blank" rel="noopener"></a>
+    </div>
   </section>
 
   <section class="view" id="v-notes">
@@ -1043,6 +1056,31 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 $('#stDm').addEventListener('change',e=>{UI.dm=e.target.checked?1:0;saveUI();renderDm()});$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI()});
 $('#stZfd').addEventListener('change',e=>{UI.zfd=e.target.checked?1:0;saveUI();A.left=null});
 $('#stReset').onclick=()=>{UI={...UI0};saveUI()};
+
+/* ---------- عن التطبيق: تواصل، مشاركة، تليجرام، دعم (الخطوة ١) ---------- */
+/* املأ الخانات الفاضية وقت ما تحب، وكل حاجة تظهر لوحدها أول ما تتحط:
+   tg = رابط قناة تليجرام · play = رابط التطبيق على جوجل بلاي · support = طريقة الدعم */
+const ABOUT={mail:'awbah.notes@gmail.com',subject:'ملاحظة على تطبيق أوبة',tg:'',play:'',support:''};
+const ABNAT=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+function aboutCopy(txt,msg){const el=$('#abMsg');if(el)el.textContent=msg;try{navigator.clipboard.writeText(txt).then(()=>{if(el)el.textContent=msg+' ✓'},()=>{})}catch(e){}}
+function aboutMail(){
+  const msg='الإيميل: '+ABOUT.mail+' — الموضوع: '+ABOUT.subject;
+  aboutCopy(ABOUT.mail,msg);
+  if(!ABNAT){setTimeout(()=>{try{location.href='mailto:'+ABOUT.mail+'?subject='+encodeURIComponent(ABOUT.subject)}catch(e){}},150)}
+}
+function aboutShare(){
+  const text='تطبيق أوبة: مصحف وأذكار ومواقيت الصلاة في مكان واحد.';
+  if(navigator.share){navigator.share({title:'أوبة',text:text,url:ABOUT.play||undefined}).catch(()=>{});return}
+  aboutCopy(ABOUT.play?text+'\n'+ABOUT.play:text,'اتنسخ النص');
+}
+function renderAbout(){
+  const m=$('#abMail'),sh=$('#abShare'),tg=$('#abTg'),sp=$('#abSupport');
+  if(m)m.onclick=aboutMail;
+  if(sh){sh.hidden=!ABOUT.play;sh.onclick=aboutShare}
+  if(tg){tg.hidden=!ABOUT.tg;if(ABOUT.tg)tg.href=ABOUT.tg}
+  if(sp){sp.hidden=!ABOUT.support;if(ABOUT.support){sp.href=ABOUT.support;sp.textContent='ادعم المطور'}}
+}
+renderAbout();
 
 /* ---------- sebha ---------- */
 const TB=[{id:'subhan',t:'سبحان الله'},{id:'hamd',t:'الحمد لله'},{id:'akbar',t:'الله أكبر'},{id:'tahlil',t:'لا إله إلا الله'},{id:'istg',t:'أستغفر الله وأتوب إليه',a:'s96'},{id:'salat',t:'اللهم صل وسلم على نبينا محمد',a:98},{id:'sbhd',t:'سبحان الله وبحمده',a:'s91'},{id:'hawq',t:'لا حول ولا قوة إلا بالله'},{id:'sbh',t:'سبحان الله وبحمده، سبحان الله العظيم'}];
