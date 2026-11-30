@@ -1411,9 +1411,9 @@ async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك�
     let best=null,bd=1e9;CITIES.forEach(c=>{const d=kmTo(lat,lng,c[1],c[2]);if(d<bd){bd=d;best=c}});
     PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR()}
   catch(e){geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}}
-// location is automatic by default: asked once on first start, then refreshed silently once a day.
+// location is automatic by default: asked once on first start, then refreshed silently on every app start.
 // choosing a city by hand (PR.gps=0 after PR.asked) turns it off until «حدّد موقعي» is pressed again
-setTimeout(()=>{if(PR.gps){if(PR.gpsDay!==today())gpsLocate(true)}else if(!PR.asked)gpsLocate(false)},2500);
+setTimeout(()=>{if(PR.gps)gpsLocate(true);else if(!PR.asked)gpsLocate(false)},2500);
 const QB={on:false,h:null};
 function qbHead(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
   const scr=(screen.orientation&&screen.orientation.angle)||0;QB.h=(h+scr+360)%360;qbDraw()}
