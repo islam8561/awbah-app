@@ -100,6 +100,7 @@ public final class PrayerCore {
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
         try { adhanIfDue(c, d, now); } catch (Exception ignored) {}
+        try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
@@ -118,6 +119,36 @@ public final class PrayerCore {
     /** true while the app is on screen; the page plays the adhan then, and this side stays quiet */
     static volatile boolean foreground = false;
     static void setForeground(boolean f) { foreground = f; }
+
+    /** one setAlarmClock alarm for the next adhan, straight to AdhanService. It re-arms on every refresh
+     *  (page sync, boot, update, clock change, each adhan), so it never runs out. */
+    static void scheduleAdhanAlarm(Context c, JSONObject d, long now) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, AdhanService.class);
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26
+            ? PendingIntent.getForegroundService(c, 7405, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+            : PendingIntent.getService(c, 7405, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        JSONArray ev = d == null ? null : d.optJSONArray("ev");
+        if (d == null || !d.optBoolean("adhan", true) || ev == null) { am.cancel(pi); return; }
+        for (int k = 0; k < ev.length(); k++) {
+            JSONObject e = ev.optJSONObject(k);
+            if (e == null) continue;
+            long t = e.optLong("t");
+            if (t <= now + 1000 || e.optInt("v", 1) == 0) continue;
+            boolean fajr = "fajr".equals(e.optString("k", ""));
+            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+            Intent x = new Intent(c, AdhanService.class)
+                .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t);
+            PendingIntent px = Build.VERSION.SDK_INT >= 26
+                ? PendingIntent.getForegroundService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+                : PendingIntent.getService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openApp(c)), px); } catch (Exception ignored) { }
+            return;
+        }
+        am.cancel(pi);
+    }
 
     /** at the adhan time: play the chosen voice (AdhanService) unless the page is showing and plays it itself */
     static void adhanIfDue(Context c, JSONObject d, long now) {
@@ -168,18 +199,20 @@ public final class PrayerCore {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-        // the alarm wakes the receiver, not the service directly: a phone that refuses to start a service
-        // from the background then still has a receiver that can ring the fallback instead of nothing at all
-        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION_TEST)
-            .putExtra("file", voice)
-            .putExtra("title", title)
-            .putExtra("test", true)
-            .putExtra("sched", at);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // setAlarmClock: the alarm type the phone's own clock app uses. It leaves Doze, is not delayed, and the
+        // alarm may start a foreground service (exempt from the background-start rule). It goes straight to the
+        // service, as AOSP DeskClock does: a receiver hop can be killed between the two steps.
+        Intent i = new Intent(c, AdhanService.class)
+            .putExtra("file", voice).putExtra("name", "").putExtra("title", title)
+            .putExtra("test", true).putExtra("sched", at);
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26
+            ? PendingIntent.getForegroundService(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+            : PendingIntent.getService(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        } catch (SecurityException e) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi);
+        } catch (SecurityException e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception e2) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+        }
         // the line is written now, so «جرّبت ومفيش حاجة» can be told apart from «جرّبت ومتأخر»
         try {
             JSONObject o = new JSONObject();

@@ -81,7 +81,17 @@ public class AdhanService extends Service {
         title = intent == null ? "" : intent.getStringExtra("title");
         test = intent != null && intent.getBooleanExtra("test", false);
         sched = intent == null ? 0 : intent.getLongExtra("sched", 0);
+        long at = intent == null ? 0 : intent.getLongExtra("at", 0);
         if (f == null || f.isEmpty()) { stop("startfail"); return START_NOT_STICKY; }
+        if (at > 0 && !test) {
+            // the real adhan alarm: one adhan per prayer time, whoever gets here first (alarm or refresh)
+            android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
+            if (sp.getLong("adhanAt", 0) == at || System.currentTimeMillis() > at + 240000L || PrayerCore.foreground) {
+                if (PrayerCore.foreground) sp.edit().putLong("adhanAt", at).apply();   // the page plays it
+                startFg(build()); stopForeground(true); stopSelf(); return START_NOT_STICKY;
+            }
+            sp.edit().putLong("adhanAt", at).apply();
+        }
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
         finished = false;
