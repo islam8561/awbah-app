@@ -447,6 +447,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
    </div>
    <div class="mqpanel" id="qToolBox" hidden><div class="mqin">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">الفهرس والبحث</h3><button class="btn ghost sm" id="qBoxX">إغلاق</button></div>
+    <p class="sub" style="margin:6px 0 0">لمسة عادية تُظهر الأدوات وتخفيها · اضغط مطولًا على أي آية لتفسيرها.</p>
     <div class="qctl mt"><select id="qSura" aria-label="السورة"></select><select id="qJuz" aria-label="الجزء"></select><label class="row" style="gap:6px;flex:none">صفحة<input type="number" id="qPg" min="1" max="604" style="width:84px"></label></div>
     <div class="row mt" style="gap:6px"><span class="sub">خط التفسير</span><button class="btn ghost sm" id="qTo" aria-label="تصغير التفسير">أ−</button><button class="btn ghost sm" id="qTi" aria-label="تكبير التفسير">أ+</button><span style="flex:1"></span><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
     <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="ابحث بكلمة من الآية" data-pm="ابحث بكلمة من الآية" data-pf="ابحثي بكلمة من الآية" style="flex:1;min-width:180px"><button class="btn">بحث</button></form>
@@ -1554,8 +1555,13 @@ $('#qTools').onclick=()=>{$('#qToolBox').hidden=false};$('#qBoxX').onclick=()=>{
 $('#qTafBtn').onclick=()=>{qTafRender();$('#qTafBox').hidden=false};$('#qTafX').onclick=()=>{$('#qTafBox').hidden=true};
 $('#mqBack').onclick=()=>{qTools(false);location.hash='#'+(Q.from&&Q.from!=='quran'?Q.from:'today')};
 /* taps: a word opens the tafsir of its verse, anywhere else shows/hides the tools; the finger scrolls the pages */
-{$('#qPage').addEventListener('click',e=>{const w=e.target.closest('span[data-g]');
-   if(w&&!M.auto){qSheet(+w.dataset.g);return}
+{/* a normal tap only shows/hides the tools; the tafsir of a verse opens on a deliberate long press */
+ let qLT=null,qLP=0,qLX=0,qLY=0;
+ $('#qPage').addEventListener('pointerdown',e=>{const w=e.target.closest('span[data-g]');if(!w||M.auto)return;
+   qLX=e.clientX;qLY=e.clientY;clearTimeout(qLT);qLT=setTimeout(()=>{qLP=Date.now();qSheet(+w.dataset.g)},450)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>$('#qPage').addEventListener(t,()=>{clearTimeout(qLT)}));
+ $('#qPage').addEventListener('pointermove',e=>{if(Math.abs(e.clientX-qLX)>12||Math.abs(e.clientY-qLY)>12)clearTimeout(qLT)});
+ $('#qPage').addEventListener('click',e=>{if(Date.now()-qLP<800)return;
    if(!$('#qSheet').hidden){$('#qShX').click();return}qTools($('#mqTop').hidden)});
  $('#mqH').onclick=$('.mqf').onclick=()=>qTools($('#mqTop').hidden);
  $('#qMode').onclick=()=>mMode(M.mode==='h'?'v':'h');
