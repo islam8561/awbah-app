@@ -2,6 +2,7 @@ package com.awbah.app;
 
 import android.Manifest;
 import android.app.AlarmManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -35,7 +36,8 @@ import org.json.JSONObject;
  */
 public final class PrayerCore {
     static final String PREFS = "awbah_prayer";
-    static final String CH = "awbah-next";
+    static final String CH = "awbah-next2";
+    static final String CH_OLD = "awbah-next";
     static final int NOTIF_ID = 7001;
     static final String ACTION = "com.awbah.app.PRAYER_TICK";
     private static final int GOLD = 0xFFE9C46A, CREAM = 0xFFF4EBD4, DIM = 0xB3F4EBD4;
@@ -97,7 +99,11 @@ public final class PrayerCore {
         State st = state(d, now);
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
-        long next = st.nextChange > now ? st.nextChange + 1000 : now + 6 * 3600 * 1000L;
+        // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
+        // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
+        long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
+        boolean watching = (d != null && d.optBoolean("on", false)) || widgetCount(c) > 0;
+        if (watching && next > now + 15 * 60000L) next = now + 15 * 60000L;
         long sp = nextSpeak(d, now + 1000);
         if (sp > 0 && sp < next) next = sp;
         schedule(c, next);
@@ -229,13 +235,18 @@ public final class PrayerCore {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = c.getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
-                NotificationChannel ch = new NotificationChannel(CH, "الصلاة القادمة (إشعار ثابت)", NotificationManager.IMPORTANCE_LOW);
+                // IMPORTANCE_DEFAULT, not LOW: LOW hides the card inside «إشعارات صامتة» on Xiaomi/HyperOS, so it
+                // never reaches the status bar. DEFAULT shows it there, with no sound and no vibration.
+                NotificationChannel ch = new NotificationChannel(CH, "الصلاة القادمة (إشعار ثابت)", NotificationManager.IMPORTANCE_DEFAULT);
                 ch.setSound(null, null);
                 ch.enableVibration(false);
                 ch.setShowBadge(false);
-                ch.setDescription("إشعار صامت ظاهر دائمًا بالصلاة القادمة والوقت المتبقي عليها");
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                ch.setDescription("إشعار ثابت ظاهر في شريط الحالة بالصلاة القادمة والوقت المتبقي عليها، بلا صوت ولا اهتزاز");
                 m.createNotificationChannel(ch);
             }
+            // the old LOW channel disappears from the settings list once the new one is in use
+            if (m.getNotificationChannel(CH_OLD) != null) m.deleteNotificationChannel(CH_OLD);
         }
         String city = d.optString("city", "");
         // the countdown sits right beside "متبقٍّ على أذان …" instead of in the header
@@ -254,9 +265,9 @@ public final class PrayerCore {
             .setCustomContentView(v)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
             .setOngoing(true)
-            .setSilent(true)
+            .setSound(null)                 // silent on every Android version, but visible in the status bar
             .setOnlyAlertOnce(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(c));

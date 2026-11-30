@@ -1703,7 +1703,9 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
   for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
     if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
     if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا',true)}}
-    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(natOwns())continue;showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
+    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(natOwns())continue;
+      const nt=natAdhAt(k,p);if(nt&&Math.abs(now-nt)<90000)continue;   // the phone's own notification rang it a moment ago: one voice only
+      try{natClear()}catch(e){}showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
 
 
@@ -1719,11 +1721,16 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-azkar',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'adhkar_rem.mp3'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
-  LN.addListener('localNotificationActionPerformed',a=>{const g=a&&a.notification&&a.notification.extra&&a.notification.extra.go;if(!g)return;if(g.startsWith('adhkar-')){A.cat=g.slice(7);A.left=null;location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else location.hash='#'+g});
+  LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}if(gn.startsWith('adhkar-')){A.cat=gn.slice(7);A.left=null;location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else location.hash='#'+gn});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
-async function natClear(){if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
-async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],now=Date.now();let id=1;
-  const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000)N.push({id:id++,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}})};
+/* which adhans the phone's own notification will ring, so the page never plays a second one on top of it */
+let natAdh={};try{natAdh=JSON.parse(localStorage.getItem('natAdh')||'{}')}catch(e){}
+const natAdhSet=(k,p,t,id)=>{natAdh[k+'|'+p]={t,id};try{localStorage.setItem('natAdh',JSON.stringify(natAdh))}catch(e){}};
+const natAdhAt=(k,p)=>{const x=natAdh[k+'|'+p];return x?(+x.t||0):0};
+async function natClear(){try{const now=Date.now();for(const x in natAdh)if(!natAdh[x]||natAdh[x].t>now)delete natAdh[x];localStorage.setItem('natAdh',JSON.stringify(natAdh))}catch(e){}
+  if(!NAT.ready)return;try{const p=await LN.getPending();if(p.notifications.length)await LN.cancel({notifications:p.notifications.map(n=>({id:n.id}))})}catch(e){}}
+async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
+  const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm')});
@@ -1735,7 +1742,7 @@ async function natSched(){if(!NAT.ready)return;try{await natClear();const N=[],n
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
       if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا','awbah-pre');
-      if(PR.adhan)add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan')}
+      if(PR.adhan&&t[p].getTime()>now+5000){const nid=add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan',{go:'adhan',p});if(nid)natAdhSet(k,p,t[p].getTime(),nid)}}
     if(hMonth(k)===9){const sm=smCfg();
       if(sm.s)add(new Date(t.fajr.getTime()-imkMin()*60000),'الإمساك','انتهى وقت السحور — أمسك عن الطعام والشراب','awbah-pre',{go:'ramadan'});
       if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}

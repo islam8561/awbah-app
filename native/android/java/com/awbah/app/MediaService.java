@@ -22,7 +22,8 @@ import android.os.IBinder;
  *  The sound itself stays in the web view; this service only keeps the process alive while
  *  something plays, shows the controls and sends the pressed button back to the page. */
 public class MediaService extends Service {
-    static final String CH = "awbah_media";
+    static final String CH = "awbah_media2";
+    static final String CH_OLD = "awbah_media";
     static final String A_PLAY = "com.awbah.app.MEDIA_PLAY", A_PAUSE = "com.awbah.app.MEDIA_PAUSE",
         A_STOP = "com.awbah.app.MEDIA_STOP", A_NEXT = "com.awbah.app.MEDIA_NEXT", A_PREV = "com.awbah.app.MEDIA_PREV";
     static final int ID = 7310;
@@ -95,13 +96,16 @@ public class MediaService extends Service {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
-                NotificationChannel ch = new NotificationChannel(CH, "تشغيل القرآن والإذاعات", NotificationManager.IMPORTANCE_LOW);
+                // DEFAULT so the player card and its buttons are not hidden inside «إشعارات صامتة» (Xiaomi/HyperOS)
+                NotificationChannel ch = new NotificationChannel(CH, "تشغيل القرآن والإذاعات", NotificationManager.IMPORTANCE_DEFAULT);
                 ch.setSound(null, null);
                 ch.enableVibration(false);
                 ch.setShowBadge(false);
-                ch.setDescription("أزرار التحكم في الصوت أثناء الاستماع");
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                ch.setDescription("أزرار التحكم في الصوت أثناء الاستماع، بلا صوت ولا اهتزاز");
                 m.createNotificationChannel(ch);
             }
+            if (m.getNotificationChannel(CH_OLD) != null) m.deleteNotificationChannel(CH_OLD);
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_awbah)
