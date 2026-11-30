@@ -99,6 +99,7 @@ public final class PrayerCore {
         State st = state(d, now);
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
+        try { adhanIfDue(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
@@ -111,6 +112,50 @@ public final class PrayerCore {
         try { say = dueSpeech(c, d, now); } catch (Exception ignored) {}
         if (say != null) speak(c, say, done);
         else if (done != null) done.finish();
+    }
+
+    // ---------- the adhan itself: the app plays it, so the sound belongs to the app ----------
+    /** true while the app is on screen; the page plays the adhan then, and this side stays quiet */
+    static volatile boolean foreground = false;
+    static void setForeground(boolean f) { foreground = f; }
+
+    /** at the adhan time: play the chosen voice (AdhanService) unless the page is showing and plays it itself */
+    static void adhanIfDue(Context c, JSONObject d, long now) {
+        if (d == null || !d.optBoolean("adhan", true)) return;
+        JSONArray ev = d.optJSONArray("ev");
+        if (ev == null) return;
+        android.content.SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        for (int i = 0; i < ev.length(); i++) {
+            JSONObject e = ev.optJSONObject(i);
+            if (e == null) continue;
+            long t = e.optLong("t");
+            if (t <= 0 || now < t || now > t + 240000L) continue;   // only around the adhan (a delayed alarm still rings)
+            if (e.optInt("v", 1) == 0) continue;                     // this prayer is switched off in the settings
+            if (p.getLong("adhanAt", 0) == t) return;                // already handled
+            p.edit().putLong("adhanAt", t).apply();
+            if (foreground) return;                                  // the page is on screen: it plays it
+            String k = e.optString("k", "");
+            boolean fajr = "fajr".equals(k);
+            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+            AdhanService.play(c, voice, e.optString("n", ""), fajr);
+            return;
+        }
+    }
+
+    /** last resort when the phone refuses to start the adhan service: the old notification with a channel sound */
+    static void adhanFallback(Context c, String name, boolean fajr) {
+        try {
+            NotificationCompat.Builder b = new NotificationCompat.Builder(c, fajr ? "awbah-fajr" : "awbah-adhan")
+                .setSmallIcon(R.drawable.ic_stat_awbah)
+                .setColor(0xFF0F3D2E)
+                .setContentTitle("حان الآن موعد أذان " + name)
+                .setContentText("اضغط لإيقافه")
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(openApp(c));
+            NotificationManagerCompat.from(c).notify(7003, b.build());
+        } catch (Exception ignored) { }
     }
 
     // ---------- spoken reminder: "بقي على صلاة المغرب عشر دقائق" ----------

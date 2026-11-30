@@ -1703,7 +1703,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
   for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
     if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
     if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا',true)}}
-    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(natOwns())continue;
+    if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(document.visibilityState==='hidden')continue;
       const nt=natAdhAt(k,p);if(nt&&Math.abs(now-nt)<90000)continue;   // the phone's own notification rang it a moment ago: one voice only
       try{natClear()}catch(e){}showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
@@ -1721,6 +1721,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-azkar',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'adhkar_rem.mp3'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
+  try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}if(gn.startsWith('adhkar-')){A.cat=gn.slice(7);A.left=null;location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else location.hash='#'+gn});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
 /* which adhans the phone's own notification will ring, so the page never plays a second one on top of it */
@@ -1742,7 +1743,9 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
       if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا','awbah-pre');
-      if(PR.adhan&&t[p].getTime()>now+5000){const nid=add(t[p],`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),p==='fajr'?'awbah-fajr':'awbah-adhan',{go:'adhan',p});if(nid)natAdhSet(k,p,t[p].getTime(),nid)}}
+      // the adhan itself is played by the app (AdhanService), not by a scheduled notification:
+      // one voice, on the alarm stream, with a «إيقاف الأذان» button — and the shade does not silence it
+      }
     if(hMonth(k)===9){const sm=smCfg();
       if(sm.s)add(new Date(t.fajr.getTime()-imkMin()*60000),'الإمساك','انتهى وقت السحور — أمسك عن الطعام والشراب','awbah-pre',{go:'ramadan'});
       if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}
@@ -1752,7 +1755,8 @@ let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.is
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()])});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
-  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',ev,days}}
+  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
+    adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',ev,days}}
 const SPKW={5:'خمس دقائق',10:'عشر دقائق',15:'ربع ساعة',20:'عشرون دقيقة',30:'نصف ساعة'};
 function spkText(p,k,m){return`بقي على صلاة ${pname(p,k)} ${SPKW[m]||m+' دقيقة'}`}
 /* spoken reminder = recorded clips of a real (male) voice in audio/left/: p_<prayer>.mp3 «بقي على صلاة …» + m_<minutes>.mp3; no synthetic voice, silent while a clip is missing */

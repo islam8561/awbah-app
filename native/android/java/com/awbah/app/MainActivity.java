@@ -13,4 +13,8 @@ public class MainActivity extends BridgeActivity {
         // The app has its own size setting instead (and starts from the phone's size: see fontScale()).
         try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception ignored) {}
     }
+
+    // while the app is on screen the page plays the adhan itself; when it goes away the app plays it (AdhanService)
+    @Override public void onResume() { super.onResume(); PrayerCore.setForeground(true); }
+    @Override public void onPause() { PrayerCore.setForeground(false); super.onPause(); }
 }
