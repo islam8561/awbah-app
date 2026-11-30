@@ -295,6 +295,9 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .iqg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.iqg input{width:100%;min-width:0;text-align:center}@media(max-width:600px){.iqg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
 .pt{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:var(--soft)}.pt small{color:var(--mute);font-size:15px}.pt b{font-weight:700;font-size:17px;white-space:nowrap}
+.imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
+.imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
+.imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
 .pt.on{background:var(--teal2);color:var(--onaccent)}.pt.on small{color:color-mix(in srgb,var(--onaccent) 85%,transparent)}
 .ptbar a{color:var(--teal2)}
 .qbBtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:8px 14px;border-radius:14px;border:2px solid var(--teal2);background:color-mix(in srgb,var(--teal2) 10%,var(--card));color:var(--ink);text-align:start}
@@ -1318,7 +1321,7 @@ const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['banna','محمد البنا'],['makkah','الحرم المكي'],['madinah','المسجد النبوي']];
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
-const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'abdulbasit',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true};
+const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'abdulbasit',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true,imsak:10};
 const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
@@ -1334,6 +1337,7 @@ const ptimes=k=>{if(PTc[k])return PTc[k];const m=METHODS[curMethod()];return PTc
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const pname=(p,k)=>p==='dhuhr'&&pk(k).getDay()===5?'الجمعة':PN[p];
 const P5=['fajr','dhuhr','asr','maghrib','isha'];
+const imkMin=()=>{const v=+PR.imsak;return isFinite(v)&&v>=0&&v<=60?v:10};
 const iqMin=p=>{const v=(PR.iq||{})[p];return v==null||!isFinite(+v)?PR0.iq[p]:Math.max(0,Math.min(90,+v))};
 // between the adhan and the iqama: which prayer, and when the iqama is
 function curIqama(){const now=new Date(),k=today(),t=ptimes(k);for(const p of P5){const e=new Date(t[p].getTime()+iqMin(p)*60000);if(now>=t[p]&&now<e)return{p,k,end:e}}return null}
@@ -1344,7 +1348,7 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`:'';
-  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="number" id="ptImk" min="0" max="60" inputmode="numeric" value="${imkMin()}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
@@ -1370,12 +1374,13 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
    <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`}
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.closest('#ptSet')&&!t.closest('#qbSet')))return;
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.closest('#ptSet')&&!t.closest('#qbSet')&&!t.closest('#ptBar')))return;
   if(t.id==='ptMethod'){PR.method=t.value;savePR()}
   else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
   else if(t.id==='ptCity'){const c=CITIES.find(x=>x[0]===t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.gps=0;PR.asked=1;geoMsg='';savePR();try{natSched()}catch(e){}}
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR();try{natSched()}catch(e){}}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
+  else if(t.id==='ptImk'){const v=parseInt(t.value);if(v>=0&&v<=60){PR.imsak=v;savePR()}}
   else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(t.value);if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
   else if(t.id==='ptSpk'){PR.spk=+t.value;savePR()}
   else if(t.id==='ptBefore'){PR.before=+t.value;savePR()}else if(t.id==='ptBeforeC'){const v=parseInt(t.value);if(v>0&&v<=120){PR.before=v;savePR()}}
