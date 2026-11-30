@@ -348,8 +348,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 .tabs{display:none}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:34;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
 .bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;border-radius:12px;padding:2px 0}
-.bnav svg{width:24px;height:24px}.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.bnav .on{color:var(--teal2)}.bnav .on svg{background:color-mix(in srgb,var(--teal2) 16%,transparent);border-radius:99px;padding:3px 10px;width:auto;height:30px;box-sizing:border-box}
+.bnav svg{width:24px;height:24px;padding:3px 10px;box-sizing:content-box;border-radius:99px}.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bnav .on{color:var(--teal2)}.bnav .on svg{background:color-mix(in srgb,var(--teal2) 16%,transparent)}
 body{padding-bottom:calc(66px + var(--sab))}
 body.mqread .bnav{display:none}
 .mq.tools .mqbot{bottom:calc(62px + var(--sab));padding-bottom:8px}.mq.tools .mauto{bottom:calc(76px + var(--sab))}
@@ -1940,9 +1940,9 @@ const ICO={today:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.more}</svg>`;
 const BNN={today:'المحاسبة',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة'};
 function bnLists(){const H=UI.hideTabs||[],main=['today','quran','listen','adhkar','alarms','sebha'].filter(k=>!H.includes(k)),bar=main.slice(0,5);
-  const more=main.slice(5).map(k=>[k,BNN[k]]).concat(mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
+  const more=main.slice(5).map(k=>[k,BNN[k]]).concat([['qibla','القبلة']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
 function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view);
-  $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button data-mq="1" aria-label="اتجاه القبلة">${svgI('qibla')}<span>القبلة</span></button><button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
+  $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
   $('#moreG').innerHTML=more.map(([k,n])=>k==='qibla'?`<button class="mtile" data-mq="1">${svgI(k)}<span>${n}</span></button>`:`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
 $('#bnav').addEventListener('click',e=>{if(e.target.closest('#bnMore')){renderBnav();$('#moreSheet').hidden=false}else if(e.target.closest('[data-mq]'))qbOpen()});
 $('#moreSheet').addEventListener('click',e=>{if(e.target.id==='moreSheet'||e.target.id==='moreX'||e.target.closest('a.mtile'))$('#moreSheet').hidden=true;if(e.target.closest('[data-mq]')){$('#moreSheet').hidden=true;qbOpen()}});
