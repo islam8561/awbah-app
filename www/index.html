@@ -456,6 +456,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .prepit .preps{font-size:12px;color:var(--mute);white-space:nowrap}
 .prepit .prepa{font-size:15px;color:var(--teal2);flex:0 0 auto}
 .prepempty{margin:8px 0 0;font-size:13.5px;line-height:1.75;color:var(--mute)}
+#shOv{z-index:70}
 </style>
 <script src="firebase-config.js"></script>
 </head>
@@ -521,6 +522,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">التفسير الميسر لهذه الصفحة</h3><button class="btn ghost sm" id="qTafX">إغلاق</button></div><div id="qTaf" class="taf mt"></div>
     <p class="sub mt">النص القرآني: مصحف المدينة النبوية (الإصدار ١٤٤١هـ) بخط عثمان طه، من مجمع الملك فهد لطباعة المصحف الشريف (خطوط QCF4) · التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف</p>
    </div></div>
+   
    <div class="qsheet" id="qSheet" hidden><div class="card"><div class="row"><b id="qShT" style="flex:1"></b><button class="btn ghost sm" id="qShP" aria-label="الآية السابقة">→</button><button class="btn ghost sm" id="qShN" aria-label="الآية التالية">←</button><button class="btn ghost sm" id="qShX">إغلاق</button></div><div class="row mt" style="gap:6px"><button class="btn ghost sm" id="qShL">▶ استمع من هذه الآية</button><button class="btn ghost sm" id="qShM">🔁 كرّرها للحفظ</button><button class="btn ghost sm" id="qShS" aria-label="مشاركة الآية">📤 مشاركة</button></div><p id="qShB"></p></div></div>
   </section>
 
@@ -752,6 +754,14 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <nav class="bnav" id="bnav" aria-label="الأقسام"></nav>
 <div class="cheer" id="cheer" hidden role="status" aria-live="polite"><span class="chi" aria-hidden="true">🌿</span><div><b id="chT"></b><p id="chQ"></p><small id="chS"></small></div></div>
 <div class="prsheet" id="moreSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">كل الأقسام</h3><button class="btn ghost sm" id="moreX">إغلاق</button></div><div class="mgrid mt" id="moreG"></div></div></div>
+   <div class="qsheet" id="shOv" hidden><div class="card">
+     <div class="row" style="justify-content:space-between"><b style="font-size:18px">مشاركة</b><button class="btn ghost sm" id="shX">إغلاق</button></div>
+     <p class="sub" id="shPrev" style="margin:6px 0 0"></p>
+     <div class="row mt" style="gap:8px"><button class="btn" id="shTxt">📝 مشاركة كنص</button><button class="btn" id="shImg">🖼 مشاركة كصورة</button></div>
+     <label class="row mt" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="shLogo" style="width:22px;height:22px;flex:none"> اللوجو في الصورة</label>
+     <label class="row mt" style="gap:8px;flex-wrap:nowrap"><input type="checkbox" id="shBrand" style="width:22px;height:22px;flex:none"> سطر «بواسطة أوبة» في المشاركة</label>
+     <p class="sub" id="shMsg" style="margin:8px 0 0"></p>
+   </div></div>
 
 
 <script>
@@ -1235,14 +1245,67 @@ function shareTxt(text,title){
   if(navigator.share)return navigator.share({text,title:ttl}).catch(e=>{if(!e||e.name!=='AbortError')fb()});
   return fb();
 }
-function zShareText(z){
-  const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم');
-  let t=String(z.t||'').replace(/\s*\*\s*/g,' ').replace(/[ \t]+\n/g,'\n').trim();
-  let out=t+'\n\n'+src;
-  if(z.n>1)out+=' · تُقال '+zTimes(z.n);
-  out+='\n\nبواسطة أوبة';
-  return out;
+/* إعدادات المشاركة: اللوجو في الصورة، وسطر «بواسطة أوبة» */
+let SHC={logo:1,brand:1,cur:null};
+try{SHC={...SHC,...JSON.parse(localStorage.getItem('share')||'{}')}}catch(e){}
+function shSave(){try{localStorage.setItem('share',JSON.stringify({logo:SHC.logo,brand:SHC.brand}))}catch(e){}}
+function zBody(z){return String(z.t||'').replace(/\s*\*\s*/g,' ').replace(/[ \t]+\n/g,'\n').trim()}
+function zRef(z){const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم');return src+(z.n>1?' · تُقال '+zTimes(z.n):'')}
+function shText(o){return (o&&o.body?o.body:'')+'\n\n'+(o&&o.ref?o.ref:'')+(SHC.brand?'\n\nبواسطة أوبة':'')}
+function shOpen(o){if(!o||!o.body)return;SHC.cur=o;const ov=$('#shOv');if(!ov)return;
+  $('#shLogo').checked=!!SHC.logo;$('#shBrand').checked=!!SHC.brand;$('#shMsg').textContent='';
+  $('#shPrev').textContent=(o.title?o.title+' — ':'')+(o.ref||'');ov.hidden=false}
+function shClose(){const ov=$('#shOv');if(ov)ov.hidden=true}
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
+let SHLOGO=null;
+function shLogo(){if(SHLOGO)return SHLOGO;SHLOGO=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='img/logo.png'});return SHLOGO}
+function shWrap(c,text,maxW){const w=String(text||'').split(/\s+/).filter(Boolean),lines=[];let cur='';
+  for(const p of w){const t=cur?cur+' '+p:p;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=p}else cur=t}
+  if(cur)lines.push(cur);return lines}
+async function shCanvas(o){
+  const W=1080,H=1350,isA=o.kind==='ayah';
+  const fam=isA?'"Amiri Quran","Amiri",serif':'"Amiri","Noto Sans Arabic",serif';
+  try{await document.fonts.load('64px "Amiri Quran"');await document.fonts.load('52px "Amiri"');await document.fonts.load('34px "Noto Sans Arabic"')}catch(e){}
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#f8f3e9';x.fillRect(0,0,W,H);
+  x.strokeStyle='#0f3d2e';x.lineWidth=4;x.strokeRect(40,40,W-80,H-80);
+  x.strokeStyle='#c9a227';x.lineWidth=2;x.strokeRect(56,56,W-112,H-112);
+  const maxW=W-220;let fs=isA?72:68,lines=[],lh=0;
+  for(;;){x.font=fs+'px '+fam;lines=shWrap(x,o.body,maxW);lh=Math.round(fs*1.9);
+    if(lines.length*lh<=760||fs<=34)break;fs-=3}
+  const logo=SHC.logo?await shLogo():null;
+  const footH=(logo?170:0)+(!logo&&SHC.brand?56:0)+70;
+  const blockH=lines.length*lh;
+  let y=Math.max(140,Math.round((H-footH-blockH)/2)+Math.round(fs*0.85));
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#12352a';x.font=fs+'px '+fam;
+  for(const ln of lines){x.fillText(ln,W/2,y);y+=lh}
+  if(o.ref){x.font='34px "Noto Sans Arabic","Amiri",sans-serif';x.fillStyle='#0f3d2e';y+=Math.round(fs*0.35);x.fillText(o.ref,W/2,y)}
+  const by=H-110;
+  if(logo){const lw=Math.min(300,Math.round(W*0.28)),lh2=Math.round(lw*logo.height/logo.width);x.drawImage(logo,Math.round((W-lw)/2),by-lh2,lw,lh2)}
+  else if(SHC.brand){x.font='30px "Noto Sans Arabic","Amiri",sans-serif';x.fillStyle='#5a6b60';x.fillText('بواسطة أوبة',W/2,by)}
+  return c}
+async function shShareImage(){
+  const o=SHC.cur;if(!o)return;const m=$('#shMsg');
+  if(m)m.textContent='جارِ تجهيز الصورة…';
+  try{
+    const c=await shCanvas(o);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+    const name='awbah-'+Date.now()+'.png';
+    if(FS&&SHP()&&SHP().share){
+      const b64=await blobB64(blob);
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      if(m)m.textContent='';
+      shClose();
+      await SHP().share({title:'أوبة',files:[w.uri],dialogTitle:'مشاركة'});
+      return}
+    const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){if(m)m.textContent='';shClose();await navigator.share({files:[f],title:'أوبة'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    if(m)m.textContent='تم حفظ الصورة في التنزيلات';setTimeout(shClose,1200);
+  }catch(e){if(m)m.textContent='تعذّرت المشاركة على هذا الجهاز'}
 }
+
 function zReads(t){t=deH(t);return SREAD.filter(x=>x[0].test(t)).map(([r,su,n])=>`<button class="btn ghost sm zread" data-sread="${su}">📖 اقرأ ${n}</button>`).join('')}
 function subKey(){return aKey()+':sub'}
 function subLoad(){try{return JSON.parse(localStorage.getItem(subKey()))||{}}catch(e){return{}}}
@@ -1798,9 +1861,9 @@ function qMeta(p){const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   $('#qMode').textContent=M.mode==='h'?'↕ تمرير للأسفل':'↔ صفحات بالجنب';
   if(!$('#qTafBox').hidden)qTafRender()}
 async function qRender(){const p=Q.page;qMeta(p);if(!await mMount())return;mScroll(p);mMark();if(!Q.data)qLoad()}
-function qShareText(g){const s=gs(g),n=g-QM.SL[s][0]+1;
-  const t=String((Q.data&&Q.data.t[g-1])||'').replace(/\u00a0/g,' ').replace(/\s*[\u0660-\u0669]+\s*$/,'').trim();
-  return '﴿'+t+'﴾\n\n[سورة '+QM.N[s]+': '+AR(n)+']\n\nبواسطة أوبة'}
+function qBody(g){return String((Q.data&&Q.data.t[g-1])||'').replace(/\u00a0/g,' ').replace(/\s*[\u0660-\u0669]+\s*$/,'').trim()}
+function qRef(g){const s=gs(g),n=g-QM.SL[s][0]+1;return 'سورة '+QM.N[s]+': '+AR(n)}
+function qShareText(g){return '﴿'+qBody(g)+'﴾\n\n['+qRef(g)+']'+(SHC.brand?'\n\nبواسطة أوبة':'')}
 function qSheet(g){if(!Q.data){qLoad().then(()=>Q.data&&qSheet(g));return}Q.hi=g;qMarkAya();const s=gs(g);
   $('#qShT').textContent=`تفسير ${QM.N[s]} ﴿${AR(g-QM.SL[s][0]+1)}﴾`;$('#qShB').textContent=Q.data.f[g-1];$('#qSheet').hidden=false;$('#qSheet .card').scrollTop=0}
 function qTafRender(){if(!Q.data){qLoad().then(()=>Q.data&&qTafRender());return}const p=Q.page;let t='';
@@ -1976,7 +2039,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
-  else if(ds.zsh){const z=zl(A.cat)[+ds.zsh];if(z)shareTxt(zShareText(z),(getCat(A.cat)||{}).n)}
+  else if(ds.zsh){const z=zl(A.cat)[+ds.zsh];if(z)shOpen({kind:'dhikr',body:zBody(z),ref:zRef(z),title:(getCat(A.cat)||{}).n})}
   else if(ds.pall){PA.cat===A.cat?paStop():paStart()}
   else if(ds.mtnav){const d=+ds.mtnav;let m=MC.m+d,y=MC.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MC.m=m;MC.y=y;mtRender()}
   else if(ds.hcnav){const d=+ds.hcnav;let s=hcStart(HCAL.k||today());if(d<0){HCAL.k=hcStart(addD(s,-1))}else{let k=addD(s,1);while(hDay(k)!==1&&k<addD(s,40))k=addD(k,1);HCAL.k=k}hcRender()}
@@ -2205,7 +2268,12 @@ $('#lsSeek').oninput=()=>{LP.drag=1};$('#lsSeek').onchange=e=>{LP.drag=0;const e
 $('#lsMini').onclick=()=>{location.hash='#listen'};
 $('#qListen').onclick=()=>{const s=gs(QM.PL[Q.page]);LS.m='q';lsSave();location.hash='#listen';const it=lsFind(s);if(!(LP.it&&LP.it.url===it.url&&LP.el&&!LP.el.paused))lsPlay(it)};
 lsScan().then(()=>{if(S.view==='listen')renderListen()});
-$('#qShL').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,0)};$('#qShS').onclick=()=>{if(Q.hi)shareTxt(qShareText(Q.hi),'آية من القرآن')};$('#qShM').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,1)};
+$('#qShL').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,0)};$('#qShS').onclick=()=>{if(Q.hi)shOpen({kind:'ayah',body:qBody(Q.hi),ref:qRef(Q.hi),title:'آية من القرآن'})};
+$('#shX').onclick=shClose;$('#shOv').addEventListener('click',e=>{if(e.target.id==='shOv')shClose()});
+$('#shTxt').onclick=()=>{const o=SHC.cur;if(o){shClose();shareTxt(shText(o),o.title||'أوبة')}};
+$('#shImg').onclick=shShareImage;
+$('#shLogo').onchange=e=>{SHC.logo=e.target.checked?1:0;shSave()};
+$('#shBrand').onchange=e=>{SHC.brand=e.target.checked?1:0;shSave()};$('#qShM').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,1)};
 /* ---------- bottom bar: fixed buttons like other apps; the rest of the sections (and the qibla) under «المزيد» ---------- */
 const ICO={today:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M8 12l2.5 2.5L16 9"/>',quran:'<path d="M12 6c-2-1.6-5-2-8-1.6V19c3-.4 6 0 8 1.6 2-1.6 5-2 8-1.6V4.4C17 4 14 4.4 12 6z"/><path d="M12 6v14.6"/>',
  listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',adhkar:'<path d="M7 11c0-3 2-6 5-8 3 2 5 5 5 8"/><path d="M5 21v-6a3 3 0 0 1 6 0v6M13 21v-6a3 3 0 0 1 6 0v6M3 21h18"/>',
