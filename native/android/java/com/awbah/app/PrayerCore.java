@@ -143,6 +143,41 @@ public final class PrayerCore {
         }
     }
 
+    /** «جرّب الأذان بعد دقيقة»: the same service and the same voice as a real adhan, on a timer.
+     *  It never touches the prayer times or the "already played" mark — it only plays a sound. */
+    static void testAdhan(Context c, int sec) {
+        JSONObject d = load(c);
+        boolean fajr = false;
+        if (d != null) {
+            JSONArray ev = d.optJSONArray("ev");
+            long now = System.currentTimeMillis(), best = 0;
+            if (ev != null) for (int i = 0; i < ev.length(); i++) {
+                JSONObject e = ev.optJSONObject(i);
+                if (e == null) continue;
+                long t = e.optLong("t");
+                if (t > now && (best == 0 || t < best)) { best = t; fajr = "fajr".equals(e.optString("k", "")); }
+            }
+        }
+        String voice = fajr ? (d == null ? "fajr-makkah" : d.optString("fvoice", "fajr-makkah"))
+                            : (d == null ? "abdulbasit" : d.optString("voice", "abdulbasit"));
+        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+        Intent i = new Intent(c, AdhanService.class)
+            .putExtra("file", voice)
+            .putExtra("name", "")
+            .putExtra("title", fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان");
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int code = 7403;
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26
+            ? PendingIntent.getForegroundService(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
+            : PendingIntent.getService(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+    }
+
     /** last resort when the phone refuses to start the adhan service: the old notification with a channel sound */
     static void adhanFallback(Context c, String name, boolean fajr) {
         try {
@@ -280,7 +315,7 @@ public final class PrayerCore {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = c.getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
-                // IMPORTANCE_DEFAULT, not LOW: LOW hides the card inside «إشعارات صامتة» on Xiaomi/HyperOS, so it
+                // IMPORTANCE_DEFAULT, not LOW: LOW hides the card inside «إشعارات صامتة» on many phones (MIUI, ColorOS …), so it
                 // never reaches the status bar. DEFAULT shows it there, with no sound and no vibration.
                 NotificationChannel ch = new NotificationChannel(CH, "الصلاة القادمة (إشعار ثابت)", NotificationManager.IMPORTANCE_DEFAULT);
                 ch.setSound(null, null);

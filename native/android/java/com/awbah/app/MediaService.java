@@ -96,7 +96,7 @@ public class MediaService extends Service {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
-                // DEFAULT so the player card and its buttons are not hidden inside «إشعارات صامتة» (Xiaomi/HyperOS)
+                // DEFAULT so the player card and its buttons are not hidden inside «إشعارات صامتة» (MIUI, ColorOS …)
                 NotificationChannel ch = new NotificationChannel(CH, "تشغيل القرآن والإذاعات", NotificationManager.IMPORTANCE_DEFAULT);
                 ch.setSound(null, null);
                 ch.enableVibration(false);

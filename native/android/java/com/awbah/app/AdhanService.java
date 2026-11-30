@@ -11,17 +11,22 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
+import android.database.ContentObserver;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.provider.Settings;
 
 /**
  * Plays the adhan itself, from the app's own recordings and with the voice chosen in the settings.
  *
  * Why not the notification channel: a channel sound belongs to Android, not to us. We cannot stop it,
- * and on Xiaomi/HyperOS pulling the notification shade stops it on its own. Here the sound is ours:
+ * and some phones (MIUI, ColorOS …) stop it as soon as the notification shade is pulled. Here the sound is ours:
  * it keeps playing while the shade is open, and it stops only from the «إيقاف الأذان» button, by
  * removing the notification, with the power button (screen off), or when the recording ends.
  *
@@ -36,7 +41,9 @@ public class AdhanService extends Service {
     static boolean playing = false;
 
     BroadcastReceiver screenOff;
+    ContentObserver volume;
     String name = "";
+    String title = "";
 
     /** start the adhan: `file` is a name in public/audio/adhan/ without .mp3 (abdulbasit, fajr-makkah …) */
     static void play(Context c, String file, String name, boolean fajr) {
@@ -57,6 +64,7 @@ public class AdhanService extends Service {
         if (A_STOP.equals(a)) { stop(); return START_NOT_STICKY; }
         String file = intent == null ? null : intent.getStringExtra("file");
         name = intent == null ? "" : intent.getStringExtra("name");
+        title = intent == null ? "" : intent.getStringExtra("title");
         if (file == null || file.isEmpty()) { stop(); return START_NOT_STICKY; }
         if (playing) stopPlayback();
         if (!start(file)) { stopSelf(); return START_NOT_STICKY; }
@@ -69,7 +77,27 @@ public class AdhanService extends Service {
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED);
             else registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         } catch (Exception ignored) { }
+        watchVolume();
         return START_NOT_STICKY;
+    }
+
+    /** pressing a volume key changes the alarm volume: the adhan stops, like the power button */
+    private void watchVolume() {
+        try {
+            final AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            final int vol0 = am.getStreamVolume(AudioManager.STREAM_ALARM);
+            volume = new ContentObserver(new Handler(Looper.getMainLooper())) {
+                @Override public void onChange(boolean self) {
+                    try {
+                        if (!playing) return;
+                        if (am.getStreamVolume(AudioManager.STREAM_ALARM) != vol0) stop();
+                    } catch (Exception ignored) { }
+                }
+            };
+            getContentResolver().registerContentObserver(
+                Settings.System.getUriFor("volume_alarm"), false, volume);
+        } catch (Exception ignored) { }
     }
 
     private boolean start(String file) {
@@ -113,7 +141,7 @@ public class AdhanService extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_awbah)
             .setColor(0xFF0F3D2E)
-            .setContentTitle("حان الآن موعد أذان " + name)
+            .setContentTitle(title == null || title.isEmpty() ? ("حان الآن موعد أذان " + name) : title)
             .setContentText("اضغط «إيقاف الأذان» لإسكاته")
             .setCategory(Notification.CATEGORY_ALARM)
             .setShowWhen(false)
@@ -145,6 +173,8 @@ public class AdhanService extends Service {
         stopPlayback();
         try { if (screenOff != null) unregisterReceiver(screenOff); } catch (Exception ignored) { }
         screenOff = null;
+        try { if (volume != null) getContentResolver().unregisterContentObserver(volume); } catch (Exception ignored) { }
+        volume = null;
         try { stopForeground(true); } catch (Exception ignored) { }
         try { getSystemService(NotificationManager.class).cancel(ID); } catch (Exception ignored) { }
         stopSelf();
@@ -154,6 +184,8 @@ public class AdhanService extends Service {
         stopPlayback();
         try { if (screenOff != null) unregisterReceiver(screenOff); } catch (Exception ignored) { }
         screenOff = null;
+        try { if (volume != null) getContentResolver().unregisterContentObserver(volume); } catch (Exception ignored) { }
+        volume = null;
         super.onDestroy();
     }
 }

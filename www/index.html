@@ -1639,6 +1639,9 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptAdhan" ${PR.adhan?'checked':''} style="width:22px;height:22px"> تشغيل الأذان عند دخول الوقت</label>
    <div class="fg mt"><label class="f">صوت الأذان<select id="ptVoice">${ADHANS.map(([k,n])=>`<option value="${k}"${PR.voice===k?' selected':''}>${n}</option>`).join('')}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="v">▶ استمع</button></div>
    <label class="f">صوت أذان الفجر<select id="ptFVoice">${FADHANS.map(([k,n])=>`<option value="${k}"${PR.fvoice===k?' selected':''}>${n}</option>`).join('')}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="f">▶ استمع</button></div></div>
+   <button type="button" class="btn ghost sm mt" data-tadhan="1">▶ جرّب الأذان بعد دقيقة</button>
+   <p class="sub" style="margin:6px 0 0">يشغّل الأذان بنفس صوت الصلاة القادمة بعد دقيقة — اقفل التطبيق أو اقفل الشاشة عشان تجرّبه زي الحقيقي. مابيغيّرش مواعيد الصلاة.</p>
+   <p class="sub" id="tadhanMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>
    <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
    <p class="sub mt">الرسالة: «بقي ${PR.before} دقائق على أذان العصر — استعدّ للصلاة»</p>
    <h3 style="font-size:18px" class="mt">تنبيه صوتي بالوقت المتبقي</h3>
@@ -1798,8 +1801,12 @@ async function qbOpen(){$('#qbOv').hidden=false;QB.h=null;$('#qbDeg').textConten
   try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
   if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}qbDraw()}
 function qbClose(){$('#qbOv').hidden=true;if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-geoskip]');if(!b)return;e.preventDefault();
-  if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-geoskip],[data-tadhan]');if(!b)return;e.preventDefault();
+  if(b.dataset.tadhan){const P=AN(),m=document.getElementById('tadhanMsg');
+    if(!P||!P.testAdhan){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
+    if(m)m.textContent='جارِ الجدولة…';
+    P.testAdhan({sec:60}).then(()=>{if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة — اقفل التطبيق أو اقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّر جدولة التجربة، جرّب تاني'})}
+  else if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
 
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */

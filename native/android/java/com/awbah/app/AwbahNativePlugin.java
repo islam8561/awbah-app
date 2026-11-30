@@ -58,6 +58,13 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** «جرّب الأذان بعد دقيقة» in the prayer settings: the real adhan path, on a timer, without touching the times */
+    @PluginMethod
+    public void testAdhan(PluginCall call) {
+        PrayerCore.testAdhan(getContext(), call.getInt("sec", 60));
+        call.resolve();
+    }
+
     /** "listen to a sample" button in the settings */
     @PluginMethod
     public void say(PluginCall call) {
