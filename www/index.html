@@ -165,7 +165,7 @@ details>summary::-webkit-details-marker{display:none}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
 .chip.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
-a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}a.chip.on{color:var(--onaccent)}.mineBar:not(:empty){margin-bottom:14px}
+a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}a.chip.on{color:var(--onaccent)}.mineBar:not(:empty){margin-bottom:14px}.mineBar .mbl{font-size:14px;align-self:center;margin-inline-end:4px}
 .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 .note a{color:var(--teal2);overflow-wrap:anywhere}
 .pwv{font-family:monospace;direction:ltr;display:inline-block;background:var(--soft);padding:2px 10px;border-radius:8px;margin-inline-start:6px;overflow-wrap:anywhere}
@@ -1147,7 +1147,7 @@ const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['liste
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(k!=='nisa'||UI.addr==='f'))};
 const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي'};
-function renderMineBar(){const L=mineOn();document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length>1?L.map(([k,n])=>`<a class="chip${S.view===k?' on':''}" href="#${k}">${n}</a>`).join(''):''})}
+function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
