@@ -299,6 +299,27 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
 .imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
 .imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
+.mwrap{margin-top:10px}
+.mtab{border-collapse:collapse;font-size:13px;width:100%;table-layout:fixed}
+.mtab th,.mtab td{padding:6px 1px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mtab th{font-weight:700;color:var(--mute);font-size:12px;background:var(--soft)}
+.mtab th:first-child,.mtab td:first-child{width:26%;text-align:start;padding-inline-start:6px;font-size:12.5px}
+.mtab th:nth-child(2),.mtab td:nth-child(2){width:12%}
+.mtab td small{font-size:10px;color:var(--mute);margin-inline-start:1px}
+.mtab tr.tdy td{background:color-mix(in srgb,var(--teal2) 14%,transparent);font-weight:700}
+.mtab tr.fri td{color:var(--teal2)}
+.mtab tr.hsep td{background:transparent;color:var(--teal2);font-weight:700;font-size:12.5px;text-align:start;padding:10px 0 4px;border-bottom:0}
+.hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.hgrid .hd{font-size:13px;color:var(--mute);text-align:center;font-weight:700}
+.hc{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;border-radius:10px;background:var(--soft);min-height:44px}
+.hc b{font-size:16px;font-variant-numeric:tabular-nums}
+.hc small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hc.t{background:var(--teal2);color:var(--onaccent)}.hc.t small{color:var(--onaccent);opacity:.85}
+.hc.e{background:transparent}
+.ocard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ocard:last-child{border-bottom:0}
+.ocard b{font-size:17px}.ocard .ocd{font-size:15px;color:var(--teal2);white-space:nowrap;font-weight:700}
+.ocd.now{color:var(--coral)}
 .pt.on{background:var(--teal2);color:var(--onaccent)}.pt.on small{color:color-mix(in srgb,var(--onaccent) 85%,transparent)}
 .ptbar a{color:var(--teal2)}
 .qbBtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:8px 14px;border-radius:14px;border:2px solid var(--teal2);background:color-mix(in srgb,var(--teal2) 10%,var(--card));color:var(--ink);text-align:start}
@@ -533,6 +554,20 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
   </section>
 
   <section class="view" id="v-alarms">
+    <details class="card" id="mtBox"><summary><span data-gm="مواقيت الشهر" data-gf="مواقيت الشهر">مواقيت الشهر</span></summary>
+      <div class="row mt" style="justify-content:space-between;gap:8px"><button type="button" class="btn ghost sm" data-mtnav="-1">‹ السابق</button><b id="mtTitle" style="font-size:17px"></b><button type="button" class="btn ghost sm" data-mtnav="1">التالي ›</button></div>
+      <div class="mwrap" id="mtWrap"></div>
+      <p class="sub" style="margin:8px 0 0">نفس طريقة الحساب والموقع المضبوطين أعلاه، والتوقيت بتوقيت مدينتك.</p>
+    </details>
+    <details class="card mt" id="hcalBox"><summary><span data-gm="التقويم الهجري" data-gf="التقويم الهجري">التقويم الهجري</span></summary>
+      <div class="row mt" style="justify-content:space-between;gap:8px"><button type="button" class="btn ghost sm" data-hcnav="-1">‹</button><b id="hcTitle" style="font-size:17px"></b><button type="button" class="btn ghost sm" data-hcnav="1">›</button></div>
+      <div class="hgrid" id="hcGrid"></div>
+      <p class="sub" style="margin:10px 0 0">الرقم الكبير هو اليوم الهجري، والصغير هو اليوم الميلادي المقابل له.</p>
+    </details>
+    <details class="card mt" id="ocBox"><summary><span data-gm="المناسبات القادمة" data-gf="المناسبات القادمة">المناسبات القادمة</span></summary>
+      <div id="ocList"></div>
+      <p class="sub" style="margin:10px 0 0">التواريخ الهجرية بحسب تقويم أم القرى المستخدم في التطبيق، وقد تختلف يومًا عن رؤية الهلال في بلدك.</p>
+    </details>
     <div class="card"><h3 style="font-size:20px;margin-bottom:6px">مواقيت الصلاة</h3><p class="sub" id="ptLoc" style="margin:0 0 10px"></p><div id="ptSet"></div></div>
   </section>
   <section class="view" id="v-tadhkirat">
@@ -1384,6 +1419,42 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
    <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>`}
+/* ---------- مواقيت الشهر + التقويم الهجري + المناسبات ---------- */
+const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const WDF=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MC={y:new Date().getFullYear(),m:new Date().getMonth()};
+const HCAL={k:null};
+function mtRender(){const box=$('#mtWrap');if(!box)return;
+  const first=new Date(MC.y,MC.m,1),dim=new Date(MC.y,MC.m+1,0).getDate();
+  try{$('#mtTitle').textContent=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'}).format(first)}catch(e){$('#mtTitle').textContent=MC.y+'/'+(MC.m+1)}
+  let rows='';const T=today();
+  for(let d=1;d<=dim;d++){const dt=new Date(MC.y,MC.m,d),k=key(dt),t=ptimes(k),hd=hDay(k),mo=hMonth(k),wd=dt.getDay();
+    if(hd===1)rows+=`<tr class="hsep"><td colspan="7">${HMON[mo-1]} ${hYear(k)} هـ</td></tr>`;
+    const cell=p=>{const v=t12(hm(t[p])),n=v.split(' ');return `<td>${n[0]}<small>${n[1]||''}</small></td>`};
+    rows+=`<tr class="${k===T?'tdy':''}${wd===5?' fri':''}"><td>${WDF[wd]} <small>${d}</small></td><td>${hd}</td>`
+      +P5.map(cell).join('')+`</tr>`}
+  box.innerHTML=`<table class="mtab"><thead><tr><th>اليوم</th><th>هجري</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr></thead><tbody>${rows}</tbody></table>`}
+function hcStart(k){for(let i=0;i<40;i++){if(hDay(k)===1)return k;k=addD(k,-1)}return k}
+function hcRender(){const box=$('#hcGrid');if(!box)return;
+  const s=hcStart(HCAL.k||today()),mo=hMonth(s),yr=hYear(s);
+  try{$('#hcTitle').textContent=HMON[mo-1]+' '+yr+' هـ'}catch(e){$('#hcTitle').textContent=''}
+  let cells=WD.map(w=>`<span class="hd">${w}</span>`).join('');
+  for(let i=0;i<pk(s).getDay();i++)cells+='<span class="hc e"></span>';
+  let k=s,g=0;
+  while(g++<31){const isT=k===today();cells+=`<span class="hc${isT?' t':''}"><b>${hDay(k)}</b><small>${pk(k).getDate()}</small></span>`;k=addD(k,1);if(hDay(k)===1)break}
+  box.innerHTML=cells}
+const OCC=[[1,1,'رأس السنة الهجرية'],[1,10,'عاشوراء'],[3,12,'المولد النبوي'],[7,27,'الإسراء والمعراج'],[9,1,'بداية رمضان'],[10,1,'عيد الفطر'],[12,9,'يوم عرفة'],[12,10,'عيد الأضحى'],[12,11,'أيام التشريق'],[9,27,'ليلة القدر (يُتحرّاها في الوتر من العشر الأواخر)']];
+function ocNext(){const T=today();if(ocNext.k===T)return ocNext.v;
+  const map=new Map(OCC.map(o=>[o[0]+'-'+o[1],o[2]])),res=[],seen=new Set();
+  for(let i=0;i<=400&&seen.size<OCC.length;i++){const k=addD(T,i),id=hMonth(k)+'-'+hDay(k);
+    if(map.has(id)&&!seen.has(id)){seen.add(id);res.push({name:map.get(id),k,left:i})}}
+  res.sort((a,b)=>a.left-b.left);ocNext.k=T;ocNext.v=res;return res}
+function ocRender(){const box=$('#ocList');if(!box)return;
+  const L=ocNext();
+  box.innerHTML=L.length?L.map(o=>{const when=o.left===0?'اليوم':o.left===1?'غدًا':o.left===2?'بعد يومين':'بعد '+o.left+' يوم';
+    return`<div class="ocard"><div><b>${o.name}</b><div class="sub">${fmtH?fmtH.format(pk(o.k)):o.k} · ${fmtS.format(pk(o.k))}</div></div><div class="ocd${o.left<=1?' now':''}">${when}</div></div>`}).join(''):'<p class="sub">لا توجد مناسبات في السنة القادمة.</p>'}
+document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;
+  try{if(t.id==='mtBox'&&t.open)mtRender();else if(t.id==='hcalBox'&&t.open)hcRender();else if(t.id==='ocBox'&&t.open)ocRender()}catch(err){}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.closest('#ptSet')&&!t.closest('#qbSet')&&!t.closest('#ptBar')))return;
   if(t.id==='ptMethod'){PR.method=t.value;savePR()}
   else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
@@ -1773,6 +1844,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
   else if(ds.pall){PA.cat===A.cat?paStop():paStart()}
+  else if(ds.mtnav){const d=+ds.mtnav;let m=MC.m+d,y=MC.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MC.m=m;MC.y=y;mtRender()}
+  else if(ds.hcnav){const d=+ds.hcnav;let s=hcStart(HCAL.k||today());if(d<0){HCAL.k=hcStart(addD(s,-1))}else{let k=addD(s,1);while(hDay(k)!==1&&k<addD(s,40))k=addD(k,1);HCAL.k=k}hcRender()}
   else if(ds.azrm){askSure(b,()=>{CU.adhkar=CU.adhkar.filter(x=>x.id!==ds.azrm);A.left=null;saveCU();renderAdhkar()})}
   else if(ds.sb){SB.sel=ds.sb;SB.count=0;SB.round=0;renderSebha()}
   else if(ds.sbg){const id=ds.sbg,was=tbCnt(id)<tbGoal(id);sbAdd(id,1);const fin=was&&tbCnt(id)>=tbGoal(id);if(fin)cheer('g:'+id,'هدفك من «'+GLN[id]+'»','done');else if(tbCnt(id)===1)cheer('g:'+id,'«'+GLN[id]+'»','mark');renderSebha();const nb=document.querySelector(`[data-sbg="${id}"]`);tapFx(nb,fin);try{renderToday(true)}catch(e){}}
