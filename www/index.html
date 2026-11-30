@@ -42,7 +42,7 @@
    LAYOUT: teal header with date & tabs; arches first; sections in a calm grid; history strip below. */
 :root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));color-scheme:light dark;
 --bg:light-dark(#f6f2e6,#0a1f18);--card:light-dark(#fffdf7,#10291f);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
---line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634);--onbrand:#f1f6f4;--onaccent:#fff;--done:var(--teal2);--radius:16px}
+--line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634);--onbrand:#f1f6f4;--onaccent:#fff;--done:var(--teal2);--band:var(--teal);--radius:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +51,7 @@ h1,h2,h3{font-family:inherit;font-weight:700;margin:0;line-height:1.3}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{background:var(--teal);color:var(--onbrand);padding:calc(14px + var(--sat)) max(5vw,16px) 0}
+.top{background:var(--band);color:var(--onbrand);padding:calc(14px + var(--sat)) max(5vw,16px) 0}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .brand{font-size:22px}
 .save{font-size:15px;opacity:.8;margin-inline-start:auto}
@@ -212,7 +212,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .sebha.pulse .big{animation:pz .25s}@keyframes pz{50%{transform:scale(1.06)}}
 .sebha.done{background:var(--gold);color:#1d1606}
 /* the phone's status bar: the page scrolls under it, so keep a solid band there */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--teal);z-index:90;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--band);z-index:90;pointer-events:none}
 .zk p.zq{font-family:"Hafs","Amiri Quran",serif;line-height:2.2;font-size:calc(var(--zs,22px) + 2px)}
 .zk p .qv{display:block;font-family:"Amiri Quran",var(--zf,Amiri),serif;margin:6px 0;padding:6px 10px;border-inline-start:3px solid var(--gold);background:var(--soft);border-radius:8px}
 .zk p .qs{color:var(--gold);font-size:.8em;margin:0 4px}.zk p .bs{display:block;text-align:center;margin-top:6px}
@@ -360,6 +360,13 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 .mtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;border:1px solid var(--line);background:var(--card);border-radius:16px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:8px 4px;text-align:center}
 .mtile svg{width:30px;height:30px;color:var(--teal2)}.mtile.on{border-color:var(--teal2);box-shadow:inset 0 0 0 1px var(--teal2)}
 #moreSheet{z-index:55}
+/* ===== «ورق»: a cream look for the whole app, day and night from the same variables (the other looks are untouched) ===== */
+:root[data-look=paper]{--bg:light-dark(#f4ecd8,#131109);--card:light-dark(#fffdf6,#1c1810);--ink:light-dark(#42301b,#efe4cf);--mute:light-dark(#7e6a4c,#b3a184);
+ --line:light-dark(#e7dcc4,#2e2820);--soft:light-dark(#f0e6d1,#241f15);--band:light-dark(#faf3e2,#12100b);--teal:light-dark(#7a5326,#c8a468);
+ --teal2:light-dark(#a8752c,#d9b06a);--gold:light-dark(#b8862f,#d9b06a);--coral:#c2543a;--onbrand:light-dark(#42301b,#efe4cf);--onaccent:#fff;--radius:18px}
+:root[data-look=paper] .top{border-bottom:1px solid var(--line);box-shadow:0 1px 0 #00000008}
+:root[data-look=paper] .card{box-shadow:0 1px 2px #0000000d,0 6px 18px #00000008}
+:root[data-look=paper] .btn{border-radius:14px}
 /* sky look */
 .sky{display:none}
 :root[data-look=sky] .top{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sk1),var(--sk2) 58%,var(--sk3));color:#fff;transition:background 3s}
@@ -1140,7 +1147,7 @@ function skyUpdate(){const r=document.documentElement,k=skyNow();
   if(UI.mode==='time')r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light'}
 setInterval(skyUpdate,60000);
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
-  if(UI.look==='rose'){r.dataset.look='rose';r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
+  if(UI.look==='rose'||UI.look==='paper'){r.dataset.look=UI.look;r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
   if(UI.look==='sky')r.dataset.look='sky';
   if(UI.mode==='auto')delete r.dataset.mode;else if(UI.mode!=='time')r.dataset.mode=UI.mode;skyUpdate();
   r.style.setProperty('--bf',`"${UI.font}"`);r.style.setProperty('--zf',`"${UI.zf}"`);r.style.setProperty('--zs',UI.zs+'px');r.style.setProperty('--qs',(UI.qs||28)+'px');r.style.setProperty('--qt',(UI.qt||18)+'px');
@@ -1159,7 +1166,7 @@ const TTL={today:'محاسبة النفس',quran:'المصحف',listen:'الاس
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>k!=='nisa'||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
-  $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose';
+  $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['paper','ورق كريمي'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose'||UI.look==='paper';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
   $('#stMode').innerHTML=[['auto','حسب الهاتف'],['time','حسب الوقت'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button class="chip${UI.mode===k?' on':''}" data-md="${k}">${l}</button>`).join('');
   $('#stFont').innerHTML=FONTS.map(f=>`<button class="fch${UI.font===f?' on':''}" style="font-family:'${f}'" data-ft="${f}">${FN[f]} — بسم الله</button>`).join('');
@@ -1384,7 +1391,7 @@ let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.is
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()])});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
-  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,ev,days}}
+  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',ev,days}}
 const SPKW={5:'خمس دقائق',10:'عشر دقائق',15:'ربع ساعة',20:'عشرون دقيقة',30:'نصف ساعة'};
 function spkText(p,k,m){return`بقي على صلاة ${pname(p,k)} ${SPKW[m]||m+' دقيقة'}`}
 /* spoken reminder = recorded clips of a real (male) voice in audio/left/: p_<prayer>.mp3 «بقي على صلاة …» + m_<minutes>.mp3; no synthetic voice, silent while a clip is missing */

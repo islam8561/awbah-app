@@ -10,6 +10,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.media.AudioAttributes;
 import android.os.Handler;
@@ -38,6 +39,9 @@ public final class PrayerCore {
     static final int NOTIF_ID = 7001;
     static final String ACTION = "com.awbah.app.PRAYER_TICK";
     private static final int GOLD = 0xFFE9C46A, CREAM = 0xFFF4EBD4, DIM = 0xB3F4EBD4;
+    // «ورق» look: brown ink on cream by day, cream ink on near-black paper after dark
+    private static final int P_TITLE_D = 0xFFA8752C, P_TIME_D = 0xFF43301C, P_NAME_D = 0xB38A7355, P_CITY_D = 0x999A8464;
+    private static final int P_TITLE_N = 0xFFD9B06A, P_TIME_N = 0xFFF0E4CC, P_NAME_N = 0xB3F0E4CC, P_CITY_N = 0x99F0E4CC;
 
     private PrayerCore() {}
 
@@ -269,12 +273,52 @@ public final class PrayerCore {
         } catch (Exception e) { return 0; }
     }
 
+    /** true when the widget should be drawn in its night colours: the app's own mode wins, otherwise the phone's */
+    static boolean nightNow(Context c, JSONObject d, long now) {
+        String mode = d == null ? "auto" : d.optString("mode", "auto");
+        if ("dark".equals(mode)) return true;
+        if ("light".equals(mode)) return false;
+        if ("time".equals(mode)) {
+            JSONArray days = d == null ? null : d.optJSONArray("days");
+            if (days != null) {
+                long firstFajr = 0, lastMaghrib = 0;
+                for (int i = 0; i < days.length(); i++) {
+                    JSONObject o = days.optJSONObject(i);
+                    JSONArray p = o == null ? null : o.optJSONArray("p");
+                    if (p == null || p.length() < 5) continue;
+                    JSONArray f = p.optJSONArray(0), m = p.optJSONArray(4);
+                    if (f == null || m == null) continue;
+                    long fajr = f.optLong(2), maghrib = m.optLong(2);
+                    if (firstFajr == 0 || fajr < firstFajr) firstFajr = fajr;
+                    if (maghrib > lastMaghrib) lastMaghrib = maghrib;
+                    if (now >= fajr && now < maghrib) return false;
+                }
+                if (firstFajr > 0 && now >= firstFajr && now <= lastMaghrib) return true;
+            }
+        }
+        int m = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return m == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     static void updateWidgets(Context c, JSONObject d, State st, long now) {
         AppWidgetManager wm = AppWidgetManager.getInstance(c);
         int[] ids = wm.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
         if (ids == null || ids.length == 0) return;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
         v.setOnClickPendingIntent(R.id.w_root, openApp(c));
+        boolean paper = d != null && "paper".equals(d.optString("look", ""));
+        boolean night = nightNow(c, d, now);
+        int bgR = paper ? (night ? R.drawable.widget_bg_paper_night : R.drawable.widget_bg_paper)
+                        : (night ? R.drawable.widget_bg_night : R.drawable.widget_bg);
+        int cTitle = paper ? (night ? P_TITLE_N : P_TITLE_D) : GOLD;
+        int cTime = paper ? (night ? P_TIME_N : P_TIME_D) : CREAM;
+        int cName = paper ? (night ? P_NAME_N : P_NAME_D) : DIM;
+        int cCity = paper ? (night ? P_CITY_N : P_CITY_D) : DIM;
+        v.setInt(R.id.w_root, "setBackgroundResource", bgR);
+        v.setTextColor(R.id.w_title, cTitle);
+        v.setTextColor(R.id.w_label, cName);
+        v.setTextColor(R.id.w_city, cCity);
+        v.setTextColor(R.id.w_count, cTime);
         if (d == null || st.target == 0) {
             v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
             v.setTextViewText(R.id.w_label, "");
@@ -306,8 +350,8 @@ public final class PrayerCore {
             boolean next = r != null && n.equals(st.name) && Math.abs(r.optLong(2) - st.target) < 3 * 3600 * 1000L;
             v.setTextViewText(NAME_IDS[i], n);
             v.setTextViewText(TIME_IDS[i], s);
-            v.setTextColor(NAME_IDS[i], next ? GOLD : DIM);
-            v.setTextColor(TIME_IDS[i], next ? GOLD : CREAM);
+            v.setTextColor(NAME_IDS[i], next ? cTitle : cName);
+            v.setTextColor(TIME_IDS[i], next ? cTitle : cTime);
         }
         wm.updateAppWidget(ids, v);
     }
