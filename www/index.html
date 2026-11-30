@@ -1185,8 +1185,8 @@ function renderAdhkar(){
   $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${aN?`<button class="btn sm pall${PA.cat===A.cat?' playing':' ghost'}" data-pall="1">${PA.cat===A.cat?'■ إيقاف التشغيل':'▶ تشغيل كل الأذكار صوتيًا'} <span class="sub">(${aN})</span></button>`:''}${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
-    return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}</div></div>`}
-    return`<div class="zw"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc((zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+zTimes(z.n):''}</span><span class="zc">${A.left[i]===0?CK():A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
+    return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button></div></div>`}
+    return`<div class="zw"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc((zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+zTimes(z.n):''}</span><span class="zc">${A.left[i]===0?CK():A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button>${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
   if(hz)AL.scrollLeft=sl}
 const FADL_HIDE=[];
 function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd">${esc(F.f)}</span>`}
@@ -1226,6 +1226,23 @@ function zParts(t){const re=/([^()«»،.]+?)\s*\(([^()]*?)\)/g,P=[];let m;
   while((m=re.exec(t))){const n={'ثلاثا وثلاثين':33,'اربعا وثلاثين':34,'أربعا وثلاثين':34}[deH(m[2]).replace(/[«»]/g,'').trim()];if(n)P.push({p:m[1].replace(/^[\s«]*(و[ً-ْ]*)?/,'').trim(),n})}return P.length>1?P:null}
 const SREAD=[[/تنزيل السجدة|﴿الم﴾ تنزيل/,32,'سورة السجدة'],[/تبارك الذي بيده الملك|سورة الملك/,67,'سورة الملك'],[/سورة الكهف/,18,'سورة الكهف'],[/سورة يس/,36,'سورة يس']];
 const deH=t=>t.replace(/[\u064B-\u0652\u0670\u0640]/g,'');
+/* ---------- مشاركة الذكر كنص ---------- */
+const SHP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
+function shareTxt(text,title){
+  const P=SHP(),ttl=title||'أوبة';
+  const fb=()=>{try{return navigator.clipboard.writeText(text).then(()=>alert('تم نسخ النص — الصقه في أي تطبيق'),()=>alert('تعذّرت المشاركة على هذا الجهاز'))}catch(e){alert('تعذّرت المشاركة على هذا الجهاز')}};
+  if(P&&P.share)return P.share({text,title:ttl,dialogTitle:'مشاركة'}).catch(e=>{if(!/cancel/i.test(String((e&&e.message)||e)))fb()});
+  if(navigator.share)return navigator.share({text,title:ttl}).catch(e=>{if(!e||e.name!=='AbortError')fb()});
+  return fb();
+}
+function zShareText(z){
+  const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم');
+  let t=String(z.t||'').replace(/\s*\*\s*/g,' ').replace(/[ \t]+\n/g,'\n').trim();
+  let out=t+'\n\n'+src;
+  if(z.n>1)out+=' · تُقال '+zTimes(z.n);
+  out+='\n\nبواسطة أوبة';
+  return out;
+}
 function zReads(t){t=deH(t);return SREAD.filter(x=>x[0].test(t)).map(([r,su,n])=>`<button class="btn ghost sm zread" data-sread="${su}">📖 اقرأ ${n}</button>`).join('')}
 function subKey(){return aKey()+':sub'}
 function subLoad(){try{return JSON.parse(localStorage.getItem(subKey()))||{}}catch(e){return{}}}
@@ -1956,6 +1973,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
+  else if(ds.zsh){const z=zl(A.cat)[+ds.zsh];if(z)shareTxt(zShareText(z),(getCat(A.cat)||{}).n)}
   else if(ds.pall){PA.cat===A.cat?paStop():paStart()}
   else if(ds.mtnav){const d=+ds.mtnav;let m=MC.m+d,y=MC.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MC.m=m;MC.y=y;mtRender()}
   else if(ds.hcnav){const d=+ds.hcnav;let s=hcStart(HCAL.k||today());if(d<0){HCAL.k=hcStart(addD(s,-1))}else{let k=addD(s,1);while(hDay(k)!==1&&k<addD(s,40))k=addD(k,1);HCAL.k=k}hcRender()}
