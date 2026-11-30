@@ -63,7 +63,7 @@ button{cursor:pointer}
 .tabs a.on{background:var(--bg);color:var(--ink)}
 .alert{display:none;margin:0 max(5vw,16px);margin-top:16px;padding:12px 16px;border-radius:12px;background:light-dark(#fbe9e4,#3a1f19);color:light-dark(#7a2a18,#ffc6b8);border:1px solid light-dark(#f2c3b6,#6b3325)}
 .alert.show{display:block}
-main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 12px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .sub{color:var(--mute);font-size:15px}
@@ -302,7 +302,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 @media(max-width:600px){.pts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .empty{padding:30px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
 .cfg .it{min-height:46px}
-footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--sab));color:var(--mute);font-size:15px}
+footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(16px + var(--sab));color:var(--mute);font-size:15px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.score{flex-direction:row;padding:14px}.ring{width:110px;height:110px}.ring span{width:86px;height:86px;font-size:28px}}
 @media(max-width:600px){.tabs a{font-size:14px}.sbgo{font-size:20px;min-height:96px}.arches{gap:6px;padding:12px}.arch{min-height:130px}.arch b{font-size:16px}.arch small{font-size:13px}
 .sb{grid-template-columns:84px minmax(0,1fr)}.sb .acts{grid-column:1/-1;justify-content:flex-start}.left b{font-size:30px}.brand{font-size:20px}}
@@ -327,7 +327,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(40px + var(--
 .lsx{flex:1;display:flex;flex-direction:column;min-width:0}.lsx b{font-size:18px}.lsx .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lsic{flex:none;color:var(--teal2);font-size:18px;font-weight:700}
 .lsd{flex:none;width:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--teal2);font-size:18px;font-weight:700}.lsd:disabled{opacity:1;color:var(--mute)}
-#v-listen{padding-bottom:170px}
+#v-listen{padding-bottom:8px}body.lson #v-listen{padding-bottom:170px}
 .lsbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--bg) 96%,transparent);box-shadow:0 -2px 14px #0003;backdrop-filter:blur(6px);padding:10px max(4vw,12px) calc(10px + var(--sab));display:grid;gap:6px}.lsbar[hidden]{display:none}
 .lsbar input[type=range]{width:100%;accent-color:var(--teal2)}.lst{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lsctl{justify-content:center;gap:6px;flex-wrap:nowrap}.lsctl #lsTm{min-width:74px;font-size:14px}.lsctl .btn.sm{padding:0 9px}.lsplay{min-width:60px;font-size:20px}
@@ -1819,8 +1819,8 @@ function renderListen(){
      +(x.live?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
   $('#lsSrc').textContent=LS.m==='r'?'الإذاعات من MP3Quran.net.':LS.m==='q'?'التلاوات من MP3Quran.net (المكتبة الصوتية للقرآن الكريم) — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري» من MP3Quran.net.';
   lsBar()}
-function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;return}
-  const inV=S.view==='listen';bar.hidden=!inV;mini.hidden=inV||S.view==='quran'&&!$('#mqTop').hidden;
+function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');return}
+  const inV=S.view==='listen';bar.hidden=!inV;document.body.classList.toggle('lson',!bar.hidden);mini.hidden=inV||S.view==='quran'&&!$('#mqTop').hidden;
   const pl=LP.el&&!LP.el.paused,H=LP.hz;$('#lsT').textContent=it.t+(it.m==='t'?' · تفسير':'');
   $('#lsS').textContent=H&&it.m==='h'?`الآية ${AR(H.cur||H.a)}${H.ra>1?` · التكرار ${AR(H.rep)} من ${AR(H.ra)}`:''}${H.rr!==1?` · الجولة ${AR(H.round)}${H.rr?' من '+AR(H.rr):''}`:''} · ${lsRc(H.r)[1]}`:it.sub;
   $('#lsPlay').textContent=pl?'❚❚':'▶';$('#lsPlay').setAttribute('aria-label',pl?'إيقاف مؤقت':'تشغيل');$('#lsRep').classList.toggle('on',!!LS.rep);$('#lsRep').hidden=it.m==='h'||it.m==='r';$('#lsSeek').disabled=!!it.live;$('#lsB').hidden=$('#lsF').hidden=!!it.live;
