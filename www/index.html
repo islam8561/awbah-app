@@ -299,6 +299,11 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
 .imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
 .imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
+.qig{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.qd{position:relative;display:grid;place-items:center;height:27px;border-radius:8px;background:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+.qd.t{background:var(--teal2);color:var(--onaccent)}
+.qd.q::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.qd.now{outline:2px solid var(--coral);outline-offset:-2px}
 .khw{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
 .khw b{font-size:17px}
 .rt{padding-inline-start:20px;margin:6px 0 0;font-size:15px;line-height:1.9}.rt li{margin:3px 0}.rt a{color:var(--teal2)}
@@ -610,6 +615,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <nav class="chips mineBar"></nav>
     <div class="card ramc" id="ramHead"></div>
     <div class="card mt" id="khCard"></div>
+    <div class="card mt" id="qiCard"></div>
     <div id="ramList" class="sublist mt"></div>
     <details class="card mt"><summary id="ramAddT"></summary>
       <form id="ramF" class="fg mt"><label class="f">اليوم<select name="d" id="ramD"></select></label><label class="f" style="grid-column:span 2">السنّة أو التحدّي<input type="text" name="t" maxlength="100" required></label><div style="align-self:end"><button class="btn" id="ramBtn"></button></div></form></details>
@@ -841,7 +847,8 @@ const hYear=k=>{try{return parseInt(fmtHy.format(pk(k)))}catch(e){return 0}};
 function ramNext(){const T=today();if(ramNext.k===T)return ramNext.v;let v=null;for(let i=0;i<=400;i++){const k=addD(T,i);if(hMonth(k)===9){v={left:i,y:hYear(k)};break}}ramNext.k=T;ramNext.v=v;return v}
 function ramWin(){const T=today();if(hMonth(T)===9)return{on:1,day:hDay(T),y:hYear(T)};for(let i=1;i<=7;i++){const k=addD(T,i);if(hMonth(k)===9)return{pre:1,left:i,y:hYear(k)}}return null}
 const RM={done:{},custom:[]};
-const ramSave=()=>put('config/ramadan',JSON.parse(JSON.stringify(RM)),300);
+try{const r=JSON.parse(localStorage.getItem('ramadan')||'null');if(r&&typeof r==='object'){if(r.done&&typeof r.done==='object')RM.done=r.done;if(Array.isArray(r.custom))RM.custom=r.custom;if(r.kh)RM.kh=r.kh;if(r.qi)RM.qi=r.qi}}catch(e){}
+const ramSave=()=>{try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}put('config/ramadan',JSON.parse(JSON.stringify(RM)),300)};
 const ramDone=(y,d)=>!!((RM.done[y]||{})[d]);
 /* ---------- «ركن المرأة»: days of عذر (period / نفاس) — private, kept with the user's own data ----------
    log: [{s:'YYYY-MM-DD' start, e:'YYYY-MM-DD' day she became pure (null = still on), n:1 if نفاس}]
@@ -1033,12 +1040,24 @@ function renderKh(){const el=$('#khCard');if(!el)return;const k=khCfg(),w=ramWin
   <p class="sub" style="margin:6px 0 0">${k.p} صفحة كل يوم · تُتمّ الختمة في ${days} يومًا${days>30?' (أكثر من شهر رمضان — زد الصفحات لتختم فيه)':''} · ${doneN===0?'لم تبدأ بعد':doneN===1?'أنجزت يومًا واحدًا':doneN===2?'أنجزت يومين':'أنجزت '+doneN+' يومًا'}</p>
   ${day?`<div class="khw mt"><div><b>وِرد اليوم ${day}</b><div class="sub">صفحة ${a}${b>a?' إلى '+b:''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-khopen="1">افتح المصحف</button><button class="btn sm${dn?' ghost':''}" data-khdone="1">${dn?'✓ أتممته':'أتممت ورد اليوم'}</button></div></div>`
     :`<p class="sub" style="margin:8px 0 0">${w&&w.pre?`يبدأ الوِرد مع أول يوم من رمضان (بعد ${dayW(w.left)}).`:'الوِرد اليومي يعمل في رمضان.'}</p>`}`}
+/* ---------- التراويح والقيام: علامة لكل ليلة ---------- */
+function qiCfg(){const w=ramWin();if(!RM.qi||typeof RM.qi!=='object')RM.qi={y:0,t:{},q:{}};const o=RM.qi;if(!o.t||typeof o.t!=='object')o.t={};if(!o.q||typeof o.q!=='object')o.q={};
+  if(w&&w.on&&o.y!==w.y){o.y=w.y;o.t={};o.q={}}return o}
+function renderQi(){const el=$('#qiCard');if(!el)return;const w=ramWin(),c=qiCfg(),day=w&&w.on?w.day:0;
+  const tN=Object.keys(c.t).length,qN=Object.keys(c.q).length,tOn=day&&c.t[day],qOn=day&&c.q[day];
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:20px;margin:0">التراويح والقيام</h3><span class="sub">${day?'الليلة '+day:'في رمضان'}</span></div>
+  ${day?`<div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn sm${tOn?'':' ghost'}" data-qit="1">${tOn?'✓ ':''}صليت التراويح</button><button class="btn sm${qOn?'':' ghost'}" data-qiq="1">${qOn?'✓ ':''}قمت الليلة</button></div>`:''}
+  <p class="sub" style="margin:10px 0 0">${tN?tN+' ليلة تراويح':'لم تُسجّل تراويح بعد'} · ${qN?qN+' ليلة قيام':'لم تُسجّل قيامًا بعد'}</p>
+  <div class="qig mt">${Array.from({length:30},(_,i)=>{const d=i+1;return`<span class="qd${c.t[d]?' t':''}${c.q[d]?' q':''}${d===day?' now':''}">${d}</span>`}).join('')}</div>
+  <p class="sub" style="margin:8px 0 0">المربّع الملوّن: ليلة صلّيت فيها التراويح · النقطة: ليلة قمت فيها.</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qit],[data-qiq]');if(!b)return;const w=ramWin();if(!w||!w.on)return;const c=qiCfg(),d=w.day,k=b.dataset.qit?'t':'q';
+  if(c[k][d])delete c[k][d];else{c[k][d]=1;tapFx(b,true)}ramSave();renderQi()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-khp],[data-khdone],[data-khopen]');if(!b)return;const k=khCfg(),w=ramWin();
   if(b.dataset.khp){k.p=+b.dataset.khp;ramSave();renderKh()}
   else if(b.dataset.khdone){if(!w||!w.on)return;const d=w.day;if(k.done[d])delete k.done[d];else{k.done[d]=1;tapFx(b,true)}ramSave();renderKh()}
   else if(b.dataset.khopen){if(!w||!w.on)return;const pg=Math.min((w.day-1)*k.p+1,KHT);qGo(pg);location.hash='#quran'}});
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='khP')return;const v=parseInt(e.target.value);if(v>=1&&v<=60){khCfg().p=v;ramSave();renderKh()}});
-function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
+function renderRamadan(){const w=ramWin(),nx=w?null:ramNext();if(!$('#ramHead'))return;try{renderKh()}catch(e){}try{renderQi()}catch(e){}const y=w?w.y:(nx?nx.y:hYear(today())),cur=w&&w.on?w.day:0;
   $('#ramHead').innerHTML=nx?`<h3>🌙 رمضان ${y} هـ</h3><p class="sub" style="margin:4px 0 0">بقي ${dayW(nx.left)} على رمضان. تصفّح ما أعددناه لكل يوم من سنّة أو نافلة أو تحدٍّ يسير، ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`:w&&w.pre?`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">لكل يوم سنّة أو نافلة أو تحدٍّ يسير. ${G('ويمكنك الإضافة بالأسفل.','ويمكنكِ الإضافة بالأسفل.')}</p>`
     :`<h3>🌙 رمضان ${y?y+' هـ':''}</h3><p class="sub" style="margin:4px 0 0">${cur?`اليوم ${cur} — `:''}${Object.keys(RM.done[y]||{}).length} من 30 يومًا أُنجزت</p>`;
   $('#ramList').innerHTML=Array.from({length:30},(_,i)=>i+1).map(d=>{const L=ramItems(d),m=L[0]||{};return`<div class="card rd2${d===cur?' tdy':''}${cur&&d<cur?' past':''}"><span class="num">${d}</span><div>${m.cu?'':`<b>${esc(m.t)}</b><p>${esc(m.h)}</p><small>${esc(m.s)}</small>`}${L.filter(c=>c.cu).map(c=>`<div class="cu">• ${esc(c.t)} <button class="x" data-ramrm="${esc(c.id)}" aria-label="حذف">×</button></div>`).join('')}</div><button class="chk" role="checkbox" aria-checked="${ramDone(y,d)}" data-ram="${y}:${d}" aria-label="يوم ${d}"></button></div>`}).join('');
@@ -2347,7 +2366,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
-  db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
+  db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));if(c.kh)RM.kh=c.kh;if(c.qi)RM.qi=c.qi;try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
   db.doc('config/tally').onSnapshot(s=>{if(dirty('config/tally')||!s.exists)return;tlMerge(s.data());document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))},err);
   db.doc('config/hifz').onSnapshot(s=>{if(dirty('config/hifz')||!s.exists)return;HF={...HF0,...s.data()};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){};if(S.view==='hifz')renderHifz()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
