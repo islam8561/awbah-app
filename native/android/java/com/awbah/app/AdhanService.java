@@ -217,7 +217,13 @@ public class AdhanService extends Service {
                 java.io.File cf = new java.io.File(getFilesDir(), "adhan/" + file.substring(7) + ".mp3");
                 mp.setDataSource(cf.getAbsolutePath());
             } else {
-                AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
+                AssetFileDescriptor f;
+                try {
+                    f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
+                } catch (Exception miss) {
+                    // a voice that no longer ships with the app (a removed recording): fall back to a bundled default, never silence
+                    f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("fajr-") ? "fajr-makkah" : "abdulbasit") + ".mp3");
+                }
                 mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 f.close();
             }

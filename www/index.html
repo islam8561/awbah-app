@@ -1630,7 +1630,7 @@ return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5,tz=o.tz
 const qibla=(lat,lng)=>{const R=Math.PI/180,k=[21.4225,39.8262];const y=Math.sin((k[1]-lng)*R),x=Math.cos(lat*R)*Math.tan(k[0]*R)-Math.sin(lat*R)*Math.cos((k[1]-lng)*R);return(Math.atan2(y,x)/R+360)%360};
 const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنيا',28.1099,30.7503],['بني مزار',28.4964,30.8003],['مغاغة',28.6483,30.8417],['سمالوط',28.3121,30.7101],['ملوي',27.7314,30.8417],['بني سويف',29.0661,31.0994],['الفيوم',29.3084,30.8428],['أسيوط',27.1783,31.1859],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['طنطا',30.7865,31.0004],['المنصورة',31.0409,31.3785],['الزقازيق',30.5877,31.502],['شبين الكوم',30.5583,31.0094],['بنها',30.4659,31.1848],['دمنهور',31.0341,30.4682],['كفر الشيخ',31.1107,30.9388],['دمياط',31.4165,31.8133],['بورسعيد',31.2653,32.3019],['الإسماعيلية',30.5965,32.2715],['السويس',29.9668,32.5498],['الغردقة',27.2579,33.8116],['مرسى مطروح',31.3543,27.2373],['العريش',31.1316,33.7984],['شرم الشيخ',27.9158,34.3299],['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6024],['الرياض',24.7136,46.6753]];
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['banna','محمد البنا'],['makkah','الحرم المكي'],['madinah','المسجد النبوي']];
+const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي'],['madinah','المسجد النبوي']];
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
 const custOpts=sel=>(PR.custom||[]).map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.name)} (مؤذنك)</option>`).join('');
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
@@ -1683,6 +1683,9 @@ async function prayerAdhan(p,k,t){
   playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'));
   watchAdhan(P)}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
+/* a voice that no longer ships with the app falls back to a bundled default instead of silence */
+{const okV=(k,f)=>(f?FADHANS:ADHANS).some(v=>v[0]===k)||(PR.custom||[]).some(c=>c.id===k);
+ if(!okV(PR.voice))PR.voice='abdulbasit';if(!okV(PR.fvoice,1))PR.fvoice='fajr-makkah'}
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}try{natPrayer()}catch(e){}};
 let PTc={};
