@@ -1635,7 +1635,7 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
-function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')beep()}
+function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')beep()}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
@@ -1836,10 +1836,13 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
+/* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
+const dlgOpen=()=>['#addrOv','#tkNm','#alOv','#azOv','#qySheet','#prSheet','#qbOv','#shOv','#moreSheet'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
 async function natInit(){if(!LN)return;try{
-  let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();
+  let p=await LN.checkPermissions();if(p.display!=='granted'){await waitFree();p=await LN.requestPermissions()}
   NAT.ready=p.display==='granted';if(!NAT.ready)return;
   await LN.createChannel({id:'awbah-alarm',name:'المنبهات',importance:5,visibility:1,vibration:true});
   await LN.createChannel({id:'awbah-adhan',name:'الأذان',importance:5,visibility:1,vibration:true,sound:'adhan.mp3'});
@@ -2146,7 +2149,7 @@ function fbLoad(){if(fbP)return fbP;fbP=(async()=>{for(const f of ['app','auth',
   if(!firebase.apps.length)firebase.initializeApp(window.FB_CFG);const fs=firebase.firestore();try{await fs.enablePersistence()}catch(e){}return fs})();return fbP}
 const authReady=()=>new Promise(ok=>{const u=firebase.auth().onAuthStateChanged(x=>{u();ok(x)})});
 async function cloudDB(){if(!window.FB_CFG||!localStorage.getItem('syncUid'))return null;
-  try{const fs=await fbLoad();const u=await authReady();if(!u){localStorage.removeItem('syncUid');return null}SY.user=u;renderSync();
+  try{const fs=await fbLoad();const u=await authReady();if(!u){localStorage.removeItem('syncUid');return null}SY.user=u;renderSync();try{if(S.view==='tasks')renderTasks()}catch(e){}
     const base='users/'+u.uid+'/';return{doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)}}catch(e){return null}}
 async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجيل الدخول…';renderSync();
   try{const fs=await fbLoad();let u;
@@ -2652,7 +2655,12 @@ function renderTasks(){const root=$('#tkRoot');if(!root)return;const th=tkTh(),k
    <form class="tkadd" data-tkf="nm"><input type="text" maxlength="30" value="${esc(TK.pf.nm||'')}" placeholder="اسمكِ الكريم" aria-label="اسمكِ"><button class="tkplus sv" aria-label="حفظ الاسم">حفظ</button></form>
    <p class="tkcn" style="margin:10px 0 0;font-size:12px">اسمكِ يُحفظ على جهازكِ فقط${sy?'، وهو مرتبط الآن بحسابكِ لأنكِ فعّلتِ المزامنة.':'، ولا يُرفع إلى السحابة إلا إذا سجّلتِ دخولكِ بحساب Google وفعّلتِ المزامنة.'}</p>
    ${sy?'':'<button class="tkgh" data-syin="1">تسجيل الدخول بجوجل</button>'}</div></div>`;
-  const nm=$('#tkNm');if(nm){const need=TK.ld&&!TK.pf.asked&&S.view==='tasks';if(need&&nm.hidden){let pre='';try{pre=((SY.user&&SY.user.displayName)||'').trim().split(/\s+/)[0]}catch(e){}$('#tkNmIn').value=TK.pf.nm||pre||'';nm.style.cssText=`--b1:${th.b1};--b2:${th.b2};--cd:${th.cd};--ik:${th.ik};--mu:${th.mu};--ln:${th.ln};--ac:${th.ac};--pl:${th.pl};--pn:${th.pn};--sf:${th.sf}`;nm.hidden=false}else if(!need)nm.hidden=true;$('#tkNmG').hidden=sy}}
+  const nm=$('#tkNm');if(nm){let gn='';try{gn=((SY.user&&SY.user.displayName)||'').trim().split(/\s+/)[0]}catch(e){}
+    if(!TK.pf.nm&&gn&&sy&&TK.ld){TK.pf.nm=gn.slice(0,30);TK.pf.asked=1;tkSave();return renderTasks()}   /* signed in with Google: use her account name, never ask */
+    const need=TK.ld&&!TK.pf.asked&&!TK.pf.nm&&!sy&&S.view==='tasks';
+    if(need&&dlgOpen()&&nm.hidden){clearTimeout(renderTasks.t);renderTasks.t=setTimeout(()=>{if(S.view==='tasks')renderTasks()},1200)}   /* wait for the other dialog */
+    else if(need&&nm.hidden){$('#tkNmIn').value='';nm.style.cssText=`--b1:${th.b1};--b2:${th.b2};--cd:${th.cd};--ik:${th.ik};--mu:${th.mu};--ln:${th.ln};--ac:${th.ac};--pl:${th.pl};--pn:${th.pn};--sf:${th.sf}`;nm.hidden=false}
+    else if(!need)nm.hidden=true;$('#tkNmG').hidden=sy}}
 function tkDone(kind,id){const d=tkDay(today()),L=kind==='t'?d.t:d.g,x=L.find(v=>v.i===id);if(!x)return;x.d=x.d?0:1;
   if(x.d){const all=kind==='t'&&d.t.length&&d.t.every(v=>v.d);if(all&&!d.cel){d.cel=1;tkToast(tkMsg(TKALL),true)}else tkToast(tkMsg(TKM),false)}else if(kind==='t')d.cel=0;
   tkSave();renderTasks()}
