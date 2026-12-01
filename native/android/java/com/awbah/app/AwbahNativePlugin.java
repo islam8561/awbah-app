@@ -77,6 +77,7 @@ public class AwbahNativePlugin extends Plugin {
         r.put("playing", AdhanService.playing);
         r.put("at", AdhanService.playingAt);
         r.put("call", AdhanService.inCall(getContext()));
+        r.put("duck", PrayerCore.adhanDuck);
         call.resolve(r);
     }
 
@@ -86,6 +87,7 @@ public class AwbahNativePlugin extends Plugin {
         try {
             getContext().startService(new Intent(getContext(), AdhanService.class).setAction(AdhanService.A_STOP));
         } catch (Exception ignored) { }
+        PrayerCore.adhanFocus(getContext(), false);
         call.resolve();
     }
 
@@ -94,6 +96,16 @@ public class AwbahNativePlugin extends Plugin {
     public void adhanMark(PluginCall call) {
         long at = call.getLong("at", 0L);
         if (at > 0) PrayerCore.markAdhanAt(getContext(), at);
+        // the page plays this adhan itself: hold audio focus so a notification's sound lowers it
+        // (and its end restores it), exactly like the service's own playback
+        PrayerCore.adhanFocus(getContext(), true);
+        call.resolve();
+    }
+
+    /** the page's adhan ended or was stopped: give the audio focus back */
+    @PluginMethod
+    public void adhanRelease(PluginCall call) {
+        PrayerCore.adhanFocus(getContext(), false);
         call.resolve();
     }
 

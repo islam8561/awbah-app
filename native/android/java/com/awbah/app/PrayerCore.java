@@ -14,6 +14,8 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -282,6 +284,54 @@ public final class PrayerCore {
     static void markAdhanAt(Context c, long at) {
         try { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("adhanAt", at).apply(); }
         catch (Exception ignored) { }
+    }
+
+
+    /** A notification's sound does not stop the adhan: it lowers it for a moment, and the adhan comes back
+     *  when the notification's sound ends - like any prayer app. We hold audio focus while the adhan plays
+     *  (whoever plays it, the service or the page) and only track «duck me» events; a permanent focus loss
+     *  never stops the adhan - only a call, a button, or removing the notification does. */
+    static volatile boolean adhanDuck = false;
+    private static AudioManager.OnAudioFocusChangeListener adhanFocusL = null;
+    private static AudioFocusRequest adhanFocusReq = null;
+
+    static synchronized void adhanFocus(Context c, boolean on) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            if (on) {
+                if (adhanFocusL != null) return;          // already held: a second adhan keeps the same hold
+                adhanDuck = false;
+                adhanFocusL = focus -> {
+                    if (focus == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+                        || focus == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) adhanDuck = true;
+                    else if (focus == AudioManager.AUDIOFOCUS_GAIN) adhanDuck = false;
+                };
+                if (Build.VERSION.SDK_INT >= 26) {
+                    AudioFocusRequest req = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                        .setOnAudioFocusChangeListener(adhanFocusL)
+                        .build();
+                    adhanFocusReq = req;
+                    am.requestAudioFocus(req);
+                } else {
+                    am.requestAudioFocus(adhanFocusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN);
+                }
+            } else {
+                adhanDuck = false;
+                AudioManager.OnAudioFocusChangeListener l = adhanFocusL;
+                adhanFocusL = null;
+                if (l == null) return;
+                if (Build.VERSION.SDK_INT >= 26 && adhanFocusReq != null) {
+                    am.abandonAudioFocusRequest(adhanFocusReq);
+                    adhanFocusReq = null;
+                } else {
+                    am.abandonAudioFocus(l);
+                }
+            }
+        } catch (Exception ignored) { }
     }
 
     /** the last adhan line for the settings: which voice, was it the test, when, and why it stopped */

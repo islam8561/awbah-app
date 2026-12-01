@@ -1601,7 +1601,7 @@ const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد'],['husary','
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
 const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'abdulbasit',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true,imsak:10};
 const ADP={el:null,key:''};
-function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
+function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';natAdhanRelease();document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
 /* ---------- one adhan only, and a call ends it for good ---------- */
 /* the phone's own service (AdhanService) and this page can both decide to play the adhan. Two voices used to
@@ -1609,6 +1609,7 @@ function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{ls
    minute: the page never knew the phone was already playing. So the page asks first, and it tells the phone
    when it plays itself. */
 function natAdhanStop(){const P=AN();if(P&&P.adhanStop){try{P.adhanStop()}catch(e){}}}
+function natAdhanRelease(){const P=AN();if(P&&P.adhanRelease){try{P.adhanRelease()}catch(e){}}}
 let ADHW=null;
 /* while the page's adhan is playing: a call ends it (and the phone's), and a phone-side adhan replaces it */
 function watchAdhan(P){
@@ -1619,7 +1620,8 @@ function watchAdhan(P){
     let st=null;try{st=await P.adhanState()}catch(e){return}
     if(!st)return;
     if(st.call){stopAdhan();natAdhanStop();$('#alOv').hidden=true;clearInterval(ADHW);ADHW=null;return}
-    if(st.playing){stopAdhan();clearInterval(ADHW);ADHW=null}
+    if(st.playing){stopAdhan();clearInterval(ADHW);ADHW=null;return}
+    if(ADP.el)ADP.el.volume=st.duck?0.2:1;   // a notification sound lowers the adhan, then it comes back
   },1500)}
 async function prayerAdhan(p,k,t){
   const P=AN(),at=t&&t[p]?t[p].getTime():0;
@@ -1840,7 +1842,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
 /* one quiet line under the test button: the last adhan (real or test), when it started, and why it stopped.
    It reads what the service wrote, so a cut adhan can be explained instead of guessed. No behaviour, no setting. */
 let ADHLOG='',ADHLOGt=0;
-const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',end:'خلص لآخره',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
+const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'خلص لآخره',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
 const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);
 function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
   if(!o)return'';

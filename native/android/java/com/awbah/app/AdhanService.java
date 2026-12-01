@@ -144,6 +144,8 @@ public class AdhanService extends Service {
                 @Override public void run() {
                     if (!armed) return;
                     if (inCall(AdhanService.this)) { stop("call"); return; }
+                    MediaPlayer m = mp;
+                    if (m != null) { try { float v = PrayerCore.adhanDuck ? 0.2f : 1f; m.setVolume(v, v); } catch (Exception ignored) { } }
                     volumeChanged();
                     if (armed && handler != null) handler.postDelayed(this, 300);
                 }
@@ -218,6 +220,7 @@ public class AdhanService extends Service {
             mp.prepare();
             mp.start();
             playing = true;
+            PrayerCore.adhanFocus(this, true);   // a notification's sound lowers the adhan, never stops it
             return true;
         } catch (Exception e) {
             stopPlayback();
@@ -314,6 +317,7 @@ public class AdhanService extends Service {
     void release() {
         stopPlayback();
         armed = false;
+        PrayerCore.adhanFocus(this, false);
         if (handler != null) { try { handler.removeCallbacksAndMessages(null); } catch (Exception ignored) { } }
         handler = null;
         try { if (screenOff != null) unregisterReceiver(screenOff); } catch (Exception ignored) { }
