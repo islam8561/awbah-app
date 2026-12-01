@@ -679,12 +679,13 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <details class="card" id="subForm"><summary id="subFormT">+ إضافة اشتراك</summary>
       <form id="sf" class="fg mt">
         <label class="f">اسم الاشتراك<input type="text" name="name" required maxlength="80" placeholder="مثلاً ChatGPT Plus"></label>
-        <label class="f">النوع<select name="cat"><option>أداة AI</option><option>برنامج</option><option>دومين / استضافة</option><option>أخرى</option></select></label>
+        <label class="f">النوع<select name="cat"><option>برنامج / تطبيق</option><option>خدمة</option><option>أخرى</option></select></label>
         <label class="f">تاريخ البداية<input type="date" name="start" required></label>
         <label class="f">المدة<select name="dur"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12">سنة</option><option value="24">سنتين</option><option value="0">مدة أخرى (حدد النهاية)</option></select></label>
         <label class="f">تاريخ الانتهاء<input type="date" name="end" required></label>
         <label class="f">نبّهني قبلها بـ (أيام)<input type="number" name="notify" min="0" max="90" value="5"></label>
-        <label class="f">السعر (اختياري)<input type="text" name="price" maxlength="30" placeholder="مثلًا 20 دولارًا"></label>
+        <label class="f">نوع التنبيه<select name="ns"><option value="0">شريط داخل التطبيق فقط</option><option value="1">إشعار بصوت رنين</option></select></label>
+        <label class="f">السعر (اختياري)<div class="row" style="gap:8px"><input type="number" name="price" min="0" step="0.01" inputmode="decimal" placeholder="20" style="flex:1"><select name="cur" id="sfCur" style="flex:0 0 auto"></select></div></label>
         <label class="f">البريد الإلكتروني / اسم المستخدم<input type="text" name="user" maxlength="120" autocomplete="off"></label>
         <label class="f">كلمة المرور (اختيارية)<input type="password" name="pw" maxlength="200" autocomplete="new-password" placeholder="تُحفظ مشفّرة"></label>
         <label class="f">ملاحظة<input type="text" name="note" maxlength="140"></label>
@@ -752,18 +753,20 @@ TERMS OF USE:
 Please check updates at: http://tanzil.net/updates/</pre></details>
       <p class="sub" style="margin:12px 0 0"><a href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · للمراسلة: awbah.notes@gmail.com</p>
     </details>
+    <p class="sub" id="verLine" style="text-align:center;margin:18px 0 4px"></p>
   </section>
 
   <section class="view" id="v-notes">
     <nav class="chips mineBar"></nav>
-    <details class="card" id="noteForm"><summary>+ إضافة لمفكرتي</summary>
+    <details class="card" id="noteForm"><summary id="nfT">+ إضافة لمفكرتي</summary>
       <form id="nf" class="fg mt">
         <label class="f">العنوان<input type="text" name="title" required maxlength="120"></label>
-        <label class="f">النوع<select name="kind"><option>فيديو</option><option>دورة / درس</option><option>كتاب</option><option>فيلم / مسلسل</option><option>مقال</option><option>فكرة</option><option>أخرى</option></select></label>
+        <label class="f">النوع<select name="kind" id="nfKind"></select></label>
+        <div class="f" id="nkRow" style="grid-column:1/-1" hidden><div class="row" style="gap:8px"><input type="text" id="nkNew" maxlength="30" placeholder="اسم نوع جديد — مثل: خطبة" style="flex:1"><button type="button" class="btn ghost sm" id="nkAdd">أضِفه للأنواع</button></div><div class="chips" id="nkList" style="margin-top:8px"></div><p class="sub">أنواعك الخاصة تبقى في قائمة النوع دائمًا.</p></div>
         <label class="f">الحالة<select name="st"><option value="todo">سأشاهدها</option><option value="seen">شاهدتها</option></select></label>
         <label class="f">الرابط (اختياري)<input type="text" name="link" maxlength="400" placeholder="https://"></label>
         <label class="f" style="grid-column:1/-1">ملاحظتي<textarea name="note" maxlength="2000" style="min-height:70px"></textarea></label>
-        <div><button class="btn">حفظ</button></div>
+        <div class="row" style="gap:8px"><button class="btn" id="nfBtn">حفظ</button><button type="button" class="btn ghost" id="nfCancel" hidden>إلغاء</button></div>
       </form>
     </details>
     <div class="row mt"><div class="chips" id="nChips"></div><div style="flex:1;min-width:200px"><input type="search" id="nSearch" placeholder="ابحث في مفكرتي…" data-pm="ابحث في مفكرتي…" data-pf="ابحثي في مفكرتي…"></div></div>
@@ -1175,23 +1178,30 @@ function renderSubs(){
     const big=st.l<0?Math.abs(st.l):st.l,lab=st.l<0?'يوم من انتهائه':st.l===0?'ينتهي اليوم':'يوم متبقٍّ';
     return`<div class="card sb ${st.c}"><div class="left"><b>${st.l===0?'!':big}</b><span>${lab}</span></div>
     <div><div><strong style="font-size:18px">${esc(s.name)}</strong><span class="tag">${esc(s.cat)}</span></div>
-    <div class="sub">من ${fmtS.format(pk(s.start))} إلى ${fmtS.format(pk(s.end))}${s.price?' · '+esc(s.price):''} · تنبيه قبل ${+s.notify||0} يوم</div>
+    <div class="sub">من ${fmtS.format(pk(s.start))} إلى ${fmtS.format(pk(s.end))}${s.price?' · '+esc(priceTxt(s)):''} · تنبيه قبل ${+s.notify||0} يوم${+s.ns?' بصوت رنين':''}</div>
     ${s.user?`<div class="sub">الحساب: <span dir="ltr">${esc(s.user)}</span></div>`:''}${s.note?`<div class="sub">${esc(s.note)}</div>`:''}${s.pw?`<div class="sub mt" style="margin-top:6px">كلمة المرور: ${V.shown[s.id]!=null?`<span class="pwv">${esc(V.shown[s.id])}</span> <button class="btn ghost sm" data-cp="${esc(s.id)}">نسخ</button> <button class="btn ghost sm" data-hidepw="${esc(s.id)}">إخفاء</button>`:`<button class="btn ghost sm" data-reveal="${esc(s.id)}">عرض</button>`} <button class="btn ghost sm" data-rmpw="${esc(s.id)}">حذف</button></div>`:''}<div class="bar"><i style="width:${Math.round(used*100)}%"></i></div></div>
     <div class="acts">${+s.dur?`<button class="btn sm" data-renew="${esc(s.id)}">تجديد ${durTxt(+s.dur)}</button>`:''}<button class="btn ghost sm" data-edit="${esc(s.id)}">تعديل</button><button class="btn ghost sm" data-dels="${esc(s.id)}">حذف</button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد اشتراكات بعد. أضف أول اشتراك من الأعلى، وسترى هنا عدد الأيام المتبقية عليه.','لا توجد اشتراكات بعد. أضيفي أول اشتراك من الأعلى، وسترين هنا عدد الأيام المتبقية عليه.')}</div>`;
-  $('#subStats').innerHTML=`<span class="stat"><b>${ok}</b>ساري</span><span class="stat"><b style="color:var(--coral)">${so}</b>قارب على الانتهاء</span><span class="stat"><b>${ex}</b>منتهي</span>`;
+  const tot={};list.forEach(s=>{const st=subState(s);if(st.c==='exp')return;if(/^[\d.]+$/.test(s.price||'')){const c=s.cur||CUR;tot[c]=(tot[c]||0)+parseFloat(s.price)}});
+  const totTxt=Object.keys(tot).map(c=>`${+tot[c].toFixed(2)} ${c}`).join(' + ');
+  $('#subStats').innerHTML=`<span class="stat"><b>${list.length}</b>اشتراك</span><span class="stat"><b style="color:var(--coral)">${so}</b>قارب على الانتهاء</span><span class="stat"><b>${ex}</b>منتهي</span>${totTxt?`<span class="stat"><b>${esc(totTxt)}</b>إجمالي التكلفة</span>`:''}`;
   renderAlert()}
 const durTxt=m=>({1:'شهر',3:'3 شهور',6:'6 شهور',12:'سنة',24:'سنتين'}[m]||m+' شهر');
 function renderAlert(){if((UI.hideTabs||[]).includes('subs')){$('#alert').classList.remove('show');return}const a=S.subs.map(s=>({s,st:subState(s)})).filter(x=>x.st.c!=='ok').sort((x,y)=>x.st.l-y.st.l);const el=$('#alert');
   if(!a.length){el.classList.remove('show');return}
   el.innerHTML='<strong>تنبيه الاشتراكات: </strong>'+a.map(x=>esc(x.s.name)+' — '+(x.st.l<0?'انتهى من '+Math.abs(x.st.l)+' يوم':x.st.l===0?'ينتهي اليوم':'باقي '+x.st.l+' يوم')).join('، ')+` · <a href="#subs" style="color:inherit">افتح اشتراكاتي</a>`;el.classList.add('show')}
 const sf=$('#sf');
+const CURS=['جنيه','دولار','يورو','ريال','درهم','دينار','جنيه إسترليني'];
+let CUR=localStorage.getItem('subCur')||'جنيه';
+sf.elements.cur.innerHTML=CURS.map(c=>`<option${c===CUR?' selected':''}>${c}</option>`).join('');
+sf.elements.cur.addEventListener('change',e=>{CUR=e.target.value;try{localStorage.setItem('subCur',CUR)}catch(x){}renderSubs()});
+const priceTxt=s=>/^[\d.]+$/.test(s.price||'')?s.price+' '+(s.cur||CUR):s.price;
 function sfAuto(){const m=+sf.elements.dur.value;if(m&&sf.elements.start.value)sf.elements.end.value=addM(sf.elements.start.value,m);sf.elements.end.readOnly=!!m}
-function sfReset(){sf.reset();sf.elements.pw.placeholder='تُحفظ مشفّرة';S.editSub=null;sf.elements.start.value=today();sf.elements.dur.value='1';sfAuto();$('#subFormT').textContent='+ إضافة اشتراك';$('#sfBtn').textContent='حفظ'}
+function sfReset(){sf.reset();sf.elements.pw.placeholder='تُحفظ مشفّرة';sf.elements.cur.value=CUR;S.editSub=null;sf.elements.start.value=today();sf.elements.dur.value='1';sfAuto();$('#subFormT').textContent='+ إضافة اشتراك';$('#sfBtn').textContent='حفظ'}
 sf.elements.start.addEventListener('change',sfAuto);sf.elements.dur.addEventListener('change',sfAuto);
 sf.addEventListener('submit',async e=>{e.preventDefault();
   const id=S.editSub||('s'+Date.now().toString(36)),old=S.subs.find(x=>x.id===id);
-  const s={id,name:sf.elements.name.value.trim(),cat:sf.elements.cat.value,start:sf.elements.start.value,dur:+sf.elements.dur.value,end:sf.elements.end.value,notify:+sf.elements.notify.value||0,price:sf.elements.price.value.trim(),user:sf.elements.user.value.trim(),note:sf.elements.note.value.trim(),updated:new Date().toISOString()};
+  const s={id,name:sf.elements.name.value.trim(),cat:sf.elements.cat.value,start:sf.elements.start.value,dur:+sf.elements.dur.value,end:sf.elements.end.value,notify:+sf.elements.notify.value||0,ns:+sf.elements.ns.value||0,price:sf.elements.price.value.trim(),cur:sf.elements.cur.value,user:sf.elements.user.value.trim(),note:sf.elements.note.value.trim(),updated:new Date().toISOString()};
   if(!s.name||!s.end)return;if(s.end<s.start){sf.elements.end.setCustomValidity('النهاية قبل البداية');sf.elements.end.reportValidity();sf.elements.end.setCustomValidity('');return}
   const pw=sf.elements.pw.value;
   if(pw){if(!V.key){$('#sfMsg').textContent=V.cfg?G('افتح كلمات المرور أولًا (في الأعلى) لتحفظ كلمة المرور.','افتحي كلمات المرور أولًا (في الأعلى) لتحفظي كلمة المرور.'):G('فعّل كلمة المرور الرئيسية أولًا (في الأعلى) لتحفظ كلمة المرور.','فعّلي كلمة المرور الرئيسية أولًا (في الأعلى) لتحفظي كلمة المرور.');$('#sfMsg').style.color='var(--coral)';return}
@@ -1199,6 +1209,9 @@ sf.addEventListener('submit',async e=>{e.preventDefault();
   $('#sfMsg').style.color='';delete V.shown[id];
   S.subs=S.subs.filter(x=>x.id!==id).concat(s);put('subs/'+id,s,0);sfReset();$('#subForm').open=false;renderSubs()});
 $('#sfCancel').onclick=()=>{sfReset();$('#subForm').open=false};
+(()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'')}).catch(()=>{el.textContent='أوبة'});
+else el.textContent='أوبة — نسخة الويب'})();
 
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
 const HP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
@@ -1772,6 +1785,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   await LN.createChannel({id:'awbah-azkar',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'adhkar_rem.mp3'});
+  await LN.createChannel({id:'awbah-sub',name:'تنبيه الاشتراكات',importance:5,visibility:1,vibration:true,sound:'awbah_sub_ring.wav'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}if(gn.startsWith('adhkar-')){A.cat=gn.slice(7);A.left=null;location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else location.hash='#'+gn});
@@ -1801,6 +1815,8 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     if(hMonth(k)===9){const sm=smCfg();
       if(sm.s)add(new Date(t.fajr.getTime()-imkMin()*60000),'الإمساك','انتهى وقت السحور — أمسك عن الطعام والشراب','awbah-pre',{go:'ramadan'});
       if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}
+  S.subs.forEach(s=>{if(+s.ns!==1)return;try{const d=pk(s.end);d.setDate(d.getDate()-(+s.notify||0));d.setHours(9,0,0,0);
+    add(d,'اشتراك يقترب من الانتهاء',s.name+' — ينتهي في '+s.end,'awbah-sub',{go:'subs'})}catch(e){}});
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
@@ -2128,16 +2144,29 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='vSet'&&
 
 /* ---------- notes ---------- */
 const nf=$('#nf');
-nf.addEventListener('submit',e=>{e.preventDefault();const id='n'+Date.now().toString(36);
-  const n={id,title:nf.elements.title.value.trim(),kind:nf.elements.kind.value,st:nf.elements.st.value,link:nf.elements.link.value.trim(),note:nf.elements.note.value.trim(),t:new Date().toISOString()};
-  if(!n.title)return;S.notes.push(n);put('notes/'+id,n,0);nf.reset();renderNotes()});
+const NKB=['فيديو','دورة','درس','كتاب','مقال','فكرة'];
+let NK=[];try{NK=JSON.parse(localStorage.getItem('nkinds')||'[]');if(!Array.isArray(NK))NK=[]}catch(e){NK=[]}
+const saveNK=()=>{try{localStorage.setItem('nkinds',JSON.stringify(NK))}catch(e){}};
+function renderKinds(sel){const k=nf.elements.kind,cur=sel!=null?sel:k.value;
+  k.innerHTML=NKB.concat(NK,['أخرى']).map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
+  $('#nkRow').hidden=k.value!=='أخرى';renderNK()}
+function renderNK(){$('#nkList').innerHTML=NK.map(x=>`<span class="chip">${esc(x)} <button type="button" class="btn ghost sm" data-rmk="${esc(x)}" title="حذف هذا النوع">✕</button></span>`).join('')}
+nf.elements.kind.addEventListener('change',()=>{$('#nkRow').hidden=nf.elements.kind.value!=='أخرى'});
+$('#nkAdd').onclick=()=>{const v=$('#nkNew').value.trim();if(!v||NKB.includes(v)||v==='أخرى'||NK.includes(v))return;NK.push(v);saveNK();$('#nkNew').value='';renderKinds(v)};
+function nfReset(){S.editNote=null;nf.reset();renderKinds(NKB[0]);$('#nfT').textContent='+ إضافة لمفكرتي';$('#nfBtn').textContent='حفظ';$('#nfCancel').hidden=true}
+nf.addEventListener('submit',e=>{e.preventDefault();
+  const id=S.editNote||('n'+Date.now().toString(36)),old=S.notes.find(x=>x.id===id);
+  const n={id,title:nf.elements.title.value.trim(),kind:nf.elements.kind.value,st:nf.elements.st.value,link:nf.elements.link.value.trim(),note:nf.elements.note.value.trim(),t:old?old.t:new Date().toISOString()};
+  if(!n.title)return;S.notes=S.notes.filter(x=>x.id!==id).concat(n);put('notes/'+id,n,0);nfReset();$('#noteForm').open=false;renderNotes()});
+$('#nfCancel').onclick=()=>{nfReset();$('#noteForm').open=false};
+renderKinds(NKB[0]);
 function renderNotes(){const q=$('#nSearch').value.trim(),f=S.nf;
   const c={todo:S.notes.filter(n=>n.st==='todo').length,seen:S.notes.filter(n=>n.st==='seen').length};
   $('#nChips').innerHTML=[['todo','هشوفها'],['seen','شفتها'],['all','الكل']].map(([k,l])=>`<button class="chip${f===k?' on':''}" data-nf="${k}">${l} ${k==='all'?S.notes.length:c[k]}</button>`).join('');
   const L=S.notes.filter(n=>(f==='all'||n.st===f)&&(!q||(n.title+' '+n.note+' '+n.kind).includes(q))).sort((a,b)=>a.t<b.t?1:-1);
   $('#noteList').innerHTML=L.length?L.map(n=>`<div class="card note"><div><strong>${esc(n.title)}</strong><span class="tag">${esc(n.kind)}</span><span class="tag">${n.st==='seen'?'شفتها':'هشوفها'}</span>
    <div class="sub">${fmtS.format(new Date(n.t))}</div>${n.note?`<div style="white-space:pre-wrap;margin-top:4px">${esc(n.note)}</div>`:''}${/^https:\/\//.test(n.link||'')?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.link)}</a>`:n.link?`<div class="sub">${esc(n.link)}</div>`:''}</div>
-   <div class="acts"><button class="btn sm${n.st==='seen'?' ghost':''}" data-tog="${esc(n.id)}">${n.st==='seen'?'أعِدها إلى «سأشاهدها»':'شاهدتها ✓'}</button><button class="btn ghost sm" data-deln="${esc(n.id)}">حذف</button></div></div>`).join('')
+   <div class="acts"><button class="btn sm${n.st==='seen'?' ghost':''}" data-tog="${esc(n.id)}">${n.st==='seen'?'أعِدها إلى «سأشاهدها»':'شاهدتها ✓'}</button><button class="btn ghost sm" data-edn="${esc(n.id)}">تعديل</button><button class="btn ghost sm" data-deln="${esc(n.id)}">حذف</button></div></div>`).join('')
    :`<div class="empty">${S.notes.length?'لا توجد نتائج.':G('سجّل هنا كل ما شاهدته أو تنوي مشاهدته — فيديو، دورة، كتاب، فكرة.','سجّلي هنا كل ما شاهدتِه أو تنوين مشاهدته — فيديو، دورة، كتاب، فكرة.')}</div>`}
 $('#nSearch').addEventListener('input',renderNotes);
 $('#azf').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elements,t=E.t.value.trim();if(!t)return;
@@ -2156,7 +2185,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.hide){const h=new Set(S.cfg.hidden||[]);h.has(ds.hide)?h.delete(ds.hide):h.add(ds.hide);S.cfg.hidden=[...h];saveCfg()}
   else if(ds.rmi){askSure(b,()=>{S.cfg.custom=(S.cfg.custom||[]).filter(i=>i.id!==ds.rmi);saveCfg()})}
   else if(ds.renew){const s=S.subs.find(x=>x.id===ds.renew);if(!s)return;const n={...s,start:s.end<today()?today():s.end};n.end=addM(n.start,+s.dur);n.updated=new Date().toISOString();S.subs=S.subs.map(x=>x.id===s.id?n:x);put('subs/'+s.id,n,0);renderSubs()}
-  else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','notify','price','user','note'].forEach(f=>sf.elements[f].value=s[f]??'');sf.elements.dur.value=String(s.dur||0);sf.elements.end.readOnly=!!s.dur;sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?'اتركه فارغًا ليبقى كما هو':'تُحفظ مشفّرة';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
+  else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','notify','price','user','note'].forEach(f=>sf.elements[f].value=s[f]??'');sf.elements.ns.value=String(+s.ns||0);sf.elements.cur.value=s.cur||CUR;sf.elements.dur.value=String(s.dur||0);sf.elements.end.readOnly=!!s.dur;sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?'اتركه فارغًا ليبقى كما هو':'تُحفظ مشفّرة';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
   else if(ds.dels){askSure(b,()=>{S.subs=S.subs.filter(x=>x.id!==ds.dels);del('subs/'+ds.dels);renderSubs()})}
   else if(ds.reveal){const s=S.subs.find(x=>x.id===ds.reveal);if(!s||!s.pw)return;if(!V.key){V.msg=G('افتح كلمات المرور أولًا','افتحي كلمات المرور أولًا');renderVault();$('#vault').scrollIntoView({behavior:'smooth'});return}
     dec(V.key,s.pw).then(t=>{V.shown[s.id]=t;armLock();renderSubs()}).catch(()=>{V.msg='تعذّر فكّ تشفير كلمة المرور هذه';renderVault()})}
@@ -2203,6 +2232,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='abdulbasit';if(PR.fvoice===id)PR.fvoice='fajr-makkah';const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
   else if(ds.nf){S.nf=ds.nf;renderNotes()}
   else if(ds.tog){const n=S.notes.find(x=>x.id===ds.tog);if(!n)return;n.st=n.st==='seen'?'todo':'seen';put('notes/'+n.id,{...n},0);renderNotes()}
+  else if(ds.edn){const n=S.notes.find(x=>x.id===ds.edn);if(!n)return;S.editNote=n.id;renderKinds();
+    const k=nf.elements.kind;if(![...k.options].some(o=>o.value===n.kind)){const o=document.createElement('option');o.textContent=n.kind;k.add(o)}
+    nf.elements.title.value=n.title;k.value=n.kind;nf.elements.st.value=n.st;nf.elements.link.value=n.link||'';nf.elements.note.value=n.note||'';
+    $('#nkRow').hidden=k.value!=='أخرى';$('#nfT').textContent='تعديل: '+n.title;$('#nfBtn').textContent='حفظ التعديل';$('#nfCancel').hidden=false;$('#noteForm').open=true;$('#noteForm').scrollIntoView({behavior:'smooth'})}
+  else if(ds.rmk){NK=NK.filter(x=>x!==ds.rmk);saveNK();renderKinds()}
   else if(ds.deln){askSure(b,()=>{S.notes=S.notes.filter(x=>x.id!==ds.deln);del('notes/'+ds.deln);renderNotes()})}
 });
 document.addEventListener('change',e=>{const t=e.target;

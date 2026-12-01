@@ -61,7 +61,7 @@ public class DhikrService extends Service {
             AssetFileDescriptor f = getAssets().openFd("public/audio/" + file + ".mp3");
             mp = new MediaPlayer();
             mp.setAudioAttributes(aa);
-            mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            try { mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
             mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
             f.close();
             mp.setOnCompletionListener(x -> end());

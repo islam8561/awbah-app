@@ -103,6 +103,7 @@ public final class PrayerCore {
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
         try { adhanIfDue(c, d, now); } catch (Exception ignored) {}
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
+        try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
