@@ -278,6 +278,12 @@ public final class PrayerCore {
         }
     }
 
+    /** the page played the adhan: remember the prayer time, so the alarm does not play it a second time */
+    static void markAdhanAt(Context c, long at) {
+        try { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("adhanAt", at).apply(); }
+        catch (Exception ignored) { }
+    }
+
     /** the last adhan line for the settings: which voice, was it the test, when, and why it stopped */
     static String adhanLog(Context c) {
         try { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("adhanLog", ""); }

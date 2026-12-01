@@ -48,6 +48,7 @@ public class AdhanService extends Service {
     static final int ID = 7401;
     static MediaPlayer mp;
     static boolean playing = false;
+    static long playingAt = 0;    // the prayer time (ms) of the adhan now playing; 0 when nothing plays
 
     BroadcastReceiver screenOff, volKeys;
     ContentObserver volume;
@@ -87,6 +88,8 @@ public class AdhanService extends Service {
             // the real adhan alarm: one adhan per prayer time, whoever gets here first (alarm or refresh)
             android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
             if (sp.getLong("adhanAt", 0) == at || System.currentTimeMillis() > at + 240000L || PrayerCore.foreground) {
+                // an adhan is already playing (the refresh or the page got here first): a second alarm must not cut it
+                if (playing) return START_NOT_STICKY;
                 if (PrayerCore.foreground) sp.edit().putLong("adhanAt", at).apply();   // the page plays it
                 startFg(build()); stopForeground(true); stopSelf(); return START_NOT_STICKY;
             }
@@ -95,9 +98,13 @@ public class AdhanService extends Service {
         DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
+        playingAt = at;         // after release(): it resets the mark
         finished = false;
         startedAt = SystemClock.elapsedRealtime();
         startWall = System.currentTimeMillis();
+        // a call already running: the sound would be muted until the call ends and then come back. The user
+        // asked for a call to end the adhan for good, so it does not start at all.
+        if (inCall(this)) { stop("call"); return START_NOT_STICKY; }
         // both watchers go on before the sound: the very first key press counts, and we know
         // whether the screen was already locked before we started
         watchVolume();
@@ -136,6 +143,7 @@ public class AdhanService extends Service {
             handler.postDelayed(new Runnable() {
                 @Override public void run() {
                     if (!armed) return;
+                    if (inCall(AdhanService.this)) { stop("call"); return; }
                     volumeChanged();
                     if (armed && handler != null) handler.postDelayed(this, 300);
                 }
@@ -144,6 +152,19 @@ public class AdhanService extends Service {
     }
 
     private static final int[] VOL = {AudioManager.STREAM_ALARM, AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC};
+
+    /** A phone call ends the adhan for good: the call takes the sound while it lasts, and the adhan must not
+     *  come back when the call ends. Only a call changes the audio mode - a notification, a message, or pulling
+     *  the shade down does not - so a notification still never stops the adhan. */
+    static boolean inCall(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return false;
+            int m = am.getMode();
+            return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION
+                || m == AudioManager.MODE_RINGTONE;
+        } catch (Exception e) { return false; }
+    }
 
     private void volumeChanged() {
         if (!armed || volBase == null) return;
@@ -276,6 +297,7 @@ public class AdhanService extends Service {
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
         playing = false;
+        playingAt = 0;
     }
 
     /** stop the adhan now and remember why */

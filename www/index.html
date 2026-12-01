@@ -1565,7 +1565,7 @@ let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
 function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')beep()}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
-$('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();$('#stopSay').click()};
+$('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
 const natOwns=()=>!!(NAT.ready&&document.visibilityState==='hidden');
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
@@ -1603,6 +1603,33 @@ const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adha
 const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
+/* ---------- one adhan only, and a call ends it for good ---------- */
+/* the phone's own service (AdhanService) and this page can both decide to play the adhan. Two voices used to
+   sound together when the alarm started it while the screen was locked and the app was opened in the same
+   minute: the page never knew the phone was already playing. So the page asks first, and it tells the phone
+   when it plays itself. */
+function natAdhanStop(){const P=AN();if(P&&P.adhanStop){try{P.adhanStop()}catch(e){}}}
+let ADHW=null;
+/* while the page's adhan is playing: a call ends it (and the phone's), and a phone-side adhan replaces it */
+function watchAdhan(P){
+  if(ADHW){clearInterval(ADHW);ADHW=null}
+  if(!P||!P.adhanState)return;
+  ADHW=setInterval(async()=>{
+    if(!ADP.el){clearInterval(ADHW);ADHW=null;return}
+    let st=null;try{st=await P.adhanState()}catch(e){return}
+    if(!st)return;
+    if(st.call){stopAdhan();natAdhanStop();$('#alOv').hidden=true;clearInterval(ADHW);ADHW=null;return}
+    if(st.playing){stopAdhan();clearInterval(ADHW);ADHW=null}
+  },1500)}
+async function prayerAdhan(p,k,t){
+  const P=AN(),at=t&&t[p]?t[p].getTime():0;
+  let st=null;if(P&&P.adhanState){try{st=await P.adhanState()}catch(e){}}
+  if(st&&st.call)return;                    // a call is running: no adhan starts under it
+  showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');
+  if(st&&st.playing)return;                 // the phone is already playing it: one voice only
+  if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
+  playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'));
+  watchAdhan(P)}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}try{natPrayer()}catch(e){}};
@@ -1709,8 +1736,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
     if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
     if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'استووا واعتدلوا',true)}}
     if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(document.visibilityState==='hidden')continue;
-      const nt=natAdhAt(k,p);if(nt&&Math.abs(now-nt)<90000)continue;   // the phone's own notification rang it a moment ago: one voice only
-      try{natClear()}catch(e){}showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'))}}}
+      try{natClear()}catch(e){}prayerAdhan(p,k,t)}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
 
 

@@ -1,5 +1,9 @@
 package com.awbah.app;
 
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -62,6 +66,34 @@ public class AwbahNativePlugin extends Plugin {
     @PluginMethod
     public void testAdhan(PluginCall call) {
         PrayerCore.testAdhan(getContext(), call.getInt("sec", 60));
+        call.resolve();
+    }
+
+    /** who is playing the adhan right now, and whether a call is running. The page asks this before it plays,
+     *  so the phone's own adhan and the page's never sound together; and it watches it so a call ends both. */
+    @PluginMethod
+    public void adhanState(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("playing", AdhanService.playing);
+        r.put("at", AdhanService.playingAt);
+        r.put("call", AdhanService.inCall(getContext()));
+        call.resolve(r);
+    }
+
+    /** the «إيقاف الأذان» button in the page stops the phone's adhan too, not only the page's own sound */
+    @PluginMethod
+    public void adhanStop(PluginCall call) {
+        try {
+            getContext().startService(new Intent(getContext(), AdhanService.class).setAction(AdhanService.A_STOP));
+        } catch (Exception ignored) { }
+        call.resolve();
+    }
+
+    /** the page played the adhan: mark the prayer time so a late alarm stays silent */
+    @PluginMethod
+    public void adhanMark(PluginCall call) {
+        long at = call.getLong("at", 0L);
+        if (at > 0) PrayerCore.markAdhanAt(getContext(), at);
         call.resolve();
     }
 
