@@ -731,6 +731,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
         <li><b>أحاديث ركن المرأة:</b> <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a></li>
         <li><b>أصوات الأذان:</b> <a href="https://www.islamweb.net" target="_blank" rel="noopener">إسلام ويب</a></li>
         <li><b>التلاوات والتفسير الصوتي:</b> <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran</a></li>
+        <li><b>تلاوة الشيخ محمد عثمان بدر:</b> <a href="https://way2quran.com/ar/reciters/mohammed-othman-badr" target="_blank" rel="noopener">Way2Quran</a> (تُشغَّل من مصدرها مباشرة ولا تُنسخ)</li>
         <li><b>خطوط الواجهة:</b> Amiri وCairo وTajawal وAlmarai وNoto وIBM Plex Sans Arabic، برخصة <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License</a></li>
         <li><b>المزامنة:</b> خدمة Firebase من Google · <b>بناء التطبيق:</b> Capacitor (MIT)</li>
       </ul>
@@ -2226,7 +2227,8 @@ const RCT=[['husary_r1','محمود خليل الحصري','مرتّل','mahmoud
  ['ajmi_r1','أحمد بن علي العجمي','مرتّل','ahmad-ajmi/r1/',5],['qatami_r1','ناصر القطامي','مرتّل','nasser-qatami/r1/',86],['ayyub_r1','محمد أيوب','مرتّل','muhammad-ayyub/r1/',109],
  ['jaber_r1','علي جابر','مرتّل','ali-jaber/r1/',76],['abbad_r1','فارس عباد','مرتّل','fares-abbad/r1/',81],['basfar_r1','عبدالله بصفر','مرتّل','abdullah-basfar/r1/',60],
  ['juhani_r1','عبدالله عواد الجهني','مرتّل','abdullah-juhani/r1/',62],['baleela_r1','بندر بليلة','مرتّل','bandar-baleela/r1/',217],['jalil_r1','خالد الجليل','مرتّل','khalid-jalil/r1/',20],
- ['abkar_r1','إدريس أبكر','مرتّل','idrees-abkar/r1/',12],['muhaisni_r1','محمد المحيسني','مرتّل','muhammad-muhaisni/r1/']];
+ ['abkar_r1','إدريس أبكر','مرتّل','idrees-abkar/r1/',12],['muhaisni_r1','محمد المحيسني','مرتّل','muhammad-muhaisni/r1/'],
+ ['othman_badr_r1','محمد عثمان بدر','مرتّل','https://media.way2quran.com/mohammed-othman-badr/hafs-an-asim/',0,0,'Way2Quran']];
 // audio tafsir: «الخلاصة من تفسير الطبري» (mp3quran.net) — file names: surah[-from-to]
 const TFB='https://server17.mp3quran.net/tafseer/tabri/';
 const TFS='001 002-1-25 002-26-43 002-44-59 002-60-74 002-75-91 002-92-105 002-106-123 002-124-141 002-142-157 002-158-176 002-177-188 002-189-202 002-203-218 002-219-232 002-233-242 002-243-252 002-253-262 002-263-271 002-272-282 002-283-286 003-1-14 003-15-32 003-33-51 003-52-74 003-75-92 003-93-112 003-113-132 003-133-152 003-153-171 003-172-185 003-186-200 004-1-11 004-12-23 004-24-35 004-36-57 004-58-73 004-74-87 004-88-99 004-100-113 004-114-134 004-135-147 004-148-162 004-163-176 005-1-11 005-12-26 005-27-40 005-41-50 005-51-66 005-67-81 005-82-96 005-97-108 005-109-120 006-1-12 006-13-35 006-36-58 006-59-73 006-74-94 006-95-110 006-111-126 006-127-140 006-141-150 006-151-165 007-1-30 007-31-46 007-47-64 007-65-87 007-88-116 007-117-141 007-142-155 007-156-170 007-171-188 007-189-206 008-1-21 008-22-40 008-41-60 008-61-75 009-1-18 009-19-33 009-34-45 009-46-59 009-60-74 009-75-92 009-93-110 009-111-121 009-122-129 010-1-10 010-11-25 010-26-52 010-53-70 010-71-89 010-90-109 011-1-5 011-6-23 011-24-40 011-41-60 011-61-83 011-84-107 011-108-123 012-1-6 012-7-29 012-30-52 012-53-76 012-77-100 012-101-111 013-1-4 013-5-18 013-19-34 013-35-43 014-1-9 014-10-27 014-28-52 015-1-48 015-49-99 016-1-29 016-30-50 016-51-74 016-90-110 016-111-128 017-1-22 017-23-49 017-50-69 017-70-98 017-99-111 018-1-16 018-17-31 018-32-50 018-51-74 018-75-98 018-99-110 019-1-21 019-22-58 019-59-98 020-1-54 020-55-82 020-83-110 020-111-135 021-1-28 021-29-50 021-51-82 021-83-112 022-1-18 022-19-37 022-38-59 022-60-78 023-1-35 023-36-74 023-75-118 024-1-20 024-21-34 024-35-52 024-53-64 025-1-20 025-21-52 025-53-77 026-1-51 026-52-110 026-111-180 026-181-227 027-1-26 027-27-55 027-56-81 027-82-93 028-1-11 028-12-28 028-29-50 028-51-75 028-76-88 029-1-25 029-26-45 029-46-69 030-1-30 030-31-53 030-54-60 031-1-21 031-22-34 032-1-10 032-11-30 033-1-17 033-18-30 033-31-50 033-51-59 033-60-73 034-1-9 034-10-23 034-24-45 034-46-54 035-1-14 035-15-40 035-41-45 036-1-27 036-28-59 036-60-83 037-1-21 037-22-82 037-83-144 037-145-182 038-1-20 038-21-51 038-52-88 039-1-7 039-8-31 039-32-52 039-53-75 040-1-20 040-21-40 040-41-65 040-66-85 041-1-8 041-9-24 041-25-46 041-47-54 042-1-12 042-13-26 042-27-50 042-51-53 043-1-23 043-24-56 043-57-89 044-1-16 044-17-59 045-1-11 045-12-37 046-1-20 046-21-35 047-1-9 047-10-32 047-33-38 048-1-17 048-18-29 049-1-13 049-14-18 050-1-26 050-27-45 051-1-30 051-31-60 052-1-23 052-24-49 053-1-25 053-26-62 054-1-8 054-9-55 055 056-1-74 056-75-96 057-1-15 057-16-29 058-1-13 058-14-22 059-1-10 059-11-24 060-1-6 060-7-13 061 062 063 064 065 066 067 068 069 070 071 072 073 074 075 076 077 078 079 080 081 082 083 084 085 086 087 088 089 090 091 092 093 094 095 096 097 098 099 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114'.split(' ');
@@ -2236,11 +2238,11 @@ const lsSave=()=>{try{localStorage.setItem('listen',JSON.stringify(LS))}catch(e)
 const LP={el:null,it:null,obj:'',q:'',saved:new Set(),dl:{},msg:'',sleep:null,hz:null,intent:'pause',tries:0,retry:0,src:'',u:'',wake:null};
 const p3=n=>String(n).padStart(3,'0');
 const lsRc=k=>RCT.find(r=>r[0]===(k||LS.r))||RCT[0];
-const lsUrl=(r,s)=>LSB+r[3]+p3(s)+'.mp3';
+const lsUrl=(r,s)=>(r[3].startsWith('http')?r[3]:LSB+r[3])+p3(s)+'.mp3';
 const lsNorm=t=>String(t).replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
 function lsItems(m,rk){if(m==='t')return TFS.map((f,i)=>{const [s,a,b]=f.split('-').map(Number);return{i,m:'t',s,url:TFB+f+'.mp3',t:'سورة '+QM.N[s],sub:a?`الآيات ${AR(a)}–${AR(b)}`:'السورة كاملة'}});
   if(m==='r')return RAD.map(([n,u,g],i)=>({i,m:'r',s:0,url:u.startsWith('http')?u:RDB+u,t:n,sub:g,live:1}));
-  const r=lsRc(rk),L=r[5]||Array.from({length:114},(_,k)=>k+1);return L.map((s,i)=>({i,m:'q',s,r:r[0],url:lsUrl(r,s),t:'سورة '+QM.N[s],sub:`${r[1]} · ${r[2]}`}))}
+  const r=lsRc(rk),L=r[5]||Array.from({length:114},(_,k)=>k+1);return L.map((s,i)=>({i,m:'q',s,r:r[0],url:lsUrl(r,s),t:'سورة '+QM.N[s],sub:`${r[1]} · ${r[2]}${r[6]?' · '+r[6]:''}`,nd:r[6]?1:0}))}
 const lsFind=(s,rk)=>lsItems('q',rk).find(x=>x.s===s)||lsItems('q','husary_r1').find(x=>x.s===s);
 // live radios (24 hours) from mp3quran.net's radio service
 const RDB='https://backup.qurango.net/radio/';
@@ -2270,7 +2272,7 @@ function renderListen(){
   const q=lsNorm(LP.q),L=lsItems(LS.m).filter(x=>!q||lsNorm(x.m==='r'?x.t:QM.N[x.s]).includes(q)||lsNorm(x.t).includes(q)||String(x.s)===LP.q.trim());
   $('#lsList').innerHTML=L.map(x=>{const on=LP.it&&LP.it.url===x.url&&LP.it.m===x.m,pl=on&&LP.el&&!LP.el.paused,sv=LP.saved.has(x.url),d=LP.dl[x.url];
     return `<div class="lsrow${on?' on':''}"><button class="lsp" data-lsi="${x.i}" aria-label="${pl?'إيقاف مؤقت':'تشغيل'} ${esc(x.t)}"><span class="lsn">${x.live?'📻':AR(x.s)}</span><span class="lsx"><b>${esc(x.t)}</b><span class="sub">${esc(x.sub)}</span></span><span class="lsic">${pl?'❚❚':'▶'}</span></button>`
-     +(x.live?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
+     +(x.live||x.nd?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
   $('#lsSrc').textContent=LS.m==='r'?'إذاعات القرآن الكريم، بث مباشر ٢٤ ساعة.':LS.m==='q'?'تلاوات القرآن الكريم — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري».';
   lsBar()}
 async function lsWake(on){try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
