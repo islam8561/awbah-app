@@ -2287,7 +2287,8 @@ function renderListen(){
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء السورة شغّل التي بعدها</span></label>`
    :`<h3 style="font-size:20px">الخلاصة من تفسير الطبري</h3><p class="sub" style="margin:4px 0 0">تفسير صوتي مقسّم على السور والآيات.</p>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
-   +(LS.m==='r'?'':`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. اضغط ⬇ بجانب أي سورة لحفظها في الهاتف والاستماع إليها بعد ذلك بدون إنترنت.${nSaved?` المحفوظ الآن: ${AR(nSaved)} <button class="rdb" id="lsClr">حذف المحفوظ</button>`:''}</p>`)
+   +(LS.m==='r'?'':LS.m==='q'&&lsRc()[6]?`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. تلاوة هذا القارئ تُشغَّل من مصدرها مباشرة بترخيص Way2Quran، فلا يوجد حفظ في الهاتف لها.</p>`
+   :`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. اضغط ⬇ بجانب أي سورة لحفظها في الهاتف والاستماع إليها بعد ذلك بدون إنترنت.${nSaved?` المحفوظ الآن: ${AR(nSaved)} <button class="rdb" id="lsClr">حذف المحفوظ</button>`:''}</p>`)
    +(LP.msg?`<p class="sub mt" style="margin-bottom:0;color:var(--coral)">${esc(LP.msg)}</p>`:'');
   const q=lsNorm(LP.q),L=lsItems(LS.m).filter(x=>!q||lsNorm(x.m==='r'?x.t:QM.N[x.s]).includes(q)||lsNorm(x.t).includes(q)||String(x.s)===LP.q.trim());
   $('#lsList').innerHTML=L.map(x=>{const on=LP.it&&LP.it.url===x.url&&LP.it.m===x.m,pl=on&&LP.el&&!LP.el.paused,sv=LP.saved.has(x.url),d=LP.dl[x.url];
