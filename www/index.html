@@ -486,6 +486,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .mtab td small{font-size:clamp(8.5px,2.6vw,10px)}
 .iqg input{padding:0 4px}
 
+.scr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.scr.ex{opacity:.55}.sct{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}.sct b{white-space:nowrap}
 /* قائمة المهام: ألوانها خاصة بهذا القسم فقط */
 #v-tasks .tkw{background:linear-gradient(180deg,var(--b1),var(--b2));color:var(--ik);border-radius:22px;padding:14px;margin-top:4px}
 .tkcard{background:var(--cd);color:var(--ik);border:1px solid var(--ln);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,.05);position:relative}
@@ -835,6 +836,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <nav class="bnav" id="bnav" aria-label="الأقسام"></nav>
 <div class="cheer" id="cheer" hidden role="status" aria-live="polite"><span class="chi" aria-hidden="true">🌿</span><div><b id="chT"></b><p id="chQ"></p><small id="chS"></small></div></div>
+<div class="prsheet" id="scSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">تكلفة الاشتراكات</h3><button class="btn ghost sm" id="scX">إغلاق</button></div><div id="scBody"></div></div></div>
 <div class="prsheet" id="moreSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">كل الأقسام</h3><button class="btn ghost sm" id="moreX">إغلاق</button></div><div class="mgrid mt" id="moreG"></div></div></div>
    <div class="qsheet" id="shOv" hidden><div class="card">
      <div class="row" style="justify-content:space-between"><b style="font-size:18px">مشاركة</b><button class="btn ghost sm" id="shX">إغلاق</button></div>
@@ -1231,10 +1233,25 @@ function renderSubs(){
     ${s.user?`<div class="sub">الحساب: <span dir="ltr">${esc(s.user)}</span></div>`:''}${s.note?`<div class="sub">${esc(s.note)}</div>`:''}${s.pw?`<div class="sub mt" style="margin-top:6px">كلمة المرور: ${V.shown[s.id]!=null?`<span class="pwv">${esc(V.shown[s.id])}</span> <button class="btn ghost sm" data-cp="${esc(s.id)}">نسخ</button> <button class="btn ghost sm" data-hidepw="${esc(s.id)}">إخفاء</button>`:`<button class="btn ghost sm" data-reveal="${esc(s.id)}">عرض</button>`} <button class="btn ghost sm" data-rmpw="${esc(s.id)}">حذف</button></div>`:''}<div class="bar"><i style="width:${Math.round(used*100)}%"></i></div></div>
     <div class="acts">${+s.dur?`<button class="btn sm" data-renew="${esc(s.id)}">تجديد ${durTxt(+s.dur)}</button>`:''}<button class="btn ghost sm" data-edit="${esc(s.id)}">تعديل</button><button class="btn ghost sm" data-dels="${esc(s.id)}">حذف</button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد اشتراكات بعد. أضف أول اشتراك من الأعلى، وسترى هنا عدد الأيام المتبقية عليه.','لا توجد اشتراكات بعد. أضيفي أول اشتراك من الأعلى، وسترين هنا عدد الأيام المتبقية عليه.')}</div>`;
-  const tot={};list.forEach(s=>{const st=subState(s);if(st.c==='exp')return;if(/^[\d.]+$/.test(s.price||'')){const c=s.cur||CUR;tot[c]=(tot[c]||0)+parseFloat(s.price)}});
-  const totTxt=Object.keys(tot).map(c=>plN(+tot[c].toFixed(2),CURP[c]||[c,c,c,c])).join(' + ');
-  $('#subStats').innerHTML=`<span class="stat"><b>${list.length}</b>${plL(list.length,['اشتراك','اشتراكان','اشتراكات','اشتراكًا'])}</span><span class="stat"><b>${ok}</b>${plL(ok,['ساري','ساريان','سارية','ساريًا'])}</span><span class="stat"><b style="color:var(--coral)">${so}</b>${plL(so,['قارب على الانتهاء','قاربان على الانتهاء','قاربت على الانتهاء','قارب على الانتهاء'])}</span><span class="stat"><b>${ex}</b>${plL(ex,['منتهي','منتهيان','منتهية','منتهيًا'])}</span>${totTxt?`<span class="stat"><b>${esc(totTxt)}</b>إجمالي التكلفة</span>`:''}`;
+  const hasPrice=list.some(s=>/^[\d.]+$/.test(s.price||''));
+  $('#subStats').innerHTML=`<span class="stat"><b>${list.length}</b>${plL(list.length,['اشتراك','اشتراكان','اشتراكات','اشتراكًا'])}</span><span class="stat"><b>${ok}</b>${plL(ok,['ساري','ساريان','سارية','ساريًا'])}</span><span class="stat"><b style="color:var(--coral)">${so}</b>${plL(so,['قارب على الانتهاء','قاربان على الانتهاء','قاربت على الانتهاء','قارب على الانتهاء'])}</span><span class="stat"><b>${ex}</b>${plL(ex,['منتهي','منتهيان','منتهية','منتهيًا'])}</span>${hasPrice?`<button class="stat" id="subCost" style="cursor:pointer;font:inherit;color:inherit"><b>التكلفة</b><span class="sub">التفاصيل ‹</span></button>`:''}`;
   renderAlert()}
+/* «التكلفة»: price of every subscription grouped by currency; totals say exactly which period they cover */
+const scMonths=s=>+s.dur>0?+s.dur:Math.max(diff(s.end,s.start)/30.44,.1);
+const scMon=n=>{const r=Math.round(n*100)/100;return Number.isInteger(r)?String(r):r.toFixed(2)};
+function scCur(c,v){return plN(+(+v).toFixed(2),CURP[c]||[c,c,c,c])}
+function renderSubCost(){const by={};
+  S.subs.slice().sort((a,b)=>a.end<b.end?-1:1).forEach(s=>{if(!/^[\d.]+$/.test(s.price||''))return;const c=s.cur||CUR;(by[c]=by[c]||[]).push(s)});
+  const cs=Object.keys(by),np=S.subs.filter(s=>!/^[\d.]+$/.test(s.price||'')).length;
+  $('#scBody').innerHTML=(cs.map(c=>{const L=by[c],act=L.filter(s=>subState(s).c!=='exp'),sum=act.reduce((a,s)=>a+parseFloat(s.price),0),mon=act.reduce((a,s)=>a+parseFloat(s.price)/scMonths(s),0),exp=L.filter(s=>subState(s).c==='exp');
+    const row=s=>{const st=subState(s),e=st.c==='exp';return `<div class="scr${e?' ex':''}"><div><b>${esc(s.name)}</b><div class="sub">${+s.dur>0?durTxt(+s.dur):plN(Math.max(diff(s.end,s.start),1),['يوم','يومان','أيام','يومًا'])} · ${e?'منتهي':st.c==='soon'?'قارب على الانتهاء':'ساري'}</div></div><span>${esc(scCur(c,s.price))}</span></div>`};
+    return `<div class="card mt" style="padding:14px"><h3 style="font-size:19px;margin:0 0 6px">${esc(c)}</h3>${L.map(row).join('')}
+    <div class="sct"><span>مجموع الاشتراكات السارية، كلٌّ لمدته الحالية</span><b>${esc(scCur(c,sum))}</b></div>
+    <div class="sct"><span>تقدير شهري تقريبي للسارية</span><b>≈ ${esc(scCur(c,scMon(mon)))}</b></div>
+    <div class="sct"><span>تقدير سنوي تقريبي للسارية</span><b>≈ ${esc(scCur(c,scMon(mon*12)))}</b></div>
+    ${exp.length?`<div class="sub" style="margin-top:6px">المنتهية (${AR(exp.length)}) لا تدخل في المجموع.</div>`:''}</div>`}).join('')||'<p class="sub">لا أسعار مسجّلة بعد.</p>')
+    +`<p class="sub mt" style="margin-bottom:0">العملات لا تُجمع معًا. التقدير الشهري = سعر كل اشتراك ÷ عدد شهور مدته.${np?` ${AR(np)} من الاشتراكات بلا سعر ولا تظهر هنا.`:''}</p>`}
+document.addEventListener('click',e=>{if(e.target.closest('#subCost')){renderSubCost();$('#scSheet').hidden=false}else if(e.target.id==='scX'||e.target.id==='scSheet')$('#scSheet').hidden=true});
 const durTxt=m=>({1:'شهر',3:'3 شهور',6:'6 شهور',12:'سنة',24:'سنتين'}[m]||m+' شهر');
 function renderAlert(){if((UI.hideTabs||[]).includes('subs')){$('#alert').classList.remove('show');return}const a=S.subs.map(s=>({s,st:subState(s)})).filter(x=>x.st.c!=='ok').sort((x,y)=>x.st.l-y.st.l);const el=$('#alert');
   if(!a.length){el.classList.remove('show');return}
