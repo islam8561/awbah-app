@@ -107,6 +107,8 @@ public class AdhanService extends Service {
         if (inCall(this)) { stop("call"); return START_NOT_STICKY; }
         // both watchers go on before the sound: the very first key press counts, and we know
         // whether the screen was already locked before we started
+        // silent, vibrate-only or Do Not Disturb: no sound at all, the adhan does not start (the reason goes to the log)
+        if (PrayerCore.silentMode(this)) { startFg(build()); stop("silent"); return START_NOT_STICKY; }
         watchVolume();
         watchScreen();
         if (!start(file)) { stop("startfail"); return START_NOT_STICKY; }

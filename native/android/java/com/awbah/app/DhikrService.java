@@ -74,6 +74,7 @@ public class DhikrService extends Service {
 
     private boolean skip(JSONObject d, long now) {
         if (PrayerCore.foreground || AdhanService.playing || MediaService.playing) return true;
+        if (PrayerCore.silentMode(this)) return true;   // silent, vibrate or Do Not Disturb: no sound at all (the next turn is already armed)
         JSONArray ev = d == null ? null : d.optJSONArray("ev");
         if (ev != null) for (int i = 0; i < ev.length(); i++) {
             JSONObject e = ev.optJSONObject(i);

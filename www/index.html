@@ -668,7 +668,11 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="sublist mt" id="alList"></div>
     <div class="card mt"><h3 style="font-size:20px">ذكر صوتي متكرر</h3><p class="sub" style="margin:4px 0 10px">يُشغَّل الذكر بصوت حصن المسلم كل مدة، والتطبيق مفتوح أو مغلق، ما دام الخيار مفعَّلًا. يتوقف وقت الأذان ويعود بعده.</p>
       <div class="fg"><label class="f">الذكر<select id="rpSel"></select></label><label class="f">كل<select id="rpEv"><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15" selected>15 دقيقة</option><option value="30">نصف ساعة</option><option value="60">ساعة</option></select></label>
-      <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p></div>
+      <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p>
+      <p class="sub" style="margin:6px 0 0">في وضع الصامت أو الاهتزاز أو عدم الإزعاج لا يُشغَّل أي صوت.</p>
+      <details class="mt"><summary class="sub">لكي يعمل الذكر المتكرر والتطبيق مغلق</summary>
+        <ol class="sub" style="margin:8px 0 0;padding-inline-start:22px;line-height:1.9;list-style-type:arabic-indic"><li>فتح إعدادات البطارية من الزر أدناه، واختيار «أوبة» ثم «غير مقيَّد» أو «السماح بالنشاط في الخلفية».</li><li>في إعدادات التطبيق: تفعيل «التشغيل التلقائي» إن وُجد.</li><li>عدم إغلاق التطبيق من قائمة التطبيقات الأخيرة بالسحب.</li></ol>
+        <button class="btn ghost sm mt" id="rpBat" type="button">فتح إعدادات البطارية</button></details></div>
   </section>
 
 
@@ -831,6 +835,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
 <div class="qbc"><div class="qbdial" id="qbDial"><span class="n">ش</span><span class="e">ق</span><span class="s">ج</span><span class="w">غ</span></div><div class="qbneedle" id="qbNeedle"><i>🕋</i></div></div>
 <p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2"><span data-gm="أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا" data-gf="أبعِدي الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا">أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا</span></p></div>
+<div class="alov" id="batOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 12px">لتصل التنبيهات والأذان في وقتها</h2><div id="batBody"></div><div class="row mt"><button class="btn" id="batGo">فتح إعدادات البطارية</button><button class="btn ghost" id="batLater">لاحقًا</button></div></div></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
@@ -1467,7 +1472,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
 (()=>{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!AP)return;
   AP.addListener('backButton',()=>{
     if(!$('#azOv').hidden){azClose();return}
-    for(const id of ['prSheet','qSheet','moreSheet']){const el=$('#'+id);if(el&&!el.hidden){el.hidden=true;return}}
+    for(const id of ['batOv','prSheet','qSheet','moreSheet']){const el=$('#'+id);if(el&&!el.hidden){el.hidden=true;return}}
     const qb=$('#qbOv');if(qb&&!qb.hidden){qbClose();return}
     const tb=$('#qToolBox');if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}
     if(NAV.d>0){NAV.d--;NAV.back=true;history.back();return}
@@ -1652,7 +1657,7 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
-function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')beep()}
+function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(!q)beep()})}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
@@ -1662,7 +1667,7 @@ function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),
   try{prayerTick()}catch(e){}
   try{if(S.view==='ramadan')smTick()}catch(e){}
   if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');if(!natOwns())showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
-  if(RP.on&&!natOwns()&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it)}}
+  if(RP.on&&!natOwns()&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);isSilent().then(q=>{if(!q)voice(it)})}}
 
 /* ---------- prayer times ---------- */
 const PT=(()=>{const R=Math.PI/180,sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),tan=d=>Math.tan(d*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,acot=x=>Math.atan(1/x)/R;
@@ -1686,7 +1691,7 @@ return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5,tz=o.tz
 const qibla=(lat,lng)=>{const R=Math.PI/180,k=[21.4225,39.8262];const y=Math.sin((k[1]-lng)*R),x=Math.cos(lat*R)*Math.tan(k[0]*R)-Math.sin(lat*R)*Math.cos((k[1]-lng)*R);return(Math.atan2(y,x)/R+360)%360};
 const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنيا',28.1099,30.7503],['بني مزار',28.4964,30.8003],['مغاغة',28.6483,30.8417],['سمالوط',28.3121,30.7101],['ملوي',27.7314,30.8417],['بني سويف',29.0661,31.0994],['الفيوم',29.3084,30.8428],['أسيوط',27.1783,31.1859],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['طنطا',30.7865,31.0004],['المنصورة',31.0409,31.3785],['الزقازيق',30.5877,31.502],['شبين الكوم',30.5583,31.0094],['بنها',30.4659,31.1848],['دمنهور',31.0341,30.4682],['كفر الشيخ',31.1107,30.9388],['دمياط',31.4165,31.8133],['بورسعيد',31.2653,32.3019],['الإسماعيلية',30.5965,32.2715],['السويس',29.9668,32.5498],['الغردقة',27.2579,33.8116],['مرسى مطروح',31.3543,27.2373],['العريش',31.1316,33.7984],['شرم الشيخ',27.9158,34.3299],['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6024],['الرياض',24.7136,46.6753]];
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٤:٠٥)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي'],['madinah','المسجد النبوي']];
+const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٤:٠٥)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
 const custOpts=sel=>(PR.custom||[]).map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.name)} (مؤذنك)</option>`).join('');
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
@@ -1735,13 +1740,16 @@ async function prayerAdhan(p,k,t){
   if(st&&st.call)return;                    // a call is running: no adhan starts under it
   showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');
   if(st&&st.playing)return;                 // the phone is already playing it: one voice only
+  if(await isSilent())return;               // silent / vibrate / Do Not Disturb: the screen shows it, no sound
   if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
   playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'));
   watchAdhan(P)}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 /* a voice that no longer ships with the app falls back to a bundled default instead of silence */
-{const okV=(k,f)=>(f?FADHANS:ADHANS).some(v=>v[0]===k)||(PR.custom||[]).some(c=>c.id===k);
- if(!okV(PR.voice))PR.voice='abdulbasit';if(!okV(PR.fvoice,1))PR.fvoice='fajr-makkah'}
+/* (build 94) «المسجد النبوي» stays only in the Fajr list (fajr-madinah): anyone who had the general one (madinah) moves to abdulbasit */
+function prNorm(){let ch=false;const okV=(k,f)=>(f?FADHANS:ADHANS).some(v=>v[0]===k)||(PR.custom||[]).some(c=>c.id===k);
+ if(!okV(PR.voice)){PR.voice='abdulbasit';ch=true}if(!okV(PR.fvoice,1)){PR.fvoice='fajr-makkah';ch=true}return ch}
+prNorm();
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{renderWird()}catch(e){}try{natPrayer()}catch(e){}};
 let PTc={};
@@ -1854,7 +1862,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#addrOv','#tkNm','#alOv','#azOv','#qySheet','#prSheet','#qbOv','#shOv','#moreSheet'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#addrOv','#tkNm','#alOv','#batOv','#azOv','#qySheet','#prSheet','#qbOv','#shOv','#moreSheet'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -1898,7 +1906,7 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
       if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}
   S.subs.forEach(s=>{if(+s.ns!==1)return;try{const d=pk(s.end);d.setDate(d.getDate()-(+s.notify||0));d.setHours(9,0,0,0);
     add(d,'اشتراك يقترب من الانتهاء',s.name+' — ينتهي في '+s.end,'awbah-sub',{go:'subs'})}catch(e){}});
-  N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,60)})}catch(e){}}
+  N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,100)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
@@ -2852,9 +2860,44 @@ document.addEventListener('submit',e=>{
   HF.last=HF.last||'';hfSave();hfDrawPlan();hfDrawRev();
 });
 
+/* ---------- (build 94) reminders on for everyone, ONCE ----------
+   Only what the user has not decided yet is switched on. A reminder he already turned off, or an alarm he already has
+   (same name, on or off), is left alone, and the flag «rm1» means this never runs again, so a reminder he turns off later stays off.
+   Morning/evening adhkar are already on by default (azCfg), and a stored «off» there is never touched. */
+const RM_ALS=[{id:'rm_fast_mon',label:'غدًا الاثنين — نية الصيام',time:'21:00',rep:'days',days:[0]},
+ {id:'rm_fast_thu',label:'غدًا الخميس — نية الصيام',time:'21:00',rep:'days',days:[3]},
+ {id:'rm_bid',label:'غدًا من الأيام البيض — نية الصيام',time:'21:00',rep:'bid'},
+ {id:'rm_kahf',label:'سورة الكهف',time:'10:00',rep:'days',days:[5]},
+ {id:'rm_qiyam',label:'قيام الليل',time:'03:00',rep:'daily'},
+ {id:'rm_nawm',label:'أذكار النوم',time:'22:30',rep:'daily'}];
+function rmRun(){
+  try{if(PR.rm1||localStorage.getItem('rm1'))return;localStorage.setItem('rm1','1')}catch(e){if(PR.rm1)return}
+  PR.rm1=1;
+  if(!PR.wird||PR.wird.on===undefined)PR.wird={...(PR.wird||{}),on:true,time:(PR.wird&&PR.wird.time)||'21:30'};
+  RM_ALS.forEach(p=>{if(S.alarms.some(a=>a.id===p.id||a.label===p.label))return;
+    const a={id:p.id,label:p.label,time:p.time,rep:p.rep,days:p.days||[],date:'',on:true};S.alarms.push(a);put('alarms/'+a.id,a,0)});
+  try{renderAlarms()}catch(e){}savePR()}
+function rmTry(){if(S._al&&S._pr)rmRun()}
+setTimeout(()=>{S._al=1;S._pr=1;rmTry()},20000);   // offline or local only: the snapshots may never say «server»
+
+/* ---------- (build 94) silent / vibrate / Do Not Disturb = no sound; background-activity prompt ---------- */
+async function isSilent(){const P=AN();if(!P||!P.silent)return false;try{const r=await P.silent();return !!(r&&r.silent)}catch(e){return false}}   // cannot tell: plays as before
+async function batState(){const P=AN();if(!P||!P.batteryState)return null;try{return await P.batteryState()}catch(e){return null}}
+function batBody(){return`<p class="sub" style="margin:0 0 10px">بعض الهواتف، ومنها أوبو، توقف التطبيقات المغلقة لتوفير البطارية، فقد يتأخر الأذان والتنبيهات أو لا تصل.</p>
+ <p style="margin:0 0 6px"><b>الخطوات:</b></p>
+ <ol style="margin:0 0 10px;padding-inline-start:22px;line-height:1.9;list-style-type:arabic-indic"><li>فتح إعدادات البطارية من الزر أدناه.</li><li>اختيار «أوبة» ثم «غير مقيَّد» أو «السماح بالنشاط في الخلفية».</li><li>في إعدادات التطبيق: تفعيل «التشغيل التلقائي» إن وُجد.</li></ol>
+ <p class="sub" style="margin:0">قد تختلف التسمية قليلًا بين الهواتف.</p>`}
+function batOpen(){$('#batBody').innerHTML=batBody();$('#batOv').hidden=false}
+async function batOpenSettings(){const P=AN();$('#batOv').hidden=true;if(P&&P.batterySettings){try{await P.batterySettings()}catch(e){}}}
+async function batAsk(){try{if(localStorage.getItem('bat1'))return;const P=AN();if(!P||!P.batterySettings)return;
+  const st=await batState();if(!st||!st.known)return;if(st.ignoring){localStorage.setItem('bat1','1');return}
+  await new Promise(r=>setTimeout(r,4000));await waitFree();localStorage.setItem('bat1','1');batOpen()}catch(e){}}
+$('#batGo').onclick=batOpenSettings;$('#batLater').onclick=()=>{$('#batOv').hidden=true};
+{const rb=$('#rpBat');if(rb)rb.onclick=batOpenSettings}
+
 /* ---------- boot ---------- */
 qInit();renderPrayer();renderWird();renderAzk();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
-sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer);
+sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk);
 (async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const v=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));UI.scSys=1;if(v!==100&&UI.sc===100)UI.sc=v;saveUI()}catch(e){}})();
 (async()=>{
   let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=(await cloudDB())||makeLocalDB()}renderSync();
@@ -2866,9 +2909,9 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr;UI={...UI0,...s.data()};if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
-  db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
+  db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
-  db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
+  db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();renderWird();natPrayer();rmTry()},err);
   db.doc('config/tasks').onSnapshot(s=>{if(dirty('config/tasks'))return;const c=s.exists?s.data():{};TK.days=c.days||{};TK.hb=c.hb||[];TK.pf=c.pf||{};TK.ld=1;const a=document.activeElement;if(S.view==='tasks'&&!(a&&a.closest&&a.closest('#tkRoot')))renderTasks()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));if(c.kh)RM.kh=c.kh;if(c.qi)RM.qi=c.qi;try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}renderRamCard();if(S.view==='ramadan')renderRamadan()},err);

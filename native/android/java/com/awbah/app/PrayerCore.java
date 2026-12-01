@@ -425,6 +425,7 @@ public final class PrayerCore {
      */
     static void speak(Context c, String clips, BroadcastReceiver.PendingResult done) {
         final Context app = c.getApplicationContext();
+        if (silentMode(app)) { if (done != null) try { done.finish(); } catch (Exception ignored) { } return; }
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] over = {false};
         final Runnable finish = () -> {
@@ -459,6 +460,27 @@ public final class PrayerCore {
             } catch (Exception e) { finish.run(); }
         };
         h.post(next[0]);
+    }
+
+    /** Silent, vibrate-only or Do Not Disturb: the user asked for no sound at all then (adhan, repeated dhikr, spoken
+     *  reminders). Fails open: if the phone will not tell us, we answer false and everything plays as before. */
+    static boolean silentMode(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return true;
+        } catch (Throwable ignored) { }
+        try {
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    int f = nm.getCurrentInterruptionFilter();
+                    if (f == android.app.NotificationManager.INTERRUPTION_FILTER_NONE
+                        || f == android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS
+                        || f == android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY) return true;
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
     }
 
     static PendingIntent openApp(Context c) {

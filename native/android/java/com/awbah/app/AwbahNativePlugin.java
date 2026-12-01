@@ -194,4 +194,50 @@ public class AwbahNativePlugin extends Plugin {
         PrayerCore.speak(getContext(), clips, null);
         call.resolve();
     }
+
+    /** silent / vibrate / Do Not Disturb right now (fails open: false when the phone will not say) */
+    @PluginMethod
+    public void silent(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean v = false;
+        try { v = PrayerCore.silentMode(getContext()); } catch (Throwable ignored) { }
+        r.put("silent", v);
+        call.resolve(r);
+    }
+
+    /** is the app exempt from battery optimisation (so the phone does not stop it in the background)? */
+    @PluginMethod
+    public void batteryState(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean ign = false, known = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                if (pm != null) { ign = pm.isIgnoringBatteryOptimizations(getContext().getPackageName()); known = true; }
+            }
+        } catch (Throwable ignored) { }
+        r.put("ignoring", ign);
+        r.put("known", known);
+        call.resolve(r);
+    }
+
+    /** opens the phone's battery-optimisation list (no special permission needed); falls back to the app's own settings page */
+    @PluginMethod
+    public void batterySettings(PluginCall call) {
+        Context c = getContext();
+        boolean ok = false;
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i); ok = true;
+        } catch (Throwable e1) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i); ok = true;
+            } catch (Throwable ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", ok);
+        call.resolve(r);
+    }
 }
