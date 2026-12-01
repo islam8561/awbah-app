@@ -143,7 +143,7 @@ public class AwbahNativePlugin extends Plugin {
                     int ix = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
                     if (ix >= 0) {
                         String n = cur.getString(ix);
-                        if (n != null && !n.isEmpty()) name = n.replaceAll("\.(mp3|m4a|aac|wav|ogg)$", "");
+                        if (n != null && !n.isEmpty()) name = n.replaceAll("\\.(mp3|m4a|aac|wav|ogg)$", "");
                     }
                 }
             } catch (Exception ignored) { }
