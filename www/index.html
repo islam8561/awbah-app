@@ -775,6 +775,16 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
+<div class="azov" id="addrOv" hidden style="align-items:center"><div class="azin" style="text-align:center;height:auto;width:88%;max-width:400px;border-radius:22px;padding:26px 18px">
+  <b style="font-size:22px">مرحبًا بك في أوبة</b>
+  <p class="sub" style="margin:12px 0 18px;font-size:15px;line-height:1.9">يُرجى اختيارُ صيغةِ المخاطبةِ المناسبةِ لك، ليكونَ الخطابُ في التطبيقِ ملائمًا</p>
+  <div class="row" style="justify-content:center;gap:12px"><button class="btn" id="addrM" style="min-width:110px;padding:12px">مذكر</button><button class="btn" id="addrF" style="min-width:110px;padding:12px">مؤنث</button></div>
+  <p class="sub" style="margin:16px 0 0;font-size:13px;line-height:1.9">اختيارُ «مؤنث» يُظهر قسمَ «ركن المرأة» في متابعتي، ويُمكنُ تغييرُ الصيغةِ في أيِّ حينٍ من الإعدادات، ولا يُحفَظُ الاختيارُ خارجَ جهازك.</p>
+  <div id="addrSync" style="margin-top:16px;border-top:1px solid rgba(128,128,128,.25);padding-top:14px">
+    <p class="sub" style="margin:0 0 12px;font-size:13px;line-height:1.9">ملحوظة: المزامنةُ مع جوجل اختيارية، وتَحفظُ نسخةً من البياناتِ تُستعادُ عند تغييرِ الجهازِ.</p>
+    <button class="btn ghost" data-syin="1">تسجيل الدخول بجوجل</button>
+  </div>
+</div></div>
 <div class="azov" id="azOv" hidden><div class="azin"><div class="row azh"><b id="azT" style="font-size:20px"></b><button class="btn sm" id="azX">تم — رجوع</button></div><div id="azBody"></div></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
@@ -1481,7 +1491,13 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}}
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
-function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}put('config/ui',{...UI},600);applyUI();renderSettings()}
+/* first launch (or first launch after this update): ask once how to address the user; the answer never leaves the device */
+function pickAddr(a){UI.addr=a;if(a==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');$('#addrOv').hidden=true;saveUI();reAddr();renderSettings();renderToday(true);route()}
+$('#addrM').onclick=()=>pickAddr('m');
+$('#addrF').onclick=()=>pickAddr('f');
+if(UI.addr==null)$('#addrOv').hidden=false;
+if(localStorage.getItem('syncUid'))$('#addrSync').hidden=true;
+function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}const u={...UI};delete u.addr;put('config/ui',u,600);applyUI();renderSettings()}
 const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['hifz','الحفظ'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['notes','متابعتي: مفكرتي']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['notes','مفكرتي']];
@@ -2690,7 +2706,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
-  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;UI={...UI0,...s.data()};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
+  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr;UI={...UI0,...s.data()};if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(dirty('config/prayer')||!s.exists)return;PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}PTc={};renderPrayer();renderWird();natPrayer()},err);
