@@ -4,10 +4,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
 
+import androidx.activity.result.ActivityResult;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /** Bridge from the web app: it hands over the next days' prayer times; the widget and the
@@ -106,6 +109,72 @@ public class AwbahNativePlugin extends Plugin {
     @PluginMethod
     public void adhanRelease(PluginCall call) {
         PrayerCore.adhanFocus(getContext(), false);
+        call.resolve();
+    }
+
+    /** «+ أضف صوت أذان من هاتفك»: the user picks any audio file from his phone; we keep a copy in the
+     *  app's own storage (filesDir/adhan/<id>.mp3), so the adhan keeps playing even if the original
+     *  file is moved or deleted. Returns the id the settings use (custom/<id>) and the file's name. */
+    @PluginMethod
+    public void pickAdhan(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("audio/*");
+            startActivityForResult(call, i, "pickAdhanResult");
+        } catch (Exception e) {
+            call.reject("تعذّر فتح مستعرض الملفات");
+        }
+    }
+
+    @ActivityCallback
+    private void pickAdhanResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        try {
+            if (result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+                call.resolve(new JSObject());      // the user closed the picker: nothing to do
+                return;
+            }
+            android.net.Uri uri = result.getData().getData();
+            String name = "مؤذني";
+            try (android.database.Cursor cur = getContext().getContentResolver().query(uri, null, null, null, null)) {
+                if (cur != null && cur.moveToFirst()) {
+                    int ix = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (ix >= 0) {
+                        String n = cur.getString(ix);
+                        if (n != null && !n.isEmpty()) name = n.replaceAll("\.(mp3|m4a|aac|wav|ogg)$", "");
+                    }
+                }
+            } catch (Exception ignored) { }
+            String id = "c" + System.currentTimeMillis();
+            java.io.File dir = new java.io.File(getContext().getFilesDir(), "adhan");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File out = new java.io.File(dir, id + ".mp3");
+            try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
+                 java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                byte[] buf = new byte[65536];
+                int r;
+                while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
+            }
+            JSObject ret = new JSObject();
+            ret.put("id", "custom/" + id);
+            ret.put("name", name);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر نسخ الملف");
+        }
+    }
+
+    /** a custom muezzin was removed from the settings: delete its copy from the app's storage */
+    @PluginMethod
+    public void adhanRemove(PluginCall call) {
+        String id = call.getString("id", "");
+        if (id.startsWith("custom/") && !id.contains("..")) {
+            try { new java.io.File(getContext().getFilesDir(), "adhan/" + id.substring(7) + ".mp3").delete(); }
+            catch (Exception ignored) { }
+        }
         call.resolve();
     }
 

@@ -208,13 +208,19 @@ public class AdhanService extends Service {
 
     private boolean start(String file) {
         try {
-            AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
             mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)          // alarm stream: follows the alarm volume, plays in silent mode
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-            mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-            f.close();
+            if (file.startsWith("custom/") && !file.contains("..")) {
+                // a muezzin the user added from his phone: we keep a copy in the app's own storage
+                java.io.File cf = new java.io.File(getFilesDir(), "adhan/" + file.substring(7) + ".mp3");
+                mp.setDataSource(cf.getAbsolutePath());
+            } else {
+                AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
+                mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                f.close();
+            }
             mp.setOnCompletionListener(x -> stop("end"));
             mp.setOnErrorListener((x, w, e) -> { stop("error"); return true; });
             mp.prepare();
