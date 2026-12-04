@@ -992,10 +992,7 @@ async function flush(path){
   const w=W[path];if(w.run||!w.body)return;
   if(!S.db){clearTimeout(w.t);w.t=setTimeout(()=>flush(path),400);return}// still connecting: keep the change and try again shortly
   w.run=true;const b=w.body;w.body=null;busy++;
-  try{const pr=S.db.doc(path).set(b);let done=false;pr.then(()=>{done=true});
-    // offline, Firestore keeps the write on the phone and uploads it later; say so instead of waiting
-    const t=setTimeout(()=>{if(!done)setSave('محفوظ على الجهاز — يُرفع عند الاتصال')},1500);
-    await pr;clearTimeout(t);setSave('محفوظ ✓')}
+  try{await S.db.doc(path).set(b);setSave(S.C&&navigator.onLine===false?'محفوظ على الجهاز ✓ — يتزامن عند الاتصال':'محفوظ ✓')}
   catch(e){setSave(e&&e.code==='quota_exceeded'?'المساحة امتلأت':'تعذّر الحفظ — حاول مرة أخرى')}
   busy--;w.run=false;if(w.body)flush(path);
 }
@@ -1045,7 +1042,7 @@ function renderToday(soft){
   renderDate();const k=S.cur,d=day(k),its=shown();
   const lab=[G('سجّل','سجّلي'),'صليت ✓','جماعة ✓✓'];
   const ud=udDay(k);document.querySelector('#v-today .hero').hidden=ud;
-  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${i.l}: ${lab[v]}"><b>${i.l}</b><small>${lab[v]}</small></button>`}).join('');
+  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${lab[v]}</small></button>`}).join('');
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
   $('#fardHint').textContent=G('اضغط على الصلاة واختر: صليت، أو صليت جماعة','اضغطي على الصلاة واختاري: صليت، أو صليت جماعة');
@@ -1462,7 +1459,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qyo],[data
     try{localStorage.setItem('qyNext',String(Math.min(6236,+b.dataset.qyend+1)))}catch(e){}$('#qySheet').hidden=true;renderToday(true)}});
 /* ---------- prayer log: a clear choice sheet ---------- */
 const PRS={id:''};
-function prOpen(id){PRS.id=id;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent='صلاة '+f.l;
+function prOpen(id){PRS.id=id;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent=id==='dhuhr'&&pk(S.cur).getDay()===5?'صلاة الجمعة':'صلاة '+f.l;
   $('#prO').innerHTML=[['0','لم أصلِّ بعد'],['1','✓ صليت'],['2','✓✓ صليت جماعة']].map(([k,l])=>`<button class="opt${+k===v?' on':''}" data-prv="${k}">${l}</button>`).join('');$('#prSheet').hidden=false}
 document.addEventListener('click',e=>{if(e.target.id==='prX'||e.target.id==='prSheet')$('#prSheet').hidden=true});
 
@@ -2162,8 +2159,30 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
       get:async()=>{const d=list();return{docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false}}},
       onSnapshot:(next)=>{const f=()=>{const d=list();next({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};L.add(f);setTimeout(f,0);return()=>L.delete(f)},
       doc:id=>docRef(col+'/'+(id||Math.random().toString(36).slice(2))),add:async d=>{const r=docRef(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r}};return q};
-  return{doc:docRef,collection:c=>query(c)}}
+  return{doc:docRef,collection:c=>query(c),_raw:()=>store,_put:E=>{E.forEach(([p,d])=>{store[p]=d});persist()}}}
 
+
+/* ---------- local-first: the phone always holds the records and works with no internet;
+   Google only mirrors them in the background. Each saved doc carries _t (when it was saved) so the newer copy wins. ---------- */
+const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+let TOMB={};try{TOMB=JSON.parse(localStorage.getItem('dbDel')||'{}')}catch(e){}// deletions waiting to reach the account
+const tombSave=()=>{try{localStorage.setItem('dbDel',JSON.stringify(TOMB))}catch(e){}};
+function cPush(p,d){if(S.C)S.C.doc(p).set(d).catch(()=>{})}
+function cDel(p){TOMB[p]=Date.now();tombSave();if(S.C)S.C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{})}
+function makeSyncDB(L){const wrap=r=>({...r,
+    set:async d=>{const x={...JSON.parse(JSON.stringify(d)),_t:Date.now()};await r.set(x);if(TOMB[r.path]){delete TOMB[r.path];tombSave()}cPush(r.path,x)},
+    update:async d=>{await r.update({...JSON.parse(JSON.stringify(d)),_t:Date.now()});cPush(r.path,L._raw()[r.path])},
+    delete:async()=>{await r.delete();cDel(r.path)}});
+  return{L,doc:p=>wrap(L.doc(p)),collection:c=>{const q=L.collection(c);return{...q,doc:id=>wrap(q.doc(id))}}}}
+function syncStart(C){S.C=C;const L=S.db.L;
+  Object.keys(TOMB).forEach(p=>C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{}));
+  COLS.forEach(col=>C.collection(col).onSnapshot(s=>{const st=L._raw(),seen=new Set(),pull=[];
+    s.docs.forEach(x=>{const p=col+'/'+x.id;seen.add(p);if(TOMB[p])return;const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;
+      if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else C.doc(p).set(l).catch(()=>{})});
+    if(pull.length)L._put(pull);
+    // records made on this phone while offline go up once the account answers
+    if(!s.metadata.fromCache)Object.keys(st).forEach(p=>{if(p.startsWith(col+'/')&&p.split('/').length===2&&!seen.has(p)&&!TOMB[p]&&st[p]&&st[p]._t)C.doc(p).set(st[p]).catch(()=>{})})
+  },()=>{}))}
 
 /* ---------- optional Google sync (Firebase) ---------- */
 const SY={user:null,busy:false,msg:''};
@@ -2186,8 +2205,8 @@ async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجي
     const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(!x.exists)await r.set(d)}))}
     localStorage.setItem('syncUid',u.uid);location.reload()}
   catch(e){SY.busy=false;SY.msg=/cancel/i.test(String(e&&(e.message||e)))?'':'تعذّر تسجيل الدخول، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
-async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/',st={};
-  for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{st[c+'/'+d.id]=d.data()})}
+async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';let st={};try{st=JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){}
+  for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{const p=c+'/'+d.id,r=d.data(),l=st[p];if(!l||(r._t||0)>=(l._t||0))st[p]=r})}
   localStorage.setItem('daftari-db',JSON.stringify(st));return st}
 async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جارِ حذف حسابك…':'جارِ تسجيل الخروج…';renderSync();
   try{const st=await cloudToLocal();
@@ -2900,7 +2919,8 @@ qInit();renderPrayer();renderWird();renderAzk();applyUI();renderSettings();rende
 sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk);
 (async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const v=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));UI.scSys=1;if(v!==100&&UI.sc===100)UI.sc=v;saveUI()}catch(e){}})();
 (async()=>{
-  let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}else{db=(await cloudDB())||makeLocalDB()}renderSync();
+  let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}
+  else{db=makeSyncDB(makeLocalDB());if(localStorage.getItem('syncUid'))cloudDB().then(c=>{if(c&&S.db&&S.db.L)syncStart(c);renderSync()})}renderSync();
   if(!db){setSave('الحفظ غير متاح هنا');return}
   S.db=db;const timer=setTimeout(()=>setSave('بياناتك على الجهاز — تُزامن عند الاتصال'),10000);
   const ok=()=>{clearTimeout(timer);if(!busy)setSave('محفوظ ✓')};
