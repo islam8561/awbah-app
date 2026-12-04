@@ -714,7 +714,7 @@ function renderToday(soft){
   renderDate();const k=S.cur,d=day(k),its=shown();
   const lab=[G('سجّل','سجّلي'),'صليت ✓','جماعة ✓✓'];
   const ud=udDay(k);document.querySelector('#v-today .hero').hidden=ud;
-  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${i.l}: ${lab[v]}"><b>${i.l}</b><small>${lab[v]}</small></button>`}).join('');
+  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${lab[v]}</small></button>`}).join('');
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
   $('#fardHint').textContent=G('اضغط على الصلاة واختر: صليت، أو صليت جماعة','اضغطي على الصلاة واختاري: صليت، أو صليت جماعة');
@@ -956,7 +956,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qyo],[data
     try{localStorage.setItem('qyNext',String(Math.min(6236,+b.dataset.qyend+1)))}catch(e){}$('#qySheet').hidden=true;renderToday(true)}});
 /* ---------- prayer log: a clear choice sheet ---------- */
 const PRS={id:''};
-function prOpen(id){PRS.id=id;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent='صلاة '+f.l;
+function prOpen(id){PRS.id=id;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent=id==='dhuhr'&&pk(S.cur).getDay()===5?'صلاة الجمعة':'صلاة '+f.l;
   $('#prO').innerHTML=[['0','لم أصلِّ بعد'],['1','✓ صليت'],['2','✓✓ صليت جماعة']].map(([k,l])=>`<button class="opt${+k===v?' on':''}" data-prv="${k}">${l}</button>`).join('');$('#prSheet').hidden=false}
 document.addEventListener('click',e=>{if(e.target.id==='prX'||e.target.id==='prSheet')$('#prSheet').hidden=true});
 
