@@ -8,6 +8,26 @@ import android.content.Intent;
 public class PrayerReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        // «جرّب الأذان بعد دقيقة»: the alarm wakes us, and the sound starts from here
+        String a = intent == null ? null : intent.getAction();
+        if (PrayerCore.ACTION_TEST.equals(a)) {
+            PrayerCore.startAdhan(context, intent.getStringExtra("file"), "",
+                intent.getStringExtra("title"), true, intent.getLongExtra("sched", 0), false);
+            return;
+        }
+        // (build 98) «إسكات ٣٠ دقيقة» / «إلغاء الإسكات» from the next-prayer notification
+        if (PrayerCore.ACTION_MUTE.equals(a) || PrayerCore.ACTION_UNMUTE.equals(a)) {
+            boolean mute = PrayerCore.ACTION_MUTE.equals(a);
+            PrayerCore.setMute(context, mute ? System.currentTimeMillis() + 30 * 60000L : 0);
+            if (mute) {
+                DhikrService.stopNow();
+                if (AdhanService.playing) {
+                    try { context.startService(new Intent(context, AdhanService.class).setAction(AdhanService.A_STOP)); } catch (Exception ignored) { }
+                }
+            }
+            PrayerCore.refresh(context);
+            return;
+        }
         // stays alive a few seconds when a spoken reminder is due
         PrayerCore.refresh(context, goAsync());
     }

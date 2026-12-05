@@ -1,15 +1,76 @@
 package com.awbah.app;
 
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioManager;
+
+import androidx.activity.result.ActivityResult;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /** Bridge from the web app: it hands over the next days' prayer times; the widget and the
  *  persistent notification are then kept up to date natively, even when the app is closed. */
 @CapacitorPlugin(name = "AwbahNative")
 public class AwbahNativePlugin extends Plugin {
+    static AwbahNativePlugin INST;
+
+    @Override
+    public void load() { INST = this; }
+
+    /** a button of the media notification was pressed: tell the page */
+    static void emit(String a) {
+        AwbahNativePlugin p = INST;
+        if (p == null) return;
+        JSObject o = new JSObject();
+        o.put("a", a);
+        p.notifyListeners("media", o);
+    }
+
+    /** (build 98) «إسكات ٣٠ دقيقة» from inside the app: min = 0 cancels it */
+    @PluginMethod
+    public void mute(PluginCall call) {
+        int min = call.getInt("min", 30);
+        PrayerCore.setMute(getContext(), min > 0 ? System.currentTimeMillis() + min * 60000L : 0);
+        if (min > 0) DhikrService.stopNow();
+        PrayerCore.refresh(getContext());
+        JSObject r = new JSObject();
+        r.put("muteUntil", PrayerCore.muteUntil(getContext()));
+        call.resolve(r);
+    }
+
+    /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
+    @PluginMethod
+    public void keepOn(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
+    }
+
+    /** title / artist / state of the player, for the media notification */
+    @PluginMethod
+    public void media(PluginCall call) {
+        MediaService.push(getContext(), call.getString("title", ""), call.getString("artist", ""),
+            Boolean.TRUE.equals(call.getBoolean("playing", false)));
+        call.resolve();
+    }
+
+    /** nothing is loaded any more: remove the media notification */
+    @PluginMethod
+    public void mediaStop(PluginCall call) {
+        MediaService.halt();
+        call.resolve();
+    }
+
     @PluginMethod
     public void sync(PluginCall call) {
         String data = call.getString("data");
@@ -29,6 +90,127 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** «جرّب الأذان بعد دقيقة» in the prayer settings: the real adhan path, on a timer, without touching the times */
+    @PluginMethod
+    public void testAdhan(PluginCall call) {
+        PrayerCore.testAdhan(getContext(), call.getInt("sec", 60));
+        call.resolve();
+    }
+
+    /** who is playing the adhan right now, and whether a call is running. The page asks this before it plays,
+     *  so the phone's own adhan and the page's never sound together; and it watches it so a call ends both. */
+    @PluginMethod
+    public void adhanState(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("playing", AdhanService.playing);
+        r.put("at", AdhanService.playingAt);
+        r.put("call", AdhanService.inCall(getContext()));
+        r.put("duck", PrayerCore.adhanDuck);
+        call.resolve(r);
+    }
+
+    /** the «إيقاف الأذان» button in the page stops the phone's adhan too, not only the page's own sound */
+    @PluginMethod
+    public void adhanStop(PluginCall call) {
+        try {
+            getContext().startService(new Intent(getContext(), AdhanService.class).setAction(AdhanService.A_STOP));
+        } catch (Exception ignored) { }
+        PrayerCore.adhanFocus(getContext(), false);
+        call.resolve();
+    }
+
+    /** the page played the adhan: mark the prayer time so a late alarm stays silent */
+    @PluginMethod
+    public void adhanMark(PluginCall call) {
+        long at = call.getLong("at", 0L);
+        if (at > 0) PrayerCore.markAdhanAt(getContext(), at);
+        // the page plays this adhan itself: hold audio focus so a notification's sound lowers it
+        // (and its end restores it), exactly like the service's own playback
+        PrayerCore.adhanFocus(getContext(), true);
+        call.resolve();
+    }
+
+    /** the page's adhan ended or was stopped: give the audio focus back */
+    @PluginMethod
+    public void adhanRelease(PluginCall call) {
+        PrayerCore.adhanFocus(getContext(), false);
+        call.resolve();
+    }
+
+    /** «+ أضف صوت أذان من هاتفك»: the user picks any audio file from his phone; we keep a copy in the
+     *  app's own storage (filesDir/adhan/<id>.mp3), so the adhan keeps playing even if the original
+     *  file is moved or deleted. Returns the id the settings use (custom/<id>) and the file's name. */
+    @PluginMethod
+    public void pickAdhan(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("audio/*");
+            startActivityForResult(call, i, "pickAdhanResult");
+        } catch (Exception e) {
+            call.reject("تعذّر فتح مستعرض الملفات");
+        }
+    }
+
+    @ActivityCallback
+    private void pickAdhanResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        try {
+            if (result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+                call.resolve(new JSObject());      // the user closed the picker: nothing to do
+                return;
+            }
+            android.net.Uri uri = result.getData().getData();
+            String name = "مؤذني";
+            try (android.database.Cursor cur = getContext().getContentResolver().query(uri, null, null, null, null)) {
+                if (cur != null && cur.moveToFirst()) {
+                    int ix = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (ix >= 0) {
+                        String n = cur.getString(ix);
+                        if (n != null && !n.isEmpty()) name = n.replaceAll("\\.(mp3|m4a|aac|wav|ogg)$", "");
+                    }
+                }
+            } catch (Exception ignored) { }
+            String id = "c" + System.currentTimeMillis();
+            java.io.File dir = new java.io.File(getContext().getFilesDir(), "adhan");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File out = new java.io.File(dir, id + ".mp3");
+            try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
+                 java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                byte[] buf = new byte[65536];
+                int r;
+                while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
+            }
+            JSObject ret = new JSObject();
+            ret.put("id", "custom/" + id);
+            ret.put("name", name);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر نسخ الملف");
+        }
+    }
+
+    /** a custom muezzin was removed from the settings: delete its copy from the app's storage */
+    @PluginMethod
+    public void adhanRemove(PluginCall call) {
+        String id = call.getString("id", "");
+        if (id.startsWith("custom/") && !id.contains("..")) {
+            try { new java.io.File(getContext().getFilesDir(), "adhan/" + id.substring(7) + ".mp3").delete(); }
+            catch (Exception ignored) { }
+        }
+        call.resolve();
+    }
+
+    /** the last adhan line, shown quietly under the test button: when it started and why it stopped */
+    @PluginMethod
+    public void adhanLog(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("log", PrayerCore.adhanLog(getContext()));
+        call.resolve(r);
+    }
+
     /** "listen to a sample" button in the settings */
     @PluginMethod
     public void say(PluginCall call) {
@@ -36,5 +218,53 @@ public class AwbahNativePlugin extends Plugin {
         if (clips == null || clips.isEmpty()) { call.reject("no clips"); return; }
         PrayerCore.speak(getContext(), clips, null);
         call.resolve();
+    }
+
+    /** silent / vibrate / Do Not Disturb right now (fails open: false when the phone will not say) */
+    @PluginMethod
+    public void silent(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean v = false;
+        try { v = PrayerCore.silentMode(getContext()); } catch (Throwable ignored) { }
+        r.put("silent", v);
+        try { r.put("dnd", PrayerCore.dndOnly(getContext())); } catch (Throwable ignored) { }
+        try { r.put("muteUntil", PrayerCore.muteUntil(getContext())); } catch (Throwable ignored) { }
+        call.resolve(r);
+    }
+
+    /** is the app exempt from battery optimisation (so the phone does not stop it in the background)? */
+    @PluginMethod
+    public void batteryState(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean ign = false, known = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                if (pm != null) { ign = pm.isIgnoringBatteryOptimizations(getContext().getPackageName()); known = true; }
+            }
+        } catch (Throwable ignored) { }
+        r.put("ignoring", ign);
+        r.put("known", known);
+        call.resolve(r);
+    }
+
+    /** opens the phone's battery-optimisation list (no special permission needed); falls back to the app's own settings page */
+    @PluginMethod
+    public void batterySettings(PluginCall call) {
+        Context c = getContext();
+        boolean ok = false;
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i); ok = true;
+        } catch (Throwable e1) {
+            try {
+                Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i); ok = true;
+            } catch (Throwable ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", ok);
+        call.resolve(r);
     }
 }

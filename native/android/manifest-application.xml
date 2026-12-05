@@ -13,3 +13,7 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/awbah_prayer_widget" />
         </receiver>
+        <service android:name=".MediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".DhikrService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".AzkarService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
