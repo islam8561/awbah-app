@@ -2032,7 +2032,9 @@ function barSync(){try{const P=AN();if(!P||!P.bars)return;
   if(!top||!bottom)return;const k=top+bottom;if(barSync.k===k)return;barSync.k=k;
   const r=P.bars({top,bottom});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){barSync.k=null;barSync()}});
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(barSync,50))}catch(e){}
+/* the SystemBars plugin puts its own icon style back on every configuration change (phone dark mode, rotation…): apply ours again just after */
+const barRe=()=>{clearTimeout(barRe.t);barRe.t=setTimeout(()=>{barSync.k=null;barSync()},300)};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}catch(e){}window.addEventListener('resize',barRe);
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()])});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
