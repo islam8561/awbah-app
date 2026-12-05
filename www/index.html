@@ -2022,8 +2022,8 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,100)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
-/* (build 103) Android 14 and older: the status bar and the button bar take the colours of the page under them
-   (look, accent colour, day/night). Android 15+ ignores this: the page is drawn under the bars there. */
+/* (build 104) all Android versions: the status bar and the button bar follow the page under them (look, accent colour,
+   day/night) with readable icons. Android 14 and older: bars coloured natively; 15+: the page is under them, only icons switch. */
 function barSync(){try{const P=AN();if(!P||!P.bars)return;
   const hex=c=>{c=c||'';const m=c.match(/[\d.]+/g);if(!m||m.length<3)return null;const f=c.startsWith('color(')?255:1;
     return'#'+m.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v*f))).toString(16).padStart(2,'0')).join('')};
