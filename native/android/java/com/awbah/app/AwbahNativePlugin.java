@@ -31,6 +31,31 @@ public class AwbahNativePlugin extends Plugin {
         p.notifyListeners("media", o);
     }
 
+    /** (build 98) «إسكات ٣٠ دقيقة» from inside the app: min = 0 cancels it */
+    @PluginMethod
+    public void mute(PluginCall call) {
+        int min = call.getInt("min", 30);
+        PrayerCore.setMute(getContext(), min > 0 ? System.currentTimeMillis() + min * 60000L : 0);
+        if (min > 0) DhikrService.stopNow();
+        PrayerCore.refresh(getContext());
+        JSObject r = new JSObject();
+        r.put("muteUntil", PrayerCore.muteUntil(getContext()));
+        call.resolve(r);
+    }
+
+    /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
+    @PluginMethod
+    public void keepOn(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
+    }
+
     /** title / artist / state of the player, for the media notification */
     @PluginMethod
     public void media(PluginCall call) {
@@ -202,6 +227,8 @@ public class AwbahNativePlugin extends Plugin {
         boolean v = false;
         try { v = PrayerCore.silentMode(getContext()); } catch (Throwable ignored) { }
         r.put("silent", v);
+        try { r.put("dnd", PrayerCore.dndOnly(getContext())); } catch (Throwable ignored) { }
+        try { r.put("muteUntil", PrayerCore.muteUntil(getContext())); } catch (Throwable ignored) { }
         call.resolve(r);
     }
 

@@ -42,6 +42,7 @@ public final class PrayerCore {
     static final String CH_OLD = "awbah-next";
     static final int NOTIF_ID = 7001;
     static final String ACTION = "com.awbah.app.PRAYER_TICK";
+    static final String ACTION_MUTE = "com.awbah.app.MUTE30", ACTION_UNMUTE = "com.awbah.app.UNMUTE";
     private static final int GOLD = 0xFFE9C46A, CREAM = 0xFFF4EBD4, DIM = 0xB3F4EBD4;
     // «ورق» look: brown ink on cream by day, cream ink on near-black paper after dark
     private static final int P_TITLE_D = 0xFFA8752C, P_TIME_D = 0xFF43301C, P_NAME_D = 0xB38A7355, P_CITY_D = 0x999A8464;
@@ -104,6 +105,7 @@ public final class PrayerCore {
         try { adhanIfDue(c, d, now); } catch (Exception ignored) {}
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
+        try { scheduleAzkar(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
@@ -111,6 +113,8 @@ public final class PrayerCore {
         if (watching && next > now + 15 * 60000L) next = now + 15 * 60000L;
         long sp = nextSpeak(d, now + 1000);
         if (sp > 0 && sp < next) next = sp;
+        long mu = muteUntil(c);
+        if (mu > now && mu < next) next = mu + 1000;
         schedule(c, next);
         String say = null;
         try { say = dueSpeech(c, d, now); } catch (Exception ignored) {}
@@ -143,7 +147,7 @@ public final class PrayerCore {
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             Intent x = new Intent(c, AdhanService.class)
-                .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t);
+                .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
             PendingIntent px = Build.VERSION.SDK_INT >= 26
                 ? PendingIntent.getForegroundService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
                 : PendingIntent.getService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -174,6 +178,34 @@ public final class PrayerCore {
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             AdhanService.play(c, voice, e.optString("n", ""), fajr);
             return;
+        }
+    }
+
+    // ---------- (build 98) the sound of the morning / evening adhkar reminder: one alarm for the next one, straight to AzkarService ----------
+    static void scheduleAzkar(Context c, JSONObject d, long from) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        JSONObject az = d == null ? null : d.optJSONObject("azk");
+        JSONArray ts = az == null ? null : az.optJSONArray("ts");
+        long best = 0; String k = "s";
+        if (az != null && az.optBoolean("on", false) && ts != null) for (int i = 0; i < ts.length(); i++) {
+            JSONObject e = ts.optJSONObject(i);
+            if (e == null) continue;
+            long t = e.optLong("t");
+            if (t > from + 1000 && (best == 0 || t < best)) { best = t; k = e.optString("k", "s"); }
+        }
+        Intent x = new Intent(c, AzkarService.class);
+        if (best == 0) {
+            PendingIntent none = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7413, x, fl) : PendingIntent.getService(c, 7413, x, fl);
+            am.cancel(none);
+            return;
+        }
+        x.putExtra("k", k).putExtra("at", best);
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7413, x, fl) : PendingIntent.getService(c, 7413, x, fl);
+        try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(best, openApp(c)), pi); }
+        catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pi); } catch (Exception ignored) { }
         }
     }
 
@@ -272,7 +304,7 @@ public final class PrayerCore {
     static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr) {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", file).putExtra("name", name).putExtra("title", title)
-            .putExtra("test", test).putExtra("sched", sched);
+            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr);
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
@@ -425,7 +457,7 @@ public final class PrayerCore {
      */
     static void speak(Context c, String clips, BroadcastReceiver.PendingResult done) {
         final Context app = c.getApplicationContext();
-        if (silentMode(app)) { if (done != null) try { done.finish(); } catch (Exception ignored) { } return; }
+        if (silentMode(app) || muted(app)) { if (done != null) try { done.finish(); } catch (Exception ignored) { } return; }
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] over = {false};
         final Runnable finish = () -> {
@@ -483,6 +515,56 @@ public final class PrayerCore {
         return false;
     }
 
+    /** (build 98) «إسكات ٣٠ دقيقة»: every sound of the app (adhan, repeated dhikr, spoken reminders, adhkar reminder) stays
+     *  quiet until this time — for someone already in the mosque. The notifications still appear. */
+    static long muteUntil(Context c) {
+        try { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong("muteUntil", 0); } catch (Exception e) { return 0; }
+    }
+    static boolean muted(Context c) { return muteUntil(c) > System.currentTimeMillis(); }
+    static void setMute(Context c, long until) {
+        try { c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("muteUntil", until).apply(); } catch (Exception ignored) { }
+    }
+
+    /** Do Not Disturb is on while the ringer itself is normal: the Fajr adhan still plays then (to wake for it);
+     *  silent or vibrate set by hand keeps it quiet. */
+    static boolean dndOnly(Context c) {
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return false;
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    int f = nm.getCurrentInterruptionFilter();
+                    return f == android.app.NotificationManager.INTERRUPTION_FILTER_NONE
+                        || f == android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS
+                        || f == android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY;
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    /** (build 98) from the adhan until a while after the iqama («dq» minutes, 15 by default) the repeated dhikr keeps quiet:
+     *  the phone in a pocket must not speak during the prayer */
+    static boolean prayerQuiet(JSONObject d, long now) {
+        if (d == null || !d.optBoolean("dqOn", true)) return false;
+        int dq = d.optInt("dq", 15);
+        JSONArray ev = d.optJSONArray("ev");
+        if (ev == null) return false;
+        for (int i = 0; i < ev.length(); i++) {
+            JSONObject e = ev.optJSONObject(i);
+            if (e == null) continue;
+            long t = e.optLong("t");
+            if (t <= now && now < t + (long) (e.optInt("iq", 0) + dq) * 60000L) return true;
+        }
+        return false;
+    }
+
+    static PendingIntent muteIntent(Context c, boolean mute) {
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(mute ? ACTION_MUTE : ACTION_UNMUTE);
+        return PendingIntent.getBroadcast(c, mute ? 7411 : 7412, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static PendingIntent openApp(Context c) {
         Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         if (i == null) i = new Intent(c, MainActivity.class);
@@ -514,6 +596,8 @@ public final class PrayerCore {
             if (m.getNotificationChannel(CH_OLD) != null) m.deleteNotificationChannel(CH_OLD);
         }
         String city = d.optString("city", "");
+        long mu = muteUntil(c);
+        boolean isMuted = mu > System.currentTimeMillis();
         // the countdown sits right beside "متبقٍّ على أذان …" instead of in the header
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif_prayer);
         v.setTextViewText(R.id.n_title, st.title);
@@ -536,6 +620,13 @@ public final class PrayerCore {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(c));
+        if (isMuted) {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm", new Locale("ar"));
+            b.setSubText("🔕 صامت حتى " + f.format(new java.util.Date(mu)));
+            b.addAction(0, "إلغاء الإسكات", muteIntent(c, false));
+        } else {
+            b.addAction(0, "🔕 إسكات ٣٠ دقيقة", muteIntent(c, true));
+        }
         try { nm.notify(NOTIF_ID, b.build()); } catch (SecurityException ignored) {}
     }
 

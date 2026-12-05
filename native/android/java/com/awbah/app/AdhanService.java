@@ -108,7 +108,12 @@ public class AdhanService extends Service {
         // both watchers go on before the sound: the very first key press counts, and we know
         // whether the screen was already locked before we started
         // silent, vibrate-only or Do Not Disturb: no sound at all, the adhan does not start (the reason goes to the log)
-        if (PrayerCore.silentMode(this)) { startFg(build()); stop("silent"); return START_NOT_STICKY; }
+        // (build 98) the Fajr adhan still plays under Do Not Disturb (ringer normal), to wake for it; «إسكات ٣٠ دقيقة» keeps every adhan quiet
+        boolean fajrX = intent != null && intent.getBooleanExtra("fajr", false);
+        JSONObject cfg = PrayerCore.load(this);
+        boolean fajrDnd = fajrX && !test && PrayerCore.dndOnly(this) && (cfg == null || cfg.optBoolean("fdnd", true));
+        if (PrayerCore.muted(this) && !test) { startFg(build()); stop("muted"); return START_NOT_STICKY; }
+        if (PrayerCore.silentMode(this) && !fajrDnd) { startFg(build()); stop("silent"); return START_NOT_STICKY; }
         watchVolume();
         watchScreen();
         if (!start(file)) { stop("startfail"); return START_NOT_STICKY; }
