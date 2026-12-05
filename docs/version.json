@@ -1,5 +1,12 @@
 {
   "note": "نسخة أحدث من أوبة متاحة الآن، فيها إصلاحات وتحسينات.",
-  "play": { "latest": 0, "min": 0 },
-  "apk": { "latest": 0, "min": 0, "url": "https://github.com/islam8561/awbah-app/releases/latest/download/awbah.apk" }
+  "play": {
+    "latest": 0,
+    "min": 0
+  },
+  "apk": {
+    "latest": 101,
+    "min": 0,
+    "url": "https://github.com/islam8561/awbah-app/releases/latest/download/awbah.apk"
+  }
 }
