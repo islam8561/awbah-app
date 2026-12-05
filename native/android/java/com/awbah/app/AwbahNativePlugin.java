@@ -267,4 +267,56 @@ public class AwbahNativePlugin extends Plugin {
         r.put("opened", ok);
         call.resolve(r);
     }
+
+    /** (build 100) for the update prompt: this build's number and where the app was installed from
+     *  (com.android.vending = Google Play; anything else, or empty = the APK link) */
+    @PluginMethod
+    public void appInfo(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            long vc = android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            r.put("code", vc);
+        } catch (Throwable ignored) { r.put("code", 0); }
+        String inst = "";
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                String x = c.getPackageManager().getInstallSourceInfo(c.getPackageName()).getInstallingPackageName();
+                inst = x == null ? "" : x;
+            } else {
+                String x = c.getPackageManager().getInstallerPackageName(c.getPackageName());
+                inst = x == null ? "" : x;
+            }
+        } catch (Throwable ignored) { }
+        r.put("installer", inst);
+        call.resolve(r);
+    }
+
+    /** (build 100) opens the app's page in Google Play, or the given link (the APK download) for installs from the link */
+    @PluginMethod
+    public void openUpdate(PluginCall call) {
+        Context c = getContext();
+        boolean play = call.getBoolean("play", false);
+        String url = call.getString("url", "");
+        boolean ok = false;
+        if (play) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + c.getPackageName()))
+                    .setPackage("com.android.vending").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i); ok = true;
+            } catch (Throwable e) {
+                url = "https://play.google.com/store/apps/details?id=" + c.getPackageName();
+            }
+        }
+        if (!ok && url != null && url.startsWith("https://")) {
+            try {
+                c.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                ok = true;
+            } catch (Throwable ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", ok);
+        call.resolve(r);
+    }
 }

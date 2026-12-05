@@ -85,12 +85,46 @@ public final class PrayerCore {
                 return st;
             }
             if (t > now) {
+                // (build 100) between the end of Fajr's iqama and sunrise, the next time is الشروق (Fajr's time ends there), not الظهر
+                long sr = sunriseBetween(d, now, t);
+                if (sr > 0) {
+                    st.name = "الشروق"; st.target = sr; st.nextChange = sr;
+                    st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق";
+                    return st;
+                }
                 st.name = n; st.target = t; st.nextChange = t;
                 st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n;
                 return st;
             }
         }
         return st;
+    }
+
+    /** the sunrise time (row 1 of each day in "days") that falls after now and before the next prayer, or 0 */
+    static long sunriseBetween(JSONObject d, long now, long before) {
+        JSONArray days = d.optJSONArray("days");
+        if (days == null) return 0;
+        for (int i = 0; i < days.length(); i++) {
+            JSONObject o = days.optJSONObject(i);
+            JSONArray p = o == null ? null : o.optJSONArray("p");
+            JSONArray r = p == null || p.length() < 2 ? null : p.optJSONArray(1);
+            if (r == null) continue;
+            long t = r.optLong(2);
+            if (t > now && t < before) return t;
+        }
+        return 0;
+    }
+
+    static String sunriseLabel(JSONObject d, long t) {
+        JSONArray days = d.optJSONArray("days");
+        if (days == null) return "";
+        for (int i = 0; i < days.length(); i++) {
+            JSONObject o = days.optJSONObject(i);
+            JSONArray p = o == null ? null : o.optJSONArray("p");
+            JSONArray r = p == null || p.length() < 2 ? null : p.optJSONArray(1);
+            if (r != null && r.optLong(2) == t) return r.optString(1);
+        }
+        return "";
     }
 
     static void refresh(Context c) { refresh(c, null); }
