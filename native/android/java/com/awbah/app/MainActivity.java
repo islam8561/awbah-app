@@ -12,6 +12,28 @@ public class MainActivity extends BridgeActivity {
         // which pushed the Madina mushaf lines (laid out for an exact size) past the screen edges.
         // The app has its own size setting instead (and starts from the phone's size: see fontScale()).
         try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception ignored) {}
+        fixBarsBeforeAndroid15();
+    }
+
+    // Android 15+ draws the app under the status bar and the button bar, and the SystemBars plugin
+    // leaves room for them: that stays as it is. On Android 14 and older the app starts below the bars
+    // already, but the plugin still added their height as padding: a green strip covered the top of the
+    // page and its dialogs ("ما الجديد"), and an empty band sat under the bottom bar. There we take the
+    // plugin's insets listener off (the system places the app itself) and colour both bars in the app's
+    // green, so the light icons the plugin sets stay readable.
+    private void fixBarsBeforeAndroid15() {
+        if (android.os.Build.VERSION.SDK_INT >= 35) return;
+        try {
+            android.view.Window w = getWindow();
+            android.view.View decor = w.getDecorView();
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(decor, null);
+            decor.setPadding(0, 0, 0, 0);
+            int green = 0xFF0F3D2E;
+            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            w.setStatusBarColor(green);
+            w.setNavigationBarColor(green);
+            androidx.core.view.ViewCompat.requestApplyInsets(decor);
+        } catch (Exception ignored) {}
     }
 
     // while the app is on screen the page plays the adhan itself; when it goes away the app plays it (AdhanService)
