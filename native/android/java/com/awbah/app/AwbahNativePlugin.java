@@ -43,6 +43,37 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (build 103) Android 14 and older only: colour the status bar and the button bar like the page under them
+     *  (the look, the accent colour, day/night), and pick dark or light icons so they stay readable.
+     *  Android 15+ draws the page under the bars itself, so nothing is done there. */
+    @PluginMethod
+    public void bars(PluginCall call) {
+        if (android.os.Build.VERSION.SDK_INT >= 35) { call.resolve(); return; }
+        final String top = call.getString("top"), bottom = call.getString("bottom");
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.Window w = getActivity().getWindow();
+                androidx.core.view.WindowInsetsControllerCompat c =
+                    androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                if (top != null) {
+                    int ct = android.graphics.Color.parseColor(top);
+                    w.setStatusBarColor(ct);
+                    c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(ct) > 0.5);
+                }
+                if (bottom != null) {
+                    int cb = android.graphics.Color.parseColor(bottom);
+                    boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(cb) > 0.5;
+                    // dark button icons exist from Android 8: older phones keep a dark bar so the buttons stay visible
+                    if (!light || android.os.Build.VERSION.SDK_INT >= 26) {
+                        w.setNavigationBarColor(cb);
+                        c.setAppearanceLightNavigationBars(light);
+                    }
+                }
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
+    }
+
     /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
     @PluginMethod
     public void keepOn(PluginCall call) {

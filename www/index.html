@@ -1623,7 +1623,7 @@ function skyNow(){let t;try{t=ptimes(today())}catch(e){t=null}const N=Date.now()
   const p=Math.min(1,Math.max(0,(N-sr)/(mg-sr)));return{ph,x:p,h:Math.sin(Math.PI*p)}}
 function skyUpdate(){const r=document.documentElement,k=skyNow();
   if(UI.look==='sky'){r.dataset.sky=k.ph;r.style.setProperty('--sx',(1-k.x).toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
-  if(UI.mode==='time')r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light'}
+  if(UI.mode==='time')r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light';try{barSync()}catch(e){}}
 setInterval(skyUpdate,60000);
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   if(UI.look==='rose'||UI.look==='paper'){r.dataset.look=UI.look;r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
@@ -1633,7 +1633,7 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   document.body.style.zoom=UI.sc/100;try{applyAddr()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}try{renderBnav()}catch(e){}
-  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}}
+  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}}
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderWird,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 /* first launch (or first launch after this update): ask once how to address the user; the answer never leaves the device */
@@ -2022,6 +2022,17 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,100)})}catch(e){}}
 /* widget + persistent notification: hand the next two weeks of times to the native side */
 let ANp=null;const AN=()=>{if(ANp)return ANp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))ANp=(C.Plugins&&C.Plugins.AwbahNative)||(C.registerPlugin&&C.registerPlugin('AwbahNative'))||null;return ANp};
+/* (build 103) Android 14 and older: the status bar and the button bar take the colours of the page under them
+   (look, accent colour, day/night). Android 15+ ignores this: the page is drawn under the bars there. */
+function barSync(){try{const P=AN();if(!P||!P.bars)return;
+  const hex=c=>{c=c||'';const m=c.match(/[\d.]+/g);if(!m||m.length<3)return null;const f=c.startsWith('color(')?255:1;
+    return'#'+m.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v*f))).toString(16).padStart(2,'0')).join('')};
+  const top=hex(getComputedStyle(document.body,'::before').backgroundColor),bn=document.querySelector('.bnav'),
+    bs=bn&&getComputedStyle(bn).display!=='none'?getComputedStyle(bn):getComputedStyle(document.body),bottom=hex(bs.backgroundColor);
+  if(!top||!bottom)return;const k=top+bottom;if(barSync.k===k)return;barSync.k=k;
+  const r=P.bars({top,bottom});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){barSync.k=null;barSync()}});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(barSync,50))}catch(e){}
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()])});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
