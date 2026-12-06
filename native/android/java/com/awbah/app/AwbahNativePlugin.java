@@ -43,6 +43,38 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (build 104) every Android version: the status bar and the button bar match the page under them
+     *  (the look, the accent colour, day/night) with dark or light icons so they stay readable.
+     *  Android 14 and older: the bars are coloured here. Android 15+: the page itself is drawn under the bars,
+     *  so only the icons are switched (a light look such as «ورق» needs dark icons). */
+    @PluginMethod
+    public void bars(PluginCall call) {
+        final String top = call.getString("top"), bottom = call.getString("bottom");
+        final boolean paint = android.os.Build.VERSION.SDK_INT < 35;
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.Window w = getActivity().getWindow();
+                androidx.core.view.WindowInsetsControllerCompat c =
+                    androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                if (top != null) {
+                    int ct = android.graphics.Color.parseColor(top);
+                    if (paint) w.setStatusBarColor(ct);
+                    c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(ct) > 0.5);
+                }
+                if (bottom != null) {
+                    int cb = android.graphics.Color.parseColor(bottom);
+                    boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(cb) > 0.5;
+                    // dark button icons exist from Android 8: older phones keep a dark bar so the buttons stay visible
+                    if (!light || android.os.Build.VERSION.SDK_INT >= 26) {
+                        if (paint) w.setNavigationBarColor(cb);
+                        c.setAppearanceLightNavigationBars(light);
+                    }
+                }
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
+    }
+
     /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
     @PluginMethod
     public void keepOn(PluginCall call) {
