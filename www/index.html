@@ -1796,7 +1796,7 @@ const tzCC=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone|
 // the country shown in the lists: the one chosen, else the saved city's, else the nearest city's, else the phone's time zone
 const curCC=()=>{if(PR.cc&&ccOf(PR.cc))return PR.cc;const c=cityIn('',PR.city);if(c)return c[3];const [b,d]=nearCity(PR.lat,PR.lng);return d<300?b[3]:(tzCC()||'eg')};
 const ccOpts=sel=>COUNTRIES.map(c=>`<option value="${c[0]}"${c[0]===sel?' selected':''}>${c[1]}</option>`).join('');
-const cityOpts=(cc,sel,other)=>{const c=ccOf(cc)||COUNTRIES[0];return c[3].map(x=>`<option${x[0]===sel?' selected':''}>${x[0]}</option>`).join('')+(other?`<option value="__"${c[3].some(x=>x[0]===sel)?'':' selected'}>مكان آخر (إحداثيات)</option>`:'')};
+const cityOpts=(cc,sel,other)=>{const c=ccOf(cc)||COUNTRIES[0];return c[3].map(x=>`<option${x[0]===sel?' selected':''}>${x[0]}</option>`).join('')+(other?`<option value="__"${sel==null||c[3].some(x=>x[0]===sel)?'':' selected'}>مكان آخر (إحداثيات)</option>`:'')};
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٤:٠٥)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
@@ -1884,8 +1884,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
-  const qb=$('#qbSet'),cc=curCC();if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${cityOpts(cc,PR.city,1)}</select></label>
-   <label class="f">خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f">خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
+  const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&!inL;if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 موقعي الحالي (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
+   <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
   box.innerHTML=`<div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoM()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
    <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
@@ -1966,7 +1966,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   if(t.id==='ptMethod'){PR.method=t.value;savePR()}
   else if(t.id==='ptAsr'){PR.hanafi=t.value==='1';savePR()}
   else if(t.id==='ptCC'){const c=ccOf(t.value);if(c){const x=c[3][0];PR.cc=c[0];PR.city=x[0];PR.lat=x[1];PR.lng=x[2];PR.gps=0;PR.asked=1;geoMsg='';savePR();try{natSched()}catch(e){}}}
-  else if(t.id==='ptCity'){const cc=curCC(),c=cityIn(cc,t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.cc=cc;PR.gps=0;PR.asked=1;geoMsg='';savePR();try{natSched()}catch(e){}}
+  else if(t.id==='ptCity'&&t.value!=='__gps'){const cc=curCC(),c=cityIn(cc,t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.cc=cc;PR.gps=0;PR.asked=1;geoMsg='';savePR();try{natSched()}catch(e){}}
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR();try{natSched()}catch(e){}}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptImk'){const v=parseInt(t.value);if(v>=0&&v<=60){PR.imsak=v;savePR()}}
