@@ -1731,6 +1731,21 @@ $('#sbf').addEventListener('submit',e=>{e.preventDefault();const t=e.target.elem
 const WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PRE=[{label:'السحور',time:'03:30',rep:'daily'},{label:'غدًا الاثنين — نية الصيام',time:'21:00',rep:'days',days:[0]},{label:'غدًا الخميس — نية الصيام',time:'21:00',rep:'days',days:[3]},{label:'غدًا من الأيام البيض — نية الصيام',time:'21:00',rep:'bid'},{label:'قيام الليل',time:'03:00',rep:'daily'},{label:'أذكار الصباح',time:'06:30',rep:'daily'},{label:'أذكار المساء',time:'16:30',rep:'daily'},{label:'سورة الكهف',time:'10:00',rep:'days',days:[5]},{label:'الورد اليومي',time:'21:30',rep:'daily'}];
 S.alarms=[];let editAl=null;
+/* ---------- one alarm per reminder: no duplicates ----------
+   The same reminder can arrive twice: the user adds it himself from the suggestions, then an update switches it on for
+   everyone (and the list on this phone was still empty because the account's copy hadn't come down yet), or a backup is
+   restored on top. alSame() compares by meaning (name without spaces, dashes or tashkeel + how it repeats), not by id,
+   and alDedupe() keeps ONE: the user's own alarm wins over the automatic «rm_…» one (his time and his settings stay),
+   and it stays on if any of the copies was on, so nobody silently loses a reminder he was getting. */
+const alNorm=s=>String(s||'').replace(/[ً-ْٰـ]/g,'').replace(/[\s\-—–ـ.،,:]+/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const alRepK=a=>(a.rep||'daily')+'|'+(a.rep==='days'?(a.days||[]).slice().sort().join(','):a.rep==='once'?(a.date||''):'');
+const alSame=(a,b)=>alNorm(a.label)===alNorm(b.label)&&alRepK(a)===alRepK(b)&&(a.time===b.time||/^rm_/.test(a.id)||/^rm_/.test(b.id));
+function alDedupe(){const keep=[],drop=[];
+  S.alarms.slice().sort((a,b)=>(/^rm_/.test(a.id)?1:0)-(/^rm_/.test(b.id)?1:0)||String(a.id).localeCompare(String(b.id))).forEach(a=>{
+    const k=keep.find(x=>alSame(x,a));if(!k){keep.push(a);return}
+    drop.push(a.id);if(k.on===false&&a.on!==false){k.on=true;put('alarms/'+k.id,{...k},0)}});
+  if(!drop.length)return false;
+  S.alarms=S.alarms.filter(a=>!drop.includes(a.id)).map(a=>keep.find(k=>k.id===a.id)||a);drop.forEach(id=>del('alarms/'+id));return true}
 const alf=$('#alf');
 alf.querySelector('.daysel').innerHTML=WDN.map((n,i)=>`<label><input type="checkbox" name="d${i}" value="${i}"> ${n}</label>`).join('');
 function alRep(){const r=alf.elements.rep.value;$('#alDays').style.display=r==='days'?'':'none';$('#alDate').style.display=r==='once'?'':'none'}
@@ -1741,6 +1756,10 @@ $('#alP').innerHTML=PRE.map((p,i)=>`<button class="chip" data-pre="${i}">${esc(p
 alf.addEventListener('submit',e=>{e.preventDefault();const E=alf.elements,id=editAl||('a'+Date.now().toString(36));
   const a={id,label:E.label.value.trim(),time:E.time.value,rep:E.rep.value,days:WDN.map((_,i)=>i).filter(i=>E['d'+i].checked),date:E.date.value,on:true};
   if(!a.label||!a.time)return;if(a.rep==='days'&&!a.days.length){a.rep='daily'}
+  // the same reminder already exists (same name, time and repeat): switch it on instead of adding a second copy
+  const twin=S.alarms.find(x=>x.id!==id&&alNorm(x.label)===alNorm(a.label)&&alRepK(x)===alRepK(a)&&x.time===a.time);
+  if(twin){if(editAl){S.alarms=S.alarms.filter(x=>x.id!==id);del('alarms/'+id)}if(twin.on===false){twin.on=true;put('alarms/'+twin.id,{...twin},0)}
+    editAl=null;$('#alFT').textContent='+ منبه جديد';alf.reset();$('#alBox').open=false;renderAlarms();return}
   S.alarms=S.alarms.filter(x=>x.id!==id).concat(a);put('alarms/'+id,a,0);editAl=null;$('#alFT').textContent='+ منبه جديد';alf.reset();$('#alBox').open=false;renderAlarms()});
 $('#alCancel').onclick=()=>{editAl=null;alf.reset();$('#alBox').open=false;$('#alFT').textContent='+ منبه جديد'};
 function alMatch(a,k){const wd=pk(k).getDay();if(a.rep==='days')return(a.days||[]).includes(wd);if(a.rep==='bid'){const h=hDay(addD(k,1));return h>=13&&h<=15}if(a.rep==='once')return a.date===k;return true}
@@ -2014,7 +2033,7 @@ async function natClear(){try{const now=Date.now();for(const x in natAdh)if(!nat
 function alGo(a){const id=a&&a.id||'',l=a&&a.label||'';
   if(id==='rm_nawm'||/أذكار النوم/.test(l))return'adhkar-nawm';if(id==='rm_kahf'||/الكهف/.test(l))return'surah-18';
   if(/أذكار الصباح/.test(l))return'adhkar-sabah';if(/أذكار المساء/.test(l))return'adhkar-masaa';
-  if(id==='rm_qiyam'||/^rm_(fast|bid)/.test(id))return'today';return'alarms'}
+  if(id==='rm_qiyam'||/^rm_(fast|bid)/.test(id)||/نية الصيام|قيام الليل/.test(l))return'today';return'alarms'}
 async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title,body,channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
@@ -3091,7 +3110,7 @@ function rmRun(){
   try{if(PR.rm1||localStorage.getItem('rm1'))return;localStorage.setItem('rm1','1')}catch(e){if(PR.rm1)return}
   PR.rm1=1;
   if(!PR.wird||PR.wird.on===undefined)PR.wird={...(PR.wird||{}),on:true,time:(PR.wird&&PR.wird.time)||'21:30'};
-  RM_ALS.forEach(p=>{if(S.alarms.some(a=>a.id===p.id||a.label===p.label))return;
+  RM_ALS.forEach(p=>{if(S.alarms.some(a=>a.id===p.id||(alNorm(a.label)===alNorm(p.label)&&alRepK(a)===alRepK(p))))return;
     const a={id:p.id,label:p.label,time:p.time,rep:p.rep,days:p.days||[],date:'',on:true};S.alarms.push(a);put('alarms/'+a.id,a,0)});
   try{renderAlarms()}catch(e){}savePR()}
 function rmTry(){if(S._al&&S._pr)rmRun()}
@@ -3164,7 +3183,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr;UI={...UI0,...s.data()};if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
-  db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
+  db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));alDedupe();renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();renderWird();natPrayer();rmTry()},err);
   db.doc('config/tasks').onSnapshot(s=>{if(dirty('config/tasks'))return;const c=s.exists?s.data():{};TK.days=c.days||{};TK.hb=c.hb||[];TK.pf=c.pf||{};TK.ld=1;const a=document.activeElement;if(S.view==='tasks'&&!(a&&a.closest&&a.closest('#tkRoot')))renderTasks()},err);
