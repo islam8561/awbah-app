@@ -1361,6 +1361,15 @@ function tlAdd(kind,id){TL.all=(TL.all||0)+1;TL[kind]=(TL[kind]||0)+1;if(id){TL.
 function tlMerge(o){if(!o)return;const by={...(TL.by||{})};for(const[k,v]of Object.entries(o.by||{}))by[k]=Math.max(by[k]||0,+v||0);
   TL={all:Math.max(TL.all||0,+o.all||0),az:Math.max(TL.az||0,+o.az||0),sb:Math.max(TL.sb||0,+o.sb||0),by};try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}}
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
+/* counting by touch: on the phone a tiny finger movement during a tap made the WebView take it as a scroll, so no click came
+   and the dhikr was sometimes not counted. A touch that ends within 24px of where it started (and under 0.8s) counts at once. */
+let zTT=null,zTAt=0,zTK='';
+document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-z],[data-zs]');zTT=b?{b,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchcancel',()=>{zTT=null},{passive:true});
+document.addEventListener('touchend',e=>{const z=zTT;zTT=null;if(!z||!z.b.isConnected)return;const p=e.changedTouches[0];
+  if(!p||Math.hypot(p.clientX-z.x,p.clientY-z.y)>24||Date.now()-z.t>800)return;
+  if(e.cancelable)e.preventDefault();const d=z.b.dataset;zTAt=Date.now();zTK=d.z!=null?'z'+d.z:'s'+d.zs;
+  if(d.z!=null)aTap(+d.z);else if(d.zs){const[a,b]=d.zs.split(':').map(Number);zSub(a,b)}});
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
@@ -2555,10 +2564,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.vreset){askSure(b,()=>{S.subs=S.subs.map(x=>{if(!x.pw)return x;const n={...x};delete n.pw;put('subs/'+x.id,n,0);return n});V.cfg=null;V.msg='';del('config/vault');lock()})}
   else if(ds.q){OPEN.has(ds.q)?OPEN.delete(ds.q):OPEN.add(ds.q);renderToday(true)}
   else if(ds.acat){A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
-  else if(ds.zs){const[a,b]=ds.zs.split(':').map(Number);zSub(a,b)}
+  else if(ds.zs){if(zTK==='s'+ds.zs&&Date.now()-zTAt<800)return;const[a,b]=ds.zs.split(':').map(Number);zSub(a,b)}
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
-  else if(ds.z){aTap(+ds.z)}
+  else if(ds.z){if(zTK==='z'+ds.z&&Date.now()-zTAt<800)return;aTap(+ds.z)}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
   else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
