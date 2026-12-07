@@ -176,6 +176,8 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .info{font-size:15px;color:var(--ink);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 8px}
 .rd{display:inline-block;font-size:15px;color:var(--teal2);margin-inline-start:6px}
 .zk{width:100%;text-align:start;display:block;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:18px;cursor:pointer}
+/* a long press on a dhikr card selected its text (Android's blue highlight) and the next taps went to the selection instead of the counter */
+.zk,.zparts button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .zk p{font-family:var(--zf,Amiri),"Noto Sans Arabic",serif;font-size:var(--zs,22px);line-height:1.9;margin:0 0 10px;white-space:pre-line}
 .zk .zf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .zhd{position:sticky;top:var(--sat);z-index:6;padding:10px 14px 12px;box-shadow:0 6px 18px -12px #0006}
@@ -1348,9 +1350,11 @@ const FADL_HIDE=[];
 function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd">${esc(F.f)}</span>`}
 const lastP=()=>{try{const t=ptimes(today()),n=new Date();return[...P5].reverse().find(p=>t[p]<=n)||null}catch(e){return null}};
 const ck=()=>{const c=getCat(A.cat);return A.mark||c.k||(A.cat==='salah'&&lastP()?'as_'+lastP():null)};
-function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
+function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.prevPr=A.pr;A.cat=cat;A.left=null;A.mark=id||null;
+  // «أذكار بعد الصلاة» of a given prayer opened from the home page: show and count that prayer's list, not the current prayer's
+  if(cat==='salah'&&/^as_/.test(id||'')&&PRA.some(x=>x[0]===id.slice(3)))A.pr=id.slice(3);A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
   const it=allItems().find(x=>x.id===id);$('#azT').textContent=(it&&it.s&&it.s.startsWith('p_')?pname(it.s.slice(2),S.cur)+' — ':'')+(getCat(cat).n||'');renderAdhkar();$('#azOv').hidden=false;$('#azOv .azin').scrollTop=0}
-function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
+function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.pr=A.prevPr;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
 $('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
 /* ---------- lifetime tally: every dhikr said in «الأذكار» or on the سبحة is added and never reset ---------- */
 let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
@@ -1362,12 +1366,12 @@ function tlMerge(o){if(!o)return;const by={...(TL.by||{})};for(const[k,v]of Obje
   TL={all:Math.max(TL.all||0,+o.all||0),az:Math.max(TL.az||0,+o.az||0),sb:Math.max(TL.sb||0,+o.sb||0),by};try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}}
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 /* counting by touch: on the phone a tiny finger movement during a tap made the WebView take it as a scroll, so no click came
-   and the dhikr was sometimes not counted. A touch that ends within 24px of where it started (and under 0.8s) counts at once. */
+   and the dhikr was sometimes not counted. A touch that ends within 24px of where it started (and under 1.5s) counts at once. */
 let zTT=null,zTAt=0,zTK='';
 document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-z],[data-zs]');zTT=b?{b,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
 document.addEventListener('touchcancel',()=>{zTT=null},{passive:true});
 document.addEventListener('touchend',e=>{const z=zTT;zTT=null;if(!z||!z.b.isConnected)return;const p=e.changedTouches[0];
-  if(!p||Math.hypot(p.clientX-z.x,p.clientY-z.y)>24||Date.now()-z.t>800)return;
+  if(!p||Math.hypot(p.clientX-z.x,p.clientY-z.y)>24||Date.now()-z.t>1500)return;
   if(e.cancelable)e.preventDefault();const d=z.b.dataset;zTAt=Date.now();zTK=d.z!=null?'z'+d.z:'s'+d.zs;
   if(d.z!=null)aTap(+d.z);else if(d.zs){const[a,b]=d.zs.split(':').map(Number);zSub(a,b)}});
 function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
