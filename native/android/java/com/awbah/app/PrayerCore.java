@@ -150,6 +150,10 @@ public final class PrayerCore {
         long mu = muteUntil(c);
         if (mu > now && mu < next) next = mu + 1000;
         schedule(c, next);
+        // (build 108) the change itself (adhan → iqama → الشروق → next adhan) gets its own setAlarmClock alarm, the
+        // kind the adhan uses: Xiaomi and others hold back setExactAndAllowWhileIdle in deep sleep after Fajr, so the
+        // notification stayed on Fajr instead of counting down to الشروق until the phone woke up
+        scheduleChange(c, watching && st.nextChange > now ? st.nextChange : 0);
         String say = null;
         try { say = dueSpeech(c, d, now); } catch (Exception ignored) {}
         if (say != null) speak(c, say, done);
@@ -758,6 +762,22 @@ public final class PrayerCore {
     }
 
     // ---------- wake up at the next change ----------
+    /** at: the moment the shown state changes (0 = none). Separate from the 15-minute check so neither cancels the other. */
+    static void scheduleChange(Context c, long at) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7006, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (at <= 0) { am.cancel(pi); return; }
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception ignored) { }
+        }
+    }
+
     static void schedule(Context c, long at) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
