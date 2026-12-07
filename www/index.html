@@ -884,7 +884,8 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 /* every number the user sees is written in Arabic digits (٠١٢٣…): times, dates, counts, notifications, widget, share */
-const NUM=v=>v==null?v:String(v).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+// a word written with English letters or «@» (an e-mail, a link, an account or file name) keeps its digits as they are
+const NUM=v=>v==null?v:String(v).replace(/\S+/g,w=>/[A-Za-z@]/.test(w)?w:w.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]));
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pk=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return key(d)};
@@ -2502,7 +2503,7 @@ function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){e
   const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
   if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرت الهاتف أو حذفت التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك كلها على جهازك فقط.','اختياري. سجّلي الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرتِ الهاتف أو حذفتِ التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك كلها على جهازك فقط.')}</p>
     <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}<p style="margin:10px 0 0">${pv}</p>`;return}
-  el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ ${esc(SY.user.email||'حساب جوجل')}. يُحفظ كل تغيير تلقائيًّا، وإن انقطع الإنترنت يُحفظ على الجهاز ثم يُرفع فور عودته.</p>
+  el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ <bdi dir="ltr">${esc(SY.user.email||'حساب جوجل')}</bdi>. يُحفظ كل تغيير تلقائيًّا، وإن انقطع الإنترنت يُحفظ على الجهاز ثم يُرفع فور عودته.</p>
     <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
     <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">سيُحذف حسابك وجميع بياناتك من السحابة نهائيًّا، وتبقى نسخة منها على هذا الهاتف فقط.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details><p style="margin:10px 0 0">${pv}</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true))});
@@ -3234,7 +3235,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- boot ---------- */
 qInit();renderPrayer();renderWird();renderAzk();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
 /* safety net: any number still written in 0-9 on screen becomes Arabic digits. Left as typed: fields the user types in,
-   left-to-right text (e-mails, account names, links) and passwords shown in «اشتراكاتي». */
+   left-to-right text (e-mails, account names, links), any word with English letters (see NUM) and passwords shown in «اشتراكاتي». */
 (()=>{const SKIP='input,textarea,script,style,code,pre,[dir="ltr"],.pwv,[data-latn]';
   const fix=n=>{if(n.nodeType===3){if(/[0-9]/.test(n.data)){const e=n.parentElement;if(e&&!e.closest(SKIP))n.data=NUM(n.data)}return}
     if(n.nodeType!==1||n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))fix(t)};
