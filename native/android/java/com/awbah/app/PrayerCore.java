@@ -151,7 +151,7 @@ public final class PrayerCore {
         if (mu > now && mu < next) next = mu + 1000;
         schedule(c, next);
         // (build 108) the change itself (adhan → iqama → الشروق → next adhan) gets its own setAlarmClock alarm, the
-        // kind the adhan uses: Xiaomi and others hold back setExactAndAllowWhileIdle in deep sleep after Fajr, so the
+        // kind the adhan uses: phones (Oppo, Xiaomi and others) hold back setExactAndAllowWhileIdle in deep sleep, so the
         // notification stayed on Fajr instead of counting down to الشروق until the phone woke up
         scheduleChange(c, watching && st.nextChange > now ? st.nextChange : 0);
         String say = null;
