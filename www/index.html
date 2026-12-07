@@ -73,6 +73,12 @@ main{width:100%;flex:1 0 auto;max-width:1240px;margin:0 auto;padding:20px max(4v
 .arch{border:2px solid var(--teal2);border-radius:999px 999px 14px 14px;min-height:170px;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:14px 4px;gap:4px;transition:background .25s,color .25s}
 .arch b{font-weight:700;font-size:20px;font-weight:600}.arch small{font-size:15px;color:var(--mute)}
 .arch.s1{background:var(--done);color:var(--onaccent);border-color:var(--done)}.arch.s1 small{color:color-mix(in srgb,var(--onaccent) 85%,transparent)}
+.arch{position:relative}.arch .dts{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:4px;max-width:100%}
+.arch .dts i{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;opacity:.9}.arch .dts i.f{background:currentColor}
+.arch.fu{opacity:.55}.arch.sel{box-shadow:0 0 0 3px color-mix(in srgb,var(--teal2) 35%,transparent)}
+.arch.sel::after{content:"";position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top-color:var(--teal2)}
+.arcp{grid-column:1/-1;margin:8px 0 0;box-shadow:none;border:2px solid var(--teal2)}
+#prSheet{align-items:center;padding:16px}#prSheet .card{border-radius:20px;max-width:420px;padding:20px 18px}
 .arch.s2{background:var(--gold);color:#1d1606;border-color:var(--gold)}.arch.s2 small{color:#3b2c08}
 .score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--done) calc(var(--p)*1%),var(--soft) 0)}
@@ -1063,23 +1069,36 @@ function renderToday(soft){
   renderDate();const k=S.cur,d=day(k),its=shown();
   const lab=[G('سجّل','سجّلي'),'صليت ✓','جماعة ✓✓'];
   const ud=udDay(k);document.querySelector('#v-today .hero').hidden=ud;
-  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0;return`<button class="arch s${v}" data-tri="${i.id}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${lab[v]}</small></button>`}).join('');
+  /* (build 108) the prayer cards open their own list under them (one prayer at a time instead of five lists one under another);
+     each card has one dot per item of its list, filled when done. See archSel() for which card is open. */
+  const pIt=p=>its.filter(i=>i.s==='p_'+p&&applies(i,k)&&!(ud&&UDI.has(i.id))),sel=ud?null:archSel(k,d);let pt=null;try{pt=ptimes(k)}catch(e){}const now=new Date();
+  $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0,L=pIt(i.id),fu=!v&&k===today()&&pt&&pt[i.id]>now;
+    return`<button class="arch s${v}${i.id===sel?' sel':''}${fu?' fu':''}" data-arc="${i.id}" aria-expanded="${i.id===sel}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${lab[v]}</small>${L.length&&!ud?`<span class="dts" aria-hidden="true">${L.map(x=>`<i class="${frac(x,d.v[x.id])>=1?'f':''}"></i>`).join('')}</span>`:''}</button>`}).join('')
+    +(sel?psecH(SECS.find(x=>x.p===sel),pIt(sel),d,k)+'':'');
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
-  $('#fardHint').textContent=G('اضغط على الصلاة واختر: صليت، أو صليت جماعة','اضغطي على الصلاة واختاري: صليت، أو صليت جماعة');
+  $('#fardHint').textContent=G('اضغط على الصلاة لتسجّلها وترى أعمالها','اضغطي على الصلاة لتسجّليها وتري أعمالها');
   $('#fardSum').textContent=`الفروض ${done} من 5`+(jm?` · ${jm} جماعة`:'');
   const tkA=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tkf'),tkV=tkA?tkA.elements.l.value:null;
   $('#secs').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>{
     const list=its.filter(i=>i.s===s.id&&applies(i,k)&&!(ud&&UDI.has(i.id)));if(!list.length&&s.id!=='tasks')return'';
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
     if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
-    if(s.p&&!ud){const v=+d.v[s.p]||0,st=['لم تُصلَّ بعد','صليت ✓','جماعة ✓✓'][v];let tm='';try{tm=t12(hm(ptimes(k)[s.p]))}catch(e){}
-      return`<div class="card sec psec s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${c} / ${list.length}</small></h3>${list.map(i=>row(i,d.v[i.id],k)).join('')}</div>`}
+    if(s.p&&!ud)return'';
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='qiyam'&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
   renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderUdCard();if(!soft)renderCfg();
 }
+function psecH(s,list,d,k){const v=+d.v[s.p]||0,st=['لم تُصلَّ بعد','صليت ✓','جماعة ✓✓'][v],c=list.filter(i=>frac(i,d.v[i.id])>=1).length;let tm='';try{tm=t12(hm(ptimes(k)[s.p]))}catch(e){}
+  return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}</div>`}
+/* which prayer card is open: the one the user opened (this day, until the app is closed); otherwise, today, the first prayer
+   whose time has come and is not recorded yet, so it stays there until it is recorded (or the last one if all are recorded),
+   and Fajr before Fajr time; a past day: its first unrecorded prayer, else the Isha. Every new day starts again from Fajr. */
+const ARS={};
+function archSel(k,d){if(ARS[k])return ARS[k];const ids=FARD.map(i=>i.id);
+  if(k===today()){let t=null;try{t=ptimes(k)}catch(e){}const now=new Date(),due=ids.filter(p=>t&&t[p]&&t[p]<=now);return due.find(p=>!d.v[p])||due[due.length-1]||ids[0]}
+  return ids.find(p=>!d.v[p])||ids[ids.length-1]}
 function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=i.s==='tasks'?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
   if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
   return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span>${del}<button class="chk" role="checkbox" aria-checked="${!!v}" data-chk="${esc(i.id)}" aria-label="${esc(i.l)}"></button></div>${inf}`}
@@ -1563,7 +1582,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qyo],[data
     try{localStorage.setItem('qyNext',String(Math.min(6236,+b.dataset.qyend+1)))}catch(e){}qyStopSet(0);$('#qySheet').hidden=true;renderToday(true)}});
 /* ---------- prayer log: a clear choice sheet ---------- */
 const PRS={id:''};
-function prOpen(id){PRS.id=id;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent=id==='dhuhr'&&pk(S.cur).getDay()===5?'صلاة الجمعة':'صلاة '+f.l;
+function prOpen(id){PRS.id=id;PRS.arc=0;const f=FARD.find(x=>x.id===id),v=+day(S.cur).v[id]||0;$('#prT').textContent=id==='dhuhr'&&pk(S.cur).getDay()===5?'صلاة الجمعة':'صلاة '+f.l;
   $('#prO').innerHTML=[['0','لم أصلِّ بعد'],['1','✓ صليت'],['2','✓✓ صليت جماعة']].map(([k,l])=>`<button class="opt${+k===v?' on':''}" data-prv="${k}">${l}</button>`).join('');$('#prSheet').hidden=false}
 document.addEventListener('click',e=>{if(e.target.id==='prX'||e.target.id==='prSheet')$('#prSheet').hidden=true});
 
@@ -2549,7 +2568,8 @@ let confirmBtn=null;
 function askSure(b,fn){if(confirmBtn===b){confirmBtn=null;fn();return}if(confirmBtn){confirmBtn.textContent=confirmBtn.dataset.o;confirmBtn.classList.remove('warn')}confirmBtn=b;b.dataset.o=b.textContent;b.textContent='هل أنت متأكد؟ اضغط مرة أخرى';b.classList.add('warn')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(a){A.cat=a.dataset.rd;A.left=null;renderAdhkar();return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.tri){prOpen(ds.tri)}
-  else if(ds.prv!=null&&ds.prv!==undefined&&b.closest('#prSheet')){setV(PRS.id,+ds.prv);$('#prSheet').hidden=true}
+  else if(ds.prv!=null&&ds.prv!==undefined&&b.closest('#prSheet')){if(PRS.arc)ARS[S.cur]=PRS.id;PRS.arc=0;$('#prSheet').hidden=true;setV(PRS.id,+ds.prv);renderToday(true)}
+  else if(ds.arc){if(+day(S.cur).v[ds.arc]){ARS[S.cur]=ds.arc;renderToday(true)}else{prOpen(ds.arc);PRS.arc=1}}
   else if(ds.chk){setV(ds.chk,day(S.cur).v[ds.chk]?0:1)}
   else if(ds.inc){const v=Math.max(0,(+day(S.cur).v[ds.inc]||0)+(+ds.n));setV(ds.inc,v)}
   else if(ds.go){S.cur=ds.go;S._lc=ds.go;renderToday()}
