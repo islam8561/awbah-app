@@ -655,7 +655,7 @@ public final class PrayerCore {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(c));
         if (isMuted) {
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm", new Locale("ar"));
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm", new Locale("ar", "EG"));
             b.setSubText("🔕 صامت حتى " + f.format(new java.util.Date(mu)));
             b.addAction(0, "إلغاء الإسكات", muteIntent(c, false));
         } else {
