@@ -1783,6 +1783,7 @@ function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),
   S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k)){if(natOwns())markFired(a.id);else fire(a)}});
   try{prayerTick()}catch(e){}
   try{if(S.view==='ramadan')smTick()}catch(e){}
+  try{if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);if(pad(d.getHours())+':'+pad(d.getMinutes())===hm&&fired.duha!==k){markFired('duha');if(!natOwns())showAlert('صلاة الضحى','حان وقت صلاة الضحى',true)}}}catch(e){}
   if(PR.wird&&PR.wird.on&&PR.wird.time===hm&&fired.wird!==k){markFired('wird');if(!natOwns())showAlert('حان وقت وردك من القرآن',PR.wird.msg||'افتح المصحف واقرأ وردك',true)}
   if(RP.on&&!natOwns()&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);if(!prayQuiet())isSilent().then(q=>{if(!q)voice(it)})}}
 
@@ -1938,7 +1939,12 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <p class="sub" style="margin:4px 0 0">${G('تجده أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.','تجدينه أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.')}</p>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDq" ${PR.dqOn!==false?'checked':''} style="width:22px;height:22px;flex:none"> <span>الذكر الصوتي المتكرر يسكت من الأذان حتى بعد الإقامة بـ <select id="ptDqM" style="width:auto">${[10,15,20,30].map(m=>`<option value="${m}"${(+PR.dq||15)===m?' selected':''}>${m} دقيقة</option>`).join('')}</select> ثم يعود</span></label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptFdnd" ${PR.fdnd!==false?'checked':''} style="width:22px;height:22px;flex:none"> يُسمَع أذان الفجر حتى مع تفعيل وضع «عدم الإزعاج»، أما إذا كان الهاتف على الصامت أو الاهتزاز فلا يصدر صوتًا</label>
-   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptShq" ${PR.shq!==false?'checked':''} style="width:22px;height:22px;flex:none"> تنبيه وقت الشروق بصوت تكّة قصيرة (انتهاء وقت صلاة الفجر)</label>`;
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptShq" ${PR.shq!==false?'checked':''} style="width:22px;height:22px;flex:none"> تنبيه وقت الشروق بصوت تكّة قصيرة (انتهاء وقت صلاة الفجر)</label>
+   <h3 style="font-size:18px" class="mt">تذكيرات بصوت</h3>
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptSl" ${slOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم، <select id="ptSlN" style="width:auto">${[1,2,3,5,7,10].map(n=>`<option value="${n}"${slN()===n?' selected':''}>${NUM(n)} ${n===1?'مرة':n===2?'مرتين':n<=10?'مرات':'مرة'}</option>`).join('')}</select> في اليوم</span></label>
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start;padding-inline-start:30px"><input type="checkbox" id="ptSlF" ${PR.slF!==false?'checked':''} style="width:22px;height:22px;flex:none"> ضعف العدد يوم الجمعة</label>
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDuha" ${duhaOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير صلاة الضحى قبل أذان الظهر بـ <select id="ptDuhaM" style="width:auto">${[30,45,60,90].map(m=>`<option value="${m}"${duhaOff()===m?' selected':''}>${NUM(m)} دقيقة</option>`).join('')}</select></span></label>
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptVrs" ${vrsOn()?'checked':''} style="width:22px;height:22px;flex:none"> صوت آية مع تذكير الضحى وقيام الليل وسورة الكهف، بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>`;
   muteShow();
   if(document.getElementById('adhanLog')){adhanLogPaint();adhanLogFetch()}}
 /* (build 98) mute 30 minutes, prayer-time quiet, Fajr under DND, sunrise tick: on for everyone, each can be switched off here */
@@ -1947,7 +1953,9 @@ async function muteShow(){const s=$('#ptMuteS'),b=$('#ptMuteB');if(!s||!b)return
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mute]');if(!b)return;const P=AN();if(!P||!P.mute){sayMsg('يعمل في تطبيق أندرويد فقط');return}
   try{await P.mute({min:b.dataset.mute==='1'?30:0})}catch(x){}try{stopAU();if(typeof stopAdhan==='function')stopAdhan()}catch(x){}muteShow()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ptDq'){PR.dqOn=t.checked;savePR()}else if(t.id==='ptDqM'){PR.dq=+t.value||15;savePR()}
-  else if(t.id==='ptFdnd'){PR.fdnd=t.checked;savePR()}else if(t.id==='ptShq'){PR.shq=t.checked;savePR()}});
+  else if(t.id==='ptFdnd'){PR.fdnd=t.checked;savePR()}else if(t.id==='ptShq'){PR.shq=t.checked;savePR()}
+  else if(t.id==='ptSl'){PR.slOn=t.checked;savePR()}else if(t.id==='ptSlN'){PR.slN=+t.value||3;savePR()}else if(t.id==='ptSlF'){PR.slF=t.checked;savePR()}
+  else if(t.id==='ptDuha'){PR.duhaOn=t.checked;savePR()}else if(t.id==='ptDuhaM'){PR.duhaOff=+t.value||60;savePR()}else if(t.id==='ptVrs'){PR.vrs=t.checked;savePR()}});
 /* ---------- مواقيت الشهر + التقويم الهجري + المناسبات ---------- */
 const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
 const WDF=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -2023,6 +2031,11 @@ async function natInit(){if(!LN)return;try{
   if(AN()){try{await LN.deleteChannel({id:'awbah-azkar'})}catch(e){}}else await LN.createChannel({id:'awbah-azkar',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'adhkar_rem.mp3'});
   await LN.createChannel({id:'awbah-sub',name:'تنبيه الاشتراكات',importance:5,visibility:1,vibration:true,sound:'awbah_sub_ring.wav'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
+  /* (build 108) reminders with their own real recording: the salawat (حصن المسلم) and a verse recited by Mishary al-Afasy */
+  await LN.createChannel({id:'awbah-salat',name:'الصلاة على النبي ﷺ',importance:4,visibility:1,vibration:false,sound:'salat_nabi.mp3'});
+  await LN.createChannel({id:'awbah-r-qiyam',name:'تذكير قيام الليل (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'qiyam_ayah.mp3'});
+  await LN.createChannel({id:'awbah-r-kahf',name:'تذكير سورة الكهف (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'kahf_ayah.mp3'});
+  await LN.createChannel({id:'awbah-r-duha',name:'تذكير صلاة الضحى (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'duha_ayah.mp3'});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}if(gn.startsWith('adhkar-')){A.cat=gn.slice(7);A.left=null;location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else if(gn.startsWith('surah-')){const s=+gn.slice(6);location.hash='#quran';setTimeout(()=>{try{qGo(gpage(QM.SL[s][0]))}catch(e){}},400)}else location.hash='#'+gn});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
@@ -2037,13 +2050,33 @@ function alGo(a){const id=a&&a.id||'',l=a&&a.label||'';
   if(id==='rm_nawm'||/أذكار النوم/.test(l))return'adhkar-nawm';if(id==='rm_kahf'||/الكهف/.test(l))return'surah-18';
   if(/أذكار الصباح/.test(l))return'adhkar-sabah';if(/أذكار المساء/.test(l))return'adhkar-masaa';
   if(id==='rm_qiyam'||/^rm_(fast|bid)/.test(id)||/نية الصيام|قيام الليل/.test(l))return'today';return'alarms'}
+/* (build 108) the reminders that carry a voice. Each is on for everyone unless the user already keeps the same reminder
+   himself (compared by meaning, like alSame), and each can be switched off in the prayer settings. */
+const alHas=re=>(S.alarms||[]).some(a=>a.on!==false&&re.test(alNorm(a.label)));
+const SL_RE=/(الصلاه|صلوا|صل)علي(ال)?نبي|اللهمصل/,DUHA_RE=/الضحي/;
+const slOn=()=>PR.slOn!=null?!!PR.slOn:!alHas(SL_RE);
+const duhaOn=()=>PR.duhaOn!=null?!!PR.duhaOn:!alHas(DUHA_RE);
+const vrsOn=()=>PR.vrs!==false;
+const slN=()=>{const n=+PR.slN;return n>0&&n<=10?n:3};
+const duhaOff=()=>{const m=+PR.duhaOff;return m>=20&&m<=120?m:60};
+function alCh(a){if(!vrsOn())return'awbah-alarm';const g=alGo(a);if(g==='surah-18')return'awbah-r-kahf';
+  if(a.id==='rm_qiyam'||/قيام الليل/.test(a.label||''))return'awbah-r-qiyam';if(DUHA_RE.test(alNorm(a.label)))return'awbah-r-duha';return'awbah-alarm'}
+/* the salawat times of a day: spread evenly from an hour after sunrise to an hour after isha, never between an adhan and its iqama */
+function slTimes(k){const t=ptimes(k);let n=slN();if(PR.slF!==false&&pk(k).getDay()===5)n*=2;
+  const a=t.sunrise.getTime()+3600e3,b=t.isha.getTime()+3600e3,out=[];
+  for(let i=0;i<n;i++){let x=a+(i+.5)*(b-a)/n;
+    for(const p of P5){const s0=t[p].getTime()-10*60e3,s1=t[p].getTime()+(iqMin(p)+10)*60e3;if(x>=s0&&x<s1)x=s1+5*60e3}
+    out.push(new Date(x))}
+  return out}
 async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title:NUM(title),body:NUM(body),channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
-    S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),'awbah-alarm',{go:alGo(a)})});
+    S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),alCh(a),{go:alGo(a)})});
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     if(PR.wird&&PR.wird.on&&PR.wird.time){const[h,m]=PR.wird.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,'حان وقت وردك من القرآن','افتح المصحف واقرأ وردك 📖','awbah-alarm',{go:'quran'})}
+    if(slOn())slTimes(k).forEach(d=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
+    if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);add(d,'صلاة الضحى','حان وقت صلاة الضحى · '+t12(hm(d)),vrsOn()?'awbah-r-duha':'awbah-alarm',{go:'today'})}
     const t=ptimes(k),az=azCfg();if(PR.shq!==false)add(t.sunrise,'الشروق','انتهى وقت صلاة الفجر · الشروق '+t12(hm(t.sunrise)),'awbah-shuruq',{go:'today'});if(az.on){const o=az.off*60000;
       const azCh=AN()?'awbah-azkar2':'awbah-azkar';
       if(az.s)add(new Date(t.fajr.getTime()+o),'أذكار الصباح',G('اضغط لتقرأ أذكار الصباح','اضغطي لتقرئي أذكار الصباح'),azCh,{go:'adhkar-sabah'});
@@ -3139,7 +3172,7 @@ $('#batGo').onclick=batOpenSettings;$('#batLater').onclick=()=>{$('#batOv').hidd
 {const rb=$('#rpBat');if(rb)rb.onclick=batOpenSettings}
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
-const WN={v:106,items:[["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
+const WN={v:108,items:[["تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنك تغيير العدد أو إيقافه من إعدادات الصلاة.","تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنكِ تغيير العدد أو إيقافه من إعدادات الصلاة."],["تذكير صلاة الضحى قبل الظهر بساعة."],["تذكير الضحى وقيام الليل وسورة الكهف بصوت آية مناسبة بصوت الشيخ مشاري العفاسي."],["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
 function wnShow(){$('#wnV').textContent=($('#verLine').textContent||'').replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
 $('#wnOk').onclick=()=>{$('#wnOv').hidden=true;try{localStorage.setItem('wnSeen',String(WN.v))}catch(e){}};$('#wnBtn').onclick=wnShow;
 async function wnAsk(){try{const seen=+localStorage.getItem('wnSeen')||0;if(seen>=WN.v)return;
