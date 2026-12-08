@@ -988,11 +988,14 @@ const ADHKAR=[
 let LIB=null,LIBq='';
 async function libLoad(){if(LIB)return;try{LIB=await (await fetch('data/hisn.json')).json()}catch(e){LIB=[]}}
 /* ruqyah: Quran text from the bundled mushaf (Tanzil) + duas from Hisn al-Muslim */
-const RQV=[['سورة الفاتحة',1,1,7,1],['أول سورة البقرة',2,1,5,1],['آية الكرسي',2,255,255,1],['خواتيم سورة البقرة',2,285,286,1],['من سورة الأعراف',7,117,122,1],['من سورة يونس',10,81,82,1],['من سورة طه',20,69,69,1],['سورة الإخلاص',112,1,4,3],['سورة الفلق',113,1,5,3],['سورة الناس',114,1,6,3]];
+// the 6th field is the recitation in audio/ruq/ (Mishary al-Afasy, verse by verse from everyayah.com, joined in order)
+const RQV=[['سورة الفاتحة',1,1,7,1,'fatiha'],['أول سورة البقرة',2,1,5,1,'baqara1'],['آية الكرسي',2,255,255,1,'kursi'],['خواتيم سورة البقرة',2,285,286,1,'baqara_end'],['من سورة الأعراف',7,117,122,1,'aaraf'],['من سورة يونس',10,81,82,1,'yunus'],['من سورة طه',20,69,69,1,'taha'],['سورة الإخلاص',112,1,4,3,'ikhlas'],['سورة الفلق',113,1,5,3,'falaq'],['سورة الناس',114,1,6,3,'nas']];
+// the Hisn al-Muslim duas' recordings from hisnmuslim.com (audio/<its number>.mp3)
+const RQA={48:146,124:243,125:244};
 let RUQ=null,ruqP=null;
 function ruqLoad(){if(ruqP)return ruqP;ruqP=(async()=>{await libLoad();if(!Q.data){const r=await fetch('data/quran.json');Q.data=await r.json()}
-  const z=RQV.map(([n,su,a,b,c])=>{let t='';for(let i=a;i<=b;i++)t+=Q.data.t[QM.SL[su][0]+i-2]+' ';return{t:(a===1&&su!==1&&su!==9?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n':'')+t.trim(),n:c,s:n,q:1}});
-  [124,48,125].forEach(id=>{const c=(LIB||[]).find(x=>x.id===id);if(c)c.z.forEach(x=>z.push({...x,s:c.n}))});
+  const z=RQV.map(([n,su,a,b,c,au])=>{let t='';for(let i=a;i<=b;i++)t+=Q.data.t[QM.SL[su][0]+i-2]+' ';return{t:(a===1&&su!==1&&su!==9?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n':'')+t.trim(),n:c,s:n,q:1,a:'ruq/'+au}});
+  [124,48,125].forEach(id=>{const c=(LIB||[]).find(x=>x.id===id);if(c)c.z.forEach(x=>z.push({...x,s:c.n,a:x.a||RQA[id]||0}))});
   RUQ=z;A.left=null;if(aShown()&&A.cat==='ruqya')renderAdhkar()})().catch(()=>{ruqP=null});return ruqP}
 /* after-prayer adhkar differ by prayer: after Fajr and Maghrib the tahlil ×10 (and the Fajr dua), and the Mu'awwidhat three times
    (they are also part of the morning/evening adhkar — حديث عبد الله بن خبيب، أبو داود 5082); after the other prayers once each */
