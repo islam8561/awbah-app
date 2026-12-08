@@ -996,7 +996,7 @@ let RUQ=null,ruqP=null;
 function ruqLoad(){if(ruqP)return ruqP;ruqP=(async()=>{await libLoad();if(!Q.data){const r=await fetch('data/quran.json');Q.data=await r.json()}
   const z=RQV.map(([n,su,a,b,c])=>{let t='';for(let i=a;i<=b;i++)t+=Q.data.t[QM.SL[su][0]+i-2]+' ';return{t:(a===1&&su!==1&&su!==9?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n':'')+t.trim(),n:c,s:n,q:1}});
   [124,48,125].forEach(id=>{const c=(LIB||[]).find(x=>x.id===id);if(c)c.z.forEach(x=>z.push({...x,s:c.n}))});
-  RUQ=z;A.left=null;if(S.view==='adhkar'&&A.cat==='ruqya')renderAdhkar()})().catch(()=>{ruqP=null});return ruqP}
+  RUQ=z;A.left=null;if(aShown()&&A.cat==='ruqya')renderAdhkar()})().catch(()=>{ruqP=null});return ruqP}
 /* after-prayer adhkar differ by prayer: after Fajr and Maghrib the tahlil ×10 (and the Fajr dua), and the Mu'awwidhat three times
    (they are also part of the morning/evening adhkar — حديث عبد الله بن خبيب، أبو داود 5082); after the other prayers once each */
 const PRA=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
@@ -1377,6 +1377,7 @@ const A={cat:new Date().getHours()<15?'sabah':'masaa',left:null};
 const aKey=()=>'adh:'+today()+':'+A.cat+(A.cat==='salah'?':'+aPr():'');
 function aLoad(){const c={z:zl(A.cat)};let v=null;try{v=JSON.parse(localStorage.getItem(aKey()))}catch(e){}
   A.left=Array.isArray(v)&&v.length===c.z.length?v:c.z.map(z=>z.n)}
+const aShown=()=>S.view==='adhkar'||!$('#azOv').hidden;
 function aSave(){try{localStorage.setItem(aKey(),JSON.stringify(A.left))}catch(e){}}
 function renderAdhkar(){
   $('#aChips').innerHTML=ADHKAR.map(x=>`<button class="chip${x.id===A.cat||(x.lib&&A.cat[0]==='h')?' on':''}" data-acat="${x.id}">${x.n}</button>`).join('');
@@ -1436,7 +1437,7 @@ $('#aList').addEventListener('click',e=>{const b=e.target.closest&&e.target.clos
   if(zDoneSeq===zSeq&&Date.now()-zTAt<1000){zLog('نقر '+k+' (مُعدّ)');return}zFire(k,'نقر')});
 $('#aHead').addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.zct');if(!c)return;const n=Date.now();ZLOG.c=(n-(ZLOG.ct||0)<3000?(ZLOG.c||0):0)+1;ZLOG.ct=n;
   if(ZLOG.c>=5){ZLOG.c=0;alert('سجل اللمس:\n'+ZLOG.slice().reverse().join('\n'))}});
-function aTap(i){if(!A.left||!(A.left[i]>0)){zLog('العدّاد '+i+' = '+(A.left?A.left[i]:'لا قائمة')+' (لم يُعدّ)');return}{A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
+function aTap(i){if(!A.left)aLoad();if(!(A.left[i]>0)){zLog('العدّاد '+i+' = '+(A.left?A.left[i]:'لا قائمة')+' (لم يُعدّ)');return}{A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
@@ -1607,7 +1608,7 @@ function zReads(t){t=deH(t);return SREAD.filter(x=>x[0].test(t)).map(([r,su,n])=
 function subKey(){return aKey()+':sub'}
 function subLoad(){try{return JSON.parse(localStorage.getItem(subKey()))||{}}catch(e){return{}}}
 function subSave(o){try{localStorage.setItem(subKey(),JSON.stringify(o))}catch(e){}}
-function zSub(i,j){const z=zl(A.cat)[i],P=zParts(z.t);if(!P)return;const o=subLoad();const L=o[i]||P.map(x=>x.n);if(L[j]<=0)return;L[j]--;o[i]=L;subSave(o);
+function zSub(i,j){if(!A.left)aLoad();const z=zl(A.cat)[i],P=zParts(z.t);if(!P)return;const o=subLoad();const L=o[i]||P.map(x=>x.n);if(L[j]<=0)return;L[j]--;o[i]=L;subSave(o);
   if(L.every(n=>n<=0)){A.left[i]=0;aSave();aNext(i);const c=getCat(A.cat);if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}}
   renderAdhkar();tapFx(document.querySelector(`[data-zs="${i}:${j}"]`),L[j]===0)}
 
@@ -1698,7 +1699,7 @@ function paBtn(aN){
 function auKeep(el){el.onpause=()=>{if(AU.el!==el||el.ended)return;let k=0;const t=()=>{if(AU.el!==el||!el.paused||el.ended||++k>4)return;try{const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}setTimeout(t,2000*k)};setTimeout(t,1500)}}
 function playA(a,key){const same=AU.key===key;stopAU();try{lsPause()}catch(e){}if(same){refreshAU();return}
   const el=new Audio('audio/'+a+'.mp3');AU.el=el;AU.key=key;auKeep(el);$('#stopSay').hidden=false;el.onended=()=>{if(AU.el===el){AU.el=null;AU.key='';$('#stopSay').hidden=true;refreshAU()}};el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت')});refreshAU()}
-function refreshAU(){if(S.view==='adhkar')renderAdhkar()}
+function refreshAU(){if(aShown())renderAdhkar()}
 function voice(it,key){if(it&&it.a)playA(it.a,key||('v'+it.a))}
 async function say(){return false}
 $('#stopSay').onclick=()=>{stopAU();if(typeof stopAdhan==='function')stopAdhan();refreshAU();$('#stopSay').hidden=true};
@@ -2716,7 +2717,7 @@ $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e)
   if(o.ui)await w('config/ui',o.ui);if(o.prayer)await w('config/prayer',o.prayer);if(o.vault)await w('config/vault',o.vault);if(o.quran)await w('config/quran',o.quran);if(o.hifz){await w('config/hifz',o.hifz);HF={...HF0,...o.hifz};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){}}
   if(o.tally){tlMerge(o.tally);await w('config/tally',TL);document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))}
   $('#bkMsg').textContent='تم الاسترجاع ✓';$('#bkIn').value='';
-  try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(S.view==='adhkar')renderAdhkar();if(S.view==='hifz')renderHifz()}catch(e){}};
+  try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderWird();renderSettings();renderSebha();if(aShown())renderAdhkar();if(S.view==='hifz')renderHifz()}catch(e){}};
 /* ---------- «الاستماع»: tilawa and audio tafsir from mp3quran.net (streamed; each one can be saved on the phone for listening without internet) ---------- */
 const LSB='https://cdn.mp3quran.net/audio/',LCN='awbah-listen';
 // [key, sheikh, kind, folder on mp3quran's CDN, id of mp3quran's per-ayah timing (for «الحفظ والتكرار»), surahs it has (when not all 114)] — Hafs an Asim
@@ -3323,7 +3324,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   const err=()=>{clearTimeout(timer);setSave('تعذّر تحميل البيانات')};
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
-  db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(S.view==='adhkar')renderAdhkar();renderSebha();renderRp()},err);
+  db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(aShown())renderAdhkar();renderSebha();renderRp()},err);
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr;UI={...UI0,...s.data()};if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));alDedupe();renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
