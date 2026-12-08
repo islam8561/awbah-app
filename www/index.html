@@ -1416,14 +1416,25 @@ function tlMerge(o){if(!o)return;const by={...(TL.by||{})};for(const[k,v]of Obje
 function aNext(i){if(UI.zv!=='cards')return;setTimeout(()=>{const n=$('#aList').children[i+1];if(n)n.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})},350)}
 /* counting by touch: on the phone a tiny finger movement during a tap made the WebView take it as a scroll, so no click came
    and the dhikr was sometimes not counted. A touch that ends within 24px of where it started (and under 1.5s) counts at once. */
-let zTT=null,zTAt=0,zTK='';
-document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-z],[data-zs]');zTT=b?{b,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
-document.addEventListener('touchcancel',()=>{zTT=null},{passive:true});
-document.addEventListener('touchend',e=>{const z=zTT;zTT=null;if(!z||!z.b.isConnected)return;const p=e.changedTouches[0];
-  if(!p||Math.hypot(p.clientX-z.x,p.clientY-z.y)>24||Date.now()-z.t>1500)return;
-  if(e.cancelable)e.preventDefault();const d=z.b.dataset;zTAt=Date.now();zTK=d.z!=null?'z'+d.z:'s'+d.zs;
-  if(d.z!=null)aTap(+d.z);else if(d.zs){const[a,b]=d.zs.split(':').map(Number);zSub(a,b)}});
-function aTap(i){if(A.left[i]>0){A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
+let zTT=null,zTAt=0,zSeq=0,zDoneSeq=-1;
+/* (build 109) the counter still missed taps on a real phone (video 8 Dec): the card flashed but nothing was counted. So a tap is now
+   taken from whichever event reaches us first (touchend, or a touchcancel that barely moved, or the click), keyed by the card's
+   number rather than its element (the list may be redrawn under the finger), and counted once. ZLOG keeps the last touches:
+   five taps on the «٢ / ٤» counter show them, so a phone that still misses can be checked from a screenshot. */
+const ZLOG=[];const zLog=t=>{ZLOG.push(((Date.now()%100000)/1000).toFixed(2)+' '+t);if(ZLOG.length>24)ZLOG.shift()};
+const zKey=b=>b.dataset.z!=null?'z'+b.dataset.z:'s'+b.dataset.zs;
+function zFire(k,how){zLog(how+' '+k+' ← عدّ');
+  if(k[0]==='z')aTap(+k.slice(1));else{const[a,b]=k.slice(1).split(':').map(Number);zSub(a,b)}}
+document.addEventListener('touchstart',e=>{const b=e.touches.length===1&&e.target.closest&&e.target.closest('[data-z],[data-zs]');
+  zSeq++;zTT=b?{k:zKey(b),x:e.touches[0].clientX,y:e.touches[0].clientY,lx:e.touches[0].clientX,ly:e.touches[0].clientY,t:Date.now()}:null;if(zTT)zLog('بدء '+zTT.k)},{passive:true});
+document.addEventListener('touchmove',e=>{if(zTT&&e.touches[0]){zTT.lx=e.touches[0].clientX;zTT.ly=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchcancel',()=>{const z=zTT;zTT=null;if(!z)return;const d=Math.round(Math.hypot(z.lx-z.x,z.ly-z.y)),dt=Date.now()-z.t;zLog('إلغاء '+z.k+' '+d+'px '+dt+'ms');
+  if(d<=8&&dt<800){zDoneSeq=zSeq;zTAt=Date.now();zFire(z.k,'إلغاء')}},{passive:true});
+document.addEventListener('touchend',e=>{const z=zTT;zTT=null;if(!z)return;const p=e.changedTouches[0],d=p?Math.round(Math.hypot(p.clientX-z.x,p.clientY-z.y)):-1,dt=Date.now()-z.t;
+  zLog('رفع '+z.k+' '+d+'px '+dt+'ms');if(!p||d>24||dt>1500)return;if(e.cancelable)e.preventDefault();zDoneSeq=zSeq;zTAt=Date.now();zFire(z.k,'رفع')});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.zct');if(!c)return;const n=Date.now();ZLOG.c=(n-(ZLOG.ct||0)<3000?(ZLOG.c||0):0)+1;ZLOG.ct=n;
+  if(ZLOG.c>=5){ZLOG.c=0;alert('سجل اللمس:\n'+ZLOG.slice().reverse().join('\n'))}});
+function aTap(i){if(!A.left||!(A.left[i]>0)){zLog('العدّاد '+i+' = '+(A.left?A.left[i]:'لا قائمة')+' (لم يُعدّ)');return}{A.left[i]--;aSave();tlAdd('az');if(A.left[i]===0)aNext(i);const c=getCat(A.cat);const fin=A.left[i]===0;setTimeout(()=>tapFx(document.querySelector(`[data-z="${i}"]`),fin),0);
   if(A.left.every(n=>n===0))cheer('a:'+A.cat,c.n,'done');
   if(ck()&&A.left.every(n=>n===0)&&!day(A.markDay||today()).v[ck()]){const keep=S.cur;S.cur=A.markDay||today();setV(ck(),1);S.cur=keep;renderToday(true)}renderAdhkar()}}
 
@@ -2637,10 +2648,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.vreset){askSure(b,()=>{S.subs=S.subs.map(x=>{if(!x.pw)return x;const n={...x};delete n.pw;put('subs/'+x.id,n,0);return n});V.cfg=null;V.msg='';del('config/vault');lock()})}
   else if(ds.q){OPEN.has(ds.q)?OPEN.delete(ds.q):OPEN.add(ds.q);renderToday(true)}
   else if(ds.acat){A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
-  else if(ds.zs){if(zTK==='s'+ds.zs&&Date.now()-zTAt<800)return;const[a,b]=ds.zs.split(':').map(Number);zSub(a,b)}
+  else if(ds.zs){const k='s'+ds.zs;if(zDoneSeq===zSeq&&Date.now()-zTAt<1000){zLog('نقر '+k+' (مُعدّ)');return}zFire(k,'نقر')}
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
-  else if(ds.z){if(zTK==='z'+ds.z&&Date.now()-zTAt<800)return;aTap(+ds.z)}
+  else if(ds.z){const k='z'+ds.z;if(zDoneSeq===zSeq&&Date.now()-zTAt<1000){zLog('نقر '+k+' (مُعدّ)');return}zFire(k,'نقر')}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
   else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
