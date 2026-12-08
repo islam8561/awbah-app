@@ -995,9 +995,9 @@ const RQA={48:146,124:243,125:244};
 let RUQ=null,ruqP=null;
 function ruqLoad(){if(ruqP)return ruqP;ruqP=(async()=>{await libLoad();if(!Q.data){const r=await fetch('data/quran.json');Q.data=await r.json()}
   const z=RQV.map(([n,su,a,b,c,au])=>{let t='';for(let i=a;i<=b;i++)t+=Q.data.t[QM.SL[su][0]+i-2]+' ';return{t:(a===1&&su!==1&&su!==9?'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ\n':'')+t.trim(),n:c,s:n,q:1,a:'ruq/'+au}});
-  // two duas of ruqyah from the Sunnah that are not in Hisn al-Muslim: text copied as dorar.net shows it (sahih), without a recording
-  const RQH=[{t:'أنَّ النَّبيَّ صلَّى اللهُ عليه وسلَّم كان يُعَوِّذُ بَعضَ أهلِه، يَمسَحُ بيَدِه اليُمنى ويقولُ: «اللهُمَّ رَبَّ النَّاسِ أذهِبِ الباسَ، اشفِه وأنتَ الشَّافي، لا شِفاءَ إلَّا شِفاؤُكَ، شِفاءً لا يُغادِرُ سَقَمًا».',n:1,a:0,s:'عن عائشة رضي الله عنها · البخاري (5743)'},
-   {t:'أنَّ جبريلَ أتى النبيَّ صلَّى اللهُ عليهِ وسلَّمَ، فقال: يا محمدُ اشتكيتَ؟ فقال: نعم، قال: «بسمِ اللهِ أرقيكَ، من كلِّ شيءٍ يُؤذيكَ، من شرِّ كلِّ نفسٍ، أو عينِ حاسدٍ، اللهُ يشفيكَ، بسمِ اللهِ أرقيكَ».',n:1,a:0,s:'عن أبي سعيد الخدري رضي الله عنه · البغوي في شرح السنة (3/181)'}];
+  // two duas of ruqyah from the Sunnah that are not in Hisn al-Muslim: text copied as dorar.net shows it (البخاري 5743؛ البغوي، شرح السنة 3/181 — both sahih), without a recording
+  const RQH=[{t:'أنَّ النَّبيَّ صلَّى اللهُ عليه وسلَّم كان يُعَوِّذُ بَعضَ أهلِه، يَمسَحُ بيَدِه اليُمنى ويقولُ: «اللهُمَّ رَبَّ النَّاسِ أذهِبِ الباسَ، اشفِه وأنتَ الشَّافي، لا شِفاءَ إلَّا شِفاؤُكَ، شِفاءً لا يُغادِرُ سَقَمًا».',n:1,a:0,s:'حديث صحيح'},
+   {t:'أنَّ جبريلَ أتى النبيَّ صلَّى اللهُ عليهِ وسلَّمَ، فقال: يا محمدُ اشتكيتَ؟ فقال: نعم، قال: «بسمِ اللهِ أرقيكَ، من كلِّ شيءٍ يُؤذيكَ، من شرِّ كلِّ نفسٍ، أو عينِ حاسدٍ، اللهُ يشفيكَ، بسمِ اللهِ أرقيكَ».',n:1,a:0,s:'حديث صحيح'}];
   [124,0,48,125].forEach(id=>{if(!id){z.push(...RQH);return}const c=(LIB||[]).find(x=>x.id===id);if(c)c.z.forEach(x=>z.push({...x,s:c.n,a:x.a||RQA[id]||0}))});
   // and two protection adhkar of the morning and evening (Hisn al-Muslim, with their recordings): «بسم الله الذي لا يضر…» and «أعوذ بكلمات الله التامات…»
   {const c=(LIB||[]).find(x=>x.id===27);if(c)[86,97].forEach(a=>{const x=c.z.find(y=>y.a===a);if(x)z.push({...x,t:zClean(x.t),s:c.n,fid:a})})}
