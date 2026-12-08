@@ -351,4 +351,57 @@ public class AwbahNativePlugin extends Plugin {
         r.put("opened", ok);
         call.resolve(r);
     }
+
+    // ---------- home-screen widgets ----------
+    /** the page a widget shortcut asked for ("adhkar" / "quran" / "times"), once; "" when none */
+    @PluginMethod
+    public void takeGo(PluginCall call) {
+        String g = MainActivity.go;
+        MainActivity.go = null;
+        JSObject r = new JSObject();
+        r.put("go", g == null ? "" : g);
+        call.resolve(r);
+    }
+
+    /** the taps made on the widget's tasbih since the last call: { p: { "yyyy-MM-dd": { id: n } } } (then cleared) */
+    @PluginMethod
+    public void tbTake(PluginCall call) {
+        JSObject r = new JSObject();
+        try { r.put("p", new JSObject(WidgetUi.take(getContext()).toString())); }
+        catch (Exception e) { r.put("p", new JSObject()); }
+        call.resolve(r);
+    }
+
+    /** how many widgets are on the home screen, and whether the phone can add one from inside the app */
+    @PluginMethod
+    public void widgetInfo(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        r.put("count", WidgetUi.count(c));
+        boolean pin = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26)
+                pin = android.appwidget.AppWidgetManager.getInstance(c).isRequestPinAppWidgetSupported();
+        } catch (Throwable ignored) { }
+        r.put("pin", pin);
+        call.resolve(r);
+    }
+
+    /** «أضف الودجت للشاشة الرئيسية»: the phone's own «إضافة إلى الشاشة الرئيسية؟» (k: "full" | "small") */
+    @PluginMethod
+    public void widgetPin(PluginCall call) {
+        Context c = getContext();
+        boolean ok = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.appwidget.AppWidgetManager wm = android.appwidget.AppWidgetManager.getInstance(c);
+                Class<?> k = "small".equals(call.getString("k", "full")) ? PrayerWidgetSmall.class : PrayerWidget.class;
+                if (wm.isRequestPinAppWidgetSupported())
+                    ok = wm.requestPinAppWidget(new android.content.ComponentName(c, k), null, null);
+            }
+        } catch (Throwable ignored) { }
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
+    }
 }

@@ -10,6 +10,11 @@ public class PrayerReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         // «جرّب الأذان بعد دقيقة»: the alarm wakes us, and the sound starts from here
         String a = intent == null ? null : intent.getAction();
+        // the full widget's tasbih and its buttons: only the widget is drawn again, nothing else runs
+        if (a != null && a.startsWith("com.awbah.app.TB_")) {
+            WidgetUi.onAction(context, intent);
+            return;
+        }
         if (PrayerCore.ACTION_TEST.equals(a)) {
             PrayerCore.startAdhan(context, intent.getStringExtra("file"), "",
                 intent.getStringExtra("title"), true, intent.getLongExtra("sched", 0), false);

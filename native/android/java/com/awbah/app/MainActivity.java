@@ -4,10 +4,21 @@ import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    static volatile String go = null;
+
+    private void catchGo(android.content.Intent i) {
+        if (i == null) return;
+        String g = i.getStringExtra(WidgetUi.GO);
+        if (g != null && !g.isEmpty()) { go = g; i.removeExtra(WidgetUi.GO); }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AwbahNativePlugin.class);
         super.onCreate(savedInstanceState);
+        // a widget shortcut (الأذكار / المصحف / المواقيت) opens the app on that page: the page asks for it (AwbahNativePlugin.takeGo)
+        catchGo(getIntent());
+        addOnNewIntentListener(this::catchGo);
         // The phone's "font size" setting used to enlarge every letter of the web view on its own,
         // which pushed the Madina mushaf lines (laid out for an exact size) past the screen edges.
         // The app has its own size setting instead (and starts from the phone's size: see fontScale()).

@@ -43,10 +43,6 @@ public final class PrayerCore {
     static final int NOTIF_ID = 7001;
     static final String ACTION = "com.awbah.app.PRAYER_TICK";
     static final String ACTION_MUTE = "com.awbah.app.MUTE30", ACTION_UNMUTE = "com.awbah.app.UNMUTE";
-    private static final int GOLD = 0xFFE9C46A, CREAM = 0xFFF4EBD4, DIM = 0xB3F4EBD4;
-    // «ورق» look: brown ink on cream by day, cream ink on near-black paper after dark
-    private static final int P_TITLE_D = 0xFFA8752C, P_TIME_D = 0xFF43301C, P_NAME_D = 0xB38A7355, P_CITY_D = 0x999A8464;
-    private static final int P_TITLE_N = 0xFFD9B06A, P_TIME_N = 0xFFF0E4CC, P_NAME_N = 0xB3F0E4CC, P_CITY_N = 0x99F0E4CC;
 
     private PrayerCore() {}
 
@@ -63,7 +59,7 @@ public final class PrayerCore {
 
     /** What to show right now: either "iqama of X in …" or "X at hh:mm, in …". */
     static final class State {
-        String title = "", label = "", name = "";
+        String title = "", label = "", name = "", when = "";   // when: the time shown beside the name ("2:37 م")
         long target = 0;      // countdown target (epoch ms)
         long nextChange = 0;  // when this state stops being true
         boolean iqama = false;
@@ -80,7 +76,7 @@ public final class PrayerCore {
             long t = e.optLong("t"), iqEnd = t + e.optLong("iq") * 60000L;
             String n = e.optString("n");
             if (now >= t && now < iqEnd) {
-                st.iqama = true; st.name = n; st.target = iqEnd; st.nextChange = iqEnd;
+                st.iqama = true; st.name = n; st.when = e.optString("s"); st.target = iqEnd; st.nextChange = iqEnd;
                 st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة";
                 return st;
             }
@@ -88,11 +84,11 @@ public final class PrayerCore {
                 // (build 100) between the end of Fajr's iqama and sunrise, the next time is الشروق (Fajr's time ends there), not الظهر
                 long sr = sunriseBetween(d, now, t);
                 if (sr > 0) {
-                    st.name = "الشروق"; st.target = sr; st.nextChange = sr;
+                    st.name = "الشروق"; st.when = sunriseLabel(d, sr); st.target = sr; st.nextChange = sr;
                     st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق";
                     return st;
                 }
-                st.name = n; st.target = t; st.nextChange = t;
+                st.name = n; st.when = e.optString("s"); st.target = t; st.nextChange = t;
                 st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n;
                 return st;
             }
@@ -668,98 +664,10 @@ public final class PrayerCore {
         try { nm.notify(NOTIF_ID, b.build()); } catch (SecurityException ignored) {}
     }
 
-    // ---------- home-screen widget ----------
-    static final int[] NAME_IDS = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
-    static final int[] TIME_IDS = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+    // ---------- home-screen widgets (WidgetUi) ----------
+    static int widgetCount(Context c) { return WidgetUi.count(c); }
 
-    static int widgetCount(Context c) {
-        try {
-            return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, PrayerWidget.class)).length;
-        } catch (Exception e) { return 0; }
-    }
-
-    /** true when the widget should be drawn in its night colours: the app's own mode wins, otherwise the phone's */
-    static boolean nightNow(Context c, JSONObject d, long now) {
-        String mode = d == null ? "auto" : d.optString("mode", "auto");
-        if ("dark".equals(mode)) return true;
-        if ("light".equals(mode)) return false;
-        if ("time".equals(mode)) {
-            JSONArray days = d == null ? null : d.optJSONArray("days");
-            if (days != null) {
-                long firstFajr = 0, lastMaghrib = 0;
-                for (int i = 0; i < days.length(); i++) {
-                    JSONObject o = days.optJSONObject(i);
-                    JSONArray p = o == null ? null : o.optJSONArray("p");
-                    if (p == null || p.length() < 5) continue;
-                    JSONArray f = p.optJSONArray(0), m = p.optJSONArray(4);
-                    if (f == null || m == null) continue;
-                    long fajr = f.optLong(2), maghrib = m.optLong(2);
-                    if (firstFajr == 0 || fajr < firstFajr) firstFajr = fajr;
-                    if (maghrib > lastMaghrib) lastMaghrib = maghrib;
-                    if (now >= fajr && now < maghrib) return false;
-                }
-                if (firstFajr > 0 && now >= firstFajr && now <= lastMaghrib) return true;
-            }
-        }
-        int m = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return m == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    static void updateWidgets(Context c, JSONObject d, State st, long now) {
-        AppWidgetManager wm = AppWidgetManager.getInstance(c);
-        int[] ids = wm.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
-        if (ids == null || ids.length == 0) return;
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
-        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
-        boolean paper = d != null && "paper".equals(d.optString("look", ""));
-        boolean night = nightNow(c, d, now);
-        int bgR = paper ? (night ? R.drawable.widget_bg_paper_night : R.drawable.widget_bg_paper)
-                        : (night ? R.drawable.widget_bg_night : R.drawable.widget_bg);
-        int cTitle = paper ? (night ? P_TITLE_N : P_TITLE_D) : GOLD;
-        int cTime = paper ? (night ? P_TIME_N : P_TIME_D) : CREAM;
-        int cName = paper ? (night ? P_NAME_N : P_NAME_D) : DIM;
-        int cCity = paper ? (night ? P_CITY_N : P_CITY_D) : DIM;
-        v.setInt(R.id.w_root, "setBackgroundResource", bgR);
-        v.setTextColor(R.id.w_title, cTitle);
-        v.setTextColor(R.id.w_label, cName);
-        v.setTextColor(R.id.w_city, cCity);
-        v.setTextColor(R.id.w_count, cTime);
-        if (d == null || st.target == 0) {
-            v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
-            v.setTextViewText(R.id.w_label, "");
-            v.setViewVisibility(R.id.w_count, android.view.View.GONE);
-            wm.updateAppWidget(ids, v);
-            return;
-        }
-        v.setTextViewText(R.id.w_title, st.title);
-        v.setTextViewText(R.id.w_label, st.label);
-        v.setTextViewText(R.id.w_city, d.optString("city", ""));
-        v.setViewVisibility(R.id.w_count, android.view.View.VISIBLE);
-        v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (st.target - now), null, true);
-        v.setChronometerCountDown(R.id.w_count, true);
-        // the day table: today, or tomorrow once today's isha (and its iqama) is over
-        JSONArray days = d.optJSONArray("days");
-        JSONArray day = null;
-        if (days != null) {
-            for (int i = 0; i < days.length() && day == null; i++) {
-                JSONObject o = days.optJSONObject(i);
-                JSONArray p = o == null ? null : o.optJSONArray("p");
-                if (p == null || p.length() == 0) continue;
-                long isha = p.optJSONArray(p.length() - 1).optLong(2);
-                if (isha + 30 * 60000L > now) day = p;
-            }
-        }
-        for (int i = 0; i < NAME_IDS.length; i++) {
-            JSONArray r = day == null ? null : day.optJSONArray(i);
-            String n = r == null ? "" : r.optString(0), s = r == null ? "" : r.optString(1);
-            boolean next = r != null && n.equals(st.name) && Math.abs(r.optLong(2) - st.target) < 3 * 3600 * 1000L;
-            v.setTextViewText(NAME_IDS[i], n);
-            v.setTextViewText(TIME_IDS[i], s);
-            v.setTextColor(NAME_IDS[i], next ? cTitle : cName);
-            v.setTextColor(TIME_IDS[i], next ? cTitle : cTime);
-        }
-        wm.updateAppWidget(ids, v);
-    }
+    static void updateWidgets(Context c, JSONObject d, State st, long now) { WidgetUi.update(c, d, st, now); }
 
     // ---------- wake up at the next change ----------
     /** at: the moment the shown state changes (0 = none). Separate from the 15-minute check so neither cancels the other. */
