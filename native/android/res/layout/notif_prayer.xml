@@ -26,12 +26,14 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Line2"
             android:textDirection="rtl"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:layout_marginEnd="8dp" />
+        <!-- the gap sits on the label: the countdown is laid out left-to-right, so a "start" margin on it went to its far
+             (left) side and the number stuck to the words -->
         <Chronometer
             android:id="@+id/n_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
             android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
             android:layoutDirection="ltr"
             android:fontFeatureSettings="tnum" />
