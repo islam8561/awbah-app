@@ -119,7 +119,6 @@ details>summary::-webkit-details-marker{display:none}
 /* adhkar opened from «يومي», in a sheet over it */
 .azov{position:fixed;inset:0;z-index:48;background:#0006;display:flex;align-items:flex-end}.azov[hidden]{display:none}
 .azin{background:var(--bg);width:100%;max-width:760px;margin:0 auto;height:94%;border-radius:20px 20px 0 0;overflow:auto;padding:0 14px calc(20px + var(--sab))}
-.azh{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:12px}
 .rdb{border:1px solid var(--teal2);background:transparent;border-radius:99px;padding:2px 12px;min-height:32px;color:var(--teal2);font-size:15px}
 /* prayer cards */
 .phd{display:flex;align-items:baseline;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:21px;font-weight:700;color:var(--ink);text-align:start}.phd small{font-size:15px;font-weight:400;color:var(--mute)}.phd .bd{font-size:14px;font-weight:400}
@@ -188,7 +187,6 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .zk p{font-family:var(--zf,Amiri),"Noto Sans Arabic",serif;font-size:var(--zs,22px);line-height:1.9;margin:0 0 10px;white-space:pre-line}
 .zk .zf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .zhd{position:sticky;top:var(--sat);z-index:6;padding:10px 14px 12px;box-shadow:0 6px 18px -12px #0006}
-.azin .zhd{top:var(--azh,64px)}
 .zhr{display:flex;align-items:center;gap:8px}.zhr h3{flex:1;font-size:22px}.zct{font-variant-numeric:tabular-nums;font-size:17px;color:var(--teal2);white-space:nowrap}
 .pall{margin-top:10px;width:100%;justify-content:center;gap:6px}.pall.playing{background:var(--warn,#8a4b2a);color:#fff;border-color:transparent}
 .parow{display:flex;gap:8px;margin-top:10px}.parow .pall{margin-top:0;width:auto;flex:1}.parow .pare{flex:0 0 auto}
@@ -865,7 +863,6 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <input type="text" id="tkNmIn" maxlength="30" placeholder="اسمكِ الكريم" aria-label="اسمكِ"><button class="tkgo" id="tkNmGo">ابدئي يومكِ ✦</button><button class="tkgh" id="tkNmLater">لاحقًا</button>
   <div id="tkNmG"><p class="tkcn" style="margin:12px 0 6px">أو</p><button class="tkgh" data-syin="1">المتابعة بحساب Google</button></div>
   <p class="tkcn" style="font-size:11.5px;margin:12px 0 0;line-height:1.7">اسمكِ يُحفظ على جهازكِ فقط، ولا يُرفع إلى السحابة إلا إذا سجّلتِ دخولكِ بحساب Google وفعّلتِ المزامنة.</p></div></div>
-<div class="azov" id="azOv" hidden><div class="azin"><div class="row azh"><b id="azT" style="font-size:20px"></b><button class="btn sm" id="azX">تم — رجوع</button></div><div id="azBody"></div></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
@@ -1377,7 +1374,7 @@ const A={cat:new Date().getHours()<15?'sabah':'masaa',left:null};
 const aKey=()=>'adh:'+today()+':'+A.cat+(A.cat==='salah'?':'+aPr():'');
 function aLoad(){const c={z:zl(A.cat)};let v=null;try{v=JSON.parse(localStorage.getItem(aKey()))}catch(e){}
   A.left=Array.isArray(v)&&v.length===c.z.length?v:c.z.map(z=>z.n)}
-const aShown=()=>S.view==='adhkar'||!$('#azOv').hidden;
+const aShown=()=>S.view==='adhkar';
 function aSave(){try{localStorage.setItem(aKey(),JSON.stringify(A.left))}catch(e){}}
 function renderAdhkar(){
   $('#aChips').innerHTML=ADHKAR.map(x=>`<button class="chip${x.id===A.cat||(x.lib&&A.cat[0]==='h')?' on':''}" data-acat="${x.id}">${x.n}</button>`).join('');
@@ -1400,12 +1397,12 @@ const FADL_HIDE=[];
 function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd">${esc(F.f)}</span>`}
 const lastP=()=>{try{const t=ptimes(today()),n=new Date();return[...P5].reverse().find(p=>t[p]<=n)||null}catch(e){return null}};
 const ck=()=>{const c=getCat(A.cat);return A.mark||c.k||(A.cat==='salah'&&lastP()?'as_'+lastP():null)};
-function azOpen(cat,id){requestAnimationFrame(()=>{const h=$('#azOv .azh');if(h)$('#azOv').style.setProperty('--azh',h.offsetHeight+'px')});A.prevCat=A.cat;A.prevPr=A.pr;A.cat=cat;A.left=null;A.mark=id||null;
-  // «أذكار بعد الصلاة» of a given prayer opened from the home page: show and count that prayer's list, not the current prayer's
-  if(cat==='salah'&&/^as_/.test(id||'')&&PRA.some(x=>x[0]===id.slice(3)))A.pr=id.slice(3);A.markDay=S.cur;A._sc=null;const b=$('#azBody');b.append($('#aHead'),$('#aList'));
-  const it=allItems().find(x=>x.id===id);$('#azT').textContent=(it&&it.s&&it.s.startsWith('p_')?pname(it.s.slice(2),S.cur)+' — ':'')+(getCat(cat).n||'');renderAdhkar();$('#azOv').hidden=false;$('#azOv .azin').scrollTop=0}
-function azClose(){if($('#azOv').hidden)return;$('#azOv').hidden=true;$('#aChips').after($('#aHead'),$('#aList'));A.cat=A.prevCat||A.cat;A.pr=A.prevPr;A.mark=null;A.markDay=null;A.left=null;stopAU();renderToday(true);if(S.view==='adhkar')renderAdhkar()}
-$('#azX').onclick=azClose;$('#azOv').addEventListener('click',e=>{if(e.target.id==='azOv')azClose()});
+// «اقرأها» in المحاسبة is a shortcut: it opens the adhkar page on that list; finishing it ticks the item on the day being viewed
+function azOpen(cat,id){A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A._sc=null;stopAU();
+  // «أذكار بعد الصلاة» of a given prayer: show and count that prayer's list, not the current prayer's
+  if(cat==='salah'&&/^as_/.test(id||'')&&PRA.some(x=>x[0]===id.slice(3)))A.pr=id.slice(3);
+  S.sc=S.sc||{};S.sc.adhkar=0;if(S.view==='adhkar'){renderAdhkar();scrollTo(0,0)}else location.hash='#adhkar'}
+const azDrop=()=>{A.mark=null;A.markDay=null};
 /* ---------- lifetime tally: every dhikr said in «الأذكار» or on the سبحة is added and never reset ---------- */
 let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
 const tnf=n=>(+n||0).toLocaleString('ar-EG-u-nu-arab');
@@ -1656,7 +1653,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
     const BK=[['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['batOv'],
-      ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['azOv',azClose],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
+      ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     const tb=$('#qToolBox');if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}
     if(NAV.d>0){NAV.d--;NAV.back=true;history.back();return}
@@ -2110,7 +2107,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#geoOv','#wnOv','#addrOv','#tkNm','#alOv','#batOv','#azOv','#qySheet','#prSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#geoOv','#wnOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -2650,11 +2647,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.vlock){lock()}
   else if(ds.vreset){askSure(b,()=>{S.subs=S.subs.map(x=>{if(!x.pw)return x;const n={...x};delete n.pw;put('subs/'+x.id,n,0);return n});V.cfg=null;V.msg='';del('config/vault');lock()})}
   else if(ds.q){OPEN.has(ds.q)?OPEN.delete(ds.q):OPEN.add(ds.q);renderToday(true)}
-  else if(ds.acat){A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
+  else if(ds.acat){azDrop();A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
-  else if(ds.apr){A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
+  else if(ds.apr){azDrop();A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
   else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
   else if(ds.zsh){const z=zl(A.cat)[+ds.zsh];if(z){const F=FADL[z.fid||z.a];shOpen({kind:'dhikr',body:zBody(z),ref:zRef(z),title:(getCat(A.cat)||{}).n,sub:(UI.zfd!==0&&F&&F.f)||''})}}
@@ -2977,9 +2974,9 @@ $('#cheer').onclick=()=>{$('#cheer').hidden=true};
 function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
-  if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v))v=first;
+  if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)&&!(v==='adhkar'&&A.mark))v=first;
   S.view=['today','quran','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','notes','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
-  if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();
+  if(S.view!=='adhkar'&&A.mark){azDrop();A.left=null}if(prevV==='adhkar'&&S.view==='today')renderToday(true);if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
@@ -3272,7 +3269,7 @@ $('#batGo').onclick=batOpenSettings;$('#batLater').onclick=()=>{$('#batOv').hidd
 {const rb=$('#rpBat');if(rb)rb.onclick=batOpenSettings}
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
-const WN={v:110,items:[["مشاركة أسهل في نافذة واحدة في وسط الشاشة: صورة أو نص، مع معاينة فورية، واللون والمقاس فيها. مقاس «تلقائي» يجعل طول الصورة على قدر الآية والتفسير، والضغط على الشعار يخفيه."],["تسجيل الصلاة: جماعة، أو في وقتها، أو قضاء بعد خروج الوقت، والضغط على الاختيار مرة أخرى يلغيه."],["زر الرجوع في الهاتف يغلق أي نافذة مفتوحة أولًا."],["أُزيلت رسالة «انتهى وقت صلاة الفجر»؛ يكفي الإشعار الثابت الذي يعدّ إلى الشروق بعد الفجر، ثم ينتقل إلى الظهر، وفيه أيضًا مسافة بين الكلام والعدّاد."],["صفحة المحاسبة أسهل: اضغط على الصلاة لتسجّلها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّلها، وتحت كل صلاة نقاط بأعمالها.","صفحة المحاسبة أسهل: اضغطي على الصلاة لتسجّليها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّليها، وتحت كل صلاة نقاط بأعمالها."],["عدّاد الأذكار يعدّ كل ضغطة، حتى لو تحرّك الإصبع قليلًا أو طال الضغط."],["كل الأرقام في التطبيق صارت بالأرقام العربية."],["تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنك تغيير العدد أو إيقافه من إعدادات الصلاة.","تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنكِ تغيير العدد أو إيقافه من إعدادات الصلاة."],["تذكير صلاة الضحى قبل الظهر بساعة."],["تذكير الضحى وقيام الليل وسورة الكهف بصوت آية مناسبة بصوت الشيخ مشاري العفاسي."],["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
+const WN={v:111,items:[["زر «اقرأها» في المحاسبة يفتح صفحة الأذكار مباشرة على الذكر المطلوب، وعند إتمامه يُعلَّم في المحاسبة تلقائيًا، وزر الرجوع يعيدك إليها. وأُصلح عدّاد الأذكار الذي كان يتوقف أحيانًا بعد المزامنة."],["مشاركة أسهل في نافذة واحدة في وسط الشاشة: صورة أو نص، مع معاينة فورية، واللون والمقاس فيها. مقاس «تلقائي» يجعل طول الصورة على قدر الآية والتفسير، والضغط على الشعار يخفيه."],["تسجيل الصلاة: جماعة، أو في وقتها، أو قضاء بعد خروج الوقت، والضغط على الاختيار مرة أخرى يلغيه."],["زر الرجوع في الهاتف يغلق أي نافذة مفتوحة أولًا."],["أُزيلت رسالة «انتهى وقت صلاة الفجر»؛ يكفي الإشعار الثابت الذي يعدّ إلى الشروق بعد الفجر، ثم ينتقل إلى الظهر، وفيه أيضًا مسافة بين الكلام والعدّاد."],["صفحة المحاسبة أسهل: اضغط على الصلاة لتسجّلها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّلها، وتحت كل صلاة نقاط بأعمالها.","صفحة المحاسبة أسهل: اضغطي على الصلاة لتسجّليها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّليها، وتحت كل صلاة نقاط بأعمالها."],["عدّاد الأذكار يعدّ كل ضغطة، حتى لو تحرّك الإصبع قليلًا أو طال الضغط."],["كل الأرقام في التطبيق صارت بالأرقام العربية."],["تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنك تغيير العدد أو إيقافه من إعدادات الصلاة.","تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنكِ تغيير العدد أو إيقافه من إعدادات الصلاة."],["تذكير صلاة الضحى قبل الظهر بساعة."],["تذكير الضحى وقيام الليل وسورة الكهف بصوت آية مناسبة بصوت الشيخ مشاري العفاسي."],["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
 function wnShow(){$('#wnV').textContent=($('#verLine').textContent||'').replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
 $('#wnOk').onclick=()=>{$('#wnOv').hidden=true;try{localStorage.setItem('wnSeen',String(WN.v))}catch(e){}};$('#wnBtn').onclick=wnShow;
 async function wnAsk(){try{const seen=+localStorage.getItem('wnSeen')||0;if(seen>=WN.v)return;
