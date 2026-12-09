@@ -209,10 +209,12 @@ final class WidgetUi {
         boolean scOn = wg == null || wg.optInt("sc", 1) != 0;
         float fs = 1f;
         try { fs = Math.max(1f, c.getResources().getConfiguration().fontScale); } catch (Exception ignored) { }
-        final float L = 1.45f * fs;
+        // (build 120) the measure was too careful: on Islam's widget the shortcuts never showed. The times shrink to fit
+        // (autosize down to 12sp), so they need less than their full size; and the shortcuts are one line now (icon beside word)
+        final float L = 1.3f * fs;
         float base = 16 + 13 * L + 5 + Math.max(17 * L, 15 * L + 6);  // city and dates | clock and the chip
-        float cells = 6 + 7 + 13 * L + 16 * L;                        // a name over a time of at least 16sp
-        float sc = 6 + 8 + 16 * 1.2f * fs + 2 + 13 * L;               // an icon over a word
+        float cells = 6 + 7 + 13 * L + 12 * L;                        // a name over a time of at least 12sp
+        float sc = 6 + 10 + 16 * 1.2f * fs;                           // an icon beside a word, one line
         boolean showCells = h == 0 || h >= base + cells;
         boolean showSc = scOn && showCells && (h == 0 || h >= base + cells + sc);
         v.setViewVisibility(R.id.w_sc, showSc ? View.VISIBLE : View.GONE);
