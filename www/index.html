@@ -262,7 +262,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 button:active,.btn:active,a:active,[data-v]:active,.chip:active{opacity:.75}
 #dyOv .card.dyc{padding:0;text-align:right;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
 .dyh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
-.dyb{overflow:auto;padding:14px 16px;flex:1}
+.dyb{overflow:auto;overscroll-behavior:contain;padding:14px 16px;flex:1}
+#dyOv{touch-action:none}#dyOv .dyb{touch-action:pan-y}
+html.dylock,html.dylock body{overflow:hidden}
 .dyf{padding:12px 16px;border-top:1px solid var(--line);text-align:center}
 .dyay{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
 .dyref{font-weight:700;color:var(--teal2);font-size:15px;margin-bottom:4px}
@@ -3396,9 +3398,11 @@ function dyRender(){if(DYS.k==='h'){dyRenderH();return}dyHead();const R=dyRange(
     <div class="dytf"><b>التفسير الميسر</b><p>${esc(f.trim())}</p></div>
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-dy="read">📖 اقرأ في المصحف</button><button class="btn ghost sm" data-dy="sh">مشاركة</button><button class="btn ghost sm" data-dy="cp">نسخ</button></div>`;
   $('#dyB').scrollTop=0}
-async function dyShow(n){if(n%2){const L=await dyHLoad();if(L.length){DYS.k='h';DYS.hi=((n*13)%L.length+L.length)%L.length;dyRender();$('#dyOv').hidden=false;return true}}
-  if(!Q.data)await qLoad();if(!Q.data)return false;DYS.k='a';DYS.i=((n*7%DY.length)+DY.length)%DY.length;dyRender();$('#dyOv').hidden=false;return true}
-function dyClose(){$('#dyOv').hidden=true}
+async function dyShow(n){if(n%2){const L=await dyHLoad();if(L.length){DYS.k='h';DYS.hi=((n*13)%L.length+L.length)%L.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}}
+  if(!Q.data)await qLoad();if(!Q.data)return false;DYS.k='a';DYS.i=((n*7%DY.length)+DY.length)%DY.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}
+/* the page behind stays still while the window is open (Islam, 9 Dec: it moved behind «آية اليوم») */
+function dyLock(on){document.documentElement.classList.toggle('dylock',!!on)}
+function dyClose(){$('#dyOv').hidden=true;dyLock(false)}
 $('#dyOk').onclick=dyClose;$('#dyX').onclick=dyClose;
 $('#dyNext').onclick=()=>{const L=DYS.k==='h'?DYS.h:DY,c=DYS.k==='h'?DYS.hi:DYS.i;let n=c;while(L.length>1&&n===c)n=Math.floor(Math.random()*L.length);if(DYS.k==='h')DYS.hi=n;else DYS.i=n;dyRender()};
 $('#dyOff').onclick=()=>{UI.dy=0;saveUI();const c=$('#stDy');if(c)c.checked=false;dyClose()};

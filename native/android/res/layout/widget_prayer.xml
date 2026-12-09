@@ -63,7 +63,8 @@
             android:maxLines="1"
             android:includeFontPadding="false"
             android:layoutDirection="ltr" />
-        <View
+        <!-- a spacer: a plain View element is not allowed in a widget (build 117 showed «حدث خطأ عند تحميل التطبيق المصغر») -->
+        <TextView
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
