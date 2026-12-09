@@ -389,6 +389,23 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (build 122) «تابعنا وتواصل معنا»: a web page (Telegram / Facebook open in their own app when installed) or the mail app */
+    @PluginMethod
+    public void openLink(PluginCall call) {
+        String url = call.getString("url", "");
+        boolean ok = false;
+        if (url != null && (url.startsWith("https://") || url.startsWith("mailto:"))) {
+            try {
+                Intent i = new Intent(url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i); ok = true;
+            } catch (Throwable ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", ok);
+        call.resolve(r);
+    }
+
     // ---------- home-screen widgets ----------
     /** the page a widget shortcut asked for ("adhkar" / "quran" / "times"), once; "" when none */
     @PluginMethod
