@@ -284,6 +284,21 @@ public final class PrayerCore {
         scheduleDhikr(c, d, now);
     }
 
+    /** (build 122) «جرّب التذكير بعد دقيقة»: the adhkar reminder's own service and sound, on a timer.
+     *  Its own alarm slot (7416), so the real chain (7413) is left as it is. */
+    static void testAzkar(Context c, int sec, String k) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent x = new Intent(c, AzkarService.class).putExtra("k", "m".equals(k) ? "m" : "s").putExtra("at", at).putExtra("test", true);
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7416, x, fl) : PendingIntent.getService(c, 7416, x, fl);
+        try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi); }
+        catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception e2) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+        }
+    }
+
     static final String ACTION_TEST = "com.awbah.app.ADHAN_TEST";
 
     /** «جرّب الأذان بعد دقيقة»: the same service and the same voice as a real adhan, on a timer.

@@ -129,6 +129,13 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** (build 122) «جرّب التذكير بعد دقيقة» in the adhkar reminder settings */
+    @PluginMethod
+    public void testAzkar(PluginCall call) {
+        PrayerCore.testAzkar(getContext(), call.getInt("sec", 60), call.getString("k", "s"));
+        call.resolve();
+    }
+
     /** who is playing the adhan right now, and whether a call is running. The page asks this before it plays,
      *  so the phone's own adhan and the page's never sound together; and it watches it so a call ends both. */
     @PluginMethod

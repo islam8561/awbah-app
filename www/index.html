@@ -2215,6 +2215,7 @@ function slTimes(k){const t=ptimes(k);let n=slN();if(PR.slF!==false&&pk(k).getDa
   return out}
 async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title:NUM(title),body:NUM(body),channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
+  if(AZTEST&&AZTEST.at>now+5000){const s1=AZTEST.k==='s';add(new Date(AZTEST.at),s1?'أذكار الصباح':'أذكار المساء',G('اضغط لتقرأ أذكار '+(s1?'الصباح':'المساء'),'اضغطي لتقرئي أذكار '+(s1?'الصباح':'المساء')),AN()?'awbah-azkar2':'awbah-azkar',{go:s1?'adhkar-sabah':'adhkar-masaa'})}
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),alCh(a),{go:alGo(a)})});
@@ -2386,6 +2387,7 @@ function renderAzk(){const el=$('#azSet');if(!el)return;const a=azCfg();
    ${(PR.azSnd||'rot')==='custom'?`<div class="row mt" style="gap:8px;flex-wrap:wrap">${[['s','الصباح','azCs'],['m','المساء','azCm']].map(([k,l,f])=>`<button type="button" class="btn ghost sm" data-azpick="${k}">${PR[f]?'🗑 '+esc(l)+': '+esc(PR[f+'N']||'صوتي'):'+ '+l+': اختر صوتًا من هاتفك'}</button>`).join('')}</div><p class="sub" style="margin:4px 0 0">يُحفظ نسخة داخل التطبيق، ويتوقف بعد ٣ دقائق إن كان الملف أطول.</p>`:''}
    ${AN()?'':'<p class="sub" style="margin:4px 0 0">الصوت يعمل في تطبيق أندرويد.</p>'}
    <div class="row mt" style="gap:8px"><button class="btn ghost sm" data-azp="s">▶ استمع: الصباح</button><button class="btn ghost sm" data-azp="m">▶ استمع: المساء</button></div>
+   ${AN()&&AN().testAzkar?`<button type="button" class="btn ghost sm mt" data-aztest="1">▶ جرّب التذكير بعد دقيقة</button><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
 const AZKWHY={play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'لم يعمل: كان الأذان يعمل',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
@@ -2397,6 +2399,14 @@ async function azkLogFetch(){const P=AN();if(!P||!P.azkLog)return;let r;try{r=aw
   if(bad.length)parts.push(`صوت إشعار ${bad.join('، ')} مغلق من إعدادات الهاتف`);
   m.textContent=parts.join(' · ')}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.azk;if(!k)return;PR.azk={...azCfg(),[k]:e.target.checked?1:0};savePR();renderAzk()});
+/* (build 122) «جرّب التذكير بعد دقيقة»: the native sound (AzkarService) and, once the app is closed, the same notification (natSched) */
+var AZTEST=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aztest]');if(!b)return;const P=AN(),m=$('#aztestMsg');
+  if(!P||!P.testAzkar){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
+  let k='m';try{const t=ptimes(today()),n=new Date();if(n>=t.fajr&&n<t.asr)k='s'}catch(x){}
+  if(m)m.textContent='جارِ الجدولة…';
+  P.testAzkar({sec:60,k}).then(()=>{AZTEST={at:Date.now()+60000,k};if(m)m.textContent=G('✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلق التطبيق أو اقفل الشاشة','✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلقي التطبيق أو اقفلي الشاشة')})
+    .catch(()=>{if(m)m.textContent='تعذّر جدولة التجربة، حاول مرة أخرى'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-azo],[data-azp],[data-azsnd],[data-azpick]');if(!b)return;const ds=b.dataset;
   if(ds.azp){const snd=PR.azSnd||'rot';if(snd==='vib'){sayMsg('اهتزاز فقط');return}if(snd==='custom'){sayMsg('صوتك يُسمع وقت التنبيه');return}playA(azFile(ds.azp,snd),'azp'+ds.azp);return}
   if(ds.azsnd){PR.azSnd=ds.azsnd;savePR();renderAzk();return}

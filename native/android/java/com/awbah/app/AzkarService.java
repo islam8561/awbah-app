@@ -72,7 +72,9 @@ public class AzkarService extends Service {
         // the next reminder is armed first, so the chain never depends on this run
         try { PrayerCore.scheduleAzkar(this, d, now + 60000L); } catch (Exception ignored) { }
         JSONObject az = d == null ? null : d.optJSONObject("azk");
-        if (az == null || !az.optBoolean("on", false)) { log(this, at, "off"); end(); return START_NOT_STICKY; }
+        boolean test = intent != null && intent.getBooleanExtra("test", false);
+        if (test && az == null) az = new JSONObject();   // a test plays the sound even before the first sync, or with the reminder off
+        if (!test && (az == null || !az.optBoolean("on", false))) { log(this, at, "off"); end(); return START_NOT_STICKY; }
         if (at > 0 && now > at + 5 * 60000L) { log(this, at, "late"); end(); return START_NOT_STICKY; }
         String quiet = PrayerCore.silentMode(this) ? "silent" : PrayerCore.muted(this) ? "muted" : AdhanService.playing ? "adhan" : null;
         if (quiet != null) { log(this, at, quiet); end(); return START_NOT_STICKY; }
