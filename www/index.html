@@ -2362,7 +2362,17 @@ function renderAzk(){const el=$('#azSet');if(!el)return;const a=azCfg();
    <div class="sub mt">صوت التنبيه</div><div class="chips">${AZS.map(([k,l])=>`<button class="chip${(PR.azSnd||'rot')===k?' on':''}" data-azsnd="${k}">${l}</button>`).join('')}</div>
    ${(PR.azSnd||'rot')==='custom'?`<div class="row mt" style="gap:8px;flex-wrap:wrap">${[['s','الصباح','azCs'],['m','المساء','azCm']].map(([k,l,f])=>`<button type="button" class="btn ghost sm" data-azpick="${k}">${PR[f]?'🗑 '+esc(l)+': '+esc(PR[f+'N']||'صوتي'):'+ '+l+': اختر صوتًا من هاتفك'}</button>`).join('')}</div><p class="sub" style="margin:4px 0 0">يُحفظ نسخة داخل التطبيق، ويتوقف بعد ٣ دقائق إن كان الملف أطول.</p>`:''}
    ${AN()?'':'<p class="sub" style="margin:4px 0 0">الصوت يعمل في تطبيق أندرويد.</p>'}
-   <div class="row mt" style="gap:8px"><button class="btn ghost sm" data-azp="s">▶ استمع: الصباح</button><button class="btn ghost sm" data-azp="m">▶ استمع: المساء</button></div>`}
+   <div class="row mt" style="gap:8px"><button class="btn ghost sm" data-azp="s">▶ استمع: الصباح</button><button class="btn ghost sm" data-azp="m">▶ استمع: المساء</button></div>
+   <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
+/* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
+const AZKWHY={play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'لم يعمل: كان الأذان يعمل',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
+async function azkLogFetch(){const P=AN();if(!P||!P.azkLog)return;let r;try{r=await P.azkLog()}catch(e){return}const m=$('#azkLog');if(!m||!r)return;
+  let o=null;try{o=r.log?JSON.parse(r.log):null}catch(e){}
+  const parts=[];if(o&&o.t)parts.push(`آخر تذكير ${t12(hm(new Date(o.at||o.t)))}: ${AZKWHY[o.why]||o.why}`);
+  if(r.nm)parts.push(`صوت الإشعارات ${AR(r.nv||0)} من ${AR(r.nm)}`);
+  const ch=r.ch||{},bad=[['awbah-pre','الإقامة والتنبيه قبل الأذان']].filter(([k])=>ch[k]&&(!ch[k].snd||ch[k].imp<3)).map(x=>x[1]);
+  if(bad.length)parts.push(`صوت إشعار ${bad.join('، ')} مغلق من إعدادات الهاتف`);
+  m.textContent=parts.join(' · ')}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.azk;if(!k)return;PR.azk={...azCfg(),[k]:e.target.checked?1:0};savePR();renderAzk()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-azo],[data-azp],[data-azsnd],[data-azpick]');if(!b)return;const ds=b.dataset;
   if(ds.azp){const snd=PR.azSnd||'rot';if(snd==='vib'){sayMsg('اهتزاز فقط');return}if(snd==='custom'){sayMsg('صوتك يُسمع وقت التنبيه');return}playA(azFile(ds.azp,snd),'azp'+ds.azp);return}

@@ -243,6 +243,36 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (build 114) the last morning / evening adhkar reminder, and what the phone does with the reminder channels:
+     *  { log, ch: { id: { imp, snd } }, nv, nm (notification volume / max) } */
+    @PluginMethod
+    public void azkLog(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        r.put("log", AzkarService.logText(c));
+        JSObject ch = new JSObject();
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+                for (String id : new String[]{"awbah-pre", "awbah-azkar2", "awbah-iqama"}) {
+                    android.app.NotificationChannel x = nm == null ? null : nm.getNotificationChannel(id);
+                    if (x == null) continue;
+                    JSObject o = new JSObject();
+                    o.put("imp", x.getImportance());
+                    o.put("snd", x.getSound() != null);
+                    ch.put(id, o);
+                }
+            }
+        } catch (Throwable ignored) { }
+        r.put("ch", ch);
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            r.put("nv", am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION));
+            r.put("nm", am.getStreamMaxVolume(android.media.AudioManager.STREAM_NOTIFICATION));
+        } catch (Throwable ignored) { }
+        call.resolve(r);
+    }
+
     /** "listen to a sample" button in the settings */
     @PluginMethod
     public void say(PluginCall call) {
