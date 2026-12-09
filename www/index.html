@@ -2915,6 +2915,9 @@ async function lsDl(it){if(it.m==='k'){const FS=lfsFS();if(!FS){LP.msg='الحف
     LP.dl[it.url]=0;LP.msg='';renderListen();let h=null;
     try{h=await FS.addListener('progress',e=>{if(!e||e.url!==it.url||!e.contentLength)return;const p=Math.floor(e.bytes/e.contentLength*100);if(p===LP.dl[it.url])return;LP.dl[it.url]=p;
         const b=document.querySelector(`[data-lsd="${it.i}"]`);if(b&&LS.m===it.m)b.textContent=AR(p)+'٪'});
+      // (build 115) downloadFile writes into the folder but never creates it (its «recursive» is ignored), so every first save
+      // failed with «تعذّر الحفظ» even online (Islam, 9 Dec): make the folder first; «already exists» is fine
+      try{await FS.mkdir({path:'listen',directory:'DATA',recursive:true})}catch(x){}
       const r=await FS.downloadFile({url:it.url,path:'listen/'+it.url.split('/').pop(),directory:'DATA',progress:true,recursive:true});
       if(!r||!r.path)throw 0;LFS[it.url]=r.path;lfsSave();LP.saved.add(it.url)}
     catch(e){LP.msg='تعذّر الحفظ. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.'}
