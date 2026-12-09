@@ -186,6 +186,16 @@ final class WidgetUi {
     }
 
     static RemoteViews full(Context c, AppWidgetManager wm, JSONObject d, PrayerCore.State st, long now, int id) {
+        int h = 0;
+        try {
+            Bundle o = wm.getAppWidgetOptions(id);
+            if (o != null) h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+        } catch (Exception ignored) { }
+        return full(c, d, st, now, id, h);
+    }
+
+    /** the full widget for a given height in dp (0: unknown); split out so the widget can be drawn off the phone too */
+    static RemoteViews full(Context c, JSONObject d, PrayerCore.State st, long now, int id, int h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
         Pal p = pal(phase(d, now));
         v.setInt(R.id.w_root, "setBackgroundResource", p.bg);
@@ -199,12 +209,7 @@ final class WidgetUi {
         v.setTextColor(R.id.w_count, p.acc);
 
         // the rows that fit: a short widget drops the shortcuts first, then the five times.
-        // What each row needs: Arabic lines are about 1.45× their text size, and the phone's font scale grows them all.
-        int h = 0;
-        try {
-            Bundle o = wm.getAppWidgetOptions(id);
-            if (o != null) h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-        } catch (Exception ignored) { }
+        // What each row needs: Arabic lines are about 1.3× their text size, and the phone's font scale grows them all.
         JSONObject wg = d == null ? null : d.optJSONObject("wg");
         boolean scOn = wg == null || wg.optInt("sc", 1) != 0;
         float fs = 1f;
@@ -214,7 +219,7 @@ final class WidgetUi {
         final float L = 1.3f * fs;
         float base = 16 + 13 * L + 5 + Math.max(17 * L, 15 * L + 6);  // city and dates | clock and the chip
         float cells = 6 + 7 + 13 * L + 12 * L;                        // a name over a time of at least 12sp
-        float sc = 6 + 10 + 16 * 1.2f * fs;                           // an icon beside a word, one line
+        float sc = 6 + 10 + 16 * 1.2f;                                // an icon beside a word, one line, sized in dp so the phone font does not grow it
         boolean showCells = h == 0 || h >= base + cells;
         boolean showSc = scOn && showCells && (h == 0 || h >= base + cells + sc);
         v.setViewVisibility(R.id.w_sc, showSc ? View.VISIBLE : View.GONE);

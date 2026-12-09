@@ -86,12 +86,13 @@
                 android:textColor="#FFFFFFFF"
                 android:textSize="13sp"
                 android:maxLines="1"
-                android:includeFontPadding="false" />
+                android:includeFontPadding="false"
+                android:layout_marginEnd="6dp" />
+            <!-- the gap sits on the label: the countdown runs left to right, so a margin on its own start went to the far side -->
             <Chronometer
                 android:id="@+id/w_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
                 android:textColor="#FFFFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold"
