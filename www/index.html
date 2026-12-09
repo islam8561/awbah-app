@@ -2861,12 +2861,12 @@ function renderListen(){
    :`<h3 style="font-size:20px">الخلاصة من تفسير الطبري</h3><p class="sub" style="margin:4px 0 0">تفسير صوتي مقسّم على السور والآيات.</p>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
    +(LS.m==='r'?'':LS.m==='q'&&lsRc()[6]?`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. تلاوة هذا القارئ تُشغَّل من مصدرها مباشرة بترخيص Way2Quran، فلا يوجد حفظ في الهاتف لها.</p>`
-   :`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. اضغط ⬇ بجانب ${LS.m==='k'?'أي تسجيل':'أي سورة'} لحفظها في الهاتف والاستماع إليها بعد ذلك بدون إنترنت.${nSaved?` المحفوظ الآن: ${AR(nSaved)} <button class="rdb" id="lsClr">حذف المحفوظ</button>`:''}</p>`)
+   :`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. اضغط ⬇ بجانب ${LS.m==='k'?'أي تسجيل':'أي سورة'} لحفظها في الهاتف والاستماع إليها بعد ذلك بدون إنترنت.${nSaved?` المحفوظ الآن: ${AR(nSaved)} <button class="rdb" id="lsClr">حذف الكل</button> <span style="white-space:nowrap">(أو اضغط ✓ لحذف تسجيل واحد)</span>`:''}</p>`)
    +(LP.msg?`<p class="sub mt" style="margin-bottom:0;color:var(--coral)">${esc(LP.msg)}</p>`:'');
   const q=lsNorm(LP.q),L=lsItems(LS.m).filter(x=>!q||lsNorm(x.m==='r'?x.t:QM.N[x.s]).includes(q)||lsNorm(x.t).includes(q)||String(x.s)===LP.q.trim());
   $('#lsList').innerHTML=L.map(x=>{const on=LP.it&&LP.it.url===x.url&&LP.it.m===x.m,pl=on&&LP.el&&!LP.el.paused,sv=LP.saved.has(x.url),d=LP.dl[x.url];
     return `<div class="lsrow${on?' on':''}"><button class="lsp" data-lsi="${x.i}" aria-label="${pl?'إيقاف مؤقت':'تشغيل'} ${esc(x.t)}"><span class="lsn">${x.live?'📻':AR(x.s)}</span><span class="lsx"><b>${esc(x.t)}</b><span class="sub">${esc(x.sub)}</span></span><span class="lsic">${pl?'❚❚':'▶'}</span></button>`
-     +(x.live||x.nd?'</div>':`<button class="lsd" data-lsd="${x.i}" ${sv||d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
+     +(x.live||x.nd?'</div>':`<button class="lsd" data-lsd="${x.i}" ${d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف — اضغط لحذفه':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
   $('#lsSrc').textContent=LS.m==='k'?'تسجيلات الرقية من موقع IslamHouse.':LS.m==='r'?'إذاعات القرآن الكريم، بث مباشر ٢٤ ساعة.':LS.m==='q'?'تلاوات القرآن الكريم — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري».';
   lsBar()}
 async function lsWake(on){try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
@@ -2923,6 +2923,11 @@ function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.
   for(const [k,f] of Object.entries(H)){try{ms.setActionHandler(k,f)}catch(e){}}}
 function lsSkip(s){const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+s))}
 function lsPause(){LP.intent='pause';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
+/* (build 119) one saved recording off the phone (Islam, 9 Dec: «حذف المحفوظ» removed them all): tap its ✓ */
+async function lsDel(it){if(!confirm('حذف هذا التسجيل من الهاتف؟ يمكنك حفظه مرة أخرى في أي وقت.'))return;
+  try{const c=await caches.open(LCN);await c.delete(it.url)}catch(e){}
+  const FS=lfsFS();if(FS&&LFS[it.url]){try{await FS.deleteFile({path:'listen/'+it.url.split('/').pop(),directory:'DATA'})}catch(e){}}
+  delete LFS[it.url];lfsSave();LP.saved.delete(it.url);renderListen()}
 async function lsDl(it){if(it.m==='k'){const FS=lfsFS();if(!FS){LP.msg='الحفظ في الهاتف متاح في تطبيق أندرويد.';renderListen();return}
     LP.dl[it.url]=0;LP.msg='';renderListen();let h=null;
     try{h=await FS.addListener('progress',e=>{if(!e||e.url!==it.url||!e.contentLength)return;const p=Math.floor(e.bytes/e.contentLength*100);if(p===LP.dl[it.url])return;LP.dl[it.url]=p;
@@ -2994,7 +2999,7 @@ $('#lsHead').onchange=e=>{const t=e.target,h=LS.h;
   if(t.id==='hzR'){h.r=t.value}if(t.id==='hzS'){h.s=+t.value;h.a=1;h.b=Math.min(hzCnt(h.s),10)}if(t.id==='hzA'){h.a=+t.value;if(h.b<h.a)h.b=h.a}if(t.id==='hzB'){h.b=+t.value;if(h.b<h.a)h.a=h.b}
   if(/^hz/.test(t.id)){hzFix();lsSave();if(LP.hz&&(t.id!=='hzR'))LP.hz=Object.assign(LP.hz,{a:h.a,b:h.b});if(LP.it&&LP.it.m==='h'&&(t.id==='hzR'||t.id==='hzS')){lsPause();LP.it=null;LP.hz=null}renderListen()}};
 $('#lsHead').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset,h=LS.h;
-  if(b.id==='lsClr'){try{await caches.delete(LCN)}catch(e){}const FS=lfsFS();if(FS)for(const u of Object.keys(LFS)){try{await FS.deleteFile({path:'listen/'+u.split('/').pop(),directory:'DATA'})}catch(e){}}LFS={};lfsSave();LP.saved=new Set();renderListen();return}
+  if(b.id==='lsClr'){if(!confirm('حذف كل التسجيلات المحفوظة في الهاتف؟'))return;try{await caches.delete(LCN)}catch(e){}const FS=lfsFS();if(FS)for(const u of Object.keys(LFS)){try{await FS.deleteFile({path:'listen/'+u.split('/').pop(),directory:'DATA'})}catch(e){}}LFS={};lfsSave();LP.saved=new Set();renderListen();return}
   if(ds.lsw){const W=LS.wird;if(!W)return;LS.r=W.r;const it=lsFind(W.s,W.r);LS.r=it.r;LS.pos={url:it.url,t:W.t};lsSave();lsPlay(it);return}
   if(ds.hza){h.ra=+ds.hza;if(LP.hz)LP.hz.ra=h.ra}if(ds.hzr!=null&&b.hasAttribute('data-hzr')){h.rr=+ds.hzr;if(LP.hz)LP.hz.rr=h.rr}
   if(ds.hzgo!=null&&b.hasAttribute('data-hzgo')){const on=LP.it&&LP.it.m==='h'&&LP.hz&&LP.hz.s===h.s&&LP.hz.r===h.r;
@@ -3002,7 +3007,7 @@ $('#lsHead').onclick=async e=>{const b=e.target.closest('button');if(!b)return;c
   lsSave();renderListen()};
 $('#lsQ').oninput=e=>{LP.q=e.target.value;renderListen()};
 $('#lsList').onclick=e=>{const ha=e.target.closest('[data-hzi]');if(ha){const a=+ha.dataset.hzi,H=LP.hz;if(LP.it&&LP.it.m==='h'&&H&&H.s===LS.h.s){H.cur=a;H.rep=1;hzSeek((H.T[a]||[0])[0]);if(LP.el.paused)LP.el.play().catch(()=>{});renderHz();lsBar()}else hzStart(a);return}
-  const L=lsItems(LS.m),p=e.target.closest('[data-lsi]'),d=e.target.closest('[data-lsd]');if(p)lsPlay(L[+p.dataset.lsi]);else if(d)lsDl(L[+d.dataset.lsd])};
+  const L=lsItems(LS.m),p=e.target.closest('[data-lsi]'),d=e.target.closest('[data-lsd]');if(p)lsPlay(L[+p.dataset.lsi]);else if(d){const it=L[+d.dataset.lsd];if(it&&LP.saved.has(it.url))lsDel(it);else lsDl(it)}};
 $('#lsPlay').onclick=()=>{if(!LP.it)return;if(LP.it.m==='h'){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}lsPlay(LP.it)};$('#lsPrev').onclick=()=>lsStep(-1);$('#lsNext').onclick=()=>lsStep(1);
 $('#lsB').onclick=()=>lsSkip(-10);$('#lsF').onclick=()=>lsSkip(10);
 $('#lsRep').onclick=()=>{LS.rep=LS.rep?0:1;lsSave();lsBar()};
