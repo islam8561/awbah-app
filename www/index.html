@@ -256,6 +256,10 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .qbov.ok{background:#1e6b3c}
 /* alarm overlay */
 .alov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.alov[hidden]{display:none}
+/* (build 117) no blue tap flash anywhere (Islam, 9 Dec: a tap on a dhikr card or a section looked like a text copy);
+   a light press in the app's own colours instead */
+*{-webkit-tap-highlight-color:transparent}
+button:active,.btn:active,a:active,[data-v]:active,.chip:active{opacity:.75}
 #dyOv .card.dyc{padding:0;text-align:right;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
 .dyh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
 .dyb{overflow:auto;padding:14px 16px;flex:1}
