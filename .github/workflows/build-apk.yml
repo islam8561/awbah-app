@@ -63,6 +63,7 @@ jobs:
           # (build 108) reminder voices: the salawat (حصن المسلم) and verses recited by Mishary al-Afasy (everyayah.com).
           # A file kept in www/audio/ayat/ is used as it is; otherwise it is downloaded here.
           cp www/audio/98.mp3 $A/src/main/res/raw/salat_nabi.mp3
+          cp www/audio/iqama.mp3 $A/src/main/res/raw/iqama.mp3   # «قد قامت الصلاة» ×2, Mishary al-Afasy (cut from his full iqama)
           mkdir -p $RUNNER_TEMP/ay
           for v in 038018 073001 073002 018001 073004; do
             if [ -f www/audio/ayat/$v.mp3 ]; then cp www/audio/ayat/$v.mp3 $RUNNER_TEMP/ay/$v.mp3

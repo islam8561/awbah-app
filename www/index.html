@@ -2022,7 +2022,7 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
-function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(!q)beep()})}
+function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
@@ -2179,6 +2179,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <p class="sub" style="margin:2px 0 8px">${G('بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّل الدقائق بحسب مسجدك.','بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّلي الدقائق بحسب مسجدك.')}</p>
    <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" max="90" inputmode="numeric" data-iq="${p}" value="${iqMin(p)}"><small class="sub">د</small></span></label>`).join('')}</div>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptIqN" ${PR.iqN?'checked':''} style="width:22px;height:22px"> نبّهني وقت الإقامة</label>
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptIqS" ${iqSOn()?'checked':''} style="width:22px;height:22px;flex:none"> مع صوت «قد قامت الصلاة» بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
    <label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptOng" ${PR.ong?'checked':''} style="width:22px;height:22px"> إشعار صامت ظاهر دائمًا، فيه الصلاة القادمة والوقت المتبقي عليها (وعدّاد الإقامة بعد الأذان)</label>
    <p class="sub" style="margin:4px 0 0">${AN()?'بلا صوت ولا اهتزاز. وإن أردت المواقيت على الشاشة الرئيسية: اضغط مطوّلًا على الشاشة ← الأدوات (Widgets) ← أوبة.':'الإشعار الثابت والأداة (Widget) يعملان في تطبيق أندرويد فقط.'}</p>
@@ -2247,14 +2248,14 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR();try{natSched()}catch(e){}}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptImk'){const v=parseInt(t.value);if(v>=0&&v<=60){PR.imsak=v;savePR()}}
-  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(t.value);if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
+  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptIqS'){PR.iqS=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(t.value);if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
   else if(t.id==='ptSpk'){PR.spk=+t.value;savePR()}
   else if(t.id==='ptBefore'){PR.before=+t.value;savePR()}else if(t.id==='ptBeforeC'){const v=parseInt(t.value);if(v>0&&v<=120){PR.before=v;savePR()}}
   else if(t.dataset.ptp){PR.list={...PR.list,[t.dataset.ptp]:t.checked?1:0};savePR()}});
 function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
   for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
     if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
-    if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا',true)}}
+    if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا',iqSOn()?'iqama':true)}}
     if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(document.visibilityState==='hidden')continue;
       try{natClear()}catch(e){}prayerAdhan(p,k,t)}}}
   if(S.view==='today'||now.getSeconds()<10)renderPrayer()}
@@ -2283,6 +2284,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-r-qiyam',name:'تذكير قيام الليل (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'qiyam_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-kahf',name:'تذكير سورة الكهف (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'kahf_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-duha',name:'تذكير صلاة الضحى (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'duha_ayah.mp3'});
+  await LN.createChannel({id:'awbah-iqama',name:'الإقامة («قد قامت الصلاة»)',importance:5,visibility:1,vibration:true,sound:'iqama.mp3'});
   /* (Islam, 9 Dec) the khatma and the daily wird: «وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا» (المزمل ٤), Mishary al-Afasy */
   await LN.createChannel({id:'awbah-r-wird',name:'تذكير الختمة والورد (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'wird_ayah.mp3'});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
@@ -2306,6 +2308,8 @@ const SL_RE=/(الصلاه|صلوا|صل)علي(ال)?نبي|اللهمصل/,DUH
 const slOn=()=>PR.slOn!=null?!!PR.slOn:!alHas(SL_RE);
 const duhaOn=()=>PR.duhaOn!=null?!!PR.duhaOn:!alHas(DUHA_RE);
 const vrsOn=()=>PR.vrs!==false;
+/* (Islam, 9 Dec) the iqama notification says «قد قامت الصلاة، قد قامت الصلاة» (Mishary al-Afasy); on unless turned off */
+function iqSOn(){return PR.iqS!==false}
 const slN=()=>{const n=+PR.slN;return n>0&&n<=10?n:3};
 const duhaOff=()=>{const m=+PR.duhaOff;return m>=20&&m<=120?m:60};
 function alCh(a){if(!vrsOn())return'awbah-alarm';const g=alGo(a);if(g==='surah-18')return'awbah-r-kahf';
@@ -2335,7 +2339,7 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
       if(az.m)add(new Date(t.asr.getTime()+o),'أذكار المساء',G('اضغط لتقرأ أذكار المساء','اضغطي لتقرئي أذكار المساء'),azCh,{go:'adhkar-masaa'})}
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
-      if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا','awbah-pre');
+      if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا',iqSOn()?'awbah-iqama':'awbah-pre');
       // the adhan itself is played by the app (AdhanService), not by a scheduled notification:
       // one voice, on the alarm stream, with a «إيقاف الأذان» button — and the shade does not silence it
       }
