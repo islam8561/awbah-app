@@ -212,7 +212,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .zk p .qn{display:inline-grid;place-items:center;min-width:1.35em;height:1.35em;padding:0 .15em;margin:0 .1em;border:1.5px solid var(--gold);border-radius:50%;font-size:.62em;line-height:1;vertical-align:.15em;font-family:"Noto Naskh Arabic",var(--zf,Amiri),serif;color:var(--ink)}
 .zk .zc{min-width:64px;height:44px;border-radius:12px;background:var(--teal2);color:var(--onaccent);display:grid;place-items:center;font-weight:700;font-size:22px;padding:0 10px}
 .zk.done{opacity:.55}.zk.done .zc{background:var(--soft);color:var(--teal2)}
-.zw{display:grid;gap:6px}
+.zw{display:grid;gap:6px}.zw.zlr>.zk{outline:3px solid var(--teal2);outline-offset:2px}.lrb{margin-top:8px;width:100%;min-height:46px}
 .zfd{display:block;font-size:16px;line-height:1.8;margin:4px 0 10px;padding:10px 2px 0;border-top:1px solid var(--line);color:var(--mute);text-align:center}.zfd b{color:var(--teal2)}.zfd small{display:block;color:var(--mute);font-size:14px}
 .sublist.hz{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;padding-bottom:4px;align-items:stretch}.sublist.hz::-webkit-scrollbar{display:none}
 .hz>.zw{flex:0 0 100%;scroll-snap-align:center;align-content:start}.hz>.zw>.zk{min-height:52vh;display:flex;flex-direction:column;justify-content:space-between}.hz>.zw>.zk>p{margin:auto 0}
@@ -1488,13 +1488,13 @@ function renderAdhkar(){
   const c={...getCat(A.cat),z:zl(A.cat)};if(!A.left||A.left.length!==c.z.length)aLoad();
   const done=A.left.filter(n=>n===0).length,tot=c.z.length,aN=c.z.filter(z=>z.a).length,fin=done===tot,marked=!!(ck()&&day(A.markDay||today()).v[ck()]);
   $('#aHead').classList.add('zhd');
-  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${aN?paBtn(aN):''}${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
+  $('#aHead').innerHTML=(A.cat==='salah'?`<div class="chips zpr">${PRA.map(([k,n])=>`<button class="chip${aPr()===k?' on':''}" data-apr="${k}">${n}</button>`).join('')}</div>`:'')+`<div class="zhr"><h3>${c.n}</h3><b class="zct">${done} / ${tot}</b><button class="zib${A.fs?' on':''}" data-afs="1" aria-label="حجم الخط" aria-expanded="${!!A.fs}">T<small>T</small></button><button class="zib" data-areset="1" aria-label="ابدأ من جديد">↻</button></div><div class="bar"><i style="width:${Math.round(done/tot*100)}%"></i></div>${aN?paBtn(aN):''}${aN&&!fin?lrBtn():''}${A.fs?`<div class="zfs"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">أ−</button><b id="aFsV">${UI.zs}</b><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">أ+</button></div>`:''}${done===0?`<div class="sub zw1">${c.w} · ${G('اضغط على الذكر كلما قلته','اضغطي على الذكر كلما قلتِه')}${hz?G(' — واسحب إلى الذكر التالي',' — واسحبي إلى الذكر التالي'):''}</div>`:''}${fin?`<p style="margin:10px 0 0;font-weight:600;color:var(--teal2)">تقبّل الله منك — ${marked?'سُجّلت في محاسبة اليوم ✓':''}</p>`:''}`;
   // the ruqyah: a shortcut to its complete recordings in «الاستماع»
   if(A.cat==='ruqya'&&!(UI.hideTabs||[]).includes('listen'))$('#aHead').insertAdjacentHTML('beforeend','<button type="button" class="btn ghost sm mt" data-lsgo="k">🎧 الرقية كاملة بأصوات القرّاء</button>');
   const SUB=subLoad();
   $('#aList').innerHTML=c.z.map((z,i)=>{const P=zParts(z.t);if(P){const L=A.left[i]===0?P.map(()=>0):(SUB[i]||P.map(x=>x.n));
-    return`<div class="zw"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button></div></div>`}
-    return`<div class="zw"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc((zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+zTimes(z.n):''}</span><span class="zc">${A.left[i]===0?CK():A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button>${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
+    return`<div class="zw${LR.on&&LR.i===i?' zlr':''}"><div class="zk${A.left[i]===0?' done':''}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<div class="zparts">${P.map((x,j)=>`<button data-zs="${i}:${j}" class="${L[j]<=0?'done':''}">${esc(x.p)}<b>${L[j]<=0?CK():L[j]}</b></button>`).join('')}</div><span class="zf" style="margin-top:8px"><span class="sub">${esc((zQ(z)||{}).s||z.s||'حصن المسلم')} · اضغط على كل ذكر ليُعدّ لك</span></span></div><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button></div></div>`}
+    return`<div class="zw${LR.on&&LR.i===i?' zlr':''}"><button class="zk${A.left[i]===0?' done':''}" data-z="${i}"><p${z.q?' class="zq"':''}>${fmtZ(z.t,(zQ(z)||{}).a0)}</p>${zFadl(z)}<span class="zf"><span class="sub">${esc((zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم'))}${z.n>1?' · '+zTimes(z.n):''}</span><span class="zc">${A.left[i]===0?CK():A.left[i]}</span></span></button><div class="zx">${z.a?`<button class="btn ${AU.key===A.cat+':'+i?'warn':'ghost'} sm" data-say="${i}">${AU.key===A.cat+':'+i?'■ إيقاف':'▶ استمع'}</button>`:''}<button class="btn ghost sm" data-zsh="${i}" aria-label="مشاركة الذكر" title="مشاركة">📤 مشاركة</button>${zReads(z.t)}${z.cu?`<button class="btn ghost sm" data-azrm="${esc(z.id)}">حذف</button>`:''}</div></div>`}).join('');
   if(hz)AL.scrollLeft=sl}
 const FADL_HIDE=[];
 function zFadl(z){const id=z.fid||z.a,F=UI.zfd!==0&&!FADL_HIDE.includes(id)&&FADL[id];if(!F||!F.f)return'';return`<span class="zfd">${esc(F.f)}</span>`}
@@ -1788,9 +1788,27 @@ function paNext(n,L){if(PA.cat!==A.cat||!L||n>=L.length){PA.cat='';PA.i=-1;PAP={
   const it=L[n],el=new Audio('audio/'+it.z.a+'.mp3');stopAU();PA.cat=A.cat;PA.i=it.i;PAP={cat:A.cat,i:it.i};savePAP();AU.el=el;AU.key='pa:'+A.cat+':'+it.i;$('#stopSay').hidden=false;
   el.onended=()=>{if(AU.el===el)paNext(n+1,L)};el.onerror=()=>{if(AU.el===el)paNext(n+1,L)};auKeep(el);
   el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت');PA.cat='';PA.i=-1;refreshAU()});refreshAU()}
-function paStart(from){const L=paList();if(!L.length)return;PA.cat=A.cat;PA.i=-1;
+function paStart(from){const L=paList();if(!L.length)return;lrStop(1);PA.cat=A.cat;PA.i=-1;
   let s=0;if(from==null){const k=paResume();if(k>=0)s=k}else if(+from>0){const k=L.findIndex(x=>x.i===+from);if(k>=0)s=k}
   paNext(s,L)}
+/* (build 122) «استمع وردّد»: the recording plays, then a pause as long as it for the person to repeat it, and the dhikr is
+   counted by itself; again until its number is done, then the next one. For those who cannot read, or read while walking. */
+var LR={on:false,i:-1,el:null,t:0,cat:'',go:null,wl:null};
+function lrBtn(){return LR.on?`<div class="parow"><button class="btn sm warn lrb" data-alr="1">■ إيقاف «استمع وردّد»</button><button class="btn ghost sm lrb" data-alnext="1">⏭ التالي</button></div>`
+  :`<button class="btn sm ghost lrb" data-alr="1">${G('🎧 استمع وردّد (يُعدّ لك تلقائيًا)','🎧 استمعي ورددي (يُعدّ لكِ تلقائيًا)')}</button>`}
+function lrStop(quiet){const was=LR.on;LR.on=false;clearTimeout(LR.t);LR.go=null;if(LR.el){try{LR.el.pause()}catch(e){}}LR.el=null;LR.i=-1;try{if(LR.wl){LR.wl.release();LR.wl=null}}catch(e){}if(was&&!quiet&&aShown())renderAdhkar()}
+function lrNext(){if(!LR.on)return;if(A.cat!==LR.cat){lrStop();return}if(!A.left)aLoad();const Z=zl(A.cat),ok=j=>Z[j]&&Z[j].a&&A.left[j]>0&&!zParts(Z[j].t);
+  let i=LR.i;if(i<0||!ok(i)){i=-1;for(let j=Math.max(0,LR.i);j<Z.length;j++)if(ok(j)){i=j;break}if(i<0)for(let j=0;j<Z.length;j++)if(ok(j)){i=j;break}}
+  if(i<0){lrStop();toast(G('انتهت الأذكار المسجّلة، تقبّل الله منك','انتهت الأذكار المسجّلة، تقبّل الله منكِ'),5000);return}
+  LR.i=i;renderAdhkar();const w=document.querySelector('.zlr');if(w)w.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
+  const el=new Audio('audio/'+Z[i].a+'.mp3');LR.el=el;
+  const after=()=>{LR.go=null;clearTimeout(LR.t);if(LR.el!==el||!LR.on)return;try{el.pause()}catch(e){}aTap(i);LR.t=setTimeout(lrNext,400)};
+  el.onended=()=>{if(LR.el!==el||!LR.on)return;LR.go=after;LR.t=setTimeout(after,Math.min(60000,Math.max(2500,(el.duration||3)*1000+800)))};
+  LR.go=after;el.onerror=()=>{if(LR.el!==el)return;LR.i=i+1;lrNext()};
+  el.play().catch(()=>{lrStop();toast('تعذّر تشغيل الصوت')})}
+function lrStart(){stopAU();LR.on=true;LR.cat=A.cat;LR.i=-1;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{LR.wl=l}).catch(()=>{})}catch(e){}
+  if(!localStorage.getItem('lrHint')){try{localStorage.setItem('lrHint','1')}catch(e){}toast(G('استمع للذكر، ثم ردّده في الوقفة بعده، ويُعدّ لك تلقائيًا','استمعي للذكر، ثم ردّديه في الوقفة بعده، ويُعدّ لكِ تلقائيًا'),6000)}lrNext()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-alr]')){e.stopPropagation();LR.on?lrStop():lrStart()}else if(e.target.closest('[data-alnext]')){e.stopPropagation();if(LR.on&&LR.go)LR.go()}},true);
 /* زر التشغيل: يكمّل من الذكر اللي وقف عنده، ومعاه زر صغير يبدأ من الأول */
 function paBtn(aN){
   if(PA.cat===A.cat)return `<button class="btn sm pall playing" data-pall="1">■ إيقاف التشغيل <span class="sub">(${aN})</span></button>`;
@@ -2852,13 +2870,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.vlock){lock()}
   else if(ds.vreset){askSure(b,()=>{S.subs=S.subs.map(x=>{if(!x.pw)return x;const n={...x};delete n.pw;put('subs/'+x.id,n,0);return n});V.cfg=null;V.msg='';del('config/vault');lock()})}
   else if(ds.q){OPEN.has(ds.q)?OPEN.delete(ds.q):OPEN.add(ds.q);renderToday(true)}
-  else if(ds.acat){azDrop();A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
+  else if(ds.acat){lrStop(1);azDrop();A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
   else if(ds.apr){azDrop();A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
-  else if(ds.say){const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
+  else if(ds.say){lrStop();const z=zl(A.cat)[+ds.say];if(z&&z.a)playA(z.a,A.cat+':'+ds.say)}
   else if(ds.zsh){const z=zl(A.cat)[+ds.zsh];if(z){const F=FADL[z.fid||z.a];shOpen({kind:'dhikr',body:zBody(z),ref:zRef(z),title:(getCat(A.cat)||{}).n,sub:(UI.zfd!==0&&F&&F.f)||''})}}
   else if(ds.pall){PA.cat===A.cat?paStop():paStart()}
   else if(ds.pall0){paStart(0)}
@@ -3201,7 +3219,7 @@ function cheer(key,label,mode){const T=today(),last=CH.l[key];CH.l[key]=T;let ki
   try{localStorage.setItem('cheer',JSON.stringify(CH))}catch(e){}}
 $('#cheer').onclick=()=>{$('#cheer').hidden=true};
 /* ---------- routing ---------- */
-function route(){const prevV=S.view;if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
+function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhkar')lrStop(1)}catch(e){}if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
   const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)&&!(v==='adhkar'&&A.mark))v=first;
