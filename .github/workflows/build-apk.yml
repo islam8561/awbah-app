@@ -64,13 +64,14 @@ jobs:
           # A file kept in www/audio/ayat/ is used as it is; otherwise it is downloaded here.
           cp www/audio/98.mp3 $A/src/main/res/raw/salat_nabi.mp3
           mkdir -p $RUNNER_TEMP/ay
-          for v in 038018 073001 073002 018001; do
+          for v in 038018 073001 073002 018001 073004; do
             if [ -f www/audio/ayat/$v.mp3 ]; then cp www/audio/ayat/$v.mp3 $RUNNER_TEMP/ay/$v.mp3
             else curl -fsSL --retry 4 -o $RUNNER_TEMP/ay/$v.mp3 https://everyayah.com/data/Alafasy_128kbps/$v.mp3; fi
           done
           which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           cp $RUNNER_TEMP/ay/038018.mp3 $A/src/main/res/raw/duha_ayah.mp3
           cp $RUNNER_TEMP/ay/018001.mp3 $A/src/main/res/raw/kahf_ayah.mp3
+          cp $RUNNER_TEMP/ay/073004.mp3 $A/src/main/res/raw/wird_ayah.mp3
           ffmpeg -loglevel error -y -i $RUNNER_TEMP/ay/073001.mp3 -i $RUNNER_TEMP/ay/073002.mp3 -filter_complex concat=n=2:v=0:a=1 -b:a 128k $A/src/main/res/raw/qiyam_ayah.mp3
           ls -la $A/src/main/res/raw
           # every build gets a higher version number (required by Google Play)

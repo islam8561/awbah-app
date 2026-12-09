@@ -2191,7 +2191,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptSl" ${slOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم، <select id="ptSlN" style="width:auto">${[1,2,3,5,7,10].map(n=>`<option value="${n}"${slN()===n?' selected':''}>${NUM(n)} ${n===1?'مرة':n===2?'مرتين':n<=10?'مرات':'مرة'}</option>`).join('')}</select> في اليوم</span></label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start;padding-inline-start:30px"><input type="checkbox" id="ptSlF" ${PR.slF!==false?'checked':''} style="width:22px;height:22px;flex:none"> ضعف العدد يوم الجمعة</label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDuha" ${duhaOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير صلاة الضحى قبل أذان الظهر بـ <select id="ptDuhaM" style="width:auto">${[30,45,60,90].map(m=>`<option value="${m}"${duhaOff()===m?' selected':''}>${NUM(m)} دقيقة</option>`).join('')}</select></span></label>
-   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptVrs" ${vrsOn()?'checked':''} style="width:22px;height:22px;flex:none"> صوت آية مع تذكير الضحى وقيام الليل وسورة الكهف، بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>`;
+   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptVrs" ${vrsOn()?'checked':''} style="width:22px;height:22px;flex:none"> صوت آية مع تذكير الضحى وقيام الليل وسورة الكهف والختمة والورد، بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>`;
   muteShow();
   if(document.getElementById('adhanLog')){adhanLogPaint();adhanLogFetch()}}
 /* (build 98) mute 30 minutes, prayer-time quiet, Fajr under DND, sunrise tick: on for everyone, each can be switched off here */
@@ -2283,6 +2283,8 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-r-qiyam',name:'تذكير قيام الليل (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'qiyam_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-kahf',name:'تذكير سورة الكهف (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'kahf_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-duha',name:'تذكير صلاة الضحى (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'duha_ayah.mp3'});
+  /* (Islam, 9 Dec) the khatma and the daily wird: «وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا» (المزمل ٤), Mishary al-Afasy */
+  await LN.createChannel({id:'awbah-r-wird',name:'تذكير الختمة والورد (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'wird_ayah.mp3'});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}natGo(gn)});
   if(document.visibilityState==='hidden')natSched()}catch(e){}}
@@ -2323,8 +2325,8 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),alCh(a),{go:alGo(a)})});
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     KH.list.forEach(x=>{if(x.done||!x.t||k<x.st||!khRd(x,k))return;const[h,m]=x.t.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);
-      const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),'awbah-alarm',{go:'kh-'+x.id})});
-    if(PR.wird&&PR.wird.on&&PR.wird.time){const[h,m]=PR.wird.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,'حان وقت وردك من القرآن','افتح المصحف واقرأ وردك 📖','awbah-alarm',{go:'quran'})}
+      const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'kh-'+x.id})});
+    if(PR.wird&&PR.wird.on&&PR.wird.time){const[h,m]=PR.wird.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,'حان وقت وردك من القرآن','افتح المصحف واقرأ وردك 📖',vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'quran'})}
     if(slOn())slTimes(k).forEach(d=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
     if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);add(d,'صلاة الضحى','حان وقت صلاة الضحى · '+t12(hm(d)),vrsOn()?'awbah-r-duha':'awbah-alarm',{go:'today'})}
     const t=ptimes(k),az=azCfg();/* (build 109) no sunrise message any more (Islam, 8 Dec): the ongoing notification already counts down to sunrise after Fajr */if(az.on){const o=az.off*60000;
