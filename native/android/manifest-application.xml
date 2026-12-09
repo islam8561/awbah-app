@@ -7,7 +7,7 @@
                 <action android:name="android.intent.action.DATE_CHANGED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".PrayerWidget" android:exported="true" android:label="أوبة — الساعة والمواقيت">
+        <receiver android:name=".PrayerWidget" android:exported="true" android:label="أوبة">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

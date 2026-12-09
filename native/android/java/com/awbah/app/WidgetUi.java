@@ -23,7 +23,7 @@ import org.json.JSONObject;
 /**
  * The two home-screen widgets.
  * Full (PrayerWidget): clock, city, both dates, the next prayer and its countdown, the six times and four shortcuts
- * (الأذكار / المصحف / المواقيت open that page of the app; السبحة turns this widget into a tasbih).
+ * (الأذكار / المصحف / الصلاة open that page of the app; السبحة turns this widget into a tasbih).
  * Small (PrayerWidgetSmall): the next prayer and its countdown.
  * Everything is drawn only when something changes (a prayer, the date, a setting, a tap): the clock and the countdown
  * run by themselves (TextClock, Chronometer), so the widgets cost no battery in between.
@@ -43,30 +43,46 @@ final class WidgetUi {
     static final long IDLE = 3600 * 1000L;
     static final String GO = "awbah_go";
 
-    static final int[] CELL = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5};
-    static final int[] NAME = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
-    static final int[] TIME = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+    // (build 115) the five prayers only (sunrise left out, like the widgets Islam compared with), in large digits
+    static final int[] CELL = {R.id.w_c0, R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4};
+    static final int[] NAME = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4};
+    static final int[] TIME = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4};
+    /** each cell's row in a day's "p" list: fajr, (sunrise skipped), dhuhr, asr, maghrib, isha */
+    static final int[] ROW = {0, 2, 3, 4, 5};
     static final int[] SC = {R.id.w_s0, R.id.w_s1, R.id.w_s2, R.id.w_s3};
+    static final int[] SC_LBL = {R.id.w_sl0, R.id.w_sl1, R.id.w_sl2, R.id.w_sl3};
     static final String[] SC_GO = {"adhkar", "quran", "times", null};
 
     // the five adhkar of the app's daily goals, used until the app has sent its own list
     static final String[][] TB0 = {{"subhan", "سبحان الله"}, {"hamd", "الحمد لله"}, {"akbar", "الله أكبر"},
         {"istg", "أستغفر الله"}, {"salat", "اللهم صلِّ على محمد"}};
 
-    // ---------- colours: by day (light), after maghrib (dusk), after isha until sunrise (night) ----------
+    // ---------- colours: by day (light), after maghrib (dusk), after isha until sunrise (night),
+    //            or one of three light themes for women (build 115): rose, lilac, peach ----------
     static final class Pal {
-        int bg, text, dim, accText, cellOn, cellOff, pill, ring, btn;
+        int bg, text, dim, acc, accText, cellOn, cellOff, pill, ring, btn;
     }
 
     static Pal pal(int phase) {
         Pal p = new Pal();
         if (phase == 0) {
-            p.bg = R.drawable.wbg_day; p.text = 0xFF1B2A21; p.dim = 0xB31B2A21; p.accText = 0xFFFFFFFF;
+            p.bg = R.drawable.wbg_day; p.text = 0xFF1B2A21; p.dim = 0xB31B2A21; p.acc = 0xFF1F7A4F; p.accText = 0xFFFFFFFF;
             p.cellOn = R.drawable.wcell_green; p.cellOff = R.drawable.wcell_light; p.pill = R.drawable.wpill_green;
             p.ring = R.drawable.wring_green; p.btn = R.drawable.wbtn_light;
+        } else if (phase >= 3) {
+            p.text = phase == 3 ? 0xFF4A1D2C : phase == 4 ? 0xFF2E2146 : 0xFF4A2B1A;
+            p.dim = (p.text & 0x00FFFFFF) | 0xB3000000;
+            p.acc = phase == 3 ? 0xFFC2456E : phase == 4 ? 0xFF7B4FC0 : 0xFFD06A3A;
+            p.accText = 0xFFFFFFFF;
+            p.bg = phase == 3 ? R.drawable.wbg_rose : phase == 4 ? R.drawable.wbg_lilac : R.drawable.wbg_peach;
+            p.cellOn = phase == 3 ? R.drawable.wcellon_rose : phase == 4 ? R.drawable.wcellon_lilac : R.drawable.wcellon_peach;
+            p.cellOff = phase == 3 ? R.drawable.wcell_rose : phase == 4 ? R.drawable.wcell_lilac : R.drawable.wcell_peach;
+            p.pill = phase == 3 ? R.drawable.wpill_rose : phase == 4 ? R.drawable.wpill_lilac : R.drawable.wpill_peach;
+            p.ring = phase == 3 ? R.drawable.wring_rose : phase == 4 ? R.drawable.wring_lilac : R.drawable.wring_peach;
+            p.btn = phase == 3 ? R.drawable.wbtn_rose : phase == 4 ? R.drawable.wbtn_lilac : R.drawable.wbtn_peach;
         } else {
             p.bg = phase == 1 ? R.drawable.wbg_dusk : R.drawable.wbg_night; p.text = 0xFFFFFFFF; p.dim = 0xB3FFFFFF;
-            p.accText = 0xFF1D1708; p.cellOn = R.drawable.wcell_gold; p.cellOff = R.drawable.wcell_dark;
+            p.acc = 0xFFE2BD5B; p.accText = 0xFF1D1708; p.cellOn = R.drawable.wcell_gold; p.cellOff = R.drawable.wcell_dark;
             p.pill = R.drawable.wpill_gold; p.ring = R.drawable.wring_gold; p.btn = R.drawable.wbtn_dark;
         }
         return p;
@@ -86,12 +102,15 @@ final class WidgetUi {
         return null;
     }
 
-    /** 0 light (sunrise → maghrib), 1 dusk (maghrib → isha), 2 night (isha → sunrise) */
+    /** 0 light (sunrise → maghrib), 1 dusk (maghrib → isha), 2 night (isha → sunrise); 3–5 a fixed women's theme */
     static int phase(JSONObject d, long now) {
         JSONObject wg = d == null ? null : d.optJSONObject("wg");
         String m = wg == null ? "auto" : wg.optString("m", "auto");
         if ("light".equals(m)) return 0;
         if ("dark".equals(m)) return 2;
+        if ("rose".equals(m)) return 3;
+        if ("lilac".equals(m)) return 4;
+        if ("peach".equals(m)) return 5;
         JSONObject t = today(d, now);
         JSONArray p = t == null ? null : t.optJSONArray("p");
         if (p == null || p.length() < 6) return 0;
@@ -172,14 +191,15 @@ final class WidgetUi {
         v.setInt(R.id.w_root, "setBackgroundResource", p.bg);
         v.setOnClickPendingIntent(R.id.w_root, open(c, ""));
         v.setTextColor(R.id.w_clock, p.text);
-        v.setTextColor(R.id.w_city, p.dim);
+        v.setTextColor(R.id.w_city, p.acc);
         v.setTextColor(R.id.w_date, p.dim);
-        v.setTextColor(R.id.w_label, p.dim);
-        v.setTextColor(R.id.w_title, p.text);
-        v.setTextColor(R.id.w_count, p.accText);
-        v.setInt(R.id.w_count, "setBackgroundResource", p.pill);
+        // the label sits right beside its countdown in one chip (Islam, 9 Dec: they were far apart)
+        v.setInt(R.id.w_chip, "setBackgroundResource", p.cellOff);
+        v.setTextColor(R.id.w_label, p.text);
+        v.setTextColor(R.id.w_count, p.acc);
 
-        // the rows that fit: a short widget drops the shortcuts first, then the six times
+        // the rows that fit: a short widget drops the shortcuts first, then the five times.
+        // What each row needs: Arabic lines are about 1.45× their text size, and the phone's font scale grows them all.
         int h = 0;
         try {
             Bundle o = wm.getAppWidgetOptions(id);
@@ -187,29 +207,35 @@ final class WidgetUi {
         } catch (Exception ignored) { }
         JSONObject wg = d == null ? null : d.optJSONObject("wg");
         boolean scOn = wg == null || wg.optInt("sc", 1) != 0;
-        boolean showSc = scOn && (h == 0 || h >= 150);
-        boolean showCells = h == 0 || h >= 112;
+        float fs = 1f;
+        try { fs = Math.max(1f, c.getResources().getConfiguration().fontScale); } catch (Exception ignored) { }
+        final float L = 1.45f * fs;
+        float base = 16 + 13 * L + 5 + Math.max(17 * L, 15 * L + 6);  // city and dates | clock and the chip
+        float cells = 6 + 7 + 13 * L + 16 * L;                        // a name over a time of at least 16sp
+        float sc = 6 + 8 + 16 * 1.2f * fs + 2 + 13 * L;               // an icon over a word
+        boolean showCells = h == 0 || h >= base + cells;
+        boolean showSc = scOn && showCells && (h == 0 || h >= base + cells + sc);
         v.setViewVisibility(R.id.w_sc, showSc ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.w_cells, showCells ? View.VISIBLE : View.GONE);
         for (int i = 0; i < SC.length; i++) {
-            v.setTextColor(SC[i], p.text);
+            v.setInt(SC[i], "setBackgroundResource", p.cellOff);
+            v.setTextColor(SC_LBL[i], p.text);
             v.setOnClickPendingIntent(SC[i], SC_GO[i] == null ? act(c, A_OPEN, id) : open(c, SC_GO[i]));
         }
 
         JSONObject t = today(d, now);
         String city = d == null ? "" : d.optString("city", "");
-        v.setTextViewText(R.id.w_city, city.isEmpty() ? "" : "📍 " + city);
+        v.setTextViewText(R.id.w_city, city.isEmpty() ? "أوبة" : "📍 " + city);
         String g = t == null ? "" : t.optString("g", ""), hj = t == null ? "" : t.optString("h", "");
-        v.setTextViewText(R.id.w_date, g.isEmpty() ? hj : (hj.isEmpty() ? g : g + " · " + hj));
+        // "|" between the two dates: a middle dot looked like the Arabic zero (٠)
+        v.setTextViewText(R.id.w_date, g.isEmpty() ? hj : (hj.isEmpty() ? g : g + "  |  " + hj));
 
         if (d == null || st.target == 0) {
-            v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
-            v.setTextViewText(R.id.w_label, "");
+            v.setTextViewText(R.id.w_label, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
             v.setViewVisibility(R.id.w_count, View.GONE);
             v.setViewVisibility(R.id.w_cells, View.GONE);
             return v;
         }
-        v.setTextViewText(R.id.w_title, st.title);
         v.setTextViewText(R.id.w_label, st.label);
         v.setViewVisibility(R.id.w_count, View.VISIBLE);
         v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (st.target - now), null, true);
@@ -228,8 +254,10 @@ final class WidgetUi {
             }
         }
         for (int i = 0; i < NAME.length; i++) {
-            JSONArray r = day == null ? null : day.optJSONArray(i);
+            JSONArray r = day == null ? null : day.optJSONArray(ROW[i]);
             String n = r == null ? "" : r.optString(0), s = r == null ? "" : r.optString(1);
+            // the big digits without «ص / م»: the order of the day already says which
+            s = s.replaceAll("\\s*[صم]\\s*$", "");
             boolean next = r != null && n.equals(st.name) && Math.abs(r.optLong(2) - st.target) < 3 * 3600 * 1000L;
             v.setTextViewText(NAME[i], n);
             v.setTextViewText(TIME[i], s);
