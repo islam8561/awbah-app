@@ -312,6 +312,11 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mqs.mhz{display:flex;direction:rtl;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
 .mqs.mhz .mpg{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
 .mqs.mvt{overflow-y:auto;overflow-x:hidden}
+.mqpos{font-size:14px;padding:0 8px;border-radius:10px;background:light-dark(#f3e7c4,#1f2e28);white-space:nowrap}
+/* (build 122) the binding: a soft shadow on the inner edge, like an open book (right page: its left edge; left page: its right edge) */
+.mqs.mhz .mpg{position:relative}.mqs.mhz .mpg::before{content:'';position:absolute;top:0;bottom:0;width:18px;pointer-events:none;z-index:1}
+.mqs.mhz .mpg:nth-child(odd)::before{left:0;background:linear-gradient(to right,light-dark(#0000003d,#00000080),light-dark(#0000000d,#00000026) 45%,transparent)}
+.mqs.mhz .mpg:nth-child(even)::before{right:0;background:linear-gradient(to left,light-dark(#0000003d,#00000080),light-dark(#0000000d,#00000026) 45%,transparent)}
 .mqs.mvt .mpg{height:var(--ph);display:flex;flex-direction:column;justify-content:flex-start;border-bottom:1px solid light-dark(#e6d9b6,#2a3a33)}
 .mpi{width:100%;padding:0 var(--pad);font-size:var(--fs);line-height:var(--lh);direction:rtl;font-feature-settings:normal;text-rendering:optimizeLegibility}
 .ml{display:flex;justify-content:space-between;align-items:center;height:var(--lh);white-space:nowrap;overflow:visible}
@@ -632,7 +637,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 
   <section class="view" id="v-quran">
    <div class="mq" id="mq">
-    <div class="mqh" id="mqH"><span id="mqS"></span><span id="mqJ"></span></div>
+    <div class="mqh" id="mqH"><span id="mqS"></span><span id="mqP" class="mqpos"></span><span id="mqJ"></span></div>
     <div class="mqp" id="qPage" aria-live="polite"><p class="sub mqmsg">جارِ تحميل المصحف…</p></div>
     <div class="mqf"><span id="mqN"></span></div>
     <div class="qystop" id="qyStopBar" hidden></div>
@@ -2525,7 +2530,7 @@ const gs=g=>{let lo=1,hi=114;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.SL[m][0]<=g
 const gpage=g=>{let lo=1,hi=604;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.PL[m]<=g)lo=m;else hi=m-1}return lo};
 const gjuz=g=>{let j=1;while(j<30&&QM.JL[j+1]<=g)j++;return j};
 const grub=g=>{let lo=1,hi=240;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.HQ[m]<=g)lo=m;else hi=m-1}return lo};
-function hizbTxt(g){const q=grub(g),hz=Math.ceil(q/4),f=['','¼ ','½ ','¾ '][(q-1)%4];return f+'الحزب '+AR(hz)}
+function hizbTxt(g){const q=grub(g),hz=Math.ceil(q/4),f=['','ربع ','نصف ','ثلاثة أرباع '][(q-1)%4];return f+'الحزب '+AR(hz)}
 // tafsir text + Tanzil text (search, tafsir sheet, ruqyah)
 async function qLoad(){if(Q.data||Q.loading)return;Q.loading=true;try{const r=await fetch('data/quran.json');Q.data=await r.json()}catch(e){}Q.loading=false;if(S.view==='quran')qRender()}
 /* ---------- the mushaf: the King Fahd Complex Madinah print (1441H, QCF4 fonts), every line exactly as printed ----------
@@ -2602,7 +2607,7 @@ function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));try{khFollow(p)}catch(e){}Q.p
   if(hi){$('#qToolBox').hidden=true;$('#qTafBox').hidden=true;qTools(false)}qRender();if(hi)qSheet(hi)}
 function qMeta(p){try{khRow()}catch(e){}const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
   const nm=s0===s1?`سورة ${QM.N[s0]}`:`${QM.N[s0]} · ${QM.N[s1]}`;
-  $('#mqS').textContent=nm;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbTxt(a0)}`;$('#mqN').textContent=AR(p);
+  $('#mqS').textContent=nm;$('#mqP').textContent=`ص ${AR(p)} · ${p%2?'يمين':'شمال'}`;$('#mqJ').textContent=`الجزء ${AR(gjuz(a0))} · ${hizbTxt(a0)}`;$('#mqN').textContent=AR(p);
   $('#qSura').value=s0;$('#qJuz').value=gjuz(a0);$('#qPg').value=p;
   $('#qHT').textContent=nm;$('#qHS').textContent=`صفحة ${AR(p)} · الفهرس والبحث`;
   $('#qMark').textContent=Q.mark===p?'علامة ✓':'ضع علامة';
