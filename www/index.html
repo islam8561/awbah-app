@@ -881,8 +881,14 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
-    <div class="sts"><h3 style="font-size:20px">حجم التطبيق كله <span id="stScV" class="sub"></span></h3>
-      <div class="stp"><button class="btn ghost sm" data-st="sc" data-d="-1" aria-label="تصغير حجم التطبيق">−</button><button class="btn ghost sm" data-st="sc" data-d="1" aria-label="تكبير حجم التطبيق">+</button></div>
+    <div class="sts"><h3 style="font-size:20px">حجم خط الواجهة</h3>
+      <p class="sub" style="margin:4px 0 10px">يكبّر التطبيق كله بنفس الشكل في كل الشاشات: الحروف والأزرار والمسافات.</p>
+      <div class="chips" id="stSc"></div>
+      <h3 style="font-size:20px;margin:18px 0 6px">شكل الأرقام</h3>
+      <p class="sub" style="margin:0 0 10px">أينما ظهر رقم: المواقيت والتواريخ والعدّادات والإشعارات والودجت.</p>
+      <div class="chips" id="stNum"></div>
+      <p class="sub" id="stNumPv" style="margin:10px 0 0">مثال: 1234 · 7:45 ص · 20 ربيع الآخر 1447هـ</p>
+
       <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3>
       <div class="stp"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">−</button><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">+</button></div>
       <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
@@ -1015,18 +1021,27 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-/* every number the user sees is written in Arabic digits (٠١٢٣…): times, dates, counts, notifications, widget, share */
+/* (v128) شكل الأرقام: العربية الهندية (٠١٢٣، الافتراضي) أو الإنجليزية (0123) أو حسب لغة الهاتف.
+   كل رقم يظهر للمستخدم يمرّ من هنا (NUM / AR)، ومن التنسيقات والتواريخ أدناه، ومن ماسح الشاشة في آخر الملف. */
+let NUMSH='ar';try{const u0=JSON.parse(localStorage.getItem('ui')||'{}');if(u0&&(u0.num==='lat'||u0.num==='sys'))NUMSH=u0.num}catch(e){}
+const numAR=()=>NUMSH==='ar'||(NUMSH==='sys'&&/^ar\b/i.test(String((navigator.languages&&navigator.languages[0])||navigator.language||'')));
 // a word written with English letters or «@» (an e-mail, a link, an account or file name) keeps its digits as they are
-const NUM=v=>v==null?v:String(v).replace(/\S+/g,w=>/[A-Za-z@]/.test(w)?w:w.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]));
+const numParse=v=>String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));   // (v128) a field the user fills with ٠-٩
+const NUM=v=>{if(v==null)return v;const s0=String(v);return numAR()?s0.replace(/\S+/g,w=>/[A-Za-z@]/.test(w)?w:w.replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])):s0.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))};
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pk=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(k,n)=>{const d=pk(k);d.setDate(d.getDate()+n);return key(d)};
 const addM=(k,n)=>{const d=pk(k),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return key(d)};
 const diff=(a,b)=>Math.round((pk(a)-pk(b))/864e5);
 const today=()=>key(new Date());
-const fmtD=new Intl.DateTimeFormat('ar-EG-u-nu-arab',{weekday:'long',day:'numeric',month:'long'});
-const fmtS=new Intl.DateTimeFormat('ar-EG-u-nu-arab',{day:'numeric',month:'long',year:'numeric'});
-let fmtH,fmtHd;try{fmtH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long',year:'numeric'});fmtHd=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'})}catch(e){}
+/* (v128) what the user reads of a date follows «شكل الأرقام»; what the code parses (fmtHd / fmtHm) stays Latin digits */
+let fmtD,fmtS,fmtH,fmtHd;
+function numFmts(){const t=numAR()?'-nu-arab':'-nu-latn';
+  try{fmtD=new Intl.DateTimeFormat('ar-EG-u'+t,{weekday:'long',day:'numeric',month:'long'})}catch(e){}
+  try{fmtS=new Intl.DateTimeFormat('ar-EG-u'+t,{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  try{fmtH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura'+t,{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+  try{fmtHd=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'})}catch(e){}}
+numFmts();
 const hDay=k=>{try{return parseInt(fmtHd.format(pk(k)))}catch(e){return 0}};
 const fmtHm=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'})}catch(e){return null}})();
 const hMonth=k=>{try{return parseInt(fmtHm.format(pk(k)))}catch(e){return 0}};
@@ -1538,7 +1553,7 @@ function azOpen(cat,id){A.cat=cat;A.left=null;A.mark=id||null;A.markDay=S.cur;A.
 const azDrop=()=>{A.mark=null;A.markDay=null};
 /* ---------- lifetime tally: every dhikr said in «الأذكار» or on the سبحة is added and never reset ---------- */
 let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
-const tnf=n=>(+n||0).toLocaleString('ar-EG-u-nu-arab');
+const tnf=n=>(+n||0).toLocaleString('ar-EG-u'+(numAR()?'-nu-arab':'-nu-latn'));
 function tlAdd(kind,id,n=1){TL.all=(TL.all||0)+n;TL[kind]=(TL[kind]||0)+n;if(id){TL.by=TL.by||{};TL.by[id]=(TL.by[id]||0)+n}
   try{localStorage.setItem('tally',JSON.stringify(TL))}catch(e){}put('config/tally',TL,3000);document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all))}
 // two phones (or an old copy) never lower the tally: keep the bigger number of each
@@ -1872,7 +1887,14 @@ const THEMES=[{id:'awbah',n:'أوبة',b:'#0f3d2e',l:'#5b7f3a',d:'#9dbf6b'},{id:
 const FONTS=['Amiri','Noto Sans Arabic','Tajawal','Almarai','Cairo','IBM Plex Sans Arabic','Noto Naskh Arabic'];
 const FN={'Noto Sans Arabic':'واضح','Tajawal':'تجوال','Almarai':'المراعي','Cairo':'القاهرة','IBM Plex Sans Arabic':'بلكس','Noto Naskh Arabic':'نسخ','Amiri':'أميري (الأساسي)'};
 const ZFONTS=['Amiri','Noto Sans Arabic','Noto Naskh Arabic','Tajawal'];
-const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Amiri',zf:'Amiri',zv:'list',sc:100,zs:22,qs:28,qt:18};
+const UI0={hideTabs:[],theme:'awbah',mode:'auto',font:'Amiri',zf:'Amiri',zv:'list',sc:100,num:'ar',zs:22,qs:28,qt:18};
+/* (v128) حجم خط الواجهة: أربع درجات ثابتة (١٠٠ / ١١٠ / ١٢٠ / ١٣٠٪)، والأساس ١٠٠٪.
+   الطريقة نفسها القديمة (تكبير الصفحة كلها بـ zoom) فكل الشاشات تكبر معًا بلا ما يتغيّر ترتيبها. */
+const SCS=[100,110,120,130];
+const SCN={100:'عادي',110:'أكبر قليلاً',120:'أكبر',130:'الأكبر'};
+const scVal=()=>SCS.reduce((a,b)=>Math.abs(b-(+UI.sc||100))<Math.abs(a-(+UI.sc||100))?b:a,SCS[0]);
+/* (v128) شكل الأرقام: عربية هندية (الافتراضي) / إنجليزية / حسب لغة الهاتف */
+const NUMS=[['ar','عربية'],['lat','إنجليزية'],['sys','حسب لغة الهاتف']];
 let UI={...UI0};try{UI={...UI0,...JSON.parse(localStorage.getItem('ui')||'{}')}}catch(e){}
 if(!UI.brand1){UI.theme='awbah';UI.brand1=1}
 if(!UI.font3){UI.font='Amiri';UI.font3=1}
@@ -1892,7 +1914,9 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   if(UI.look==='sky')r.dataset.look='sky';
   if(UI.mode==='auto')delete r.dataset.mode;else if(UI.mode!=='time')r.dataset.mode=UI.mode;skyUpdate();
   r.style.setProperty('--bf',`"${UI.font}"`);r.style.setProperty('--zf',`"${UI.zf}"`);r.style.setProperty('--zs',UI.zs+'px');r.style.setProperty('--qs',(UI.qs||28)+'px');r.style.setProperty('--qt',(UI.qt||18)+'px');
-  document.body.style.zoom=UI.sc/100;try{applyAddr()}catch(e){}
+  NUMSH=(UI.num==='lat'||UI.num==='sys')?UI.num:'ar';try{numFmts()}catch(e){}
+  document.body.style.zoom=scVal()/100;try{applyAddr()}catch(e){}
+  try{if(window.numSweep)window.numSweep()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}try{renderBnav()}catch(e){}
   if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}}
@@ -1923,7 +1947,9 @@ function renderSettings(){
   $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
   $('#stDm').checked=UI.dm!==0;$('#stDy').checked=UI.dy!==0;$('#stCh').checked=UI.cheer!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
-  $('#stScV').textContent=UI.sc+'%';$('#stZsV').textContent=UI.zs+'px';wgRender()}
+  $('#stSc').innerHTML=SCS.map(n=>`<button class="chip${scVal()===n?' on':''}" data-sc="${n}">${NUM(n)}% · ${SCN[n]}</button>`).join('');
+  $('#stNum').innerHTML=NUMS.map(([k,l])=>`<button class="chip${(UI.num||'ar')===k?' on':''}" data-numsh="${k}">${l}</button>`).join('');
+  $('#stZsV').textContent=NUM(UI.zs)+'px';wgRender()}
 /* (build 113) the widgets' settings: Android only, three choices */
 function wgRender(){const c=$('#wgCard');let P=null;try{P=AN()}catch(e){}if(!c)return;c.hidden=!P;if(!P)return;
   $('#wgM').innerHTML=[['auto','تلقائي حسب الوقت'],['light','فاتح'],['dark','داكن'],['rose','وردي'],['lilac','بنفسجي'],['peach','خوخي']].map(([k,l])=>`<button class="chip${(UI.wgm||'auto')===k?' on':''}" data-wgm="${k}">${l}</button>`).join('');
@@ -1935,7 +1961,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wgm]');if(
 $('#wgSc').addEventListener('change',e=>{UI.wgsc=e.target.checked?1:0;saveUI();natPrayer()});
 [['#wgAdd','full'],['#wgAddS','small']].forEach(([id,k])=>$(id).onclick=async()=>{const P=AN();if(!P||!P.widgetPin)return;
   try{await natPrayer();const r=await P.widgetPin({k});if(!r||!r.ok)sayMsg(G('لم يسمح الهاتف بالإضافة المباشرة؛ أضفه من الشاشة الرئيسية كما في الشرح.','لم يسمح الهاتف بالإضافة المباشرة؛ أضيفيه من الشاشة الرئيسية كما في الشرح.'))}catch(e){}});
-function stStep(k,d){if(k==='sc')UI.sc=Math.min(135,Math.max(85,(+UI.sc||100)+d*5));else UI.zs=Math.min(40,Math.max(16,(+UI.zs||22)+d));saveUI();const v=$('#aFsV');if(v)v.textContent=UI.zs}
+function stStep(k,d){UI.zs=Math.min(40,Math.max(16,(+UI.zs||22)+d));saveUI();const v=$('#aFsV');if(v)v.textContent=UI.zs}
+/* (v128) حجم خط الواجهة: درجة من الأربع */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;UI.sc=+b.dataset.sc;saveUI()});
+/* (v128) شكل الأرقام: يُطبَّق على الشاشة فورًا (ماسح الأرقام يعيد كتابة ما هو معروض)، وعلى الإشعارات والودجت */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-numsh]');if(!b)return;UI.num=b.dataset.numsh;saveUI();
+  try{natPrayer()}catch(x){}try{natSched()}catch(x){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stStep(b.dataset.st,+b.dataset.d)});
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(k==='kon'){kpSync();return}if(e.target.checked)tapFx(e.target.closest('label'),false)});
@@ -2168,7 +2199,7 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`):'';
-  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="number" id="ptImk" min="0" max="60" inputmode="numeric" value="${imkMin()}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
@@ -2194,7 +2225,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <button type="button" class="btn ghost sm mt" data-spk="1">▶ استمع للتجربة</button>
    <h3 style="font-size:18px" class="mt">وقت الإقامة</h3>
    <p class="sub" style="margin:2px 0 8px">${G('بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّل الدقائق بحسب مسجدك.','بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّلي الدقائق بحسب مسجدك.')}</p>
-   <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" min="0" max="90" inputmode="numeric" data-iq="${p}" value="${iqMin(p)}"><small class="sub">د</small></span></label>`).join('')}</div>
+   <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="text" inputmode="numeric" maxlength="2" data-iq="${p}" value="${NUM(String(iqMin(p)))}"><small class="sub">د</small></span></label>`).join('')}</div>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptIqN" ${PR.iqN?'checked':''} style="width:22px;height:22px"> نبّهني وقت الإقامة</label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptIqS" ${iqSOn()?'checked':''} style="width:22px;height:22px;flex:none"> مع صوت «قد قامت الصلاة» بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>
    <h3 style="font-size:18px" class="mt">إشعار ثابت بالصلاة القادمة</h3>
@@ -2206,8 +2237,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDq" ${PR.dqOn!==false?'checked':''} style="width:22px;height:22px;flex:none"> <span>الذكر الصوتي المتكرر يسكت من الأذان حتى بعد الإقامة بـ <select id="ptDqM" style="width:auto">${[10,15,20,30].map(m=>`<option value="${m}"${(+PR.dq||15)===m?' selected':''}>${m} دقيقة</option>`).join('')}</select> ثم يعود</span></label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptFdnd" ${PR.fdnd!==false?'checked':''} style="width:22px;height:22px;flex:none"> يُسمَع أذان الفجر حتى مع تفعيل وضع «عدم الإزعاج»، أما إذا كان الهاتف على الصامت أو الاهتزاز فلا يصدر صوتًا</label>
    <h3 style="font-size:18px" class="mt">تذكيرات بصوت</h3>
-   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptSl" ${slOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم، <select id="ptSlN" style="width:auto">${[1,2,3,5,7,10].map(n=>`<option value="${n}"${slN()===n?' selected':''}>${NUM(n)} ${n===1?'مرة':n===2?'مرتين':n<=10?'مرات':'مرة'}</option>`).join('')}</select> في اليوم</span></label>
-   <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start;padding-inline-start:30px"><input type="checkbox" id="ptSlF" ${PR.slF!==false?'checked':''} style="width:22px;height:22px;flex:none"> ضعف العدد يوم الجمعة</label>
+    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptSl" ${slOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم، خمس مرات في اليوم: بعد كل صلاة من الصلوات الخمس بساعة</span></label>
+    <p class="sub" style="margin:4px 0 0;padding-inline-start:30px">وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.</p>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDuha" ${duhaOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير صلاة الضحى قبل أذان الظهر بـ <select id="ptDuhaM" style="width:auto">${[30,45,60,90].map(m=>`<option value="${m}"${duhaOff()===m?' selected':''}>${NUM(m)} دقيقة</option>`).join('')}</select></span></label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptVrs" ${vrsOn()?'checked':''} style="width:22px;height:22px;flex:none"> صوت آية مع تذكير الضحى وقيام الليل وسورة الكهف والختمة والورد، بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>`;
   muteShow();
@@ -2219,7 +2250,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mute
   try{await P.mute({min:b.dataset.mute==='1'?30:0})}catch(x){}try{stopAU();if(typeof stopAdhan==='function')stopAdhan()}catch(x){}muteShow()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ptDq'){PR.dqOn=t.checked;savePR()}else if(t.id==='ptDqM'){PR.dq=+t.value||15;savePR()}
   else if(t.id==='ptFdnd'){PR.fdnd=t.checked;savePR()}
-  else if(t.id==='ptSl'){PR.slOn=t.checked;savePR()}else if(t.id==='ptSlN'){PR.slN=+t.value||3;savePR()}else if(t.id==='ptSlF'){PR.slF=t.checked;savePR()}
+  else if(t.id==='ptSl'){PR.slOn=t.checked;savePR()}
   else if(t.id==='ptDuha'){PR.duhaOn=t.checked;savePR()}else if(t.id==='ptDuhaM'){PR.duhaOff=+t.value||60;savePR()}else if(t.id==='ptVrs'){PR.vrs=t.checked;savePR()}});
 /* ---------- مواقيت الشهر + التقويم الهجري + المناسبات ---------- */
 const HMON=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
@@ -2228,7 +2259,7 @@ const MC={y:new Date().getFullYear(),m:new Date().getMonth()};
 const HCAL={k:null};
 function mtRender(){const box=$('#mtWrap');if(!box)return;
   const first=new Date(MC.y,MC.m,1),dim=new Date(MC.y,MC.m+1,0).getDate();
-  try{$('#mtTitle').textContent=new Intl.DateTimeFormat('ar-EG-u-nu-arab',{month:'long',year:'numeric'}).format(first)}catch(e){$('#mtTitle').textContent=MC.y+'/'+(MC.m+1)}
+  try{$('#mtTitle').textContent=new Intl.DateTimeFormat('ar-EG-u'+(numAR()?'-nu-arab':'-nu-latn'),{month:'long',year:'numeric'}).format(first)}catch(e){$('#mtTitle').textContent=MC.y+'/'+(MC.m+1)}
   let rows='';const T=today();
   for(let d=1;d<=dim;d++){const dt=new Date(MC.y,MC.m,d),k=key(dt),t=ptimes(k),hd=hDay(k),mo=hMonth(k),wd=dt.getDay();
     if(hd===1)rows+=`<tr class="hsep"><td colspan="7">${HMON[mo-1]} ${hYear(k)} هـ</td></tr>`;
@@ -2264,8 +2295,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   else if(t.id==='ptCity'&&t.value!=='__gps'){const cc=curCC(),c=cityIn(cc,t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.cc=cc;PR.gps=0;PR.asked=1;geoMsg='';savePR();try{natSched()}catch(e){}}
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR();try{natSched()}catch(e){}}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
-  else if(t.id==='ptImk'){const v=parseInt(t.value);if(v>=0&&v<=60){PR.imsak=v;savePR()}}
-  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptIqS'){PR.iqS=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(t.value);if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
+  else if(t.id==='ptImk'){const v=parseInt(numParse(t.value));if(v>=0&&v<=60){PR.imsak=v;savePR()}}
+  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptIqS'){PR.iqS=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(numParse(t.value));if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
   else if(t.id==='ptSpk'){PR.spk=+t.value;savePR()}
   else if(t.id==='ptBefore'){PR.before=+t.value;savePR()}else if(t.id==='ptBeforeC'){const v=parseInt(t.value);if(v>0&&v<=120){PR.before=v;savePR()}}
   else if(t.dataset.ptp){PR.list={...PR.list,[t.dataset.ptp]:t.checked?1:0};savePR()}});
@@ -2292,8 +2323,8 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-fajr',name:'أذان الفجر',importance:5,visibility:1,vibration:true,sound:'adhan_fajr.mp3'});
   await LN.createChannel({id:'awbah-daily',name:'رسالة اليوم',importance:3,visibility:1,vibration:false});
   try{await LN.deleteChannel({id:'awbah-shuruq'})}catch(e){}   // (build 109) the sunrise message was removed
-  await LN.createChannel({id:'awbah-azkar2',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'azk_silent.ogg'});
-  if(AN()){try{await LN.deleteChannel({id:'awbah-azkar'})}catch(e){}}else await LN.createChannel({id:'awbah-azkar',name:'تذكير أذكار الصباح والمساء',importance:4,visibility:1,vibration:true,sound:'adhkar_rem.mp3'});
+  /* (v128) تذكير الأذكار صار إشعارًا واحدًا يُصدره AzkarService نفسه: صوته وإشعاره في شيء واحد، فلم تعد له قناة هنا */
+  try{await LN.deleteChannel({id:'awbah-azkar2'})}catch(e){}try{await LN.deleteChannel({id:'awbah-azkar'})}catch(e){}
   await LN.createChannel({id:'awbah-sub',name:'تنبيه الاشتراكات',importance:5,visibility:1,vibration:true,sound:'awbah_sub_ring.wav'});
   await LN.createChannel({id:'awbah-pre',name:'قبل الصلاة',importance:4,visibility:1,vibration:true});
   /* (build 108) reminders with their own real recording: the salawat (حصن المسلم) and a verse recited by Mishary al-Afasy */
@@ -2301,7 +2332,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-r-qiyam',name:'تذكير قيام الليل (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'qiyam_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-kahf',name:'تذكير سورة الكهف (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'kahf_ayah.mp3'});
   await LN.createChannel({id:'awbah-r-duha',name:'تذكير صلاة الضحى (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'duha_ayah.mp3'});
-  await LN.createChannel({id:'awbah-iqama',name:'الإقامة («قد قامت الصلاة»)',importance:5,visibility:1,vibration:true,sound:'iqama.mp3'});
+  try{await LN.deleteChannel({id:'awbah-iqama'})}catch(e){}   // (v128) الإقامة صارت من IqamaService: صوتها وإشعارها معًا، ويختفي الإشعار بعد الصوت
   /* (Islam, 9 Dec) the khatma and the daily wird: «وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا» (المزمل ٤), Mishary al-Afasy */
   await LN.createChannel({id:'awbah-r-wird',name:'تذكير الختمة والورد (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'wird_ayah.mp3'});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
@@ -2327,20 +2358,21 @@ const duhaOn=()=>PR.duhaOn!=null?!!PR.duhaOn:!alHas(DUHA_RE);
 const vrsOn=()=>PR.vrs!==false;
 /* (Islam, 9 Dec) the iqama notification says «قد قامت الصلاة، قد قامت الصلاة» (Mishary al-Afasy); on unless turned off */
 function iqSOn(){return PR.iqS!==false}
-const slN=()=>{const n=+PR.slN;return n>0&&n<=10?n:3};
+
 const duhaOff=()=>{const m=+PR.duhaOff;return m>=20&&m<=120?m:60};
 function alCh(a){if(!vrsOn())return'awbah-alarm';const g=alGo(a);if(g==='surah-18')return'awbah-r-kahf';
   if(a.id==='rm_qiyam'||/قيام الليل/.test(a.label||''))return'awbah-r-qiyam';if(DUHA_RE.test(alNorm(a.label)))return'awbah-r-duha';return'awbah-alarm'}
-/* the salawat times of a day: spread evenly from an hour after sunrise to an hour after isha, never between an adhan and its iqama */
-function slTimes(k){const t=ptimes(k);let n=slN();if(PR.slF!==false&&pk(k).getDay()===5)n*=2;
-  const a=t.sunrise.getTime()+3600e3,b=t.isha.getTime()+3600e3,out=[];
-  for(let i=0;i<n;i++){let x=a+(i+.5)*(b-a)/n;
-    for(const p of P5){const s0=t[p].getTime()-10*60e3,s1=t[p].getTime()+(iqMin(p)+10)*60e3;if(x>=s0&&x<s1)x=s1+5*60e3}
+/* the salawat times of a day (v128): an hour after each of the five prayers, never between an adhan and its iqama */
+function slTimes(k){const t=ptimes(k),out=[];   // (v128) خمس مرات: بعد كل صلاة من الخمس بساعة، ولا تكون بين أذان وإقامة
+  for(const p of P5){let x=t[p].getTime()+3600e3;
+    for(let g=0;g<3;g++){let moved=false;
+      for(const q of P5){const s0=t[q].getTime()-10*60e3,s1=t[q].getTime()+(iqMin(q)+10)*60e3;if(x>=s0&&x<s1){x=s1+5*60e3;moved=true}}
+      if(!moved)break}
     out.push(new Date(x))}
   return out}
 async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title:NUM(title),body:NUM(body),channelId:ch,extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
-  if(AZTEST&&AZTEST.at>now+5000){const s1=AZTEST.k==='s';add(new Date(AZTEST.at),s1?'أذكار الصباح':'أذكار المساء',G('اضغط لتقرأ أذكار '+(s1?'الصباح':'المساء'),'اضغطي لتقرئي أذكار '+(s1?'الصباح':'المساء')),AN()?'awbah-azkar2':'awbah-azkar',{go:s1?'adhkar-sabah':'adhkar-masaa'})}
+
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
     S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),alCh(a),{go:alGo(a)})});
@@ -2349,13 +2381,14 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
       const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'kh-'+x.id})});
     if(slOn())slTimes(k).forEach(d=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
     if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);add(d,'صلاة الضحى','حان وقت صلاة الضحى · '+t12(hm(d)),vrsOn()?'awbah-r-duha':'awbah-alarm',{go:'today'})}
-    const t=ptimes(k),az=azCfg();/* (build 109) no sunrise message any more (Islam, 8 Dec): the ongoing notification already counts down to sunrise after Fajr */if(az.on){const o=az.off*60000;
-      const azCh=AN()?'awbah-azkar2':'awbah-azkar';
-      if(az.s)add(new Date(t.fajr.getTime()+o),'أذكار الصباح',G('اضغط لتقرأ أذكار الصباح','اضغطي لتقرئي أذكار الصباح'),azCh,{go:'adhkar-sabah'});
-      if(az.m)add(new Date(t.asr.getTime()+o),'أذكار المساء',G('اضغط لتقرأ أذكار المساء','اضغطي لتقرئي أذكار المساء'),azCh,{go:'adhkar-masaa'})}
+    const t=ptimes(k);/* (v128) لا إشعار أذكار من هنا: AzkarService هو اللي بيصدر الإشعار الواحد بصوته */
+
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
       if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
-      if(PR.iqN&&iqMin(p)>0)add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا',iqSOn()?'awbah-iqama':'awbah-pre');
+
+      /* (v128) الإقامة بصوتها صارت من IqamaService (صوت وإشعار واحد يختفي بعد الصوت)؛ ولو اختار المستخدم صوت التنبيه
+         العادي تفضل إشعارًا عاديًا زي الأول */
+      if(PR.iqN&&iqMin(p)>0&&!iqSOn())add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا','awbah-pre');
       // the adhan itself is played by the app (AdhanService), not by a scheduled notification:
       // one voice, on the alarm stream, with a «إيقاف الأذان» button — and the shade does not silence it
       }
@@ -2385,7 +2418,7 @@ function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
-    adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',ev,days,
+    adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),
     wg:{m:UI.wgm||'auto',sc:UI.wgsc===0?0:1},fxv:UI.fxv!==0,tb:{d:today(),l:GL.map(id=>({id,t:GLN[id],n:tbCnt(id),g:tbGoal(id)}))}}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
@@ -2527,12 +2560,12 @@ async function azkLogFetch(){const P=AN();if(!P||!P.azkLog)return;let r;try{r=aw
   m.textContent=parts.join(' · ')}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.azk;if(!k)return;PR.azk={...azCfg(),[k]:e.target.checked?1:0};savePR();renderAzk()});
 /* (build 122) «جرّب التذكير بعد دقيقة»: the native sound (AzkarService) and, once the app is closed, the same notification (natSched) */
-var AZTEST=null;
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-aztest]');if(!b)return;const P=AN(),m=$('#aztestMsg');
   if(!P||!P.testAzkar){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
   let k='m';try{const t=ptimes(today()),n=new Date();if(n>=t.fajr&&n<t.asr)k='s'}catch(x){}
   if(m)m.textContent='جارِ الجدولة…';
-  P.testAzkar({sec:60,k}).then(()=>{AZTEST={at:Date.now()+60000,k};if(m)m.textContent=G('✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلق التطبيق أو اقفل الشاشة','✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلقي التطبيق أو اقفلي الشاشة')})
+  P.testAzkar({sec:60,k}).then(()=>{if(m)m.textContent=G('✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلق التطبيق أو اقفل الشاشة','✓ تذكير «أذكار '+(k==='s'?'الصباح':'المساء')+'» بعد دقيقة — أغلقي التطبيق أو اقفلي الشاشة')})
     .catch(()=>{if(m)m.textContent='تعذّر جدولة التجربة، حاول مرة أخرى'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-azo],[data-azp],[data-azsnd],[data-azpick]');if(!b)return;const ds=b.dataset;
   if(ds.azp){const snd=PR.azSnd||'rot';if(snd==='vib'){sayMsg('اهتزاز فقط');return}if(snd==='custom'){sayMsg('صوتك يُسمع وقت التنبيه');return}playA(azFile(ds.azp,snd),'azp'+ds.azp);return}
@@ -2553,7 +2586,7 @@ $('#rpTest').onclick=()=>{const it=tbAll().find(x=>x.id===$('#rpSel').value);voi
 
 const QM={"PL":[0,1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,120,127,134,142,149,153,161,171,177,184,189,194,198,204,210,218,223,227,232,238,241,245,253,256,260,264,267,272,277,282,289,290,294,303,309,316,323,331,339,346,355,364,371,377,385,394,402,409,415,426,434,442,447,451,459,467,474,480,488,494,500,505,508,513,517,520,527,531,538,545,553,559,568,573,580,585,588,595,599,607,615,621,628,634,641,648,656,664,669,672,675,679,683,687,693,701,706,711,715,720,727,734,740,747,753,760,765,773,778,783,790,798,808,817,825,834,842,849,858,863,871,880,884,891,900,908,914,920,927,932,936,941,947,955,966,977,985,992,998,1006,1012,1022,1028,1036,1042,1050,1059,1075,1085,1092,1098,1104,1110,1114,1118,1125,1133,1142,1150,1161,1169,1177,1186,1194,1201,1206,1213,1222,1230,1236,1242,1249,1256,1262,1267,1272,1276,1283,1290,1297,1304,1308,1315,1322,1329,1335,1342,1347,1353,1358,1365,1371,1379,1385,1390,1398,1407,1418,1426,1435,1443,1453,1462,1471,1479,1486,1493,1502,1511,1519,1527,1536,1545,1555,1562,1571,1582,1591,1601,1611,1619,1627,1634,1640,1649,1660,1666,1675,1683,1692,1700,1708,1713,1721,1726,1736,1742,1750,1756,1761,1769,1775,1784,1793,1803,1818,1834,1854,1873,1893,1908,1916,1928,1936,1944,1956,1966,1974,1981,1989,1995,2004,2012,2020,2030,2037,2047,2057,2068,2079,2088,2096,2105,2116,2126,2134,2145,2156,2161,2168,2175,2186,2194,2202,2215,2224,2238,2251,2262,2276,2289,2302,2315,2327,2346,2361,2386,2400,2413,2425,2436,2447,2462,2474,2484,2494,2508,2519,2528,2541,2556,2565,2574,2585,2596,2601,2611,2619,2626,2634,2642,2651,2660,2668,2674,2691,2701,2716,2733,2748,2763,2778,2792,2802,2812,2819,2823,2828,2835,2845,2850,2853,2858,2867,2876,2888,2899,2911,2923,2933,2952,2972,2993,3016,3044,3069,3092,3116,3139,3160,3173,3182,3195,3204,3215,3223,3236,3248,3258,3266,3274,3281,3288,3296,3303,3312,3323,3330,3337,3347,3355,3364,3371,3379,3386,3393,3404,3415,3425,3434,3442,3451,3460,3470,3481,3489,3498,3504,3515,3524,3534,3540,3549,3556,3564,3569,3577,3584,3588,3596,3607,3614,3621,3629,3638,3646,3655,3664,3672,3679,3691,3699,3705,3718,3733,3746,3760,3776,3789,3813,3840,3865,3891,3915,3942,3971,3987,3997,4013,4032,4054,4064,4069,4080,4090,4099,4106,4115,4126,4133,4141,4150,4159,4167,4174,4183,4192,4200,4211,4219,4230,4239,4248,4257,4265,4273,4283,4288,4295,4304,4317,4324,4336,4348,4359,4373,4386,4399,4415,4433,4454,4474,4487,4496,4506,4516,4525,4531,4539,4546,4557,4565,4575,4584,4593,4599,4607,4612,4617,4624,4631,4646,4666,4682,4706,4727,4750,4767,4785,4811,4829,4853,4874,4896,4920,4943,4971,4996,5030,5056,5079,5087,5094,5100,5105,5111,5116,5126,5130,5136,5143,5151,5156,5162,5169,5178,5186,5193,5200,5209,5218,5223,5230,5237,5242,5254,5268,5288,5314,5332,5359,5386,5416,5430,5448,5461,5476,5495,5514,5543,5571,5597,5617,5642,5673,5703,5729,5759,5799,5830,5853,5882,5909,5932,5959,5990,6016,6042,6068,6093,6119,6136,6152,6177,6194,6208,6222,6237],"JL":[0,1,149,260,386,517,641,751,900,1042,1201,1328,1479,1649,1803,2030,2215,2484,2674,2876,3215,3386,3564,3733,4090,4265,4511,4706,5105,5242,5673,6237],"SL":[[-1,1,0],[1,7,1],[8,286,0],[294,200,0],[494,176,0],[670,120,0],[790,165,1],[955,206,1],[1161,75,0],[1236,129,0],[1365,109,1],[1474,123,1],[1597,111,1],[1708,43,0],[1751,52,1],[1803,99,1],[1902,128,1],[2030,111,1],[2141,110,1],[2251,98,1],[2349,135,1],[2484,112,1],[2596,78,0],[2674,118,1],[2792,64,0],[2856,77,1],[2933,227,1],[3160,93,1],[3253,88,1],[3341,69,1],[3410,60,1],[3470,34,1],[3504,30,1],[3534,73,0],[3607,54,1],[3661,45,1],[3706,83,1],[3789,182,1],[3971,88,1],[4059,75,1],[4134,85,1],[4219,54,1],[4273,53,1],[4326,89,1],[4415,59,1],[4474,37,1],[4511,35,1],[4546,38,0],[4584,29,0],[4613,18,0],[4631,45,1],[4676,60,1],[4736,49,1],[4785,62,1],[4847,55,1],[4902,78,0],[4980,96,1],[5076,29,0],[5105,22,0],[5127,24,0],[5151,13,0],[5164,14,0],[5178,11,0],[5189,11,0],[5200,18,0],[5218,12,0],[5230,12,0],[5242,30,1],[5272,52,1],[5324,52,1],[5376,44,1],[5420,28,1],[5448,28,1],[5476,20,1],[5496,56,1],[5552,40,1],[5592,31,0],[5623,50,1],[5673,40,1],[5713,46,1],[5759,42,1],[5801,29,1],[5830,19,1],[5849,36,1],[5885,25,1],[5910,22,1],[5932,17,1],[5949,19,1],[5968,26,1],[5994,30,1],[6024,20,1],[6044,15,1],[6059,21,1],[6080,11,1],[6091,8,1],[6099,8,1],[6107,19,1],[6126,5,1],[6131,8,0],[6139,8,0],[6147,11,1],[6158,11,1],[6169,8,1],[6177,3,1],[6180,9,1],[6189,5,1],[6194,4,1],[6198,7,1],[6205,3,1],[6208,6,1],[6214,3,0],[6217,5,1],[6222,4,1],[6226,5,1],[6231,6,1],[6237,1,0]],"N":["","الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبإ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبإ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس",""],"HQ":[0,1,33,51,67,82,99,113,131,149,165,184,196,210,226,240,250,260,270,279,290,308,326,345,368,386,406,426,446,464,479,494,505,517,529,551,567,581,593,607,628,641,656,670,681,696,710,720,736,751,766,778,802,825,848,863,884,900,916,930,940,955,985,1001,1019,1042,1071,1096,1110,1125,1143,1161,1182,1201,1221,1236,1254,1269,1281,1295,1310,1328,1346,1357,1375,1390,1417,1435,1454,1479,1497,1514,1534,1557,1581,1603,1626,1649,1673,1697,1712,1726,1742,1760,1778,1803,1852,1902,1931,1952,1976,1991,2012,2030,2052,2079,2099,2128,2157,2172,2191,2215,2239,2272,2309,2349,2403,2431,2459,2484,2512,2534,2566,2596,2614,2633,2655,2674,2709,2748,2792,2812,2826,2844,2856,2876,2908,2933,2984,3043,3113,3160,3186,3215,3241,3264,3281,3303,3328,3341,3366,3386,3410,3440,3463,3491,3514,3534,3551,3564,3584,3593,3616,3630,3652,3675,3701,3733,3765,3810,3871,3933,3991,4022,4066,4090,4111,4134,4154,4174,4199,4227,4243,4265,4285,4299,4323,4349,4382,4431,4485,4511,4531,4555,4578,4601,4613,4626,4657,4706,4759,4810,4855,4902,4980,5054,5091,5105,5118,5137,5157,5178,5192,5218,5230,5242,5272,5324,5394,5448,5495,5552,5610,5673,5759,5830,5885,5949,6024,6091,6155,6237]};
 /* ---------- mushaf: page index, search and tafsir ---------- */
-const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const AR=n=>numAR()?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
 const Q={data:null,loading:false,page:1,hi:0,mark:0,lib:null,tag:null};
 try{Q.page=+localStorage.getItem('qpage')||1;Q.mark=+localStorage.getItem('qmark')||0}catch(e){}
 const gs=g=>{let lo=1,hi=114;while(lo<hi){const m=(lo+hi+1)>>1;if(QM.SL[m][0]<=g)lo=m;else hi=m-1}return lo};
@@ -2732,7 +2765,7 @@ function khOpen(id){const k=KH.list.find(x=>x.id===id&&!x.done);if(!k)return fal
 const KHSHT='نقل السلف عن الصحابة رضي الله عنهم قراءتهم للقرآن في سبعة أيام لحديث عبدالله بن عمرو: ( ... وَاقْرَأْ فِي كُلِّ سَبْعِ لَيَالٍ مَرَّةً ... ) صحيح البخاري (٥٠٥٢)، وقد عُرفَ عند العلماء ب "تحزيب الصحابة"، وهو تقسيم القرآن إلى سبعة أوراد تُقرأ في سبعة أيام، واختصروها في كلمة "فمي بشوق" وهي اختصار للحروف الأولى للسور التي تبدأ بها الأوراد: الفاتحة، المائدة، يونس، بني إسرائيل -الإسراء-، الشعراء، والصافات، ثم ق -المفصل- إلى آخر المصحف.';
 const KD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 let KF=null;
-const khHij=()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{day:'numeric',month:'long'}).format(new Date())}catch(e){return fmtS.format(new Date())}};
+const khHij=()=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura'+(numAR()?'-nu-arab':'-nu-latn'),{day:'numeric',month:'long'}).format(new Date())}catch(e){return fmtS.format(new Date())}};
 const khMax=u=>u==='j'?30:u==='s'?114:604;
 function khOpts(u,sel){const n=khMax(u);let h='';for(let i=1;i<=n;i++)h+=`<option value="${i}"${i===sel?' selected':''}>${u==='j'?'الجزء '+AR(i):u==='s'?AR(i)+'. '+QM.N[i]:'صفحة '+AR(i)}</option>`;return h}
 function khTotal(){return khUnits(KF.u,KF.fu,KF.bu)}
@@ -3681,7 +3714,11 @@ async function dyAsk(){try{if(UI.dy===0)return;const k=today();if(localStorage.g
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#dyOv').hidden&&localStorage.getItem('dySeen')&&localStorage.getItem('dySeen')!==today())dyAsk()});
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
-const WN={v:126,items:[["تذكير الورد صار من الختمة وحدها: أُزيل تذكير الورد العام المكرر من صفحة التذكيرات، فلا يصل إشعاران في وقت واحد.","تذكير الورد صار من الختمة وحدها: أُزيل تذكير الورد العام المكرر من صفحة التذكيرات، فلا يصل إشعاران في وقت واحد."],["رأس صفحة المصحف بشكل المصحف: اسم السورة والجزء، ورقم الصفحة مع أيقونة الكتاب، ودائرة تبيّن موضعك من الحزب.","رأس صفحة المصحف بشكل المصحف: اسم السورة والجزء، ورقم الصفحة مع أيقونة الكتاب، ودائرة تبيّن موضعكِ من الحزب."],["شكل «مصحف» جديد لصور مشاركة الآيات: إطار اسم السورة كما في المصحف، وخلفية ورق المصحف."],["زر تشغيل صغير ▶ بجوار كل ذكر بدل كلمة «استمع»."],["«خط كبير» في المصحف لمن يحتاج حروفًا أكبر: اضغط على الصفحة ثم «🔍 خط كبير»، فتكبر الكلمات بخط المصحف نفسه وتتابع الصفحة بالسحب لأسفل، ومعه أ− وأ+، و«الشكل المطبوع» للعودة.","«خط كبير» في المصحف لمن تحتاج حروفًا أكبر: اضغطي على الصفحة ثم «🔍 خط كبير»، فتكبر الكلمات بخط المصحف نفسه وتتابعين الصفحة بالسحب لأسفل، ومعه أ− وأ+، و«الشكل المطبوع» للعودة."],["تنبيه الإقامة بصوت «قد قامت الصلاة، قد قامت الصلاة» بصوت الشيخ مشاري العفاسي، ويمكن إيقافه من إعدادات الصلاة."],["تذكير الختمة والورد بصوت آية ﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾ بصوت الشيخ مشاري العفاسي."],["«ختماتي» في المصحف: أنشئ أكثر من ختمة، لكل ختمة اسمها ولونها وموضعها، بالأجزاء أو الصفحات أو السور أو على تحزيب الصحابة، مع المدة وأيام القراءة وورد كل يوم وتذكير بوقته.","«ختماتي» في المصحف: أنشئي أكثر من ختمة، لكل ختمة اسمها ولونها وموضعها، بالأجزاء أو الصفحات أو السور أو على تحزيب الصحابة، مع المدة وأيام القراءة وورد كل يوم وتذكير بوقته."],["«استمع وردّد» في الأذكار: يُشغَّل الذكر ثم يُترك لك وقت بقدره لتردّده، ويُعدّ وحده حتى ينتهي العدد.","«استمع وردّدي» في الأذكار: يُشغَّل الذكر ثم يُترك لكِ وقت بقدره لتردّديه، ويُعدّ وحده حتى ينتهي العدد."],["الإعدادات أسهل: ثلاثة أقسام تُفتح بالضغط، وبحث يصل بك إلى أي إعداد.","الإعدادات أسهل: ثلاثة أقسام تُفتح بالضغط، وبحث يصل بكِ إلى أي إعداد."],["في آخر الإعدادات: «شارِك أوبة مع من تحب» وتقييم التطبيق، وروابط التواصل معنا على تيليجرام وفيسبوك والبريد.","في آخر الإعدادات: «شارِكي أوبة مع من تحبين» وتقييم التطبيق، وروابط التواصل معنا على تيليجرام وفيسبوك والبريد."],["زر «جرّب التذكير بعد دقيقة» في إعدادات تذكير الأذكار، لتتأكد من صوته وإشعاره.","زر «جرّبي التذكير بعد دقيقة» في إعدادات تذكير الأذكار، لتتأكدي من صوته وإشعاره."],["«تذكير اليوم»: عند أول فتح للتطبيق في اليوم يظهر يومًا آية مع تفسيرها الميسر، ويومًا حديث صحيح مع شرحه وفوائده من «الموسوعة الحديثية»، ومعه «مشاركة» و«نسخ» و«تذكير آخر». ويمكن إيقافه من الإعدادات."],["الودجت بشكل جديد: مواقيت الصلوات الخمس بأرقام كبيرة، والعدّاد بجوار اسم الصلاة، وأزرار أكبر بأيقونات، وثلاثة ألوان جديدة: وردي وبنفسجي وخوخي. وزر «الصلاة» في الودجت يفتح صفحة الصلاة."],["تذكير أذكار الصباح والمساء يعمل صوته حتى أثناء تشغيل فيديو، على مستوى صوت الإشعارات، ويتوقف بالضغط على إشعاره أو سحبه، وتحت إعداداته سطر يوضح ما حدث في آخر تذكير."],["ودجت جديد للشاشة الرئيسية: الساعة والمدينة والتاريخ الميلادي والهجري، والصلاة القادمة بعدّادها، والمواقيت، وأزرار تفتح الأذكار والمصحف والمواقيت مباشرة."],["سبحة داخل الودجت نفسه بلا فتح التطبيق، وتسبيحها يُضاف إلى عدّاد السبحة في التطبيق."],["ودجت صغير للصلاة القادمة، وألوان الودجت تتغير وحدها مع الوقت، ومن الإعدادات: فاتح أو داكن، وإخفاء الأزرار، وزر لإضافة الودجت مباشرة."],["الرقية الشرعية بالصوت كاملة: الآيات بتلاوة الشيخ مشاري العفاسي، والأدعية بصوت قارئ «حصن المسلم»، مع زر لتشغيلها كلها. وفي «الاستماع» قسم جديد للرقية كاملة بأصوات عدد من القرّاء، ويمكن حفظها في الهاتف."],["زر الرجوع في الهاتف يغلق شاشة السبحة."],["زر «اقرأها» في المحاسبة يفتح صفحة الأذكار مباشرة على الذكر المطلوب، وعند إتمامه يُعلَّم في المحاسبة تلقائيًا، وزر الرجوع يعيدك إليها. وأُصلح عدّاد الأذكار الذي كان يتوقف أحيانًا بعد المزامنة."],["زر «مشاركة» صار يستجيب فورًا، لأن الصورة تُجهَّز أثناء عرض المعاينة."],["مشاركة أسهل في نافذة واحدة في وسط الشاشة: صورة أو نص، مع معاينة فورية، واللون والمقاس فيها. مقاس «تلقائي» يجعل طول الصورة على قدر الآية والتفسير، والضغط على الشعار يخفيه."],["تسجيل الصلاة: جماعة، أو في وقتها، أو قضاء بعد خروج الوقت، والضغط على الاختيار مرة أخرى يلغيه."],["زر الرجوع في الهاتف يغلق أي نافذة مفتوحة أولًا."],["أُزيلت رسالة «انتهى وقت صلاة الفجر»؛ يكفي الإشعار الثابت الذي يعدّ إلى الشروق بعد الفجر، ثم ينتقل إلى الظهر، وفيه أيضًا مسافة بين الكلام والعدّاد."],["صفحة المحاسبة أسهل: اضغط على الصلاة لتسجّلها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّلها، وتحت كل صلاة نقاط بأعمالها.","صفحة المحاسبة أسهل: اضغطي على الصلاة لتسجّليها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّليها، وتحت كل صلاة نقاط بأعمالها."],["عدّاد الأذكار يعدّ كل ضغطة، حتى لو تحرّك الإصبع قليلًا أو طال الضغط."],["كل الأرقام في التطبيق صارت بالأرقام العربية."],["تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنك تغيير العدد أو إيقافه من إعدادات الصلاة.","تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنكِ تغيير العدد أو إيقافه من إعدادات الصلاة."],["تذكير صلاة الضحى قبل الظهر بساعة."],["تذكير الضحى وقيام الليل وسورة الكهف بصوت آية مناسبة بصوت الشيخ مشاري العفاسي."],["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
+const WN={v:128,items:[["تذكير أذكار الصباح والمساء صار إشعارًا واحدًا: الصوت والإشعار في شيء واحد، والضغط عليه يفتح الأذكار، وله زر لإسكات الصوت."],
+["إشعار الإقامة يختفي وحده بعد ما ينتهي صوت «قد قامت الصلاة، قد قامت الصلاة»."],
+["الصلاة على النبي ﷺ خمس مرات في اليوم: بعد كل صلاة من الصلوات الخمس بساعة، ووقتها يتغيّر مع المواقيت."],
+["إعداد جديد «شكل الأرقام»: عربية أو إنجليزية أو حسب لغة الهاتف، ويُطبَّق على كل شاشة وعلى المواقيت والإشعارات والودجت."],
+["إعداد جديد «حجم خط الواجهة» بأربع درجات: عادي، وأكبر قليلاً، وأكبر، والأكبر."],["تذكير الورد صار من الختمة وحدها: أُزيل تذكير الورد العام المكرر من صفحة التذكيرات، فلا يصل إشعاران في وقت واحد.","تذكير الورد صار من الختمة وحدها: أُزيل تذكير الورد العام المكرر من صفحة التذكيرات، فلا يصل إشعاران في وقت واحد."],["رأس صفحة المصحف بشكل المصحف: اسم السورة والجزء، ورقم الصفحة مع أيقونة الكتاب، ودائرة تبيّن موضعك من الحزب.","رأس صفحة المصحف بشكل المصحف: اسم السورة والجزء، ورقم الصفحة مع أيقونة الكتاب، ودائرة تبيّن موضعكِ من الحزب."],["شكل «مصحف» جديد لصور مشاركة الآيات: إطار اسم السورة كما في المصحف، وخلفية ورق المصحف."],["زر تشغيل صغير ▶ بجوار كل ذكر بدل كلمة «استمع»."],["«خط كبير» في المصحف لمن يحتاج حروفًا أكبر: اضغط على الصفحة ثم «🔍 خط كبير»، فتكبر الكلمات بخط المصحف نفسه وتتابع الصفحة بالسحب لأسفل، ومعه أ− وأ+، و«الشكل المطبوع» للعودة.","«خط كبير» في المصحف لمن تحتاج حروفًا أكبر: اضغطي على الصفحة ثم «🔍 خط كبير»، فتكبر الكلمات بخط المصحف نفسه وتتابعين الصفحة بالسحب لأسفل، ومعه أ− وأ+، و«الشكل المطبوع» للعودة."],["تنبيه الإقامة بصوت «قد قامت الصلاة، قد قامت الصلاة» بصوت الشيخ مشاري العفاسي، ويمكن إيقافه من إعدادات الصلاة."],["تذكير الختمة والورد بصوت آية ﴿وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا﴾ بصوت الشيخ مشاري العفاسي."],["«ختماتي» في المصحف: أنشئ أكثر من ختمة، لكل ختمة اسمها ولونها وموضعها، بالأجزاء أو الصفحات أو السور أو على تحزيب الصحابة، مع المدة وأيام القراءة وورد كل يوم وتذكير بوقته.","«ختماتي» في المصحف: أنشئي أكثر من ختمة، لكل ختمة اسمها ولونها وموضعها، بالأجزاء أو الصفحات أو السور أو على تحزيب الصحابة، مع المدة وأيام القراءة وورد كل يوم وتذكير بوقته."],["«استمع وردّد» في الأذكار: يُشغَّل الذكر ثم يُترك لك وقت بقدره لتردّده، ويُعدّ وحده حتى ينتهي العدد.","«استمع وردّدي» في الأذكار: يُشغَّل الذكر ثم يُترك لكِ وقت بقدره لتردّديه، ويُعدّ وحده حتى ينتهي العدد."],["الإعدادات أسهل: ثلاثة أقسام تُفتح بالضغط، وبحث يصل بك إلى أي إعداد.","الإعدادات أسهل: ثلاثة أقسام تُفتح بالضغط، وبحث يصل بكِ إلى أي إعداد."],["في آخر الإعدادات: «شارِك أوبة مع من تحب» وتقييم التطبيق، وروابط التواصل معنا على تيليجرام وفيسبوك والبريد.","في آخر الإعدادات: «شارِكي أوبة مع من تحبين» وتقييم التطبيق، وروابط التواصل معنا على تيليجرام وفيسبوك والبريد."],["زر «جرّب التذكير بعد دقيقة» في إعدادات تذكير الأذكار، لتتأكد من صوته وإشعاره.","زر «جرّبي التذكير بعد دقيقة» في إعدادات تذكير الأذكار، لتتأكدي من صوته وإشعاره."],["«تذكير اليوم»: عند أول فتح للتطبيق في اليوم يظهر يومًا آية مع تفسيرها الميسر، ويومًا حديث صحيح مع شرحه وفوائده من «الموسوعة الحديثية»، ومعه «مشاركة» و«نسخ» و«تذكير آخر». ويمكن إيقافه من الإعدادات."],["الودجت بشكل جديد: مواقيت الصلوات الخمس بأرقام كبيرة، والعدّاد بجوار اسم الصلاة، وأزرار أكبر بأيقونات، وثلاثة ألوان جديدة: وردي وبنفسجي وخوخي. وزر «الصلاة» في الودجت يفتح صفحة الصلاة."],["تذكير أذكار الصباح والمساء يعمل صوته حتى أثناء تشغيل فيديو، على مستوى صوت الإشعارات، ويتوقف بالضغط على إشعاره أو سحبه، وتحت إعداداته سطر يوضح ما حدث في آخر تذكير."],["ودجت جديد للشاشة الرئيسية: الساعة والمدينة والتاريخ الميلادي والهجري، والصلاة القادمة بعدّادها، والمواقيت، وأزرار تفتح الأذكار والمصحف والمواقيت مباشرة."],["سبحة داخل الودجت نفسه بلا فتح التطبيق، وتسبيحها يُضاف إلى عدّاد السبحة في التطبيق."],["ودجت صغير للصلاة القادمة، وألوان الودجت تتغير وحدها مع الوقت، ومن الإعدادات: فاتح أو داكن، وإخفاء الأزرار، وزر لإضافة الودجت مباشرة."],["الرقية الشرعية بالصوت كاملة: الآيات بتلاوة الشيخ مشاري العفاسي، والأدعية بصوت قارئ «حصن المسلم»، مع زر لتشغيلها كلها. وفي «الاستماع» قسم جديد للرقية كاملة بأصوات عدد من القرّاء، ويمكن حفظها في الهاتف."],["زر الرجوع في الهاتف يغلق شاشة السبحة."],["زر «اقرأها» في المحاسبة يفتح صفحة الأذكار مباشرة على الذكر المطلوب، وعند إتمامه يُعلَّم في المحاسبة تلقائيًا، وزر الرجوع يعيدك إليها. وأُصلح عدّاد الأذكار الذي كان يتوقف أحيانًا بعد المزامنة."],["زر «مشاركة» صار يستجيب فورًا، لأن الصورة تُجهَّز أثناء عرض المعاينة."],["مشاركة أسهل في نافذة واحدة في وسط الشاشة: صورة أو نص، مع معاينة فورية، واللون والمقاس فيها. مقاس «تلقائي» يجعل طول الصورة على قدر الآية والتفسير، والضغط على الشعار يخفيه."],["تسجيل الصلاة: جماعة، أو في وقتها، أو قضاء بعد خروج الوقت، والضغط على الاختيار مرة أخرى يلغيه."],["زر الرجوع في الهاتف يغلق أي نافذة مفتوحة أولًا."],["أُزيلت رسالة «انتهى وقت صلاة الفجر»؛ يكفي الإشعار الثابت الذي يعدّ إلى الشروق بعد الفجر، ثم ينتقل إلى الظهر، وفيه أيضًا مسافة بين الكلام والعدّاد."],["صفحة المحاسبة أسهل: اضغط على الصلاة لتسجّلها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّلها، وتحت كل صلاة نقاط بأعمالها.","صفحة المحاسبة أسهل: اضغطي على الصلاة لتسجّليها، فتظهر أعمالها تحتها مباشرة، وتبقى الصفحة على الصلاة التي لم تُسجَّل بعد حتى تسجّليها، وتحت كل صلاة نقاط بأعمالها."],["عدّاد الأذكار يعدّ كل ضغطة، حتى لو تحرّك الإصبع قليلًا أو طال الضغط."],["كل الأرقام في التطبيق صارت بالأرقام العربية."],["تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنك تغيير العدد أو إيقافه من إعدادات الصلاة.","تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم ثلاث مرات في اليوم، وضعفها يوم الجمعة، ويمكنكِ تغيير العدد أو إيقافه من إعدادات الصلاة."],["تذكير صلاة الضحى قبل الظهر بساعة."],["تذكير الضحى وقيام الليل وسورة الكهف بصوت آية مناسبة بصوت الشيخ مشاري العفاسي."],["اختيار الموقع صار بالدولة ثم المدينة، ويشمل مدن العالم الإسلامي ومدن المسلمين في أوروبا وأمريكا وغيرها، وطريقة الحساب تتبع الدولة المختارة."],["عند أول تشغيل تظهر رسالة لتحديد موقعك تلقائيًا، حتى تكون المواقيت صحيحة في بلدك.","عند أول تشغيل تظهر رسالة لتحديد موقعكِ تلقائيًا، حتى تكون المواقيت صحيحة في بلدكِ."],["ألوان شريطي الساعة والأزرار صارت تتبع المظهر المختار على كل الهواتف."],["عند صدور تحديث جديد تظهر لك رسالة بزرّ واحد يفتح المتجر للتحديث."],["بعد صلاة الفجر يظهر وقت الشروق في الصفحة الرئيسية والإشعار الثابت والأداة، ثم الظهر."],["علامة توقف قيام الليل في المصحف صارت لونًا هادئًا على الآية فقط، بلا شريط يغطي الآيات."],["صور مشاركة جديدة: الآية بخط المصحف نفسه، بثلاثة أشكال وأربعة مقاسات (منها حالة واتساب)، ويمكنك مشاركة أكثر من آية مع التفسير الميسر."],["تذكير أذكار الصباح والمساء بصوت جديد: «أذكار الصباح» أو «أذكار المساء» ثم ذكر بصوت قارئ حصن المسلم يتبدّل كل يوم، ويمكنك اختيار صوت من هاتفك."],["زر «إسكات ٣٠ دقيقة» في إشعار الصلاة الثابت وفي إعدادات الصلاة، لمن دخل المسجد."],["الذكر الصوتي المتكرر يسكت وحده من الأذان حتى بعد الإقامة، ثم يعود."],["أذان الفجر يعمل حتى مع وضع «عدم الإزعاج»."],["تنبيه بوقت الشروق بصوت تكّة قصيرة."],["الشاشة تبقى مضاءة ما دام المصحف أو السبحة مفتوحين."],["حاسبة قيام الليل تلوّن في المصحف الآية التي تتوقف عندها."],["في «اشتراكاتي»: خيار «دائم» لاشتراك بلا تاريخ انتهاء، ونوع «كورس / تعليم»."],["الضغط على تذكير «أذكار النوم» أو «سورة الكهف» يفتح مكانه مباشرة."],["نص إشعار الإقامة: «تراصّوا واعتدلوا»."],["صوت الأذكار يكمل بعد وصول إشعار، والمزامنة مع جوجل أكثر أمانًا عند تغيير الهاتف."]]};
 function wnShow(){$('#wnV').textContent=($('#verLine').textContent||'').replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
 $('#wnOk').onclick=()=>{$('#wnOv').hidden=true;try{localStorage.setItem('wnSeen',String(WN.v))}catch(e){}};$('#wnBtn').onclick=wnShow;
 async function wnAsk(){try{const seen=+localStorage.getItem('wnSeen')||0;if(seen>=WN.v)return;
@@ -3709,15 +3746,19 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- boot ---------- */
 qInit();renderPrayer();renderAzk();applyUI();renderSettings();renderSebha();renderAlarms();renderRp();alRep();setInterval(tick,10000);
-/* safety net: any number still written in 0-9 on screen becomes Arabic digits. Left as typed: fields the user types in,
-   left-to-right text (e-mails, account names, links), any word with English letters (see NUM) and passwords shown in «اشتراكاتي». */
-(()=>{const SKIP='input,textarea,script,style,code,pre,[dir="ltr"],.pwv,[data-latn]';
-  const fix=n=>{if(n.nodeType===3){if(/[0-9]/.test(n.data)){const e=n.parentElement;if(e&&!e.closest(SKIP)){const v=NUM(n.data);if(v!==n.data)n.data=v}}return}   // write only when it changed: writing the same text fired the observer again, without end (build 109 froze on a word like «Android 14»)
+/* safety net (v128): what is already written on the screen is rewritten in the chosen shape of the numbers — Arabic-Indic
+   when that is the setting (the default), Latin when it is not, so any place that writes one form by hand follows the setting too.
+   Left as typed: fields the user types in, left-to-right text (e-mails, account names, links), any word with English letters
+   (see NUM), passwords in «اشتراكاتي», and the printed mushaf page (its numerals belong to the page). */
+(()=>{const SKIP='input,textarea,script,style,code,pre,[dir="ltr"],.pwv,[data-latn],.mpi';
+  const fix=n=>{if(n.nodeType===3){const ar=numAR(),re=ar?/[0-9]/:/[٠-٩]/;if(re.test(n.data)){const e=n.parentElement;if(e&&!e.closest(SKIP)){const v=NUM(n.data);if(v!==n.data)n.data=v}}return}   // write only when it changed: writing
     if(n.nodeType!==1||n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode()))fix(t)};
+  window.numSweep=()=>{try{fix(document.body)}catch(e){}};
   try{fix(document.body);new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
 sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk).then(wnAsk).then(dyAsk).then(upCheck);
-(async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const v=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));UI.scSys=1;if(v!==100&&UI.sc===100)UI.sc=v;saveUI()}catch(e){}})();
+(async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const raw=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));const v=SCS.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a,SCS[0]);
+  UI.scSys=1;if(v!==100&&(+UI.sc||100)===100)UI.sc=v;saveUI()}catch(e){}})();
 (async()=>{
   let db=null;if(window.claude&&window.claude.use){try{db=await window.claude.use('db')}catch(e){db=null}}
   else{

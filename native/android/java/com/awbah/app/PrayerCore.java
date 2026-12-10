@@ -136,6 +136,7 @@ public final class PrayerCore {
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
         try { scheduleAzkar(c, d, now); } catch (Exception ignored) {}
+        try { scheduleIqamaAlarm(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
@@ -241,6 +242,34 @@ public final class PrayerCore {
         catch (Exception e) {
             try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pi); } catch (Exception ignored) { }
         }
+    }
+
+    // ---------- (v128) الإقامة: one setAlarmClock alarm for the next one, straight to IqamaService ----------
+    /** «قد قامت الصلاة» at the iqama time of the next prayer, played by the app: the notification and the voice are one,
+     *  and the notification dismisses itself when the voice ends. Re-armed on every refresh, like the adhan.
+     *  Only when the user kept the recorded voice («مع صوت قد قامت الصلاة»); with the plain notification sound the page
+     *  keeps scheduling an ordinary notification (natSched). */
+    static void scheduleIqamaAlarm(Context c, JSONObject d, long now) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent i = new Intent(c, IqamaService.class);
+        PendingIntent none = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7407, i, fl) : PendingIntent.getService(c, 7407, i, fl);
+        JSONArray ev = d == null ? null : d.optJSONArray("ev");
+        if (d == null || !d.optBoolean("iqn", false) || !d.optBoolean("iqs", true) || ev == null) { am.cancel(none); return; }
+        for (int k = 0; k < ev.length(); k++) {
+            JSONObject e = ev.optJSONObject(k);
+            if (e == null) continue;
+            int iq = e.optInt("iq", 0);
+            long t = e.optLong("t") + iq * 60000L;
+            if (iq <= 0 || t <= now + 1000) continue;
+            Intent x = new Intent(c, IqamaService.class).putExtra("name", e.optString("n", "")).putExtra("at", t);
+            PendingIntent px = Build.VERSION.SDK_INT >= 26
+                ? PendingIntent.getForegroundService(c, 7407, x, fl) : PendingIntent.getService(c, 7407, x, fl);
+            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openApp(c)), px); } catch (Exception ignored) { }
+            return;
+        }
+        am.cancel(none);
     }
 
     // ---------- «ذكر صوتي متكرر»: one setAlarmClock alarm for the next turn, straight to DhikrService ----------
