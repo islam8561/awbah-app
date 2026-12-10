@@ -251,21 +251,14 @@ final class WidgetUi {
         // the day table: today, or tomorrow once today's isha (and its iqama) is over
         JSONArray days = d.optJSONArray("days");
         JSONArray day = null;
-        JSONObject dayObj = null;
         if (days != null) {
             for (int i = 0; i < days.length() && day == null; i++) {
                 JSONObject o = days.optJSONObject(i);
                 JSONArray pr = o == null ? null : o.optJSONArray("p");
                 if (pr == null || pr.length() == 0) continue;
                 long isha = pr.optJSONArray(pr.length() - 1).optLong(2);
-                if (isha + 30 * 60000L > now) { day = pr; dayObj = o; }
+                if (isha + 30 * 60000L > now) day = pr;
             }
-        }
-        // (build 127) the date line follows the same day as the table below it, so after isha it says
-        // tomorrow the way the times do, instead of keeping today's date over tomorrow's times
-        if (dayObj != null) {
-            String g2 = dayObj.optString("g", ""), h2 = dayObj.optString("h", "");
-            v.setTextViewText(R.id.w_date, g2.isEmpty() ? h2 : (h2.isEmpty() ? g2 : g2 + "  |  " + h2));
         }
         for (int i = 0; i < NAME.length; i++) {
             JSONArray r = day == null ? null : day.optJSONArray(ROW[i]);
