@@ -458,4 +458,116 @@ public class AwbahNativePlugin extends Plugin {
         r.put("ok", ok);
         call.resolve(r);
     }
+    /* ---------- «المكتبة»: كتب PDF ----------
+       The book stays where it is on the phone: we take a lasting permission on the phone's own
+       address for the file (content://) and read it from there page by page. Nothing is copied
+       into the app's storage. */
+
+    /** «+ إضافة كتاب PDF»: the user picks a PDF from his phone */
+    @PluginMethod
+    public void pickPdf(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/pdf");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(call, i, "pickPdfResult");
+        } catch (Exception e) {
+            call.reject("تعذّر فتح مستعرض الملفات");
+        }
+    }
+
+    @ActivityCallback
+    private void pickPdfResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        try {
+            if (result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+                call.resolve(new JSObject());          // the user closed the picker: nothing to do
+                return;
+            }
+            android.net.Uri uri = result.getData().getData();
+            try {
+                getContext().getContentResolver()
+                    .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { }
+            String name = "كتاب";
+            long size = 0;
+            try (android.database.Cursor cur = getContext().getContentResolver().query(uri, null, null, null, null)) {
+                if (cur != null && cur.moveToFirst()) {
+                    int ix = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (ix >= 0) {
+                        String n = cur.getString(ix);
+                        if (n != null && !n.isEmpty()) name = n;
+                    }
+                    int sx = cur.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                    if (sx >= 0 && !cur.isNull(sx)) size = cur.getLong(sx);
+                }
+            } catch (Exception ignored) { }
+            if (size <= 0) {
+                try (android.content.res.AssetFileDescriptor afd =
+                         getContext().getContentResolver().openAssetFileDescriptor(uri, "r")) {
+                    if (afd != null) size = afd.getLength();
+                } catch (Exception ignored) { }
+            }
+            JSObject ret = new JSObject();
+            ret.put("uri", uri.toString());
+            ret.put("name", name);
+            ret.put("size", size < 0 ? 0 : size);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة بيانات الملف");
+        }
+    }
+
+    /** one part of the book's bytes, read straight from the phone's file (base64, so nothing is
+     *  re-encoded or lost); the page asks for the next part until it gets a short one */
+    @PluginMethod
+    public void pdfChunk(PluginCall call) {
+        String uri = call.getString("uri", "");
+        long off = call.getLong("offset", 0L);
+        int len = call.getInt("len", 524288);
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        if (len < 1) len = 1;
+        if (len > 4194304) len = 4194304;
+        try (java.io.InputStream in =
+                 getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri))) {
+            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            long skipped = 0;
+            while (skipped < off) {
+                long sk = in.skip(off - skipped);
+                if (sk <= 0) break;
+                skipped += sk;
+            }
+            byte[] buf = new byte[len];
+            int total = 0;
+            while (total < len) {
+                int r = in.read(buf, total, len - total);
+                if (r <= 0) break;
+                total += r;
+            }
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    /** the book was removed from «كتبي»: let go of the permission we held on the phone's file
+     *  (the file itself is never touched) */
+    @PluginMethod
+    public void pdfForget(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri != null && !uri.isEmpty()) {
+            try {
+                getContext().getContentResolver().releasePersistableUriPermission(
+                    android.net.Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { }
+        }
+        call.resolve();
+    }
+
 }
