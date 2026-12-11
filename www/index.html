@@ -1354,7 +1354,7 @@ const friSunan=()=>[
  ['تحرّي ساعة الإجابة','يوم الجمعة اثنتا عشرة ساعة، لا يوجد مسلم يسأل الله عز وجل شيئًا إلا آتاه الله، فالتمسوها آخر ساعة بعد العصر',`رواه أبو داود (${AR(1048)})، صححه الألباني`]];
 /* «سنن الجمعة» و«سورة الكهف» live inside the الجمعة panel itself, each with «اقرأها» like «أذكار بعد الصلاة»:
    the sunnahs read in a sheet, the surah in the mushaf, and each one ticks itself when it is finished (the box also ticks by hand) */
-/* the seven sunnahs: a reading sheet; scrolling the reading to its end ticks the item, and «تم، قرأتها» ticks it too */
+/* the seven sunnahs: a reading sheet; the item ticks only when the reader presses «تم، قرأتها» (no ticking by scrolling) */
 let FR_TICKED=false;
 function frOpen(){const b=$('#frBody');
   if(b&&!b.dataset.on){b.dataset.on='1';b.innerHTML=`<p class="sub" style="margin:0 0 6px">تُقرأ وتُستحضر يوم الجمعة.</p>`+friSunan().map(([ti,t,sd])=>`<div class="it" style="display:block"><div style="font-weight:600;font-size:15px">${ti}</div><div style="font-size:16px;line-height:1.9;margin-top:4px">«${t}»</div><div class="sub" style="font-size:12.5px;margin-top:2px">${sd}</div></div>`).join('')
@@ -1367,7 +1367,6 @@ let KAHF={on:false,day:null};
 function kahfOpen(){KAHF={on:true,day:S.cur,t:Date.now()};const pg=gpage(QM.SL[18][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
 function kahfReach(p){if(!KAHF.on||p<sP1(18))return;KAHF.on=false;if(Date.now()-(KAHF.t||0)>6*3600e3)return;const keep=S.cur;S.cur=KAHF.day||today();setV('kahf',1);S.cur=keep;toast('تمّت قراءة سورة الكهف ✓');if(S.view==='today')renderToday(true)}
 document.addEventListener('click',e=>{if(e.target.id==='frX'||e.target.id==='frSheet')frClose();if(e.target.id==='frDone')frTick()});
-{const c=$('#frCard'),on=()=>{if(c)c.addEventListener('scroll',()=>{if(c.scrollHeight-c.scrollTop-c.clientHeight<=24)frTick()},{passive:true})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',on):on()}
 function psecH(s,list,d,k){const v=+d.v[s.p]||0,st=['لم تُصلَّ بعد','صليت في وقتها ✓','جماعة ✓✓','قضاء'][v]||'صليت ✓',c=list.filter(i=>frac(i,d.v[i.id])>=1).length;let tm='';try{tm=t12(hm(ptimes(k)[s.p]))}catch(e){}
   return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}</div>`}
 /* which prayer card is open: the one the user opened (this day, until the app is closed); otherwise, today, the first prayer
