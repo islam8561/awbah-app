@@ -1,0 +1,13 @@
+{
+ "v": 1,
+ "books": [
+  {
+   "id": "nawawi",
+   "title": "الأربعون النووية",
+   "author": "الإمام يحيى بن شرف النووي — النص من fawazahmed0/hadith-api (ملك عام)",
+   "file": "nawawi.json",
+   "size": 45766,
+   "license": "ملك عام (Unlicense)"
+  }
+ ]
+}
