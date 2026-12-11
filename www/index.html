@@ -3732,6 +3732,9 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
 const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/');
 const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize';
 const BKSZ=[17,19,21,24,27];
+/* حجم مختصر للبطاقة ولشريط التنزيل: «٤٫٢ م.ب» أو «٦٦٣ ك.ب» */
+const bkSz=n=>{n=+n||0;if(n<=0)return '';if(n<1048576)return AR(Math.round(n/1024))+' ك.ب';
+  return AR(Math.round(n/1048576*10)/10).replace('.','٫')+' م.ب'};
 const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',builtin:true}];
 const BKC={cat:{books:[]},book:null,ch:0,sz:0,have:null,busy:false,tocOn:false};
 const bkHasBooks=()=>!!(BKC.cat&&BKC.cat.books&&BKC.cat.books.length);
@@ -3754,7 +3757,7 @@ function renderAwbah(){
   const L=$('#bkList');if(!L)return;
   L.innerHTML=BKC.cat.books.map(b=>{
     const has=b.builtin||(BKC.have&&BKC.have.has(b.id));
-    const sub=esc(b.author||'')+(b.size?' · '+lbSz(b.size):'');
+    const sub=esc(b.author||'')+(b.size?' · '+bkSz(b.size):'');
     return `<div class="card note"><div><strong>${esc(b.title)}</strong>${sub?`<div class="sub">${sub}</div>`:''}</div>
       <div class="acts">${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`}).join('');
 }
@@ -3769,7 +3772,7 @@ async function bkDownload(meta){
     if(r.body&&r.body.getReader&&tot){
       const rd=r.body.getReader(),dec=new TextDecoder(),parts=[];let got=0;
       for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));
-        bkMsg('جارٍ التنزيل… '+AR(Math.min(99,Math.round(got/tot*100)))+'٪')}
+        bkMsg(bkSz(got)+' من '+bkSz(tot))}
       parts.push(dec.decode());txt=parts.join('');
     }else txt=await r.text();
     const bk=JSON.parse(txt);
