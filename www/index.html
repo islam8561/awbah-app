@@ -5061,10 +5061,32 @@ async function lqCropOf(q){
     const vpS=page.getViewport({scale:S});
     const pc=document.createElement('canvas');pc.width=Math.round(vpS.width);pc.height=Math.round(vpS.height);
     await page.render({canvasContext:pc.getContext('2d'),viewport:vpS}).promise;
+    /* حدود التظليل بتتحسب من بكسلات الصفحة المرسومة (أدق من إحداثيات النص)، لكل سطر في شريطه الرأسي */
+    const pctx=pc.getContext('2d',{willReadFrequently:true});
+    const inkX=(y0,y1)=>{
+      const yy0=Math.max(0,Math.round(y0)),yy1=Math.min(pc.height,Math.round(y1));
+      if(yy1-yy0<1)return null;
+      let d=null;try{d=pctx.getImageData(0,yy0,pc.width,yy1-yy0).data}catch(e){return null}
+      if(!d)return null;
+      let mn=pc.width,mx=-1;
+      for(let y=0;y<yy1-yy0;y++){
+        for(let x=0;x<pc.width;x++){
+          const i=(y*pc.width+x)*4;
+          const L=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+          if(L<170){if(x<mn)mn=x;if(x>mx)mx=x}
+        }
+      }
+      return mx>mn?{x0:mn,x1:mx}:null;
+    };
+    const hls=[];
+    picked.forEach(l=>{
+      const band=inkX((l.bbox.y0-1)*S,(l.bbox.y1+1)*S);
+      if(!band)return;
+      const x0=band.x0,y1=(l.bbox.y1-l.bbox.y0)*S;
+      hls.push({x:x0-(bb.x0-padX)*S,y:(l.bbox.y0-bb.y0+padT)*S,w:(band.x1-band.x0),h:(l.bbox.y1-l.bbox.y0)*S});
+    });
     const src={cv:pc,sx:Math.max(0,(bb.x0-padX)*S),sy:Math.max(0,(bb.y0-padT)*S),sw:cw*S,sh:ch*S,
-      hl:{x:padX*S,y:padT*S,w:(bb.x1-bb.x0)*S,h:(bb.y1-bb.y0)*S},
-      hls:picked.map(l=>({x:(l.bbox.x0-bb.x0+padX)*S,y:(l.bbox.y0-bb.y0+padT)*S,
-        w:(l.bbox.x1-l.bbox.x0)*S,h:(l.bbox.y1-l.bbox.y0)*S}))};
+      hl:{x:padX*S,y:padT*S,w:(bb.x1-bb.x0)*S,h:(bb.y1-bb.y0)*S},hls:hls};
     return src;
   }finally{if(d.own){try{d.pdf.destroy()}catch(e){}}}
 }
@@ -5077,13 +5099,24 @@ function lqWrap(x,text,maxW){
 async function lqCardBook(q,o){
   const col=(await lqColors(q.bookId,o.page))||{paper:'#f6efdc',ink:'#1d2a22',accent:'#b8912a',band:'#0f3d2e',bandInk:'#e8d9a8'};
   const logo=await lqLogoImg();
-  const W=1080,fs=88,maxW=W-240;
+  const W=1080,maxW=W-300;
+  try{await document.fonts.load('88px "Amiri"');await document.fonts.load('bold 44px "Amiri"')}catch(e){}
   const t=document.createElement('canvas').getContext('2d');
-  t.font=fs+'px "Amiri"';
-  const lines=lqWrap(t,o.text,maxW),lh=Math.round(fs*1.75);
+  /* (بناء ١٤٢) بنقيس بعرض حقيقي بعد تحميل الخط، وبنصغّر لحد ما أطول سطر يجبّ جوه الإطار */
+  let fs=88,lines=[],lh=0;
+  for(;fs>=52;fs-=4){
+    t.font=fs+'px "Amiri"';
+    lines=lqWrap(t,o.text,maxW);
+    const widest=lines.reduce((m,l)=>Math.max(m,t.measureText(l).width),0);
+    lh=Math.round(fs*1.72);
+    if(widest<=maxW*0.985)break;
+  }
+  if(!lines.length){t.font=fs+'px "Amiri"';lines=lqWrap(t,o.text,maxW)}
   const bn=lqBookName(o.book);
   const src=(bn?('— '+bn):'')+(o.page?((bn?'، ':'— ')+'صفحة '+AR(o.page)):'');
-  const H=Math.max(1080,180+90+lines.length*lh+(src?90:0)+240);
+  /* (بناء ١٤٢) الارتفاع من المحتوى، والكتلة بتتوسّط رأسيًا بدل ما تفضل مكبوبة فوق */
+  const bodyTop=252,footH=(src?120:0)+250;
+  const H=Math.max(1080,bodyTop+lines.length*lh+footH);
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.fillStyle=col.paper;x.fillRect(0,0,W,H);
@@ -5098,12 +5131,13 @@ async function lqCardBook(q,o){
     x.fillText(o.book,W/2,166);
   }
   x.fillStyle=col.ink;x.font=fs+'px "Amiri"';x.textAlign='center';x.direction='rtl';
-  let y=300;
+  const blockH=lines.length*lh;
+  let y=bodyTop+Math.max(0,((H-footH-bodyTop)-blockH)/2)+Math.round(fs*0.95);
   for(const l of lines){x.fillText(l,W/2,y);y+=lh}
   if(src){
-    y+=20;x.strokeStyle=col.accent;x.lineWidth=2;
-    x.beginPath();x.moveTo(W/2-120,y-24);x.lineTo(W/2+120,y-24);x.stroke();
-    x.fillStyle=lqDark(col.accent,.4);x.font='34px "Amiri"';x.fillText(src,W/2,y+18);
+    y+=34;x.strokeStyle=col.accent;x.lineWidth=2;
+    x.beginPath();x.moveTo(W/2-120,y-52);x.lineTo(W/2+120,y-52);x.stroke();
+    x.fillStyle=lqDark(col.accent,.4);x.font='34px "Amiri"';x.fillText(src,W/2,y-16);
   }
   if(logo)lqDrawLogo(x,logo,W/2,H-190,160,lqDark(col.ink,.2));
   x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',W/2,H-104);
