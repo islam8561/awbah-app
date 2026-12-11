@@ -665,6 +665,94 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /* ---------- (بناء ١٤٢) نسخة الكتاب جوه مساحة التطبيق ----------
+       (أ) الكتب بتفضل في التطبيق بعد ما المستخدم يمسح الملف من الموبايل: بننسخ الـPDF مرة واحدة
+       لمخزن التطبيق الخاص وبنقرا من النسخة دي.
+       (ب) الحذف من «كتبي» بيمسح النسخة نفسها وبيحرّر المساحة. */
+
+    private java.io.File booksDir() {
+        java.io.File d = new java.io.File(getContext().getFilesDir(), "books");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private boolean isOwnBook(String uri) {
+        if (uri == null || !uri.startsWith("file://")) return false;
+        try {
+            String p = new java.io.File(android.net.Uri.parse(uri).getPath()).getCanonicalPath();
+            return p.startsWith(booksDir().getCanonicalPath() + java.io.File.separator);
+        } catch (Exception e) { return false; }
+    }
+
+    /** copies the picked PDF into the app's own storage once (same source → same file, no duplicates) */
+    @PluginMethod
+    public void pdfImport(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        java.io.File tmp = null;
+        try {
+            String key = java.util.UUID.nameUUIDFromBytes(uri.getBytes("UTF-8")).toString();
+            java.io.File out = new java.io.File(booksDir(), key + ".pdf");
+            if (out.exists() && out.length() > 0) {
+                JSObject ret = new JSObject();
+                ret.put("uri", "file://" + out.getAbsolutePath());
+                ret.put("size", out.length());
+                ret.put("copied", false);
+                call.resolve(ret);
+                return;
+            }
+            tmp = new java.io.File(booksDir(), key + ".part");
+            long total = 0;
+            try (java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+                 java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(tmp))) {
+                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                byte[] buf = new byte[262144];
+                int r;
+                while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); total += r; }
+                os.flush();
+            }
+            if (!tmp.renameTo(out)) { call.reject("تعذّر نسخ الكتاب"); return; }
+            JSObject ret = new JSObject();
+            ret.put("uri", "file://" + out.getAbsolutePath());
+            ret.put("size", total);
+            ret.put("copied", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            if (tmp != null) { try { tmp.delete(); } catch (Exception ignored) { } }
+            call.reject("تعذّر نسخ الكتاب إلى التطبيق");
+        }
+    }
+
+    /** deletes the app's own copy (never touches a file that lives outside the app) */
+    @PluginMethod
+    public void pdfDelete(PluginCall call) {
+        String uri = call.getString("uri", "");
+        long freed = 0;
+        boolean deleted = false;
+        if (isOwnBook(uri)) {
+            try {
+                java.io.File f = new java.io.File(android.net.Uri.parse(uri).getPath());
+                freed = f.length();
+                deleted = f.delete();
+            } catch (Exception ignored) { }
+        }
+        JSObject ret = new JSObject();
+        ret.put("deleted", deleted);
+        ret.put("freed", freed);
+        call.resolve(ret);
+    }
+
+    /** how much space the app's copies take now */
+    @PluginMethod
+    public void pdfUsed(PluginCall call) {
+        long total = 0;
+        java.io.File[] fs = booksDir().listFiles();
+        if (fs != null) for (java.io.File f : fs) total += f.length();
+        JSObject ret = new JSObject();
+        ret.put("used", total);
+        call.resolve(ret);
+    }
+
     /** the book was removed from «كتبي»: let go of the permission we held on the phone's file
      *  (the file itself is never touched) */
     @PluginMethod

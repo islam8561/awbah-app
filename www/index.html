@@ -3725,7 +3725,11 @@ function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return
   lbRender().catch(e=>lbStatus(lbErr(e))).then(()=>{if(box)box.classList.remove('sln','slp')})}
 /* التكبير والتصغير: بينكبر الرسم نفسه (مش بس الشاشة)، والموضع اللي في النص بيفضل ثابت */
 const LBZMIN=1,LBZMAX=4;
-function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZoomV');if(v)v.textContent=AR(Math.round(LB.z*100))+'٪'}
+function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZoomV');if(v)v.textContent=AR(Math.round(LB.z*100))+'٪';
+  /* (بناء ١٤٢) السبب الحقيقي إن التقليب بإصبع واحد كان واقف: مع touch-action يسمح بالتمرير الأفقي
+     المتصفح بيسحب الإيماءة ويبعت pointercancel بعد أول حركة، فالكود ما بيشوفش السحبة. عند ١٠٠٪
+     بنسمح بالتمرير الرأسي بس (الأفقي بيوصل لمعالج التقليب)، وإنت مكبّر بنسمح بالاتجاهين للتحريك. */
+  const box=$('#libView');if(box)box.style.touchAction=(LB.z>1.02)?'pan-x pan-y':'pan-y'}
 function lbAnchor(){const wrap=$('#libView'),cv=$('#libCanvas');if(!wrap||!cv)return{fx:.5,fy:.5};
   const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
   return{fx:Math.max(0,Math.min(1,(w.left+w.width/2-r.left)/(r.width||1))),
@@ -3735,7 +3739,7 @@ $('#libZoomP').onclick=()=>lbZoomBy(1.25);
 $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
 /* سحب بالإصبع: شمال = الصفحة اللي جاية، يمين = اللي فاتت. والسحب ما بيقلّبش والتكبير شغّال (بيحرّك الصفحة بس) */
 (()=>{const v=$('#libView');if(!v)return;
-  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false,g2=null;
+  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false,g2=null,lastPt=null;
   /* (بناء ١٣٩) وإنت مكبّر: سحب بإصبعين أفقي = تقليب. الإصبع الواحد بيفضل تحريك للصفحة */
   const avg=()=>{const a=[...pts.values()];if(!a.length)return{x:0,y:0};return{x:a.reduce((t,o)=>t+o.x,0)/a.length,y:a.reduce((t,o)=>t+o.y,0)/a.length}};
   const dist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
@@ -3745,14 +3749,14 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
   },{passive:false});
   v.addEventListener('pointerdown',e=>{
     if(LBC.on)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false}
+    if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false;lastPt={x:sx,y:sy}}
     if(pts.size===2){const a0=avg();g2={x0:a0.x,y0:a0.y,x:a0.x,y:a0.y};const m=mid(),box=$('#libPageBox');
       pinch={d0:dist(),z0:LB.z||1,
         fx:box?Math.max(0,Math.min(1,(v.scrollLeft+m.x-box.offsetLeft)/(box.offsetWidth||1))):.5,
         fy:box?Math.max(0,Math.min(1,(v.scrollTop+m.y-box.offsetTop)/(box.offsetHeight||1))):.5};
       suppress=true}});
   v.addEventListener('pointermove',e=>{
-    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPt={x:e.clientX,y:e.clientY};
     if(pts.size>=2&&g2){const a1=avg();g2.x=a1.x;g2.y=a1.y}
     if(pinch&&pts.size>=2){const k=Math.max(.2,Math.min(5,dist()/pinch.d0));
       LB.zLive=Math.max(LBZMIN,Math.min(LBZMAX,pinch.z0*k));
@@ -3768,11 +3772,17 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
         if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.15){lbStep(dx<0?1:-1)}}
       return}
     if(pts.size)return;
-    const dx=e.clientX-sx,dy=e.clientY-sy,dt=Date.now()-st;
+    /* (بناء ١٤٢) بعض نسخ أندرويد/webview بتبعت pointerup بإحداثيات ٠٫٠ — بنكمّل بآخر نقطة معروفة
+       من pointermove بدل ما نحسب السحبة غلط ونسيب التقليب واقف */
+    const cx=(e.clientX||e.clientY)?e.clientX:(lastPt?lastPt.x:sx);
+    const cy=(e.clientX||e.clientY)?e.clientY:(lastPt?lastPt.y:sy);
+    const dx=cx-sx,dy=cy-sy,dt=Date.now()-st;
     if(suppress){suppress=false;return}
     if(!LB.pdf||LBC.on)return;
     const sel=window.getSelection();if(sel&&!sel.isCollapsed)return;
-    if(LBS.moved||LBS.drag)return;          // (بناء ١٤٢) كان بيوسّع تحديد بالسطور، مش سحب تقليب
+    /* (بناء ١٤٢) ممنوع نرجع هنا بسبب LBS.moved: طبقة النص بتحطها في نفس الإيماءة (السحب على
+       النص بيمدّ التحديد)، فكانت بتمنع التقليب بإصبع واحد خالص. الشرط الهندسي تحت كفاية:
+       سحب أفقي واضح = تقليب، والسحب الرأسي بيفضل تمرير/تحديد. lbStep بينضّف التحديد لوحده. */
     if(dt>700||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.3)return;
     /* (بناء ١٣٩) وإنت مكبّر: الإصبع الواحد بيحرّك الصفحة بحرية في المحورين (بمومنتوم المتصفح)،
        ومفيش تقليب إلا بإصبعين — عشان كده بنخرج هنا لو التكبير أكبر من ١٠٠٪ */
@@ -3817,17 +3827,25 @@ async function lbAdd(){
   const P=lbNative();
   if(P){
     try{const r=await P.pickPdf();if(!r||!r.uri)return;
-      lbAddBook({id:'b'+Date.now().toString(36),name:r.name||'كتاب',size:+r.size||0,uri:r.uri,page:1})}
+      /* (بناء ١٤٢) بننسخ الكتاب جوه مساحة التطبيق، عشان يفضل موجود بعد ما المستخدم يمسح الملف
+         الأصلي من الموبايل. لو النسخ فشل (مساحة مثلًا) بنكمّل بالملف الأصلي ونقول للمستخدم. */
+      let uri=r.uri,local='';
+      try{const c=await P.pdfImport({uri:r.uri});
+        if(c&&c.uri){local=c.uri;uri=c.uri}}catch(err){}
+      lbAddBook({id:'b'+Date.now().toString(36),name:r.name||'كتاب',size:+r.size||0,uri:uri,src:local?'':r.uri,local:local,page:1});
+      if(!local)msg.textContent='الكتاب اتضاف من مكانه على الهاتف (مساحة النسخ مش كفاية) — لو مسحت الملف الأصلي مش هيفتح.'}
     catch(e){msg.textContent='تعذّر إضافة الملف، جرّب مرة أخرى.'}
     return}
   $('#libFile').click()}
 function lbDel(id){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
-  if(!confirm('حذف هذا الكتاب من المكتبة؟ الملف الأصلي على هاتفك لا يتأثر.'))return;
+  if(!confirm(b.local?'حذف هذا الكتاب من المكتبة؟ هيتحذف من التطبيق والمساحة هتفضى. الملف الأصلي على هاتفك مش هيتأثر.':'حذف هذا الكتاب من المكتبة؟ الملف الأصلي على هاتفك لا يتأثر.'))return;
   LB.books=LB.books.filter(x=>x.id!==id);lbSave();
   if(LB.id===id)lbClose();else renderLibrary();
   if(b.uri&&b.uri.indexOf('idb:')===0)lbIdb('readwrite',s=>s.delete(b.uri.slice(4)));
-  else{const P=lbNative();if(P&&b.uri){try{P.pdfForget({uri:b.uri})}catch(e){}}}}
+  else{const P=lbNative();if(P&&b.uri){
+    if(b.local){try{P.pdfDelete({uri:b.local})}catch(e){}}     // (بناء ١٤٢) بيمسح النسخة ويحرّر المساحة
+    try{P.pdfForget({uri:b.src||b.uri})}catch(e){}}}}
 /* (build 134, Islam 11 Dec) the library holds what you read and what you write down from it: «كتبي» and «مفكرتي» (notes + quotes) */
 let LBM='books';
 function renderLibMode(){const m=$('#libMode');if(!m)return;
@@ -3857,6 +3875,25 @@ $('#libFile').addEventListener('change',async e=>{
     lbAddBook({id:id,name:f.name,size:f.size,uri:'idb:'+id,page:1})}
   catch(err){$('#libMsg').textContent='تعذّر قراءة الملف.'}});
 lbLoad();
+/* (بناء ١٤٢) ترحيل الكتب القديمة: اللي اتضافت قبل النسخ كان بيتقرا من مكانه على الهاتف. بننسخه
+   جوه التطبيق مرة واحدة (عند أول فتح للمكتبة بعد التحديث) عشان محدش يفقد كتاب بعد حذف الأصل. */
+async function lbMigrate(){
+  const P=lbNative();if(!P)return;
+  const key='libMigrated142';
+  try{if(localStorage.getItem(key)==='1')return}catch(e){}
+  let changed=false;
+  for(const b of LB.books){
+    if(!b.uri||b.local)continue;
+    if(b.uri.indexOf('idb:')===0||b.uri.indexOf('file://')===0)continue;
+    try{const c=await P.pdfImport({uri:b.uri});
+      if(c&&c.uri){b.src=b.uri;b.local=c.uri;b.uri=c.uri;changed=true}}
+    catch(e){}
+  }
+  if(changed)lbSave();
+  try{localStorage.setItem(key,'1')}catch(e){}
+  if(changed)renderLibrary();
+}
+setTimeout(()=>{try{lbMigrate()}catch(e){}},1500);
 
 /* ---------- «اقتباساتي»: نص محدد من الكتاب، أو صورة جزء من الصفحة ----------
    النص بيتنضّف قبل الحفظ (NFKC وشيل علامات الاتجاه) وإلا يظهر صح على الشاشة ويتكسر لما يتنسخ.
@@ -5115,21 +5152,14 @@ async function lqCardBook(q,o){
   const bn=lqBookName(o.book);
   const src=(bn?('— '+bn):'')+(o.page?((bn?'، ':'— ')+'صفحة '+AR(o.page)):'');
   /* (بناء ١٤٢) الارتفاع من المحتوى، والكتلة بتتوسّط رأسيًا بدل ما تفضل مكبوبة فوق */
-  const bodyTop=252,footH=(src?120:0)+250;
+  const bodyTop=196,footH=(src?120:0)+250;
   const H=Math.max(1080,bodyTop+lines.length*lh+footH);
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
   x.fillStyle=col.paper;x.fillRect(0,0,W,H);
   x.strokeStyle=col.accent;x.lineWidth=3;x.strokeRect(56,56,W-112,H-112);
   x.strokeStyle=lqDark(col.ink,.75);x.globalAlpha=.35;x.lineWidth=1.5;x.strokeRect(72,72,W-144,H-144);x.globalAlpha=1;
-  if(o.book){
-    const bw=Math.min(620,W*0.56);
-    x.fillStyle=col.band;x.beginPath();
-    x.moveTo(W/2-bw/2,88);x.lineTo(W/2+bw/2,88);x.lineTo(W/2+bw/2+28,150);x.lineTo(W/2+bw/2,212);
-    x.lineTo(W/2-bw/2,212);x.lineTo(W/2-bw/2-28,150);x.closePath();x.fill();
-    x.fillStyle=col.bandInk;x.font='bold 44px "Amiri"';x.textAlign='center';x.direction='rtl';
-    x.fillText(o.book,W/2,166);
-  }
+  /* (بناء ١٤٢) اتشال شريط اسم الكتاب من فوق — الاسم مكتوب تحت في سطر «— الكتاب، صفحة …» فمش محتاج يتكرر */
   x.fillStyle=col.ink;x.font=fs+'px "Amiri"';x.textAlign='center';x.direction='rtl';
   const blockH=lines.length*lh;
   let y=bodyTop+Math.max(0,((H-footH-bodyTop)-blockH)/2)+Math.round(fs*0.95);
