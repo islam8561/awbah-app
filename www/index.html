@@ -1157,7 +1157,7 @@ const DEF=[
  {id:'r_isha',s:'rawatib',l:'2 بعد العشاء',k:'check',b:'مؤكدة',q:'من السنن الرواتب المؤكدة الاثنتي عشرة.'},
  {id:'a_sabah',s:'adhkar',l:'أذكار الصباح',k:'check',r:'sabah'},{id:'a_masaa',s:'adhkar',l:'أذكار المساء',k:'check',r:'masaa'},{id:'a_salah',s:'adhkar',l:'أذكار بعد الصلاة',k:'check',r:'salah'},{id:'a_nawm',s:'adhkar',l:'أذكار النوم',k:'check',r:'nawm'},
  {id:'istighfar',s:'adhkar',l:'الاستغفار',k:'count',t:100},{id:'salawat',s:'adhkar',l:'الصلاة على النبي ﷺ',k:'count',t:1000},
- {id:'duha',s:'mustahab',l:'صلاة الضحى',k:'check',q:'وقتها من ارتفاع الشمس إلى قبيل الظهر، وأقلها ركعتان؛ وهي تجزئ عن صدقة كل مفصل في الجسم (مسلم).'},{id:'witr',s:'mustahab',l:'الوتر',k:'check',b:'مؤكدة',q:'سنة مؤكدة، أقله ركعة، ووقته من بعد العشاء إلى طلوع الفجر.'},{id:'siyam',s:'mustahab',l:'صيام نافلة',k:'check',q:'من المستحب صيام الاثنين والخميس، وثلاثة أيام من كل شهر وأفضلها الأيام البيض (13 و14 و15 هجري).'},{id:'sunan_fri',s:'mustahab',l:'سنن الجمعة',k:'check',fri:1,rf:'sunan'},{id:'kahf',s:'mustahab',l:'سورة الكهف',k:'check',fri:1,rf:'kahf'},
+ {id:'duha',s:'mustahab',l:'صلاة الضحى',k:'check',q:'وقتها من ارتفاع الشمس إلى قبيل الظهر، وأقلها ركعتان؛ وهي تجزئ عن صدقة كل مفصل في الجسم (مسلم).'},{id:'witr',s:'mustahab',l:'الوتر',k:'check',b:'مؤكدة',q:'سنة مؤكدة، أقله ركعة، ووقته من بعد العشاء إلى طلوع الفجر.'},{id:'siyam',s:'mustahab',l:'صيام نافلة',k:'check',q:'من المستحب صيام الاثنين والخميس، وثلاثة أيام من كل شهر وأفضلها الأيام البيض (13 و14 و15 هجري).'},{id:'sunan_fri',s:'p_dhuhr',l:'سنن الجمعة',k:'check',fri:1,rf:'sunan'},{id:'kahf',s:'p_dhuhr',l:'سورة الكهف',k:'check',fri:1,rf:'kahf'},
  {id:'sunan_salah',s:'rawatib',l:'سنن الصلاة: الرواتب قبل وبعد',k:'check',fri:1,q:'الرواتب قبل الصلوات وبعدها، ومنها ما قبل الجمعة وبعدها؛ تُعلَّم مرة واحدة إذا حافظت عليها اليوم.'},
  {id:'sadaqa',s:'khayr',l:'صدقة ولو بسيطة',k:'check',q:'قال ﷺ: «اتقوا النار ولو بشق تمرة» (متفق عليه).'},{id:'kalima',s:'khayr',l:'كلمة طيبة أو ابتسامة في وجه أحد',k:'check',q:'قال ﷺ: «والكلمة الطيبة صدقة» (متفق عليه)، وقال: «تبسُّمك في وجه أخيك لك صدقة» (رواه الترمذي وصححه الألباني).'},{id:'birr',s:'wajib',l:'بر الوالدين',k:'check',b:'واجب',q:'بر الوالدين واجب بالإجماع، وعقوقهما من أكبر الكبائر؛ قال تعالى: ﴿وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوٓاْ إِلَّآ إِيَّاهُ وَبِٱلْوَٰلِدَيْنِ إِحْسَٰنًا﴾ — اتصال، زيارة، خدمة، أو دعاء لهما.'},{id:'rahim',s:'wajib',l:'صلة الرحم',k:'check',b:'واجبة',q:'صلة الرحم واجبة وقطيعتها كبيرة؛ قال ﷺ: «لا يدخل الجنة قاطع» (متفق عليه) — ولو برسالة أو مكالمة.'},
  {id:'qiyam',s:'qiyam',l:'قيام الليل (ركعات)',k:'count',t:2},{id:'wird',s:'qiyam',l:'ورد القرآن (صفحات)',k:'count',t:10},{id:'hifz',s:'qiyam',l:'حفظ / مراجعة',k:'check'},{id:'dua',s:'qiyam',l:'دعاء وخلوة',k:'check'}];
@@ -1165,7 +1165,7 @@ const DEF=[
 {const W=SECS.find(x=>x.id==='wajib'),K=SECS.find(x=>x.id==='khayr');
  SECS.splice(0,SECS.length,{id:'fard',n:'الفروض'},{id:'p_fajr',n:'الفجر',p:'fajr'},{id:'p_dhuhr',n:'الظهر',p:'dhuhr'},{id:'p_asr',n:'العصر',p:'asr'},{id:'p_maghrib',n:'المغرب',p:'maghrib'},{id:'p_isha',n:'العشاء',p:'isha'},
   {id:'qiyam',n:'قيام الليل والوتر'},{id:'quran',n:'القرآن والصيام'},{id:'adhkar',n:'الذكر'},W,K,{id:'rawatib',n:'سنن أخرى'},{id:'mustahab',n:'أعمال أخرى'},{id:'tasks',n:'مهامي'});
- const GRP={r_fajr:'p_fajr',duha:'p_fajr',a_sabah:'p_fajr',r_asr:'p_asr',a_masaa:'p_asr',r_mag:'p_maghrib',r_isha:'p_isha',qiyam:'qiyam',witr:'qiyam',a_nawm:'qiyam',dua:'qiyam',wird:'quran',hifz:'quran',kahf:'quran',siyam:'quran',istighfar:'adhkar',salawat:'adhkar'};
+ const GRP={r_fajr:'p_fajr',duha:'p_fajr',a_sabah:'p_fajr',r_asr:'p_asr',a_masaa:'p_asr',r_mag:'p_maghrib',r_isha:'p_isha',qiyam:'qiyam',witr:'qiyam',a_nawm:'qiyam',dua:'qiyam',wird:'quran',hifz:'quran',sunan_fri:'p_dhuhr',kahf:'p_dhuhr',siyam:'quran',istighfar:'adhkar',salawat:'adhkar'};
  DEF.forEach(i=>{if(GRP[i.id])i.s=GRP[i.id]});
  const ai=DEF.findIndex(i=>i.id==='a_salah');if(ai>=0)DEF.splice(ai,1);
  DEF.push({id:'a_istiqaz',s:'p_fajr',l:'أذكار الاستيقاظ',k:'check',r:'istiqaz'});
@@ -1334,7 +1334,7 @@ function renderToday(soft){
   $('#fardSum').textContent=`الفروض ${done} من 5`+(jm?` · ${jm} جماعة`:'');
   const tkA=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tkf'),tkV=tkA?tkA.elements.l.value:null;
   $('#secs').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>{
-    const list=its.filter(i=>i.s===s.id&&applies(i,k)&&!(ud&&UDI.has(i.id))&&!(pk(k).getDay()===5&&FRI_CARD.includes(i.id)));if(!list.length&&s.id!=='tasks')return'';
+    const list=its.filter(i=>i.s===s.id&&applies(i,k)&&!(ud&&UDI.has(i.id)));if(!list.length&&s.id!=='tasks')return'';
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
     if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
     if(s.p&&!ud)return'';
@@ -1346,9 +1346,6 @@ function renderToday(soft){
 const FRI_SUNAN=['الغُسل','السواك','التطيّب','التبكير إلى المسجد','الصلاة على النبي ﷺ','الإنصات للخطبة','الدعاء بين العصر والمغرب'];
 /* «سنن الجمعة» و«سورة الكهف» live inside the الجمعة panel itself, each with «اقرأها» like «أذكار بعد الصلاة»:
    the sunnahs read in a sheet, the surah in the mushaf, and each one ticks itself when it is finished (the box also ticks by hand) */
-const FRI_CARD=['sunan_fri','kahf'];
-function friBlock(k){if(pk(k).getDay()!==5)return'';const d=day(k);
-  return FRI_CARD.map(id=>{const i=allItems().find(x=>x.id===id);return i?row(i,d.v[id],k):''}).join('')}
 /* the seven sunnahs: a reading sheet; scrolling the reading to its end ticks the item, and «تم، قرأتها» ticks it too */
 let FR_TICKED=false;
 function frOpen(){const b=$('#frBody');
@@ -1363,7 +1360,7 @@ function kahfReach(p){if(!KAHF.on||p<sP1(18))return;KAHF.on=false;if(Date.now()-
 document.addEventListener('click',e=>{if(e.target.id==='frX'||e.target.id==='frSheet')frClose();if(e.target.id==='frDone')frTick()});
 {const c=$('#frCard'),on=()=>{if(c)c.addEventListener('scroll',()=>{if(c.scrollHeight-c.scrollTop-c.clientHeight<=24)frTick()},{passive:true})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',on):on()}
 function psecH(s,list,d,k){const v=+d.v[s.p]||0,st=['لم تُصلَّ بعد','صليت في وقتها ✓','جماعة ✓✓','قضاء'][v]||'صليت ✓',c=list.filter(i=>frac(i,d.v[i.id])>=1).length;let tm='';try{tm=t12(hm(ptimes(k)[s.p]))}catch(e){}
-  return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}${s.p==='dhuhr'?friBlock(k):''}</div>`}
+  return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}</div>`}
 /* which prayer card is open: the one the user opened (this day, until the app is closed); otherwise, today, the first prayer
    whose time has come and is not recorded yet, so it stays there until it is recorded (or the last one if all are recorded),
    and Fajr before Fajr time; a past day: its first unrecorded prayer, else the Isha. Every new day starts again from Fajr. */
