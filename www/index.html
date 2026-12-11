@@ -546,8 +546,8 @@ body.libread .bnav{display:none}
 .lovx{background:none;border:0;color:inherit;font:inherit;font-size:13px;opacity:.75;cursor:pointer;padding:4px 6px}
 .skimnow{font-size:15px;text-align:center}
 .skimtrack{position:relative;padding:6px 0 0;flex:0 0 auto}
-.skimtrack input[type=range]{width:100%;height:30px;display:block;accent-color:#0f3d2e}
-.skimticks{position:relative;height:12px;margin-top:0;flex:0 0 12px}
+.skimtrack input[type=range]{width:100%;height:32px!important;min-height:0!important;max-height:32px;display:block;accent-color:#0f3d2e;margin:0}
+.skimticks{position:relative;height:12px!important;min-height:0;margin:0;flex:0 0 12px;display:block}
 .skimticks .tick{position:absolute;top:0;width:3px;height:10px;border-radius:2px;transform:translateX(-50%)}
 .skimticks .tick.ch{background:#b8912a}
 .skimticks .tick.us{background:#0f3d2e;height:6px;top:4px}
@@ -1125,7 +1125,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
     <button type="button" class="ltb" id="libQkB" aria-label="اقتباسات الكتاب"></button>
     <button type="button" class="ltb" id="libNightB" aria-label="وضع ليلي دافي"></button>
-    <button type="button" class="ltb" id="libCropB" aria-label="قص الهوامش وملء العرض"></button>
+    <button type="button" class="ltb" id="libCropB" aria-label="قص الهوامش وملء العرض" title="قص الهوامش وملء العرض"></button>
   </div>
   <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
   <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
@@ -4910,7 +4910,7 @@ $('#bkSres').addEventListener('click',e=>{
 });
 /* أيقونات شريط الأدوات */
 (function(){const m={libBack:'back',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
- const tx={libBack:'رجّعني',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص الهوامش'};
+ const tx={libBack:'رجّعني',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
  for(const id in m){const el=document.getElementById(id);if(el)el.innerHTML=LBIco[m[id]]+'<span>'+tx[id]+'</span>'}
  const nb=document.getElementById('libNightB');if(nb&&LB.night)nb.classList.add('on')})();
 
