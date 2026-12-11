@@ -501,6 +501,8 @@ body.mqread .bnav{display:none}
 .bktoc button.on{color:var(--gold);font-weight:700}
 .bkbar{display:flex;gap:6px;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
 .bkbar .bkpos{flex:1;min-width:90px;text-align:center;font-size:13px;opacity:.8}
+.bkau{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bksz{margin-top:2px}
 .bkcr{font-size:11px;line-height:1.5;opacity:.62;padding:6px 12px;border-top:1px solid var(--line);text-align:center;word-break:break-word;direction:ltr}
 .bkcr .ar{direction:rtl;unicode-bidi:plaintext;display:block}
 .bkcr.rtl{direction:rtl}
@@ -3757,8 +3759,7 @@ function renderAwbah(){
   const L=$('#bkList');if(!L)return;
   L.innerHTML=BKC.cat.books.map(b=>{
     const has=b.builtin||(BKC.have&&BKC.have.has(b.id));
-    const sub=esc(b.author||'')+(b.size?' · '+bkSz(b.size):'');
-    return `<div class="card note"><div><strong>${esc(b.title)}</strong>${sub?`<div class="sub">${sub}</div>`:''}</div>
+    return `<div class="card note"><div><strong>${esc(b.title)}</strong>${b.author?`<div class="sub bkau">${esc(b.author)}</div>`:''}${b.size?`<div class="sub bksz">${bkSz(b.size)}</div>`:''}</div>
       <div class="acts">${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`}).join('');
 }
 async function bkDownload(meta){
