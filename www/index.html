@@ -5351,13 +5351,17 @@ function lbSelBar(){
   const b=$('#libSelB');if(!b)return;
   const t=LQSEL;
   if(!t||t.length<2){b.hidden=true;return}
-  const i0=Math.min(LBS.a,LBS.b),l=LBS.lines[i0];
+  const i0=Math.min(LBS.a,LBS.b),i1=Math.max(LBS.a,LBS.b);
+  const l=LBS.lines[i0],l2=LBS.lines[i1];
   const wrap=$('#libView');
   if(l&&wrap){
     const wr=wrap.getBoundingClientRect();
     const cv=$('#libCanvas'),cr=cv?cv.getBoundingClientRect():null;
     const yTop=cr?cr.top-wr.top+l.box.y0:40;
-    b.style.top=Math.round(Math.max(6,Math.min(wr.height-56,yTop-46)))+'px';
+    const yBot=cr&&l2?cr.top-wr.top+l2.box.y1:yTop+20;
+    /* فوق التحديد، ولو التحديد قريب من أول الشاشة نحطها تحته عشان ما تغطيش العنوان */
+    const top=(yTop<110)?(yBot+8):(yTop-46);
+    b.style.top=Math.round(Math.max(6,Math.min(wr.height-56,top)))+'px';
   }
   b.hidden=false;
 }
