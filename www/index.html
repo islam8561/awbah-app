@@ -337,6 +337,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .shtx .shbr{display:inline-block;border:1px dashed var(--line);background:none;font:inherit;font-size:15px;color:var(--mute);padding:0 10px;border-radius:10px;cursor:pointer}
 #shDedL[hidden],#shImgOpts[hidden]{display:none}
 .shtip{display:block;margin:6px auto 0;border:0;background:none;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;padding:4px 8px}.shtip.off{color:var(--teal2);font-weight:700}
+.shpv.many{flex-direction:column;align-items:center;gap:10px;max-height:50vh;overflow-y:auto}.shpv.many img{max-height:none;width:72%}
+.shcnt{margin:4px 0 0;text-align:center;font-size:14px;color:var(--mute)}.shcnt[hidden]{display:none}
 .shwarn{margin:4px 0 0;text-align:center;font-size:14px;color:#b4531f}.shwarn[hidden]{display:none}
 .shopt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.shopt>span{font-size:16px;color:var(--mute)}
 .shcl{display:flex;gap:12px}.shcl button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.shcl button.on{outline:3px solid var(--teal2);outline-offset:2px}
@@ -1063,7 +1065,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
      <div class="shpv mt" id="shPvW"><img id="shPv" alt="معاينة الصورة"></div>
      <div class="shtx mt" id="shTx" hidden></div>
      <button type="button" class="shtip" id="shTip" data-shbr="1"></button>
-     <p class="shwarn" id="shWarn" hidden></p>
+     <p class="shcnt" id="shCnt" hidden></p><p class="shwarn" id="shWarn" hidden></p>
      <div id="shImgOpts">
        <div class="shopt"><span>اللون</span><div class="shcl" id="shTh"></div></div>
        <div class="shopt"><span>المقاس</span><div class="shsz" id="shSz"></div></div>
@@ -1386,9 +1388,10 @@ async function renderNisa(){renderUdTrack();if(!NS){try{NS=await fetch('data/nis
   $('#nsIntro').textContent=NS.intro;
   $('#nsTabs').innerHTML=NS.b.map((b,i)=>`<button class="chip${NSS.b===i?' on':''}" data-nsb="${i}">${esc(b.t)}</button>`).join('');
   const B=NS.b[NSS.b];$('#nsList').innerHTML=B.c.map((c,i)=>{const id=NSS.b+'-'+i,lg=c.x.length>380&&!NSS.open[id];
-    return`<div class="card nsc"><h4>${esc(c.h)}</h4>${c.r?`<div class="nr">${esc(c.r)}</div>`:''}<p class="nx${lg?' cl':''}">${esc(c.x)}</p>${lg?`<button class="btn ghost sm" data-nso="${id}">اقرئي الحديث كاملًا</button>`:''}<p class="ns">${esc(c.s)}</p>${c.k?`<div class="nk">${esc(c.k)}</div>`:''}${c.u?`<a class="btn ghost sm mt" href="${esc(c.u)}" target="_blank" rel="noopener noreferrer">الفتوى كاملة ↗</a>`:''}${c.go?`<a class="btn sm mt" href="#${c.go}">سبّحي الآن</a>`:''}</div>`}).join('')}
+    return`<div class="card nsc"><h4>${esc(c.h)}</h4>${c.r?`<div class="nr">${esc(c.r)}</div>`:''}<p class="nx${lg?' cl':''}">${esc(c.x)}</p>${lg?`<button class="btn ghost sm" data-nso="${id}">اقرئي الحديث كاملًا</button>`:''}<p class="ns">${esc(c.s)}</p>${c.r?`<button class="btn ghost sm" data-nssh="${i}">مشاركة</button>`:''}${c.k?`<div class="nk">${esc(c.k)}</div>`:''}${c.u?`<a class="btn ghost sm mt" href="${esc(c.u)}" target="_blank" rel="noopener noreferrer">الفتوى كاملة ↗</a>`:''}${c.go?`<a class="btn sm mt" href="#${c.go}">سبّحي الآن</a>`:''}</div>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nsb]');if(b){NSS.b=+b.dataset.nsb;renderNisa();scrollTo(0,0);return}
-  const o=e.target.closest('[data-nso]');if(o){NSS.open[o.dataset.nso]=1;renderNisa()}});
+  const o=e.target.closest('[data-nso]');if(o){NSS.open[o.dataset.nso]=1;renderNisa();return}
+  const h=e.target.closest('[data-nssh]');if(h&&NS){const c=NS.b[NSS.b].c[+h.dataset.nssh];if(c)shOpen({kind:'dhikr',top:c.r||'',body:c.x,ref:c.s,title:c.h})}});
 /* ---------- خطة الختمة: عدد صفحات الورد اليومي وتقدّم الختمة ---------- */
 const KHT=604;
 function khCfg(){if(!RM.kh||typeof RM.kh!=='object')RM.kh={p:20,done:{}};const k=RM.kh;if(!k.done||typeof k.done!=='object')k.done={};if(!(k.p>0))k.p=20;return k}
@@ -1681,7 +1684,7 @@ function zBody(z){return String(z.t||'').replace(/\s*\*\s*/g,' ').replace(/[ \t]
 function zRef(z){const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم');return src+(z.n>1?' · تُقال '+zTimes(z.n):'')}
 const SHBR='بواسطة تطبيق أوبة';
 function shText(o){const L=[];if(o.kind==='ayah'){L.push('﴿'+o.body+'﴾','['+o.ref+']');if(SHC.taf&&o.taf)L.push('التفسير الميسر: '+o.taf)}
-  else{L.push(o.body);if(o.ref)L.push(o.ref)}if(SHC.brand)L.push(SHBR);return L.join('\n\n')}
+  else{if(o.top)L.push(o.top);L.push(o.body);if(o.ref)L.push(o.ref)}if(SHC.brand)L.push(SHBR);return L.join('\n\n')}
 /* the ayah object for a range g1..g2 (same surah) */
 function shAyah(g1,g2){g2=Math.max(g1,g2||g1);const s=gs(g1),a1=g1-QM.SL[s][0]+1,a2=g2-QM.SL[s][0]+1;
   const body=Array.from({length:g2-g1+1},(_,k)=>qBody(g1+k)+' '+AR(a1+k)).join(' ');
@@ -1698,7 +1701,7 @@ function shToFill(){const o=SHC.cur;if(!o||o.kind!=='ayah')return;const s=o.s,f0
   $('#shTo').innerHTML=Array.from({length:max-o.g+1},(_,k)=>{const g=o.g+k;return`<option value="${g}"${g===(o.g2||o.g)?' selected':''}>${AR(g-f0+1)}</option>`}).join('')}
 function shClose(){const ov=$('#shOv');if(ov)ov.hidden=true}
 function shPaint(){const img=SHC.kind==='img';$('#shKind').querySelectorAll('[data-shk]').forEach(b=>b.classList.toggle('on',b.dataset.shk===SHC.kind));
-  $('#shImgOpts').hidden=!img;$('#shPvW').hidden=!img;$('#shTx').hidden=img;if(!img)$('#shWarn').hidden=true;
+  $('#shImgOpts').hidden=!img;$('#shPvW').hidden=!img;$('#shTx').hidden=img;if(!img){$('#shWarn').hidden=true;$('#shCnt').hidden=true}
   $('#shTh').innerHTML=Object.entries(SHT).map(([k,t])=>`<button type="button" class="${SHC.th===k?'on':''}" data-shth="${k}" style="background:${t.bg}" aria-label="${t.n}" aria-pressed="${SHC.th===k}"></button>`).join('');
   $('#shSz').innerHTML=Object.entries(SHZ).map(([k,z])=>`<button type="button" class="${SHC.sz===k?'on':''}" data-shsz="${k}" aria-pressed="${SHC.sz===k}">${z.n}</button>`).join('');
   const tp=$('#shTip');tp.classList.toggle('off',!SHC.brand);
@@ -1725,7 +1728,7 @@ async function shHeadGlyph(s){if(!SHH){SHH={};await mLoad();if(!M.data)return nu
 async function shGlyphs(g1,g2){await mLoad();if(!M.data)return null;const out=[];let cur=0,done=false;
   for(let p=gpage(g1);p<=gpage(g2)&&!done;p++){const P=M.data[p];if(!P)return null;if(!await mFont(P.f))return null;
     for(const L of P.l){if(L[0]==='h'||L[0]==='b')continue;const t=L[1];
-      for(let i=0;i<t.length;i+=3){const g=t[i+1];if(g)cur=g;if(cur<g1)continue;if(cur>g2){done=true;break}out.push({c:mch(t[i]),f:P.f,me:t[i+2]===1});if(cur===g2&&t[i+2]===1){done=true;break}}if(done)break}}
+      for(let i=0;i<t.length;i+=3){const g=t[i+1];if(g)cur=g;if(cur<g1)continue;if(cur>g2){done=true;break}out.push({c:mch(t[i]),f:P.f,me:t[i+2]===1,a:cur});if(cur===g2&&t[i+2]===1){done=true;break}}if(done)break}}
   return out.length?out:null}
 function shFrame(x,W,H,t){const m=48;x.strokeStyle=t.frame;x.lineWidth=3;x.strokeRect(m,m,W-2*m,H-2*m);x.strokeStyle=t.acc;x.lineWidth=1.5;x.strokeRect(m+14,m+14,W-2*m-28,H-2*m-28);
   for(const[cx,cy]of[[m+7,m+7],[W-m-7,m+7],[m+7,H-m-7],[W-m-7,H-m-7]]){x.save();x.translate(cx,cy);x.rotate(Math.PI/4);x.fillStyle=t.acc;x.fillRect(-14,-14,28,28);x.fillStyle=t.bg;x.fillRect(-7,-7,14,14);x.restore()}}
@@ -1735,88 +1738,134 @@ function shBand(x,W,cy,t){const w=W-150,h=112,x0=(W-w)/2,y0=cy-h/2,rr=(X,Y,a,b,r
   for(const cx of[x0+70,x0+w-70]){x.save();x.translate(cx,cy);for(let k=0;k<8;k++){x.rotate(Math.PI/4);x.fillStyle=t.acc;x.beginPath();x.ellipse(0,-17,6,13,0,0,7);x.fill()}x.fillStyle=t.ban;x.beginPath();x.arc(0,0,8,0,7);x.fill();x.fillStyle=t.acc;x.beginPath();x.arc(0,0,4,0,7);x.fill();x.restore()}
   x.strokeStyle=t.acc;x.lineWidth=1.5;for(const[a,b]of[[x0+100,x0+w*0.3],[x0+w*0.7,x0+w-100]]){x.beginPath();x.moveTo(a,cy);x.lineTo(b,cy);x.stroke()}}
 function shStar(x,cx,cy,r,col,bg){x.save();x.translate(cx,cy);for(let k=0;k<2;k++){x.save();x.rotate(k*Math.PI/4);x.fillStyle=col;x.fillRect(-r,-r,2*r,2*r);x.restore()}x.fillStyle=bg;x.beginPath();x.arc(0,0,r*.78,0,7);x.fill();x.restore()}
-async function shCanvas(o){
-  o={...o};for(const f of ['body','ref','sub','taf','title'])if(typeof o[f]==='string')o[f]=NUM(o[f]);
-  // (build 109) «تلقائي»: the width stays 1080 and the height follows the text, from a square (1080) up to a story (1920);
-  // the fixed sizes shrink the text to fit. c.small tells the window the text came out small.
-  const t=SHT[SHC.th]||SHT.cream,Z=SHZ[SHC.sz]||SHZ.auto,auto=!Z.h,W=Z.w,HMIN=1080,HMAX=1920;let H=Z.h||HMAX;const tall=!auto&&H>W*1.5,wide=W>H;
+/* (11 Dec) a long text is no longer squeezed into one image: it is split into several images, each ending at the end of an
+   ayah (with its tafsir) or of a sentence, each sized to its own text, numbered «١ من ٣», and all shared together.
+   Before splitting, one image may shrink a little (verses to 72, other text to 60); only one ayah longer than a whole image
+   is still drawn smaller than that. */
+async function shCanvases(o){
+  o={...o};for(const f of ['body','ref','sub','taf','title','top'])if(typeof o[f]==='string')o[f]=NUM(o[f]);
+  const t=SHT[SHC.th]||SHT.cream,Z=SHZ[SHC.sz]||SHZ.auto,auto=!Z.h,W=Z.w,HMIN=1080,HMAX=1920,H0=Z.h||HMAX,tall=!auto&&H0>W*1.5,wide=W>H0;
   try{await Promise.all([document.fonts.load('60px "Amiri"'),document.fonts.load('bold 44px "Amiri"')])}catch(e){}
-  const c=document.createElement('canvas');let x=c.getContext('2d');
+  const mx=document.createElement('canvas').getContext('2d');
   const ded=String(SHC.ded||'').trim(),logo=SHC.brand?await shLogo():null;
   const footH=80+(SHC.brand?38+(logo?100:0):0)+(ded?48:0);       // the footer (logo, «بواسطة…», dedication), measured from the bottom
-  const isA=o.kind==='ayah',by=auto?128:wide?124:Math.max(128,tall?H*0.12:H*0.1),top=by+70,maxW=W-(wide?280:220);
-  const room=()=>H-footH-20-top;
-  // 1) lay the text out (measuring needs no size), 2) pick the height, 3) draw
-  let L=null;const GL=isA?await shGlyphs(o.g,o.g2||o.g):null;
-  if(GL){let fs=tall?96:wide?78:88,lines,lh,tlines,tf,tlh;const taf=SHC.taf&&o.taf?o.taf:'';
-    for(;;){const gap=fs*0.12;lines=[];let cur=[],cw=0;for(const g of GL){x.font=fs+'px q4'+g.f;const w=x.measureText(g.c).width;if(cw+w>maxW&&cur.length){lines.push({g:cur,w:cw-gap});cur=[];cw=0}cur.push({...g,w});cw+=w+gap}if(cur.length)lines.push({g:cur,w:cw-gap});
-      lh=Math.round(fs*1.62);tf=Math.max(28,Math.round(fs*0.4));tlh=Math.round(tf*1.6);x.font=tf+'px "Amiri"';tlines=taf?shWrap(x,taf,maxW):[];
-      const need=lines.length*lh+(tlines.length?tlines.length*tlh+60:0)+110;if(need<=room()||fs<=40){L={k:'g',fs,lines,lh,tlines,tf,tlh,need};break}fs-=4}}
-  else{const fam=isA?'"Amiri Quran","Amiri",serif':'"Amiri",serif',body=isA?'﴿'+o.body+'﴾':o.body,sub=o.sub||'';let fs=tall?100:wide?84:90,lines,lh,slines;
-    for(;;){x.font=fs+'px '+fam;lines=shWrap(x,body,maxW);lh=Math.round(fs*1.8);x.font='32px "Amiri"';slines=sub?shWrap(x,sub,maxW):[];
-      const need=lines.length*lh+slines.length*48+150;if(need<=room()||fs<=36){L={k:'t',fs,fam,lines,lh,slines,need};break}fs-=3}}
-  if(auto)H=Math.max(HMIN,Math.min(HMAX,Math.ceil(top+L.need+20+footH+30)));
-  c.width=W;c.height=H;x=c.getContext('2d');c.small=L.fs<(L.k==='g'?60:56);
-  x.fillStyle=t.bg;x.fillRect(0,0,W,H);
-  const MS=SHC.th==='mushaf';   // (Islam, 9 Dec) like a printed mushaf: no pattern, no frame, the surah name in a decorated band, the ayah mark ends the text
-  if(!MS){x.save();x.globalAlpha=SHC.th==='cream'?0.05:0.07;x.strokeStyle=t.acc;x.lineWidth=1;for(let i=-H;i<W;i+=44){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();x.beginPath();x.moveTo(i+H,0);x.lineTo(i,H);x.stroke()}x.restore();
-  shFrame(x,W,H,t)}x.textAlign='center';x.direction='rtl';
-  // footer first (bottom up), so nothing ever runs over it
-  let foot=H-80;
-  if(SHC.brand){x.fillStyle=t.sub;x.font='28px "Amiri"';x.fillText(SHBR,W/2,foot);foot-=38;
-    if(logo){const bs=76,bx=(W-bs)/2,by=foot-bs;x.fillStyle=t.badge;x.beginPath();x.roundRect?x.roundRect(bx,by,bs,bs,18):x.rect(bx,by,bs,bs);x.fill();
-      const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;const ox=oc.getContext('2d');ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=t.bInk;ox.fillRect(0,0,oc.width,oc.height);
-      const lw=56,lh=Math.round(lw*logo.height/logo.width);x.drawImage(oc,bx+(bs-lw)/2,by+(bs-lh)/2,lw,lh);foot=by-24}}
-  c.lg=SHC.brand?{x1:(W/2-190)/W,x2:(W/2+190)/W,y1:(H-215)/H,y2:(H-40)/H}:null;   // where the logo sits: a tap there hides it
-  if(ded){x.fillStyle=t.acc;x.font='bold 32px "Amiri"';x.fillText(ded,W/2,foot);foot-=48}
-  // header banner
-  const bw=Math.min(560,W*0.5);
-  if(MS)shBand(x,W,by,t);else{x.fillStyle=t.ban;x.beginPath();x.moveTo(W/2-bw/2,by-38);x.lineTo(W/2+bw/2,by-38);x.lineTo(W/2+bw/2+30,by);x.lineTo(W/2+bw/2,by+38);x.lineTo(W/2-bw/2,by+38);x.lineTo(W/2-bw/2-30,by);x.closePath();x.fill()}
-  x.fillStyle=t.banInk;let hdDone=false;
-  if(isA){const hg=await shHeadGlyph(o.s);if(hg!=null&&await mFont('bs')){x.font='60px q4bs';x.fillText(mch(hg),W/2,by+10);hdDone=true}}
-  if(!hdDone){x.font='bold 42px "Amiri"';x.fillText(isA?'سورة '+QM.N[o.s]:(o.title||'ذكر'),W/2,by+14)}
-  const bottom=foot-20;let y;
-  if(L.k==='g'){const{fs,lines,lh,tlines,tf,tlh}=L,gap=fs*0.12,blockH=L.need;
-    y=top+Math.max(0,(bottom-top-blockH)/2)+lh*0.8;x.fillStyle=t.ink;x.textAlign='right';x.direction='ltr';
-    for(const R of lines){let cx=W/2+R.w/2;for(const g of R.g){x.font=fs+'px q4'+g.f;x.fillText(g.c,cx,y);cx-=g.w+gap}y+=lh}
-    x.textAlign='center';x.direction='rtl';y-=lh*0.35;
-    if(MS){if(tlines.length){y+=24;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}return c}
-    shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
-    y+=58;x.fillStyle=t.acc;x.font='bold 36px "Amiri"';x.fillText(o.ref.replace(/^سورة /,''),W/2,y);
-    if(tlines.length){y+=tlh+8;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}
-    return c}
-  // dhikr (or the mushaf glyphs could not load): clear Arabic text
-  const{fs,fam,lines,lh,slines}=L,blockH=L.need;
-  y=top+Math.max(0,(bottom-top-blockH)/2)+fs*0.8;x.fillStyle=t.ink;x.font=fs+'px '+fam;for(const l of lines){x.fillText(l,W/2,y);y+=lh}
-  y-=lh*0.45;shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
-  if(o.ref){y+=58;x.fillStyle=t.acc;x.font='bold 34px "Amiri"';x.fillText(o.ref,W/2,y)}
-  if(slines.length){y+=52;x.fillStyle=t.sub;x.font='32px "Amiri"';for(const l of slines){x.fillText(l,W/2,y);y+=48}}
-  return c}
-let SHPV=0,SHLG=null,SHCV=null;const shKey=()=>JSON.stringify([SHC.cur,SHC.th,SHC.sz,SHC.brand,SHC.ded,SHC.taf,UI.font]);
-// the full-size image is already drawn for the preview: keep it, and encode it in the background, so «مشاركة» answers at once
+  const isA=o.kind==='ayah',by=auto?128:wide?124:Math.max(128,tall?H0*0.12:H0*0.1),top=by+70,maxW=W-(wide?280:220);
+  const PG=44,room=more=>H0-footH-(more?PG:0)-20-top;   // PG: the «١ من ٣» line of a split image
+  let pages;
+  const GL=isA?await shGlyphs(o.g,o.g2||o.g):null;
+  if(GL){const fs0=tall?96:wide?78:88,tafOn=!!(SHC.taf&&o.taf),f0=QM.SL[o.s][0],multi=(o.g2||o.g)>o.g,WC=new Map();
+    const tafOf=g=>NUM((multi?'('+AR(g-f0+1)+') ':'')+((Q.data&&Q.data.f[g-1])||''));
+    const refOf=(g1,g2)=>NUM('سورة '+QM.N[o.s]+': '+(g2>g1?AR(g1-f0+1)+'–'+AR(g2-f0+1):AR(g1-f0+1)));
+    const lay=(gl,taf,fs)=>{const gap=fs*0.12,lines=[];let cur=[],cw=0;
+      for(const g of gl){const key=fs+'|'+g.f+'|'+g.c;let w=WC.get(key);if(w==null){mx.font=fs+'px q4'+g.f;w=mx.measureText(g.c).width;WC.set(key,w)}
+        if(cw+w>maxW&&cur.length){lines.push({g:cur,w:cw-gap});cur=[];cw=0}cur.push({...g,w});cw+=w+gap}if(cur.length)lines.push({g:cur,w:cw-gap});
+      const lh=Math.round(fs*1.62),tf=Math.max(28,Math.round(fs*0.4)),tlh=Math.round(tf*1.6);mx.font=tf+'px "Amiri"';const tlines=taf?shWrap(mx,taf,maxW):[];
+      return{k:'g',fs,lines,lh,tlines,tf,tlh,need:lines.length*lh+(tlines.length?tlines.length*tlh+60:0)+110}};
+    const fit=(gl,taf,R,fsMin)=>{for(let fs=fs0;;fs-=4){const L=lay(gl,taf,fs);if(L.need<=R||fs<=fsMin)return L}};
+    const all=tafOn?o.taf:'';let one=lay(GL,all,fs0);
+    if(one.need>room())one=fit(GL,all,room(),auto?72:60);
+    if(one.need<=room())pages=[{...one,ref:o.ref}];
+    else{const U=[];let u=[];for(const g of GL){u.push(g);if(g.me){U.push(u);u=[]}}if(u.length)U.push(u);
+      const R=room(1);pages=[];let s=0;
+      while(s<U.length){let best=null;
+        for(let e=s+1;e<=U.length;e++){const gl=U.slice(s,e).flat(),taf=tafOn?U.slice(s,e).map(v=>tafOf(v[0].a)).join(' '):'',L=lay(gl,taf,fs0);
+          if(L.need>R){if(!best){let F=fit(gl,taf,R,60);if(F.need>R)F=lay(gl,taf,fit(gl,'',R-120,40).fs);best={L:F,e}}break}best={L,e}}
+        pages.push({...best.L,ref:refOf(U[s][0].a,U[best.e-1][0].a)});s=best.e}
+      // a tafsir too long for its image goes on in the next images, as plain text under the same reference
+      const ex=[];for(const P of pages){ex.push(P);if(P.need<=R||!P.tlines.length)continue;
+        const base=P.need-(P.tlines.length*P.tlh+60),k=Math.max(0,Math.floor((R-base-60)/P.tlh)),rest=P.tlines.slice(k),m=Math.max(1,Math.floor((R-120)/P.tlh));
+        P.tlines=P.tlines.slice(0,k);P.need=base+(k?k*P.tlh+60:0);
+        for(let j=0;j<rest.length;j+=m){const tl=rest.slice(j,j+m);ex.push({k:'c',fs:99,tlines:tl,tf:P.tf,tlh:P.tlh,ref:P.ref,need:tl.length*P.tlh+120})}}
+      pages=ex}}
+  else{const fam=isA?'"Amiri Quran","Amiri",serif':'"Amiri",serif',body=isA?'﴿'+o.body+'﴾':o.body,sub=o.sub||'',tp=o.top||'',fs0=tall?100:wide?84:90;
+    const lay=fs=>{mx.font=fs+'px '+fam;const lines=shWrap(mx,body,maxW),lh=Math.round(fs*1.8);mx.font='32px "Amiri"';
+      return{k:'t',fs,fam,lines,lh,slines:sub?shWrap(mx,sub,maxW):[],tlines:tp?shWrap(mx,tp,maxW):[]}};
+    // first image: the narrator line above; last image: the source and the virtue below
+    const need=(L,n,first,last)=>(first&&L.tlines.length?L.tlines.length*50+34:0)+(last?n*L.lh+L.slines.length*48+150:(n-1)*L.lh+L.fs+30);
+    let L=lay(fs0);const whole=L=>need(L,L.lines.length,1,1);
+    if(whole(L)>room())for(let fs=fs0-3;fs>=60;fs-=3){const M=lay(fs);if(whole(M)<=room()){L=M;break}}
+    if(whole(L)<=room())pages=[{...L,need:whole(L),first:1,last:1}];
+    else{L=lay(Math.min(fs0,72));const R=room(1),n=L.lines.length;pages=[];let s=0;
+      while(s<n){let e=s;while(e<n&&need(L,e+1-s,s===0,e+1===n)<=R)e++;if(e===s)e=s+1;
+        // end the image after the last line that closes a sentence, unless that leaves it less than half full
+        if(e<n)for(let k=e;k>s+Math.ceil((e-s)/2);k--)if(/[.،؛:!؟»)]$/.test(L.lines[k-1])){e=k;break}
+        pages.push({...L,lines:L.lines.slice(s,e),need:need(L,e-s,s===0,e===n),first:s===0,last:e===n});s=e}}}
+  const N=pages.length,out=[];
+  for(let i=0;i<N;i++){const P=pages[i];
+    const H=auto?Math.max(HMIN,Math.min(HMAX,Math.ceil(top+P.need+20+footH+(N>1?PG:0)+30))):H0;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');c.small=P.fs<(P.k==='g'?60:56);
+    x.fillStyle=t.bg;x.fillRect(0,0,W,H);
+    const MS=SHC.th==='mushaf';   // (Islam, 9 Dec) like a printed mushaf: no pattern, no frame, the surah name in a decorated band, the ayah mark ends the text
+    if(!MS){x.save();x.globalAlpha=SHC.th==='cream'?0.05:0.07;x.strokeStyle=t.acc;x.lineWidth=1;for(let i=-H;i<W;i+=44){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();x.beginPath();x.moveTo(i+H,0);x.lineTo(i,H);x.stroke()}x.restore();
+    shFrame(x,W,H,t)}x.textAlign='center';x.direction='rtl';
+    // footer first (bottom up), so nothing ever runs over it
+    let foot=H-80;
+    if(SHC.brand){x.fillStyle=t.sub;x.font='28px "Amiri"';x.fillText(SHBR,W/2,foot);foot-=38;
+      if(logo){const bs=76,bx=(W-bs)/2,by=foot-bs;x.fillStyle=t.badge;x.beginPath();x.roundRect?x.roundRect(bx,by,bs,bs,18):x.rect(bx,by,bs,bs);x.fill();
+        const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;const ox=oc.getContext('2d');ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=t.bInk;ox.fillRect(0,0,oc.width,oc.height);
+        const lw=56,lh=Math.round(lw*logo.height/logo.width);x.drawImage(oc,bx+(bs-lw)/2,by+(bs-lh)/2,lw,lh);foot=by-24}}
+    c.lg=SHC.brand?{x1:(W/2-190)/W,x2:(W/2+190)/W,y1:(H-215)/H,y2:(H-40)/H}:null;   // where the logo sits: a tap there hides it
+    if(ded){x.fillStyle=t.acc;x.font='bold 32px "Amiri"';x.fillText(ded,W/2,foot);foot-=48}
+    if(N>1){x.fillStyle=t.sub;x.font='30px "Amiri"';x.fillText(NUM(AR(i+1)+' من '+AR(N)),W/2,foot);foot-=PG}
+    // header banner
+    const bw=Math.min(560,W*0.5);
+    if(MS)shBand(x,W,by,t);else{x.fillStyle=t.ban;x.beginPath();x.moveTo(W/2-bw/2,by-38);x.lineTo(W/2+bw/2,by-38);x.lineTo(W/2+bw/2+30,by);x.lineTo(W/2+bw/2,by+38);x.lineTo(W/2-bw/2,by+38);x.lineTo(W/2-bw/2-30,by);x.closePath();x.fill()}
+    x.fillStyle=t.banInk;let hdDone=false;
+    if(isA){const hg=await shHeadGlyph(o.s);if(hg!=null&&await mFont('bs')){x.font='60px q4bs';x.fillText(mch(hg),W/2,by+10);hdDone=true}}
+    if(!hdDone){const ht=isA?'سورة '+QM.N[o.s]:(o.title||'ذكر');let hf=42;x.font='bold 42px "Amiri"';while(hf>28&&x.measureText(ht).width>bw+20){hf-=2;x.font='bold '+hf+'px "Amiri"'}x.fillText(ht,W/2,by+14)}
+    const bottom=foot-20;let y;
+    if(P.k==='c'){const{tlines,tf,tlh}=P;y=top+Math.max(0,(bottom-top-P.need)/2)+40;
+      x.fillStyle=t.acc;x.font='bold 34px "Amiri"';x.fillText('تابع تفسير '+String(P.ref||'').replace(/^سورة /,''),W/2,y);y+=tlh+40;
+      x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}out.push(c);continue}
+    if(P.k==='g'){const{fs,lines,lh,tlines,tf,tlh}=P,gap=fs*0.12;
+      y=top+Math.max(0,(bottom-top-P.need)/2)+lh*0.8;x.fillStyle=t.ink;x.textAlign='right';x.direction='ltr';
+      for(const R of lines){let cx=W/2+R.w/2;for(const g of R.g){x.font=fs+'px q4'+g.f;x.fillText(g.c,cx,y);cx-=g.w+gap}y+=lh}
+      x.textAlign='center';x.direction='rtl';y-=lh*0.35;
+      if(MS){if(tlines.length){y+=24;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}out.push(c);continue}
+      shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
+      y+=58;x.fillStyle=t.acc;x.font='bold 36px "Amiri"';x.fillText(String(P.ref||'').replace(/^سورة /,''),W/2,y);
+      if(tlines.length){y+=tlh+8;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}
+      out.push(c);continue}
+    // dhikr, hadith or quote (or the mushaf glyphs could not load): clear Arabic text
+    const{fs,fam,lines,lh,slines,tlines}=P;
+    y=top+Math.max(0,(bottom-top-P.need)/2);
+    if(P.first&&tlines.length){x.fillStyle=t.sub;x.font='32px "Amiri"';for(const l of tlines){y+=38;x.fillText(l,W/2,y);y+=12}y+=34}
+    y+=fs*0.8;x.fillStyle=t.ink;x.font=fs+'px '+fam;for(const l of lines){x.fillText(l,W/2,y);y+=lh}
+    if(P.last){y-=lh*0.45;shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
+      if(o.ref){y+=58;x.fillStyle=t.acc;x.font='bold 34px "Amiri"';x.fillText(o.ref,W/2,y)}
+      if(slines.length){y+=52;x.fillStyle=t.sub;x.font='32px "Amiri"';for(const l of slines){x.fillText(l,W/2,y);y+=48}}}
+    out.push(c)}
+  out.small=out.some(c=>c.small);return out}
+let SHPV=0,SHCV=null;const shKey=()=>JSON.stringify([SHC.cur,SHC.th,SHC.sz,SHC.brand,SHC.ded,SHC.taf,UI.font,NUMSH]);
+// the full-size images are already drawn for the preview: keep them, and encode them in the background, so «مشاركة» answers at once
 const shEnc=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.93)).then(async blob=>({blob,b64:await blobB64(blob)}));
-async function shPreview(){if(SHC.kind!=='img'||!SHC.cur)return;const n=++SHPV,k=shKey();try{const c=await shCanvas(SHC.cur);if(n!==SHPV)return;$('#shPv').src=c.toDataURL('image/jpeg',0.82);SHLG=c.lg;SHCV={n,k,c,pre:null};setTimeout(()=>{if(SHCV&&SHCV.n===n&&!SHCV.pre)SHCV.pre=shEnc(c).catch(()=>null)},250);
-  const w=$('#shWarn');w.hidden=!c.small;if(c.small)w.textContent=SHC.cur.kind==='ayah'?'النص طويل فصغُر الخط؛ قلّل عدد الآيات أو ألغِ التفسير.':'النص طويل فصغُر الخط؛ مشاركته نصًّا أوضح.'}catch(e){console.warn('shPreview',e)}}
+const shEncAll=async cs=>{const r=[];for(const c of cs)r.push(await shEnc(c));return r};   // one by one: easier on weak phones
+const shImgs=n=>n===2?'صورتين':n<=10?AR(n)+' صور':AR(n)+' صورة';
+async function shPreview(){if(SHC.kind!=='img'||!SHC.cur)return;const n=++SHPV,k=shKey();try{const cs=await shCanvases(SHC.cur);if(n!==SHPV)return;
+  $('#shPvW').innerHTML=cs.map((c,i)=>`<img data-shi="${i}" src="${c.toDataURL('image/jpeg',0.82)}" alt="${cs.length>1?NUM('الصورة '+AR(i+1)+' من '+AR(cs.length)):'معاينة الصورة'}">`).join('');
+  $('#shPvW').classList.toggle('many',cs.length>1);
+  SHCV={n,k,cs,pre:null};setTimeout(()=>{if(SHCV&&SHCV.n===n&&!SHCV.pre)SHCV.pre=shEncAll(cs).catch(()=>null)},250);
+  const cn=$('#shCnt');cn.hidden=cs.length<2;if(cs.length>1)cn.textContent=NUM('النص طويل، فقُسِّم إلى '+shImgs(cs.length)+' تُشارَك معًا.');
+  const w=$('#shWarn');w.hidden=!cs.small;if(cs.small)w.textContent='إحدى الآيات أطول من صورة واحدة، فصغُر خطها.'}catch(e){console.warn('shPreview',e)}}
 async function shShareImage(){
   const o=SHC.cur;if(!o)return;const m=$('#shMsg'),g=$('#shGo');if(g.disabled)return;
   if(m)m.textContent='جارِ تجهيز الصورة…';g.disabled=true;
   try{
     let e=SHCV&&SHCV.k===shKey()?SHCV:null;
-    if(e&&!e.pre)e.pre=shEnc(e.c).catch(()=>null);
-    let r=e&&await e.pre;if(!r)r=await shEnc(await shCanvas(o));
-    const blob=r.blob,b64=r.b64;
+    if(e&&!e.pre)e.pre=shEncAll(e.cs).catch(()=>null);
+    let r=e&&await e.pre;if(!r)r=await shEncAll(await shCanvases(o));
     const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
-    const name='awbah-'+Date.now()+'.jpg';
+    const st=Date.now(),names=r.map((_,i)=>'awbah-'+st+(r.length>1?'-'+(i+1):'')+'.jpg');
     if(FS&&SHP()&&SHP().share){
-      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      const files=[];for(let i=0;i<r.length;i++)files.push((await FS.writeFile({path:names[i],data:r[i].b64,directory:'CACHE'})).uri);
       if(m)m.textContent='';
       shClose();
-      await SHP().share({title:'أوبة',files:[w.uri],dialogTitle:'مشاركة'});
+      await SHP().share({title:'أوبة',files,dialogTitle:'مشاركة'});
       return}
-    const f=new File([blob],name,{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){if(m)m.textContent='';shClose();await navigator.share({files:[f],title:'أوبة'});return}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-    if(m)m.textContent='تم حفظ الصورة في التنزيلات';setTimeout(shClose,1200);
+    const fl=r.map((x,i)=>new File([x.blob],names[i],{type:'image/jpeg'}));
+    if(navigator.canShare&&navigator.canShare({files:fl})){if(m)m.textContent='';shClose();await navigator.share({files:fl,title:'أوبة'});return}
+    for(let i=0;i<r.length;i++){const a=document.createElement('a');a.href=URL.createObjectURL(r[i].blob);a.download=names[i];a.click()}
+    if(m)m.textContent=r.length>1?'تم حفظ الصور في التنزيلات':'تم حفظ الصورة في التنزيلات';setTimeout(shClose,1200);
   }catch(e){if(m)m.textContent='تعذّرت المشاركة على هذا الجهاز'}finally{g.disabled=false}
 }
 
@@ -3374,7 +3423,7 @@ $('#shGo').onclick=()=>{const o=SHC.cur;if(!o)return;if(SHC.kind==='img'){shShar
 $('#shTaf').onchange=e=>{SHC.taf=e.target.checked?1:0;shSave();shPaint();shPreview()};
 $('#shDedB').onclick=()=>{$('#shDedB').hidden=true;$('#shDedL').hidden=false;$('#shDed').focus()};
 /* a tap on the logo in the preview hides it (as in «وحي»); the line under the preview brings it back */
-$('#shPv').addEventListener('click',e=>{const g=SHLG;if(!g)return;const r=e.currentTarget.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
+$('#shPvW').addEventListener('click',e=>{const im=e.target.closest('img[data-shi]'),c=im&&SHCV&&SHCV.cs[+im.dataset.shi],g=c&&c.lg;if(!g)return;const r=im.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
   if(fx>=g.x1&&fx<=g.x2&&fy>=g.y1&&fy<=g.y2){SHC.brand=0;shSave();shPaint();shPreview()}});
 $('#shDed').addEventListener('input',e=>{SHC.ded=e.target.value;shSave();clearTimeout(shPreview.t);shPreview.t=setTimeout(shPreview,350)});
 $('#shTo').onchange=e=>{const o=SHC.cur;if(o&&o.kind==='ayah'){SHC.cur=shAyah(o.g,+e.target.value);shPaint();shPreview()}};
@@ -3601,7 +3650,7 @@ function renderQuotes(){
   $('#lqList').innerHTML=L.length?L.map(x=>`<div class="card note"><div><strong>${esc(x.book)}</strong><span class="tag">صفحة ${AR(x.page)}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}
     ${x.img?`<img class="lqimg" data-lqimg="${esc(x.id)}" alt="اقتباس من صورة الصفحة"${x.inl?' src="'+x.inl+'"':''}>`:`<div class="lqtx">${esc(x.text)}</div>`}
     ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}<div class="sub">${fmtS.format(new Date(x.t))}</div></div>
-    <div class="acts">${x.img?'':`<button class="btn ghost sm" data-lqcp="${esc(x.id)}">نسخ</button>`}<button class="btn ghost sm" data-lqdl="${esc(x.id)}">حذف</button></div></div>`).join('')
+    <div class="acts">${x.img?'':`<button class="btn ghost sm" data-lqsh="${esc(x.id)}">مشاركة</button><button class="btn ghost sm" data-lqcp="${esc(x.id)}">نسخ</button>`}<button class="btn ghost sm" data-lqdl="${esc(x.id)}">حذف</button></div></div>`).join('')
     :`<div class="empty">${G('لا توجد اقتباسات بعد. حدِّد نصًّا في الكتاب ثم اضغط «حفظ الاقتباس»، أو استخدم «اقتبس كصورة» للصفحات المصوّرة.','لا توجد اقتباسات بعد. حدِّدي نصًّا في الكتاب ثم اضغطي «حفظ الاقتباس»، أو استخدمي «اقتبس كصورة» للصفحات المصوّرة.')}</div>`;
   lbQImgs();
 }
@@ -3622,7 +3671,8 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
 $('#lqSearch').addEventListener('input',renderQuotes);
 $('#lqChips').addEventListener('click',e=>{const b=e.target.closest('[data-lqt]');if(!b)return;LQ.filter=b.dataset.lqt;renderQuotes()});
 $('#lqList').addEventListener('click',async e=>{
-  const c=e.target.closest('[data-lqcp]'),d=e.target.closest('[data-lqdl]');
+  const c=e.target.closest('[data-lqcp]'),d=e.target.closest('[data-lqdl]'),h=e.target.closest('[data-lqsh]');
+  if(h){const x=LQ.list.find(y=>y.id===h.dataset.lqsh);if(x&&x.text)shOpen({kind:'quote',body:x.text,ref:[x.book,x.page?'صفحة '+AR(x.page):''].filter(Boolean).join(' · '),title:'اقتباس'});return}
   if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyText(x.text);
     c.textContent='تم النسخ ✓';setTimeout(()=>{c.textContent='نسخ'},1500)}
   else if(d){const id=d.dataset.lqdl;if(!confirm('حذف هذا الاقتباس؟'))return;
