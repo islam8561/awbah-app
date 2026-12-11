@@ -489,7 +489,7 @@ body.mqread .bnav{display:none}
 .libreader[hidden]{display:none}
 .librtop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .librtop b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#libView{flex:1;min-height:0;overflow:auto;padding:10px;background:light-dark(#eee8dc,#0b1512);touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#libView{flex:1;min-height:0;overflow:auto;padding:10px;background:light-dark(#eee8dc,#0b1512);touch-action:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #libCanvas{display:block;border-radius:6px;background:#fff;box-shadow:0 2px 12px #0003;direction:ltr}
 #libPageBox{margin:0 auto}
 .libzoom{position:absolute;left:10px;bottom:calc(70px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px 4px;box-shadow:0 2px 10px #0002}
@@ -564,6 +564,10 @@ body.libread .bnav{display:none}
 #libReader.warm{background:#191411}
 #libReader.warm #libView{background:#191411}
 #libReader.warm #libCanvas{filter:sepia(.42) saturate(.95) brightness(.9) contrast(1.03)}
+#libText,#libText *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
+#libText{touch-action:auto}
+#libHl{position:absolute;inset:0;pointer-events:none;z-index:3}
+#libHl i{position:absolute;background:rgba(212,169,80,.38);border-radius:5px;display:block}
 .lqsh{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;background:#0006}
 .lqsh[hidden]{display:none}
 .lqsh .c{background:var(--bg);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + var(--sab));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px #0003}
@@ -1147,7 +1151,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <button type="button" class="ltb" id="libNightB" aria-label="وضع ليلي دافي"></button>
     <button type="button" class="ltb" id="libCropB" aria-label="قص الهوامش وملء العرض" title="قص الهوامش وملء العرض"></button>
   </div>
-  <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
+  <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div id="libHl"></div><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
   <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
   <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage"></span><button class="btn ghost" id="libNext">التالية</button></div>
   <div class="libzoom" id="libZoom"><button type="button" class="btn ghost sm" id="libZoomP" aria-label="تكبير الصفحة">أ+</button><span id="libZoomV">١٠٠٪</span><button type="button" class="btn ghost sm" id="libZoomM" aria-label="تصغير الصفحة">أ−</button></div>
@@ -3736,6 +3740,9 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
   const avg=()=>{const a=[...pts.values()];if(!a.length)return{x:0,y:0};return{x:a.reduce((t,o)=>t+o.x,0)/a.length,y:a.reduce((t,o)=>t+o.y,0)/a.length}};
   const dist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
   const mid=()=>{const a=[...pts.values()],r=v.getBoundingClientRect();return{x:(a[0].x+a[1].x)/2-r.left,y:(a[0].y+a[1].y)/2-r.top}};
+  v.addEventListener('touchstart',e=>{
+    if(!LBC.on&&e.touches&&e.touches.length===2&&e.cancelable)e.preventDefault();   // إصبعين = تقليب/تكبير، مش تمرير
+  },{passive:false});
   v.addEventListener('pointerdown',e=>{
     if(LBC.on)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false}
@@ -3766,15 +3773,9 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
     if(!LB.pdf||LBC.on)return;
     const sel=window.getSelection();if(sel&&!sel.isCollapsed)return;
     if(dt>700||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.3)return;
-    /* (بناء ١٣٩) وإنت مكبّر: السحب بيحرّك الصفحة الأول، ولما توصل لطرفها السحب يكمّل للصفحة اللي بعدها */
-    if((LB.z||1)>1.02){
-      const maxL=Math.max(0,v.scrollWidth-v.clientWidth),pos=v.scrollLeft;
-      const rtl=getComputedStyle(v).direction==='rtl';
-      const atLeft=rtl?(pos<=-(maxL-3)):(pos>=maxL-3);      // آخر الصفحة ناحية الشمال
-      const atRight=rtl?(pos>=-3):(pos<=3);                  // أول الصفحة ناحية اليمين
-      if(dx<0&&atLeft){lbStep(1);return}
-      if(dx>0&&atRight){lbStep(-1);return}
-      return}
+    /* (بناء ١٣٩) وإنت مكبّر: الإصبع الواحد بيحرّك الصفحة بحرية في المحورين (بمومنتوم المتصفح)،
+       ومفيش تقليب إلا بإصبعين — عشان كده بنخرج هنا لو التكبير أكبر من ١٠٠٪ */
+    if((LB.z||1)>1.02)return;
     lbStep(dx<0?1:-1)};
   v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
   v.addEventListener('pointerleave',e=>{if(pts.size&&e.pointerType==='mouse')end(e)});
@@ -3782,53 +3783,11 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
 /* نص التحديد كما هو مكتوب: طبقة النص في ملفات PDF بترتّب الحروف على الشاشة من الشمال لليمين،
    فالكلام العربي بيطلع مقلوب. بنجمع كل سطر لوحده بترتيب مواضعه (العربي من اليمين لليسار)،
    والسطور من فوق لتحت، وبعدها بنشيل الحروف الزايدة. */
-function lbSelText(){
-  const sel=window.getSelection();
-  if(!sel||sel.isCollapsed)return '';
-  const box=$('#libText'),raw=sel.toString();
-  if(!box||!box.children.length)return normAr(raw);
-  const rg=sel.rangeCount?sel.getRangeAt(0):null;
-  /* (بناء ١٣٩) حدود التحديد بتاخد السطر كامل: أي سطر اتلمس بيتضم من أوله لآخره،
-     عشان الاقتباس ما يبدأش بنص كلمة ولا ينتهي بنص كلمة */
-  const all=[],rows0=new Set();
-  for(const el of box.children){
-    const t=el.textContent||'';
-    if(!t.trim()&&t!==' ')continue;
-    let hit=false;
-    try{hit=rg?rg.intersectsNode(el):sel.containsNode(el,true)}catch(e){hit=false}
-    const o={x:el.offsetLeft||0,y:el.offsetTop||0,t:t};
-    all.push(o);if(hit)rows0.add(Math.round(o.y/8)*8);
-  }
-  const spans=rows0.size?all.filter(o=>rows0.has(Math.round(o.y/8)*8)):[];
-  if(spans.length<2)return normAr(raw);
-  const rows=new Map();
-  for(const o of spans){const k=Math.round(o.y/8)*8;if(!rows.has(k))rows.set(k,[]);rows.get(k).push(o)}
-  const arR=t=>{const a=(t.match(/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/g)||[]).length;return a/Math.max(1,t.length)};
-  const out=[];
-  for(const k of [...rows.keys()].sort((a,b)=>a-b)){
-    const line=rows.get(k),rtl=arR(line.map(o=>o.t).join(''))>0.4;
-    line.sort((a,b)=>rtl?b.x-a.x:a.x-b.x);
-    const txt=line.map(o=>o.t).join('');
-    if(txt.trim())out.push(txt);
-  }
-  return normAr(out.join('\n')).replace(/[\u0000-\u0008\u000b-\u001f]/g,'').replace(/[ \t]{2,}/g,' ').replace(/ *\n */g,'\n').trim()}
 /* تحديد نص في الصفحة → زرار «اقتباس» بيظهر، والشيت ما يفتحش غير لما المستخدم يضغطه بنفسه */
 let lbSelT=0,LQSEL='';
-function lbSelHide(){LQSEL='';const b=$('#libSelB');if(b)b.hidden=true}
-document.addEventListener('selectionchange',()=>{
-  if($('#libReader').hidden||!$('#qsv').hidden)return;
-  clearTimeout(lbSelT);
-  lbSelT=setTimeout(()=>{
-    const sel=window.getSelection();
-    if(!sel||sel.isCollapsed){lbSelHide();return}
-    let n=sel.anchorNode;if(!n)return;if(n.nodeType===3)n=n.parentNode;
-    if(!$('#libText').contains(n)){lbSelHide();return}
-    const t=lbSelText();
-    if(t.length<2){lbSelHide();return}
-    LQSEL=t;const b=$('#libSelB');if(b){
-      try{const r=sel.getRangeAt(0).getBoundingClientRect(),w=$('#libView').getBoundingClientRect();
-        b.style.top=Math.round(Math.max(6,Math.min(w.height-56,r.top-w.top-46)))+'px'}catch(e){}
-      b.hidden=false}},300)});
+function lbSelHide(){LQSEL='';try{LBS.a=-1;LBS.b=-1;lbSelPaint()}catch(e){}const b=$('#libSelB');if(b)b.hidden=true}
+/* (بناء ١٣٩) اتشال مستمع selectionchange: التحديد بقى بالسطور بإيدينا ومفيش منيو نظام */
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#libText'))e.preventDefault()},true);
 /* (بناء ١٣٩) بار صغير جنب التحديد: نسخ / حفظ الاقتباس / مشاركة — الحفظ بنقرة واحدة من غير شيت */
 function lqAdd(o){
   const q={id:'q'+Date.now().toString(36),t:Date.now(),book:o.book||'كتاب',bookId:o.bookId||'',page:+o.page||0,
@@ -3839,8 +3798,7 @@ function lqAdd(o){
 }
 $('#libSelB').addEventListener('click',e=>{
   const b=e.target.closest('[data-sel]');if(!b)return;
-  const sel=window.getSelection();
-  const t=(sel&&!sel.isCollapsed)?lbSelText():LQSEL;
+  const t=LQSEL;
   const act=b.dataset.sel;
   lbSelHide();
   if(!t||t.length<2)return;
@@ -3924,11 +3882,14 @@ async function lbTextLayer(p,sc){
   const box=$('#libText');if(!box)return;box.innerHTML='';
   try{
     const tc=await p.getTextContent();
-    if(!tc||!tc.items||!tc.items.length)return;      // صفحة مصوّرة: مفيش نص نحدده
-    const vp=p.getViewport({scale:sc});
+    if(!tc||!tc.items||!tc.items.length){LB.items=[];LB.vp=null;return}   // صفحة مصوّرة: مفيش نص نحدده
+    LB.items=tc.items;                                // (بناء ١٣٩) التحديد بالسطور بياخد النص من هنا
+    const pf=lbPageFlip();LB.flip=pf.flip;LB.txtBad=pf.bad;
+    const vp=p.getViewport({scale:sc});LB.vp=vp;
     const pbox=$('#libPageBox');if(pbox)pbox.style.setProperty('--scale-factor',String(sc));
     const t=window.pdfjsLib.renderTextLayer({textContentSource:tc,container:box,viewport:vp,textDivs:[]});
     await (t&&t.promise?t.promise:t);
+    LBS.lines=lbLineModel();lbSelClear();
   }catch(e){}
 }
 /* وضع «اقتبس كصورة»: تسحب مستطيل حوالين الجزء اللي عايزه */
@@ -5296,6 +5257,170 @@ $('#bkImp').addEventListener('click',()=>{const f=$('#bkImpFile');if(f)f.click()
 $('#bkImpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;libBackupImport(f).catch(()=>{const st=$('#bkSt');if(st)st.textContent='تعذّر قراءة الملف.'})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-stg="library"]'))libBackupRender()});
 try{libBackupRender()}catch(e){}
+
+
+/* ================= (بناء ١٣٩) تحديد النص بالسطور: دوسة على أول سطر ودوسة على آخر سطر ================= */
+const LBS={a:-1,b:-1,drag:false,lines:[]};
+const ARSTOP=['من','في','على','إلى','عن','أن','إن','ما','لا','هذا','هذه','ذلك','التي','الذي','كان','كانت','قال','الله','مع','كل','بعد','قبل','بين','هو','هي','ثم','قد','كما','حتى','عند','لكن','أو','ومن','وما','ولا','فيه','عليه','له','بها','به','إلا','إذا','الذين','ولا','وهو','وهي','أي','بعد','غير','حين','يوم','نفس','شيء','على','إلى'];
+const ARSTOPRE=new RegExp('('+ARSTOP.join('|')+')','g');
+function lbArScore(t){
+  const m=String(t||'').match(ARSTOPRE);
+  return m?m.reduce((n,w)=>n+w.length,0):0;
+}
+/* ترتيب منطقي للسطر: لو السطر مخزّن بالترتيب البصري (حروف مقلوبة) بنعكسه */
+function lbClean(t){
+  let s=String(t||'');
+  try{s=s.normalize('NFKC')}catch(e){}
+  return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g,'');
+}
+/* (بناء ١٣٩) قرار الترتيب مرة واحدة للصفحة: طبقة نص عربي مخزّنة بالترتيب البصري بتبان كلماتها مقلوبة،
+   فبنقارن كلمات شائعة في الصفحة زي ما هي ومعكوسة، ونعكس الصفحة كلها لو المعكوس أوضح */
+function lbPageFlip(){
+  const all=lbClean((LB.items||[]).map(i=>(i&&i.str)||'').join(' '));
+  if(!/[\u0600-\u06FF]/.test(all))return {flip:false,bad:false};
+  const a=lbArScore(all),b=lbArScore(all.split('').reverse().join(''));
+  /* أقوى إشارة للترتيب البصري: «ال» التعريف بتبقى في آخر الكلمة بدل أولها */
+  const ws=all.split(/\s+/).filter(Boolean);
+  const st=ws.filter(w=>w.indexOf('ال')===0).length, en=ws.filter(w=>w.length>3&&w.slice(-2)==='لا').length;
+  const flip=(en>st*1.5&&en>=3)||b>a*1.3;
+  const best=Math.max(a,b);
+  const bad=all.length>120&&best<all.length*0.012&&!flip;   // نص مش مفهوم بأي ترتيب
+  return {flip:flip,bad:bad};
+}
+function lbFixOrder(t){
+  const s=lbClean(t);
+  if(!/[\u0600-\u06FF]/.test(s))return s;
+  return LB.flip?s.split('').reverse().join(''):s;
+}
+function lbLineModel(){
+  if(!LB.items||!LB.items.length||!LB.vp)return [];
+  const rows=new Map();
+  LB.items.forEach(it=>{
+    const t=it&&it.str;if(t==null||t==='')return;
+    const y=Math.round(((it.transform&&it.transform[5])||0)/6)*6;
+    if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
+  const sc=LB.vp.scale||1;
+  const out=[];
+  [...rows.keys()].sort((a,b)=>b-a).forEach(k=>{
+    const its=rows.get(k).slice().sort((p,q)=>((q.transform&&q.transform[4])||0)-((p.transform&&p.transform[4])||0));
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    its.forEach(i=>{const m=pdfjsLib.Util.transform(LB.vp.transform,i.transform);
+      const h=Math.hypot(m[2],m[3])||10*sc;
+      x0=Math.min(x0,m[4]);x1=Math.max(x1,m[4]+(i.width||0)*sc);y0=Math.min(y0,m[5]-h);y1=Math.max(y1,m[5])});
+    const raw=its.map(i=>i.str).join('');
+    if(!raw.trim())return;
+    out.push({y:k,text:lbFixOrder(raw),box:{x0:x0,y0:y0,x1:x1,y1:y1}});
+  });
+  return out;
+}
+function lbLineAt(cx,cy){
+  const cv=$('#libCanvas');if(!cv||!LBS.lines.length)return -1;
+  const r=cv.getBoundingClientRect(),px=cx-r.left,py=cy-r.top;
+  let best=-1,bestD=1e9;
+  LBS.lines.forEach((l,i)=>{
+    const inX=px>=l.box.x0-24&&px<=l.box.x1+24;
+    const inY=py>=l.box.y0-6&&py<=l.box.y1+6;
+    let d=Math.abs(py-(l.box.y0+l.box.y1)/2);
+    if(inY)d=Math.min(d,1); if(!inX)d+=60;
+    if(d<bestD){bestD=d;best=i}});
+  return bestD<120?best:-1;
+}
+function lbSelPaint(){
+  const lay=$('#libHl');if(!lay)return;
+  lay.innerHTML='';
+  if(LBS.a<0||LBS.b<0)return;
+  const i0=Math.min(LBS.a,LBS.b),i1=Math.max(LBS.a,LBS.b);
+  for(let i=i0;i<=i1;i++){
+    const l=LBS.lines[i];if(!l)continue;
+    const el=document.createElement('i');
+    el.style.left=Math.round(l.box.x0-3)+'px';
+    el.style.top=Math.round(l.box.y0-2)+'px';
+    el.style.width=Math.round(l.box.x1-l.box.x0+6)+'px';
+    el.style.height=Math.round(l.box.y1-l.box.y0+4)+'px';
+    lay.appendChild(el);
+  }
+}
+function lbSelText(){
+  if(LBS.a<0||LBS.b<0)return '';
+  const i0=Math.min(LBS.a,LBS.b),i1=Math.max(LBS.a,LBS.b);
+  const out=[];
+  for(let i=i0;i<=i1;i++){const l=LBS.lines[i];if(l&&l.text.trim())out.push(l.text.trim())}
+  return normAr(out.join('\n')).replace(/ *\n */g,'\n').trim();
+}
+function lbSelBar(){
+  const b=$('#libSelB');if(!b)return;
+  const t=LQSEL;
+  if(!t||t.length<2){b.hidden=true;return}
+  const i0=Math.min(LBS.a,LBS.b),l=LBS.lines[i0];
+  const wrap=$('#libView');
+  if(l&&wrap){
+    const wr=wrap.getBoundingClientRect();
+    const cv=$('#libCanvas'),cr=cv?cv.getBoundingClientRect():null;
+    const yTop=cr?cr.top-wr.top+l.box.y0:40;
+    b.style.top=Math.round(Math.max(6,Math.min(wr.height-56,yTop-46)))+'px';
+  }
+  b.hidden=false;
+}
+function lbSelClear(){
+  LBS.a=-1;LBS.b=-1;LBS.drag=false;LQSEL='';
+  lbSelPaint();const b=$('#libSelB');if(b)b.hidden=true;
+}
+function lbSelPick(i){
+  if(i<0)return;
+  if(LBS.a<0||(LBS.a>=0&&LBS.b!==LBS.a&&!LBS.drag&&LBS._done)){LBS.a=i;LBS.b=i;LBS._done=false}
+  else LBS.b=i;
+  LBS._done=true;
+  lbSelPaint();
+  LQSEL=lbSelText();
+  lbSelBar();
+}
+(()=>{
+  const box=$('#libText');if(!box)return;
+  const st=e=>{e.stopPropagation();e.preventDefault()};
+  box.addEventListener('pointerdown',e=>{
+    if(LBC.on)return;
+    st(e);
+    if(!LBS.lines.length){lbNoTextHint();return}
+    if(LB.txtBad){lbBadTextHint();return}
+    const i=lbLineAt(e.clientX,e.clientY);
+    if(i<0)return;
+    if(LBS.a<0||(LBS.a>=0&&LBS._done&&LBS.b!==LBS.a)){LBS.a=i;LBS.b=i;LBS._done=false}
+    else{LBS.b=i;LBS._done=true}
+    LBS.drag=true;
+    lbSelPaint();LQSEL=lbSelText();lbSelBar();
+  },{passive:false});
+  box.addEventListener('pointermove',e=>{
+    if(!LBS.drag||LBC.on)return;
+    if((LB.z||1)>1.02){LBS.drag=false;return}      // وإنت مكبّر: الإصبع بيحرّك الصفحة مش بيوسّع التحديد
+    st(e);
+    const i=lbLineAt(e.clientX,e.clientY);
+    if(i>=0&&i!==LBS.b){LBS.b=i;lbSelPaint();LQSEL=lbSelText();lbSelBar()}
+  },{passive:false});
+  const up=e=>{
+    if(!LBS.drag)return;
+    LBS.drag=false;LBS._done=true;
+    const i=lbLineAt(e.clientX,e.clientY);
+    if(i>=0)LBS.b=i;
+    lbSelPaint();LQSEL=lbSelText();lbSelBar();
+  };
+  box.addEventListener('pointerup',up);
+  box.addEventListener('pointercancel',()=>{LBS.drag=false});
+})();
+/* صفحة من غير طبقة نص: نقول للمستخدم يستخدم «اقتبس كصورة» بدل شيت نص فاضي */
+let lbNoTextAt=0;
+let lbBadAt=0;
+function lbBadTextHint(){
+  if(Date.now()-lbBadAt<4000)return;
+  lbBadAt=Date.now();
+  toast('نص الصفحة دي غير موثوق — استخدم «اقتبس كصورة»');
+  const b=$('#libShot');if(b){b.classList.add('warn');setTimeout(()=>b.classList.remove('warn'),1800)}
+}
+function lbNoTextHint(){
+  if(Date.now()-lbNoTextAt<4000)return;
+  lbNoTextAt=Date.now();
+  toast('الصفحة دي مصوّرة (مفيش نص) — استخدم «اقتبس كصورة»');
+  const b=$('#libShot');if(b){b.classList.add('warn');setTimeout(()=>b.classList.remove('warn'),1800)}
+}
 
 }
 </script>
