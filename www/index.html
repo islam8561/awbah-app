@@ -3406,13 +3406,35 @@ async function lbBytes(b){
     if(!v)throw new Error('الملف غير موجود على هذا الجهاز');return new Uint8Array(v)}
   const P=lbNative();if(!P)throw new Error('قراءة الملفات من الهاتف متاحة داخل التطبيق فقط');
   const CH=512*1024,parts=[];let off=0,total=0;
-  for(;;){const r=await P.pdfChunk({uri:b.uri,offset:off,len:CH});
+  const tot=+b.size||0;
+  for(;;){if(tot>CH)lbStatus('جارٍ فتح الكتاب… '+AR(Math.min(99,Math.round(off/tot*100)))+'٪');
+    const r=await lbTO(P.pdfChunk({uri:b.uri,offset:off,len:CH}),30000,'تعذّر قراءة الملف من الهاتف');
     const s=r&&r.data?atob(r.data):'';if(!s)break;
     const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
     parts.push(u);total+=u.length;off+=u.length;
     if(u.length<CH)break;if(total>268435456)throw new Error('الملف كبير جدًا')}
   const buf=new Uint8Array(total);let p=0;for(const u of parts){buf.set(u,p);p+=u.length}
   return buf}
+/* وعد له مهلة: لو ما خلصش في الوقت يرجع برسالة بدل ما الشاشة تفضل فاضية */
+const lbTO=(pr,ms,msg)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error(msg)),ms))]);
+const lbStatus=t=>{const e=$('#libPage');if(e)e.textContent=t};
+/* لو محرّك PDF ما اشتغلش في الخلفية على الهاتف، نشغّله في الصفحة نفسها */
+let LBMW=null;
+const lbMainWorker=()=>LBMW||(LBMW=window.pdfjsWorker?Promise.resolve():new Promise((res,rej)=>{
+  const sc=document.createElement('script');sc.src='vendor/pdfjs/pdf.worker.min.js';
+  sc.onload=()=>res();sc.onerror=()=>{LBMW=null;rej(new Error('محرّك قراءة PDF لم يُحمَّل'))};document.head.appendChild(sc)}));
+async function lbDoc(b){
+  let data=await lbBytes(b);lbStatus('جارٍ تجهيز الكتاب…');
+  const lib=lbPdf(),bad=e=>e&&/Password|InvalidPDF/.test(e.name||'');
+  if(!window.pdfjsWorker){
+    const t=lib.getDocument({data:data.slice()});
+    try{return await lbTO(t.promise,12000,'w')}
+    catch(e){try{t.destroy()}catch(_){}if(bad(e))throw e}
+    await lbMainWorker()}
+  return await lbTO(lib.getDocument({data:data}).promise,60000,'تعذّر تجهيز الكتاب')}
+const lbErr=e=>e&&e.name==='PasswordException'?'هذا الملف محمي بكلمة مرور':
+  e&&e.name==='InvalidPDFException'?'هذا الملف تالف أو ليس PDF':
+  e&&e.message&&/[\u0600-\u06FF]/.test(e.message)?e.message:'تعذّر فتح هذا الملف';
 let LBPJS=null;
 function lbPdf(){if(LBPJS)return LBPJS;
   if(!window.pdfjsLib)throw new Error('محرّك قراءة PDF لم يُحمَّل');
@@ -3421,7 +3443,7 @@ async function lbRender(){
   if(!LB.pdf)return;const cv=$('#libCanvas'),wrap=$('#libView');
   $('#libText').innerHTML='';
 
-  const p=await LB.pdf.getPage(LB.page),base=p.getViewport({scale:1});
+  const p=await lbTO(LB.pdf.getPage(LB.page),20000,'تعذّر عرض الصفحة'),base=p.getViewport({scale:1});
   const W=Math.max(180,(wrap.clientWidth||window.innerWidth)-20),H=Math.max(180,(wrap.clientHeight||window.innerHeight)-20);
   let sc=W/base.width;if(base.height*sc>H)sc=H/base.height;
   const dpr=Math.min(2,window.devicePixelRatio||1),vp=p.getViewport({scale:sc*dpr});
@@ -3429,8 +3451,8 @@ async function lbRender(){
   cv.style.width=Math.round(vp.width/dpr)+'px';cv.style.height=Math.round(vp.height/dpr)+'px';
   if(LB.task){try{LB.task.cancel()}catch(e){}}
   LB.task=p.render({canvasContext:cv.getContext('2d'),viewport:vp});
-  try{await LB.task.promise}catch(e){}
-  await lbTextLayer(p,sc);
+  try{await lbTO(LB.task.promise,30000,'')}catch(e){}cv.style.visibility='';
+  try{await lbTO(lbTextLayer(p,sc),10000,'')}catch(e){}
   $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;lbSave()}}
@@ -3439,17 +3461,17 @@ async function lbOpen(id){
   LB.id=id;LB.pages=0;LB.page=Math.max(1,+b.page||1);
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;
   $('#libReader').hidden=false;document.body.classList.add('libread');
-  $('#libName').textContent=b.name||'كتاب';$('#libPage').textContent='…';
+  $('#libName').textContent=b.name||'كتاب';$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
   $('#libPrev').disabled=true;$('#libNext').disabled=true;
-  try{const data=await lbBytes(b);LB.pdf=await lbPdf().getDocument({data:data}).promise;
-    LB.pages=LB.pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender()}
-  catch(e){$('#libPage').textContent='تعذّر فتح هذا الملف'}
+  try{const pdf=await lbDoc(b);if(LB.id!==id){try{pdf.destroy()}catch(_){}return}
+    LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender()}
+  catch(e){if(LB.id===id)lbStatus(lbErr(e))}
 }
 function lbClose(){
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;
   $('#libReader').hidden=true;document.body.classList.remove('libread');
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
-function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbRender()}
+function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbRender().catch(e=>lbStatus(lbErr(e)))}
 function lbAddBook(b){
   LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();lbOpen(b.id)}
 async function lbAdd(){

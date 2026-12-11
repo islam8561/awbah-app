@@ -530,8 +530,34 @@ public class AwbahNativePlugin extends Plugin {
         if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
         if (len < 1) len = 1;
         if (len > 4194304) len = 4194304;
-        try (java.io.InputStream in =
-                 getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri))) {
+        android.net.Uri u = android.net.Uri.parse(uri);
+        byte[] buf = new byte[len];
+        int total = -1;
+        // a real file behind the uri: jump straight to the offset instead of reading from the start
+        try (android.os.ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(u, "r")) {
+            if (pfd != null) {
+                try (java.io.FileInputStream fin = new java.io.FileInputStream(pfd.getFileDescriptor())) {
+                    java.nio.channels.FileChannel ch = fin.getChannel();
+                    ch.position(off);
+                    int t = 0;
+                    while (t < len) {
+                        int r = fin.read(buf, t, len - t);
+                        if (r <= 0) break;
+                        t += r;
+                    }
+                    total = t;
+                }
+            }
+        } catch (Exception ignored) { total = -1; }
+        if (total >= 0) {
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+            return;
+        }
+        try (java.io.InputStream in = getContext().getContentResolver().openInputStream(u)) {
             if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
             long skipped = 0;
             while (skipped < off) {
@@ -539,8 +565,7 @@ public class AwbahNativePlugin extends Plugin {
                 if (sk <= 0) break;
                 skipped += sk;
             }
-            byte[] buf = new byte[len];
-            int total = 0;
+            total = 0;
             while (total < len) {
                 int r = in.read(buf, total, len - total);
                 if (r <= 0) break;
