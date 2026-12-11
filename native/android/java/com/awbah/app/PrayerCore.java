@@ -206,7 +206,8 @@ public final class PrayerCore {
             if (e.optInt("v", 1) == 0) continue;                     // this prayer is switched off in the settings
             if (p.getLong("adhanAt", 0) == t) return;                // already handled
             p.edit().putLong("adhanAt", t).apply();
-            if (foreground) return;                                  // the page is on screen: it plays it
+            // (build 138) the phone's own service plays the adhan even while the app is open: the page's sound
+            // used to die when the screen locked or the app went to the background, so the adhan was cut in half.
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
@@ -380,9 +381,14 @@ public final class PrayerCore {
     /** start the adhan from anywhere (page, alarm receiver), and never lose it: if the phone refuses to
      *  start a service in the background, the old notification rings instead */
     static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr) {
+        startAdhan(c, file, name, title, test, sched, fajr, 0L);
+    }
+
+    /** `at` is the prayer time (ms) when the page asks for the adhan itself, so the alarm that follows stays silent */
+    static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at) {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", file).putExtra("name", name).putExtra("title", title)
-            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr);
+            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr).putExtra("at", at);
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);

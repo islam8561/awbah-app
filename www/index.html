@@ -2249,7 +2249,7 @@ const curCC=()=>{if(PR.cc&&ccOf(PR.cc))return PR.cc;const c=cityIn('',PR.city);i
 const ccOpts=sel=>COUNTRIES.map(c=>`<option value="${c[0]}"${c[0]===sel?' selected':''}>${c[1]}</option>`).join('');
 const cityOpts=(cc,sel,other)=>{const c=ccOf(cc)||COUNTRIES[0];return c[3].map(x=>`<option${x[0]===sel?' selected':''}>${x[0]}</option>`).join('')+(other?`<option value="__"${sel==null||c[3].some(x=>x[0]===sel)?'':' selected'}>مكان آخر (إحداثيات)</option>`:'')};
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٤:٠٥)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
+const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٣:٢١)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
 const custOpts=sel=>(PR.custom||[]).map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.name)} (مؤذنك)</option>`).join('');
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
@@ -2299,6 +2299,9 @@ async function prayerAdhan(p,k,t){
   showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');
   if(st&&st.playing)return;                 // the phone is already playing it: one voice only
   if(await isSilent(p==='fajr'))return;     // silent / vibrate / Do Not Disturb: the screen shows it, no sound (Fajr still plays under DND)
+  /* (بناء ١٣٨) الأذان بيتشغّل من خدمة أندرويد دايمًا، حتى والتطبيق مفتوح: صوت الـWebView كان بيتوقف لما
+     الشاشة تقفل أو التطبيق يروح للخلفية، والأذان كان بيسكت في نصّه. الصفحة بتعرض الشاشة بس. */
+  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr'});if(r&&r.playing)return}catch(e){}}
   if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
   playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'));
   watchAdhan(P)}
@@ -2342,6 +2345,8 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
    <label class="row" style="gap:8px"><input type="checkbox" id="ptPre" ${PR.pre?'checked':''} style="width:22px;height:22px"> نبّهني قبل الأذان بـ <select id="ptBefore" style="width:auto">${[5,10,15,20,30].map(m=>`<option value="${m}"${PR.before==m?' selected':''}>${m} دقائق</option>`).join('')}${[5,10,15,20,30].includes(+PR.before)?'':`<option selected value="${PR.before}">${PR.before} دقيقة</option>`}</select> <input type="number" id="ptBeforeC" min="1" max="120" placeholder="رقم آخر" style="width:110px"></label>
    <label class="row mt" style="gap:8px"><input type="checkbox" id="ptAdhan" ${PR.adhan?'checked':''} style="width:22px;height:22px"> تشغيل الأذان عند دخول الوقت</label>
+   <label class="row mt" style="gap:8px"><input type="checkbox" id="ptPowStop" ${PR.powStop?'checked':''} style="width:22px;height:22px"> زر الباور يوقف الأذان</label>
+   <p class="sub" style="margin:2px 0 0">مقفول افتراضيًّا: قفل الشاشة لوحده ما بيوقفش الأذان. الإيقاف دايمًا من إشعار الأذان.</p>
    <div class="fg mt"><label class="f">صوت الأذان<select id="ptVoice">${ADHANS.map(([k,n])=>`<option value="${k}"${PR.voice===k?' selected':''}>${n}</option>`).join('')}${custOpts(PR.voice)}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="v">▶ استمع</button></div>
    <label class="f">صوت أذان الفجر<select id="ptFVoice">${FADHANS.map(([k,n])=>`<option value="${k}"${PR.fvoice===k?' selected':''}>${n}</option>`).join('')}${custOpts(PR.fvoice)}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="f">▶ استمع</button></div></div>
    <div class="row mt" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="adAdd">+ أضف صوت أذان من هاتفك</button>${(PR.custom||[]).map(c=>`<button type="button" class="btn ghost sm" data-adrem="${esc(c.id)}" title="حذف هذا المؤذن">🗑 ${esc(c.name)}</button>`).join('')}</div>
@@ -2428,7 +2433,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   else if(t.id==='ptLat'||t.id==='ptLng'){const v=parseFloat(t.value);if(isFinite(v)){PR[t.id==='ptLat'?'lat':'lng']=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR();try{natSched()}catch(e){}}}
   else if(t.id==='ptVoice'){PR.voice=t.value;stopAdhan();savePR()}else if(t.id==='ptFVoice'){PR.fvoice=t.value;stopAdhan();savePR()}
   else if(t.id==='ptImk'){const v=parseInt(numParse(t.value));if(v>=0&&v<=60){PR.imsak=v;savePR()}}
-  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptIqS'){PR.iqS=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(numParse(t.value));if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}
+  else if(t.id==='ptPre'){PR.pre=t.checked;savePR()}else if(t.id==='ptIqN'){PR.iqN=t.checked;savePR()}else if(t.id==='ptIqS'){PR.iqS=t.checked;savePR()}else if(t.id==='ptOng'){PR.ong=t.checked;savePR()}else if(t.dataset.iq){const v=parseInt(numParse(t.value));if(v>=0&&v<=90){PR.iq={...PR0.iq,...(PR.iq||{}),[t.dataset.iq]:v};savePR()}}else if(t.id==='ptAdhan'){PR.adhan=t.checked;savePR()}else if(t.id==='ptPowStop'){PR.powStop=t.checked;savePR()}
   else if(t.id==='ptSpk'){PR.spk=+t.value;savePR()}
   else if(t.id==='ptBefore'){PR.before=+t.value;savePR()}else if(t.id==='ptBeforeC'){const v=parseInt(t.value);if(v>0&&v<=120){PR.before=v;savePR()}}
   else if(t.dataset.ptp){PR.list={...PR.list,[t.dataset.ptp]:t.checked?1:0};savePR()}});
@@ -2550,7 +2555,7 @@ function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
-    adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',iqs:iqSOn(),ev,days,
+    adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),
     wg:{m:UI.wgm||'auto',sc:UI.wgsc===0?0:1},fxv:UI.fxv!==0,tb:{d:today(),l:GL.map(id=>({id,t:GLN[id],n:tbCnt(id),g:tbGoal(id)}))}}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
@@ -3776,21 +3781,23 @@ function lbCropMode(on){
   const b=$('#libShot');if(b){b.textContent=LBC.on?'إلغاء الاقتباس':'اقتبس كصورة';b.classList.toggle('warn',LBC.on)}
 }
 $('#libShot').onclick=()=>{if($('#libReader').hidden)return;lbCropMode(!LBC.on)};
-(()=>{const el=$('#libCrop');let sx=0,sy=0,box=null;
-  el.addEventListener('pointerdown',e=>{if(!LBC.on)return;e.preventDefault();
-    const r=el.getBoundingClientRect();sx=e.clientX-r.left;sy=e.clientY-r.top;
-    box=document.createElement('div');box.className='libcroprect';
-    box.style.left=sx+'px';box.style.top=sy+'px';box.style.width='0px';box.style.height='0px';
-    el.appendChild(box);try{el.setPointerCapture(e.pointerId)}catch(err){}});
-  el.addEventListener('pointermove',e=>{if(!box)return;const r=el.getBoundingClientRect();
-    const x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top));
-    box.style.left=Math.min(sx,x)+'px';box.style.top=Math.min(sy,y)+'px';
-    box.style.width=Math.abs(x-sx)+'px';box.style.height=Math.abs(y-sy)+'px'});
-  el.addEventListener('pointerup',()=>{if(!box)return;
+/* (بناء ١٣٨) الاقتباس من صفحة مصوّرة: المستطيل بيتحدد بالإصبعين — حِطّ صباعين على طرفَي الجزء اللي عايزه
+   ويتقص لوحده، أو اسحب بإصبع واحد زي الأول. اللي بيتقص بيتحفظ في «اقتباساتي» بنفس الوسم والملاحظة. */
+(()=>{const el=$('#libCrop');if(!el)return;
+  const pts=new Map();let box=null,mode='',sx=0,sy=0;
+  const loc=e=>{const r=el.getBoundingClientRect();
+    return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top))}};
+  const draw=(x1,y1,x2,y2)=>{if(!box)return;
+    const x=Math.min(x1,x2),y=Math.min(y1,y2);
+    box.style.left=x+'px';box.style.top=y+'px';box.style.width=Math.abs(x2-x1)+'px';box.style.height=Math.abs(y2-y1)+'px'};
+  const start=()=>{if(box)return;box=document.createElement('div');box.className='libcroprect';
+    box.style.left='0px';box.style.top='0px';box.style.width='0px';box.style.height='0px';el.appendChild(box)};
+  const finish=()=>{
+    if(!box)return;
     const x=parseFloat(box.style.left)||0,y=parseFloat(box.style.top)||0;
     const w=parseFloat(box.style.width)||0,h=parseFloat(box.style.height)||0;
-    box.remove();box=null;
-    if(w<24||h<24){lbCropMode(false);return}
+    box.remove();box=null;pts.clear();mode='';
+    if(w<24||h<24){toast('حدّد مساحة أكبر شوية');return}
     const cv=$('#libCanvas'),r=el.getBoundingClientRect();
     if(!cv||!r.width){lbCropMode(false);return}
     const k=cv.width/r.width;
@@ -3800,16 +3807,29 @@ $('#libShot').onclick=()=>{if($('#libReader').hidden)return;lbCropMode(!LBC.on)}
     try{cx.drawImage(cv,x*k,y*k,w*k,h*k,0,0,c.width,c.height)}catch(err){lbCropMode(false);return}
     const url=c.toDataURL('image/jpeg',0.92);
     lbCropMode(false);
-    lbQuoteOpen({img:url,book:$('#libName').textContent,bookId:LB.id,page:LB.page});
-  });
-  el.addEventListener('pointercancel',()=>{if(box){box.remove();box=null}lbCropMode(false)});
+    lbQuoteOpen({img:url,book:$('#libName').textContent,bookId:LB.id,page:LB.page})};
+  el.addEventListener('pointerdown',e=>{
+    if(!LBC.on)return;e.preventDefault();
+    const p=loc(e);pts.set(e.pointerId,p);
+    try{el.setPointerCapture(e.pointerId)}catch(err){}
+    if(pts.size===1){mode='drag';sx=p.x;sy=p.y;start();draw(sx,sy,p.x,p.y)}
+    else if(pts.size>=2){mode='two';const a=[...pts.values()];start();draw(a[0].x,a[0].y,a[1].x,a[1].y)}});
+  el.addEventListener('pointermove',e=>{
+    if(!LBC.on||!pts.has(e.pointerId))return;
+    const p=loc(e);pts.set(e.pointerId,p);
+    if(mode==='two'&&pts.size>=2){const a=[...pts.values()];draw(a[0].x,a[0].y,a[1].x,a[1].y)}
+    else if(mode==='drag')draw(sx,sy,p.x,p.y)});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+    if(mode==='two'){if(pts.size<2)finish()}
+    else if(mode==='drag'&&pts.size===0)finish()};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 })();
 /* نافذة الاقتباس */
 function lbQuoteOpen(d){LQ.draft=d;LQ.skip=normAr(d.text||'');$('#qsv').hidden=false;lbSelHide();
   $('#qsvSrc').textContent=(d.book||'كتاب')+' — '+(d.unit||'صفحة')+' '+AR(d.page||1);
   const ta=$('#qsvText'),pv=$('#qsvPrev'),tl=$('#qsvTextL');
-  if(d.img){ta.hidden=true;if(tl)tl.hidden=true;pv.hidden=false;pv.innerHTML='<img src="'+d.img+'" alt="الجزء المحدد من الصفحة">'}
-  else{ta.hidden=false;if(tl)tl.hidden=false;pv.hidden=true;pv.innerHTML='';ta.value=d.text||''}
+  if(d.img){ta.style.display='none';if(tl)tl.style.display='none';pv.hidden=false;pv.innerHTML='<img src="'+d.img+'" alt="الجزء المحدد من الصفحة">'}
+  else{ta.style.display='';if(tl)tl.style.display='';pv.hidden=true;pv.innerHTML='';ta.value=d.text||''}
   $('#qsvCopy').hidden=!!d.img;
   $('#qsvTag').value='';$('#qsvNote').value='';
   const tags=[...new Set(LQ.list.map(x=>x.tag).filter(Boolean))];

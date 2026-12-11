@@ -12,6 +12,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONObject;
 
 /** Bridge from the web app: it hands over the next days' prayer times; the widget and the
  *  persistent notification are then kept up to date natively, even when the app is closed. */
@@ -156,6 +157,24 @@ public class AwbahNativePlugin extends Plugin {
         } catch (Exception ignored) { }
         PrayerCore.adhanFocus(getContext(), false);
         call.resolve();
+    }
+
+    /** (build 138) the app is open at prayer time: the page asks, and the phone's own service plays the adhan.
+     *  The page never plays it itself any more, so locking the screen or leaving the app cannot cut it. */
+    @PluginMethod
+    public void adhanPlay(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean fajr = Boolean.TRUE.equals(call.getBoolean("fajr", false));
+        long at = call.getLong("at", 0L);
+        String voice = null;
+        try {
+            JSONObject cfg = PrayerCore.load(getContext());
+            if (cfg != null) voice = cfg.optString(fajr ? "fvoice" : "voice", "");
+        } catch (Exception ignored) { }
+        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+        PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at);
+        r.put("playing", AdhanService.playing);
+        call.resolve(r);
     }
 
     /** the page played the adhan: mark the prayer time so a late alarm stays silent */
