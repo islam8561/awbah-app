@@ -503,6 +503,7 @@ body.mqread .bnav{display:none}
 .bkbar .bkpos{flex:1;min-width:90px;text-align:center;font-size:13px;opacity:.8}
 .bkcr{font-size:11px;line-height:1.5;opacity:.62;padding:6px 12px;border-top:1px solid var(--line);text-align:center;word-break:break-word;direction:ltr}
 .bkcr .ar{direction:rtl;unicode-bidi:plaintext;display:block}
+.bkcr.rtl{direction:rtl}
 .librbot span{font-size:15px;color:var(--mute)}
 body.libread{padding-bottom:0}
 body.libread .bnav{display:none}
@@ -760,7 +761,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div id="libAwbah" hidden>
     <div class="card">
       <h3 style="font-size:20px">مكتبة أوبة</h3>
-      <p class="sub" style="margin:6px 0 0">كتب جاهزة للقراءة داخل أوبة. تُنزَّل مرة واحدة ثم تُقرأ بلا إنترنت.</p>
+      <p class="sub" style="margin:6px 0 0">كتب جاهزة تُقرأ داخل أوبة.</p>
       <p class="sub" id="bkMsg" style="margin:8px 0 0"></p>
     </div>
     <div class="sublist mt" id="bkList"></div>
@@ -3731,9 +3732,10 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
 const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/');
 const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize';
 const BKSZ=[17,19,21,24,27];
-const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد لطباعة المصحف الشريف',builtin:true}];
+const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',builtin:true}];
 const BKC={cat:{books:[]},book:null,ch:0,sz:0,have:null,busy:false,tocOn:false};
 const bkHasBooks=()=>!!(BKC.cat&&BKC.cat.books&&BKC.cat.books.length);
+let bkMsgT=0;
 const bkMsg=t=>{const m=$('#bkMsg');if(m)m.textContent=t||''};
 function bkLoad(){
   let remote=[];try{const v=JSON.parse(localStorage.getItem(BKCKEY)||'null');if(v&&Array.isArray(v.books))remote=v.books}catch(e){}
@@ -3752,15 +3754,13 @@ function renderAwbah(){
   const L=$('#bkList');if(!L)return;
   L.innerHTML=BKC.cat.books.map(b=>{
     const has=b.builtin||(BKC.have&&BKC.have.has(b.id));
-    const st=b.builtin?'مدمج مع التطبيق — يُقرأ بلا إنترنت':(has?'مُنزَّل — يُقرأ بلا إنترنت':(b.size?lbSz(b.size)+' — يُنزَّل مرة واحدة':'يُنزَّل مرة واحدة'));
-    const sub=esc(b.author||'')+(b.author?' · ':'')+st;
-    const cr=b.credit?`<div class="sub bkcr" data-latn>${esc(b.credit)}</div>`:'';
-    return `<div class="card note"><div><strong>${esc(b.title)}</strong><div class="sub">${sub}</div>${cr}</div>
+    const sub=esc(b.author||'')+(b.size?' · '+lbSz(b.size):'');
+    return `<div class="card note"><div><strong>${esc(b.title)}</strong>${sub?`<div class="sub">${sub}</div>`:''}</div>
       <div class="acts">${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`}).join('');
 }
 async function bkDownload(meta){
   if(BKC.busy||!meta)return;BKC.busy=true;
-  bkMsg('جارٍ تنزيل «'+meta.title+'»…');
+  clearTimeout(bkMsgT);bkMsg('جارٍ التنزيل…');
   try{
     const r=await fetch(BKBASE+meta.file,{cache:'no-store'});
     if(!r.ok)throw new Error('تعذّر التنزيل ('+r.status+'). تحقّق من الإنترنت وحاول مرة أخرى.');
@@ -3775,7 +3775,7 @@ async function bkDownload(meta){
     const bk=JSON.parse(txt);
     if(!bk||!Array.isArray(bk.chapters))throw new Error('ملف الكتاب غير صالح.');
     await lbIdb('readwrite',s=>s.put(txt,meta.id),'b');
-    bkMsg('تم تنزيل «'+meta.title+'».');
+    bkMsg('تم التنزيل.');clearTimeout(bkMsgT);bkMsgT=setTimeout(()=>bkMsg(''),2500);
     await bkHaveAll();renderAwbah();
   }catch(e){bkMsg((e&&e.message)||'تعذّر التنزيل.')}
   BKC.busy=false;
@@ -3789,7 +3789,7 @@ async function bkBuiltin(){
     const c=(QM.SL&&QM.SL[s]&&QM.SL[s][1])||0,items=[];
     for(let a=0;a<c;a++){items.push({t:d.e[k+a],f:d.f[k+a]});}
     chs.push({n:s,title:'سورة '+(QM.N[s]||(''+s)),items});k+=c}
-  return {id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد لطباعة المصحف الشريف',chapters:chs};
+  return {id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',chapters:chs};
 }
 const bkPos=()=>{try{return JSON.parse(localStorage.getItem(BKPKEY)||'{}')||{}}catch(e){return{}}};
 const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos();p[BKC.book.id]=BKC.ch;try{localStorage.setItem(BKPKEY,JSON.stringify(p))}catch(e){}};
@@ -3811,7 +3811,7 @@ async function bkOpenBook(id){
 function bkRender(){
   const b=BKC.book;if(!b)return;
   $('#bkName').textContent=b.title;
-  const bcr=$('#bkCr');if(bcr){if(b.credit){bcr.hidden=false;bcr.textContent=b.credit}else{bcr.hidden=true;bcr.textContent=''}}
+  const bcr=$('#bkCr');if(bcr){if(b.credit){bcr.hidden=false;bcr.textContent=b.credit;bcr.classList.toggle('rtl',/[\u0600-\u06FF]/.test(b.credit))}else{bcr.hidden=true;bcr.textContent='';bcr.classList.remove('rtl')}}
   const ch=b.chapters[BKC.ch]||{title:'',items:[]};
   $('#bkView').style.fontSize=BKSZ[BKC.sz]+'px';
   $('#bkView').innerHTML='<div class="bkh">'+esc(ch.title)+'</div>'+ch.items.map((it,i)=>{
