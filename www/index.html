@@ -3733,8 +3733,8 @@ const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/
 const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize';
 const BKSZ=[17,19,21,24,27];
 /* حجم مختصر للبطاقة ولشريط التنزيل: «٤٫٢ م.ب» أو «٦٦٣ ك.ب» */
-const bkSz=n=>{n=+n||0;if(n<=0)return '';if(n<1048576)return AR(Math.round(n/1024))+' ك.ب';
-  return AR(Math.round(n/1048576*10)/10).replace('.','٫')+' م.ب'};
+const bkSz=n=>{n=+n||0;if(n<=0)return '';if(n<1048576)return AR(Math.round(n/1024))+'\u00a0ك.ب';
+  return AR(Math.round(n/1048576*10)/10).replace('.','٫')+'\u00a0م.ب'};
 const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',builtin:true}];
 const BKC={cat:{books:[]},book:null,ch:0,sz:0,have:null,busy:false,tocOn:false};
 const bkHasBooks=()=>!!(BKC.cat&&BKC.cat.books&&BKC.cat.books.length);
