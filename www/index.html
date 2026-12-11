@@ -342,14 +342,14 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .shcl{display:flex;gap:12px}.shcl button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.shcl button.on{outline:3px solid var(--teal2);outline-offset:2px}
 .shsz{display:flex;gap:6px}.shsz button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:6px 12px;border-radius:10px;cursor:pointer}.shsz button.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
 .shded{display:block;margin:12px 0 0;border:0;background:none;font:inherit;font-size:16px;color:var(--teal2);cursor:pointer;padding:4px 0}.shded[hidden]{display:none}
-.shgo{width:100%;min-height:52px;font-size:19px;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)} .ml span.mqstop{background:light-dark(#e3f0d6,#1f3a26);box-shadow:inset 0 -2px 0 light-dark(#8fb070,#7a9d55)} .qystop{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;display:flex;gap:6px;justify-content:center;pointer-events:none} .qystop button{pointer-events:auto;border:1px solid light-dark(#5b7f3a,#9dbf6b);background:light-dark(#f3f8ec,#1b2f22);color:light-dark(#2d4a1e,#d9ecc4);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;box-shadow:0 2px 10px #0002} .qystop .qysx{padding:8px 12px}
+.shgo{width:100%;min-height:52px;font-size:19px;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)} .ml span.mqkh{background:light-dark(#f6e3b4,#4a3a14);box-shadow:inset 0 -2px 0 light-dark(#c9962e,#d8b25a)} .khwd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .khwr{display:flex;flex-direction:column;gap:2px;background:light-dark(#fbf5e6,#1d2a25);border-radius:10px;padding:8px 10px;min-width:0} .khwr small{color:var(--teal2);font-weight:700} .khwr b{font-size:15px} .khws{font-family:var(--qf,inherit);font-size:15px;color:light-dark(#6b5a32,#d8c89a);overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .ml span.mqstop{background:light-dark(#e3f0d6,#1f3a26);box-shadow:inset 0 -2px 0 light-dark(#8fb070,#7a9d55)} .qystop{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;display:flex;gap:6px;justify-content:center;pointer-events:none} .qystop button{pointer-events:auto;border:1px solid light-dark(#5b7f3a,#9dbf6b);background:light-dark(#f3f8ec,#1b2f22);color:light-dark(#2d4a1e,#d9ecc4);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;box-shadow:0 2px 10px #0002} .qystop .qysx{padding:8px 12px}
 .mlh{justify-content:center;font-family:q4bs,serif;font-size:calc(var(--hs)*.8);color:light-dark(#1b1b1b,#ece6d6);margin:calc(var(--lh)*.08) 0;height:calc(var(--lh)*.84);border:3px double light-dark(#b08d3a,#c9a95a);border-radius:calc(var(--lh)*.42);background:light-dark(#f6ecd0,#1c2a24)}
 .mlb{justify-content:center;font-family:q41,serif}
 #mq.mvt .mqf{display:none}
 .mpi.mp12{display:flex;flex-direction:column;justify-content:center;height:100%}.mpi.mp12 .ml:not(.mlh){justify-content:center;gap:.25em}
 .mqs.mvt .mpi.mp12{height:auto;padding-top:calc(var(--lh)*2)}
 /* (Islam, 9 Dec) «خط كبير» for the elderly and weak sight: the page's own words, bigger, wrapping freely; the page scrolls down inside itself */
-.mqs.mbig .mpg{align-items:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}.mqs.mbig .mpg::before{display:none}
+.mqs.mbig .mpg{align-items:flex-start;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;overscroll-behavior-x:auto}.mqs.mbig .mpg::before{display:none}
 .mqs.mbig .mpi{font-size:calc(var(--fw)*var(--z));line-height:2.15;padding:14px var(--pad) 110px;text-align:right}
 .mqs.mbig .mpi.mp12{display:block;height:auto}
 .mqs.mbig .ml{display:inline;height:auto;white-space:normal}.mqs.mbig .ml span{margin-inline-end:.12em}
@@ -2708,7 +2708,9 @@ function qyStopBar(){const el=$('#qyStopBar');if(!el)return;el.hidden=true;retur
   el.innerHTML=`<button class="qysgo" data-qysgo="1">توقّف القيام عند ${esc(QM.N[s])} ${AR(a)} · انتقل إليها</button><button class="qysx" data-qysx="1" aria-label="إزالة علامة التوقف">✕</button>`;el.hidden=false}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qysgo],[data-qysx]');if(!b)return;if(b.dataset.qysx){qyStopSet(0);return}if(QYS)qGo(gpage(QYS))});
 window.addEventListener('hashchange',()=>setTimeout(qyStopBar,0));
-function mMark(root){(root||$('#mqs')||document).querySelectorAll('.mqstop').forEach(e=>e.classList.remove('mqstop'));if(QYS)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${QYS}"]`).forEach(e=>e.classList.add('mqstop'));
+function mMark(root){(root||$('#mqs')||document).querySelectorAll('.mqkh').forEach(e=>e.classList.remove('mqkh'));
+  {let w=null;try{w=khWird(khA())}catch(e){}if(w)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${w.e}"]`).forEach(e=>e.classList.add('mqkh'))}
+  (root||$('#mqs')||document).querySelectorAll('.mqstop').forEach(e=>e.classList.remove('mqstop'));if(QYS)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${QYS}"]`).forEach(e=>e.classList.add('mqstop'));
   (root||$('#mqs')||document).querySelectorAll('.mqon').forEach(e=>e.classList.remove('mqon'));if(!Q.hi)return;
   (root||$('#mqs')||document).querySelectorAll(`span[data-g="${Q.hi}"]`).forEach(e=>e.classList.add('mqon'))}
 function qMarkAya(){mMark()}
@@ -2776,7 +2778,7 @@ const khA=()=>KH.list.find(k=>k.id===KH.a&&!k.done);
 const khB=k=>k.b||604,khF=k=>k.f||1,khTot=k=>khB(k)-khF(k)+1;
 const khCnt=(n,one,two,few,many)=>n===1?one:n===2?two:AR(n)+' '+(n<=10?few:many);
 const khBm=c=>`<i class="khbm" style="background:${KHC[c]||KHC[4]}"></i>`;
-function khSave(){try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}put('config/khatmat',KH,800);khRow();if(!$('#qKhBox').hidden)khRender()}
+function khSave(){try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}put('config/khatmat',KH,800);khRow();try{mMark()}catch(e){}if(!$('#qKhBox').hidden)khRender()}
 /* (build 123) units of a khatma: juz (counted in quarters, «ربع»), pages, or surahs. A khatma keeps its pages (f..b, p) for reading,
    and its unit range (fu..bu) for the plan. The seven ahzab of the Companions start at these surahs. */
 const SAHABA=[1,5,10,17,26,37,50];
@@ -2804,16 +2806,44 @@ function khPlan(k){const rem=khLeft(k),u=k.u||'p';
   if(!khRd(k,today()))return`اليوم ليس من أيام القراءة · المتبقي ${khAmt(u,rem)}`;
   const left=khSess(k.days,today(),diff(end,today())+1),per=Math.max(1,Math.ceil(rem/Math.max(1,left)));
   return`ورد اليوم (${AR(khIdx(k,today()))} من ${AR(khSess(k.days,k.st,k.d))}): ${khAmt(u,Math.min(per,rem))} · المتبقي ${khAmt(u,rem)}`}
+/* (build 130, Islam 11 Dec) today's wird as verses, like «وحي» and «آية»: from which ayah to which, and the last one is coloured in the
+   mushaf. It is worked out once a day and stays put while you read through it; the next day starts after where yesterday's ended
+   if you reached it, else at your place in the khatma. */
+const khLastG=p=>p>=604?6236:QM.PL[p+1]-1;
+function khAyaName(g){const s=gs(g);return'سورة '+QM.N[s]+'، الآية '+AR(g-QM.SL[s][0]+1)}
+function khStore(){try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}put('config/khatmat',KH,800)}
+function khWird(k){if(!k||k.done)return null;const u=k.u||'p',dk=today(),top=khLastG(khB(k));
+  const w=k.wd;
+  if(w&&w.d===dk&&k.p>=(w.p0||0))return w;
+  let per=0,a=0,e=0;
+  if(k.sh){const i=Math.min(7,Math.max(1,diff(today(),k.st)+1));a=QM.SL[SAHABA[i-1]][0];e=SAHABA[i]?QM.SL[SAHABA[i]][0]-1:6236}
+  else{if(!k.d||today()>khEnd(k)||!khRd(k,today()))return null;
+    const rem=khLeft(k);if(rem<1)return null;const left=khSess(k.days,today(),diff(khEnd(k),today())+1);per=Math.min(rem,Math.max(1,Math.ceil(rem/Math.max(1,left))));
+    const g0=QM.PL[k.p];a=u==='j'?QM.HQ[grub(g0)]:u==='s'?QM.SL[gs(g0)][0]:g0;
+    const lw=w&&w.d!==dk?w.e:k.we;
+    if(lw&&lw+1>a&&lw<6236&&(gpage(lw)===k.p||gpage(lw+1)===k.p))a=lw+1;
+    a=Math.max(a,QM.PL[khF(k)]);
+    if(u==='j'){const r=Math.min(jR1(k.bu),grub(a)+per-1);e=r>=240?6236:QM.HQ[r+1]-1}
+    else if(u==='s'){const x=Math.min(k.bu,gs(a)+per-1);e=QM.SL[x][0]+QM.SL[x][1]-1}
+    else e=khLastG(Math.min(khB(k),gpage(a)+per-1))}
+  e=Math.min(e,top);if(e<a)return null;
+  if(w&&w.d!==dk)k.we=w.e;
+  k.wd={d:dk,a,e,p0:k.p};khStore();return k.wd}
+const khSnip=g=>{const t=Q.data&&Q.data.t&&Q.data.t[g-1];if(!t)return'';const w=t.replace(/\s*[٠-٩0-9]+\s*$/,'').replace(/[۞۩]/g,'').trim().split(/\s+/);return w.slice(0,6).join(' ')+(w.length>6?' …':'')};
+function khWirdHTML(k){const w=khWird(k);if(!w)return'';
+  const one=(lbl,g)=>`<div class="khwr"><small>${lbl}</small><b>${khAyaName(g)}</b><span class="sub">صفحة ${AR(gpage(g))}</span>${khSnip(g)?`<span class="khws">${esc(khSnip(g))}</span>`:''}</div>`;
+  return`<div class="khwd">${one('من',w.a)}${one('إلى',w.e)}</div>`}
 function khRow(){const r=$('#qKhRow');if(!r)return;const k=khA();r.hidden=false;
-  r.innerHTML=(k?`<span>${khBm(k.c)} <b>${esc(k.n)}</b> · ص ${AR(k.p)}${k.p===Q.page?' <span class="sub">✓ هنا</span>':''}</span>`:`<span class="sub">${G('اقرأ في ختمة باسمها وموضعها','اقرئي في ختمة باسمها وموضعها')}</span>`)
+  const kw=k&&khWird(k);
+  r.innerHTML=(k?`<span>${khBm(k.c)} <b>${esc(k.n)}</b> · ص ${AR(k.p)}${k.p===Q.page?' <span class="sub">✓ هنا</span>':''}${kw?`<br><span class="sub">ورد اليوم حتى ${esc(QM.N[gs(kw.e)])} ${AR(kw.e-QM.SL[gs(kw.e)][0]+1)}</span>`:''}</span>`:`<span class="sub">${G('اقرأ في ختمة باسمها وموضعها','اقرئي في ختمة باسمها وموضعها')}</span>`)
    +`<span class="row" style="gap:6px">${k&&k.p!==Q.page?`<button class="btn ghost sm" id="qKhHere">احفظ موضعها هنا</button>`:''}<button class="btn ghost sm" id="qKhBtn">📖 ختماتي</button></span>`;
   const rb=$('#mqRib');if(rb)rb.innerHTML=KH.list.filter(x=>!x.done&&x.p===Q.page).map(x=>khBm(x.c)).join('')}
-function khRender(){const L=$('#qKhList');const ks=KH.list.slice().sort((a,b)=>(!!a.done-!!b.done)||(b.id===KH.a)-(a.id===KH.a));
+function khRender(){const L=$('#qKhList');if(!Q.data)qLoad().then(()=>{if(Q.data&&!$('#qKhBox').hidden)khRender()});const ks=KH.list.slice().sort((a,b)=>(!!a.done-!!b.done)||(b.id===KH.a)-(a.id===KH.a));
   L.innerHTML=ks.length?ks.map(k=>{const pc=Math.round((k.done?khTot(k):k.p-khF(k))/khTot(k)*100),on=k.id===KH.a&&!k.done,g=QM.PL[k.p];
     return`<div class="card khc${on?' on':''}"><div class="row" style="justify-content:space-between"><b style="font-size:19px">${khBm(k.c)} ${esc(k.n)}${on?' <span class="sub">(تقرؤها الآن)</span>':''}</b><span class="sub">${AR(pc)}٪</span></div>
       <div class="bar mt"><i style="width:${pc}%;background:${KHC[k.c]||''}"></i></div>
       <p class="sub" style="margin:8px 0 0">${k.done?`✓ خُتمت في ${fmtS.format(pk(k.done))}، تقبّل الله`:`صفحة ${AR(k.p)}${khF(k)>1||khB(k)<604?` (من ${AR(khF(k))} إلى ${AR(khB(k))})`:' من ٦٠٤'} · ${esc(QM.N[gs(g)])} · الجزء ${AR(gjuz(g))}${k.t?` · تذكير ${t12(k.t)}`:''}`}</p>
-      ${k.done?'':`<p style="margin:4px 0 0;font-weight:600;color:var(--teal2)">${khPlan(k)}</p>`}
+      ${k.done?'':`<p style="margin:4px 0 0;font-weight:600;color:var(--teal2)">${khPlan(k)}</p>${khWirdHTML(k)}`}
       <div class="row mt" style="gap:8px;flex-wrap:wrap">${k.done?`<button class="btn sm" data-khre="${k.id}">ابدأها من جديد</button>`:`<button class="btn sm" data-khgo="${k.id}">${on?'تابع القراءة':'اقرأ في هذه الختمة'}</button>${k.p>=khB(k)?`<button class="btn sm" data-khdone="${k.id}">أتممتُ الختمة ✓</button>`:''}`}
         <button class="btn ghost sm" data-khed="${k.id}">تعديل</button><button class="btn ghost sm" data-khdel="${k.id}">حذف</button></div></div>`}).join('')
     :`<p class="sub">${G('لا توجد ختمات بعد. أنشئ أول ختمة من الزر بالأسفل.','لا توجد ختمات بعد. أنشئي أول ختمة من الزر بالأسفل.')}</p>`}
@@ -2858,7 +2888,7 @@ document.addEventListener('click',e=>{if(!KF)return;const b=e.target.closest('[d
   if(b.id==='khDaysB'){$('#khDays').hidden=!$('#khDays').hidden;return}
   if(b.id==='khGo'){if(!KF.sh&&Math.ceil(khTotal()/KF.a)<khSess(KF.days,today(),KF.d))khFixD();const f=KF,n=($('#khN').value||'').trim()||('ختمة '+AR(KH.list.length+1));let pp=khPages(f.u,f.fu,f.bu);if(f.sh)pp=[1,604];
     const base={n:n.slice(0,40),c:f.c,u:f.sh?'j':f.u,fu:f.sh?1:f.fu,bu:f.sh?30:f.bu,f:pp[0],b:pp[1],d:f.sh?7:f.d,days:f.sh?null:(f.days&&f.days.length&&f.days.length<7?f.days:null),sh:!!f.sh,t:$('#khRm').checked?($('#khT').value||'05:30'):''};
-    if(f.id){const k=KH.list.find(x=>x.id===f.id);if(k){const ch=k.f!==base.f||k.b!==base.b||k.d!==base.d;Object.assign(k,base);k.p=Math.min(k.b,Math.max(k.f,k.p));if(ch)k.st=today()}}
+    if(f.id){const k=KH.list.find(x=>x.id===f.id);if(k){delete k.wd;delete k.we;const ch=k.f!==base.f||k.b!==base.b||k.d!==base.d;Object.assign(k,base);k.p=Math.min(k.b,Math.max(k.f,k.p));if(ch)k.st=today()}}
     else{const k={id:'k'+Date.now().toString(36),...base,p:base.f,st:today(),done:null};KH.list.push(k);KH.a=k.id}
     khClose();khSave();toast(f.id?'حُفظت التعديلات':'أُنشئت «'+n+'»');return}});
 document.addEventListener('change',e=>{if(!KF)return;const t=e.target;
@@ -2870,10 +2900,10 @@ document.addEventListener('input',e=>{if(KF&&e.target.id==='khN')KF.n=e.target.v
 document.addEventListener('click',e=>{if(!e.target.closest('#qKhBtn'))return;khRender();$('#qKhBox').hidden=false;qTools(false)});$('#qKhX').onclick=()=>{$('#qKhBox').hidden=true};
 $('#qKhNew').onclick=khNew;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-khgo],[data-khre],[data-khdone],[data-khed],[data-khdel],#qKhHere');if(!b)return;const ds=b.dataset;
-  if(b.id==='qKhHere'){const k=khA();if(k){k.p=Math.min(khB(k),Math.max(khF(k),Q.page));khSave();toast('حُفظ موضع «'+k.n+'» في صفحة '+AR(k.p))}return}
+  if(b.id==='qKhHere'){const k=khA();if(k){delete k.wd;k.p=Math.min(khB(k),Math.max(khF(k),Q.page));khSave();toast('حُفظ موضع «'+k.n+'» في صفحة '+AR(k.p))}return}
   const id=ds.khgo||ds.khre||ds.khdone||ds.khed||ds.khdel,k=KH.list.find(x=>x.id===id);if(!k)return;
   if(ds.khgo)khOpen(k.id);
-  else if(ds.khre){k.done=null;k.p=khF(k);k.st=today();KH.a=k.id;khSave()}
+  else if(ds.khre){delete k.wd;delete k.we;k.done=null;k.p=khF(k);k.st=today();KH.a=k.id;khSave()}
   else if(ds.khdone){k.done=today();if(KH.a===k.id)KH.a='';khSave();buzz(true);toast(G('تقبّل الله منك، أتممت «','تقبّل الله منكِ، أتممتِ «')+k.n+'»',5000)}
   else if(ds.khed)khEdit(k);
   else if(ds.khdel)askSure(b,()=>{KH.list=KH.list.filter(x=>x.id!==id);if(KH.a===id)KH.a='';khSave()})});
@@ -4046,7 +4076,7 @@ async function dyAsk(){try{if(UI.dy===0)return;const k=today();if(localStorage.g
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#dyOv').hidden&&localStorage.getItem('dySeen')&&localStorage.getItem('dySeen')!==today())dyAsk()});
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
-const WN={v:128,items:[["تذكير أذكار الصباح والمساء صار إشعارًا واحدًا: الصوت والإشعار في شيء واحد، والضغط عليه يفتح الأذكار، وله زر لإسكات الصوت."],
+const WN={v:133,items:[["ختماتي: يظهر ورد اليوم بالآيات، من أي آية يبدأ وإلى أي آية ينتهي مع أول كلماتهما، وتُلوَّن آخر آية في الورد داخل المصحف."],["الخط الكبير في المصحف: صار تقليب الصفحات بالسحب يمينًا ويسارًا يعمل."],["تبويب جديد «المكتبة»: أضف كتبك بصيغة PDF من هاتفك واقرأها في أوبة، واحفظ ما يعجبك منها في «اقتباساتي».","تبويب جديد «المكتبة»: أضيفي كتبك بصيغة PDF من هاتفك واقرئيها في أوبة، واحفظي ما يعجبك منها في «اقتباساتي»."],["تذكير أذكار الصباح والمساء صار إشعارًا واحدًا: الصوت والإشعار في شيء واحد، والضغط عليه يفتح الأذكار، وله زر لإسكات الصوت."],
 ["إشعار الإقامة يختفي وحده بعد ما ينتهي صوت «قد قامت الصلاة، قد قامت الصلاة»."],
 ["الصلاة على النبي ﷺ خمس مرات في اليوم: بعد كل صلاة من الصلوات الخمس بساعة، ووقتها يتغيّر مع المواقيت."],
 ["إعداد جديد «شكل الأرقام»: عربية أو إنجليزية أو حسب لغة الهاتف، ويُطبَّق على كل شاشة وعلى المواقيت والإشعارات والودجت."],
