@@ -3436,13 +3436,20 @@ async function lbBytes(b){
     if(!v)throw new Error('الملف غير موجود على هذا الجهاز');return new Uint8Array(v)}
   const P=lbNative();if(!P)throw new Error('قراءة الملفات من الهاتف متاحة داخل التطبيق فقط');
   const CH=512*1024,parts=[];let off=0,total=0;
-  const tot=+b.size||0;
+  const tot=+b.size||0,bad='تعذّر قراءة الملف من الهاتف';
+  // (build 134) one open stream read from start to end; the old «part from byte N» is kept only for an app without it
+  let sid=null;try{const o=await lbTO(P.pdfOpen({uri:b.uri}),30000,bad);sid=o&&o.id||null}catch(e){if(!/implement/i.test(String(e&&(e.code||e.message))))throw new Error(bad)}
+  try{
   for(;;){if(tot>CH)lbStatus('جارٍ فتح الكتاب… '+AR(Math.min(99,Math.round(off/tot*100)))+'٪');
-    const r=await lbTO(P.pdfChunk({uri:b.uri,offset:off,len:CH}),30000,'تعذّر قراءة الملف من الهاتف');
+    const r=await lbTO(sid?P.pdfRead({id:sid,len:CH}):P.pdfChunk({uri:b.uri,offset:off,len:CH}),30000,bad);
     const s=r&&r.data?atob(r.data):'';if(!s)break;
     const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    // a phone that ignores «from byte N» sends the first part again: stop instead of reading for ever
+    if(!sid&&off>0&&u.length===parts[0].length&&u.subarray(0,64).every((x,i)=>x===parts[0][i]))throw new Error(bad);
     parts.push(u);total+=u.length;off+=u.length;
+    if(tot>0&&total>tot+CH)throw new Error(bad);
     if(u.length<CH)break;if(total>268435456)throw new Error('الملف كبير جدًا')}
+  }finally{if(sid){try{P.pdfClose({id:sid})}catch(e){}}}
   const buf=new Uint8Array(total);let p=0;for(const u of parts){buf.set(u,p);p+=u.length}
   return buf}
 /* وعد له مهلة: لو ما خلصش في الوقت يرجع برسالة بدل ما الشاشة تفضل فاضية */

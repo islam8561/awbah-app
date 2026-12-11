@@ -581,6 +581,71 @@ public class AwbahNativePlugin extends Plugin {
         }
     }
 
+    /* (build 134) a book is read from start to end through one open stream, part after part.
+     * Asking for a part "from byte N" made some phone file providers ignore N (skip() returns 0 there),
+     * so the same first part came back again and again and the page waited at 99%. */
+    private final java.util.Map<String, java.io.InputStream> pdfIn = new java.util.HashMap<>();
+
+    @PluginMethod
+    public void pdfOpen(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        try {
+            java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            String id = "s" + System.nanoTime();
+            synchronized (pdfIn) { pdfIn.put(id, new java.io.BufferedInputStream(in, 262144)); }
+            JSObject ret = new JSObject();
+            ret.put("id", id);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    @PluginMethod
+    public void pdfRead(PluginCall call) {
+        String id = call.getString("id", "");
+        int len = call.getInt("len", 524288);
+        if (len < 1) len = 1;
+        if (len > 4194304) len = 4194304;
+        java.io.InputStream in;
+        synchronized (pdfIn) { in = pdfIn.get(id); }
+        if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+        try {
+            byte[] buf = new byte[len];
+            int total = 0;
+            while (total < len) {
+                int r = in.read(buf, total, len - total);
+                if (r < 0) break;
+                if (r == 0) continue;
+                total += r;
+            }
+            if (total < len) {                                   // the end of the file: let it go
+                synchronized (pdfIn) { pdfIn.remove(id); }
+                try { in.close(); } catch (Exception ignored) { }
+            }
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+        } catch (Exception e) {
+            synchronized (pdfIn) { pdfIn.remove(id); }
+            try { in.close(); } catch (Exception ignored) { }
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    @PluginMethod
+    public void pdfClose(PluginCall call) {
+        String id = call.getString("id", "");
+        java.io.InputStream in;
+        synchronized (pdfIn) { in = pdfIn.remove(id); }
+        if (in != null) { try { in.close(); } catch (Exception ignored) { } }
+        call.resolve();
+    }
+
     /** the book was removed from «كتبي»: let go of the permission we held on the phone's file
      *  (the file itself is never touched) */
     @PluginMethod
