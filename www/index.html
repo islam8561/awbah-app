@@ -3641,9 +3641,18 @@ $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
     if(pts.size)return;
     const dx=e.clientX-sx,dy=e.clientY-sy,dt=Date.now()-st;
     if(suppress){suppress=false;return}
-    if(!LB.pdf||LBC.on||(LB.z||1)>1.02)return;
+    if(!LB.pdf||LBC.on)return;
     const sel=window.getSelection();if(sel&&!sel.isCollapsed)return;
     if(dt>700||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.3)return;
+    /* (بناء ١٣٩) وإنت مكبّر: السحب بيحرّك الصفحة الأول، ولما توصل لطرفها السحب يكمّل للصفحة اللي بعدها */
+    if((LB.z||1)>1.02){
+      const maxL=Math.max(0,v.scrollWidth-v.clientWidth),pos=v.scrollLeft;
+      const rtl=getComputedStyle(v).direction==='rtl';
+      const atLeft=rtl?(pos<=-(maxL-3)):(pos>=maxL-3);      // آخر الصفحة ناحية الشمال
+      const atRight=rtl?(pos>=-3):(pos<=3);                  // أول الصفحة ناحية اليمين
+      if(dx<0&&atLeft){lbStep(1);return}
+      if(dx>0&&atRight){lbStep(-1);return}
+      return}
     lbStep(dx<0?1:-1)};
   v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
   v.addEventListener('pointerleave',e=>{if(pts.size&&e.pointerType==='mouse')end(e)});
