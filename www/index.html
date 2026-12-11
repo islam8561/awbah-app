@@ -675,7 +675,6 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="card ramc" id="ramCard" hidden></div>
     <div class="card dmc" id="dmCard" hidden></div>
     <div class="card udc" id="udCard" hidden></div>
-    <div class="card jmc" id="jmCard" hidden></div>
     <div class="hero">
       <div class="card arches" id="arches" aria-label="الفروض"></div>
       <div class="card score"><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
@@ -697,18 +696,6 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     </details>
   </section>
 
-  <section class="view" id="v-jumua">
-    <div class="card sec"><h3><span>سنن الجمعة</span></h3>
-      <p class="sub" style="margin:0 0 4px">تُقرأ وتُستحضر يوم الجمعة، وليست بنودًا تُعلَّم.</p>
-      <div class="it"><span class="lb">الغُسل</span></div>
-      <div class="it"><span class="lb">السواك</span></div>
-      <div class="it"><span class="lb">التطيّب</span></div>
-      <div class="it"><span class="lb">التبكير إلى المسجد</span></div>
-      <div class="it"><span class="lb">الصلاة على النبي ﷺ</span></div>
-      <div class="it"><span class="lb">الإنصات للخطبة</span></div>
-      <div class="it"><span class="lb">الدعاء بين العصر والمغرب</span></div>
-    </div>
-  </section>
   <section class="view" id="v-quran">
    <div class="mq" id="mq">
     <div class="mqh" id="mqH"><span id="mqS"></span><span id="mqP" class="mqpos"></span><span id="mqJ"></span></div>
@@ -1350,10 +1337,16 @@ function renderToday(soft){
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='qiyam'&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
-  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderUdCard();renderJmCard();if(!soft)renderCfg();
+  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderUdCard();if(!soft)renderCfg();
 }
+const FRI_SUNAN=['الغُسل','السواك','التطيّب','التبكير إلى المسجد','الصلاة على النبي ﷺ','الإنصات للخطبة','الدعاء بين العصر والمغرب'];
+/* the Friday sunnahs live inside the الجمعة panel itself, to read, with one tap to سورة الكهف in the mushaf */
+function friBlock(k){if(pk(k).getDay()!==5)return'';
+  return `<div class="sub" style="margin:12px 0 0;font-weight:600">سنن الجمعة</div>`
+    +FRI_SUNAN.map(t=>`<div class="it"><span class="lb">${t}</span></div>`).join('')
+    +`<div class="it"><span class="lb">سورة الكهف</span><button class="btn ghost sm" data-sread="18">افتح في المصحف</button></div>`}
 function psecH(s,list,d,k){const v=+d.v[s.p]||0,st=['لم تُصلَّ بعد','صليت في وقتها ✓','جماعة ✓✓','قضاء'][v]||'صليت ✓',c=list.filter(i=>frac(i,d.v[i.id])>=1).length;let tm='';try{tm=t12(hm(ptimes(k)[s.p]))}catch(e){}
-  return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}</div>`}
+  return`<div class="card sec psec arcp s${v}"><h3><button class="phd" data-tri="${s.p}" aria-label="${pname(s.p,k)}: ${st}"><span>${pname(s.p,k)}</span><small>${tm}</small><span class="bd${v?'':' m'}">${st}</span></button><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?list.map(i=>row(i,d.v[i.id],k)).join(''):`<p class="sub" style="margin:0">لا أعمال مضافة لهذه الصلاة.</p>`}${s.p==='dhuhr'?friBlock(k):''}</div>`}
 /* which prayer card is open: the one the user opened (this day, until the app is closed); otherwise, today, the first prayer
    whose time has come and is not recorded yet, so it stays there until it is recorded (or the last one if all are recorded),
    and Fajr before Fajr time; a past day: its first unrecorded prayer, else the Isha. Every new day starts again from Fajr. */
@@ -1386,8 +1379,6 @@ function renderRamCard(){const el=$('#ramCard');if(!el)return;const w=ramWin(),H
 /* «ركن المرأة»: hadith cards from www/data/nisa.json (texts copied letter for letter from dorar.net, sahih/hasan only) */
 const GHUSL=['النية بالقلب.','غسل الفرج وما أصابه الأذى.','الوضوء كوضوء الصلاة.','إفاضة الماء على الرأس ثلاثًا حتى يبلغ أصول الشعر.','ثم غسل سائر الجسد، ويُستحب تطييب الموضع بعد الغسل.'];
 const UDW=['أذكار الصباح والمساء وأذكار النوم','الاستغفار والصلاة على النبي ﷺ','التسبيح والتحميد والتكبير والتهليل','الدعاء — وهو العبادة','سماع القرآن وتدبّره','الصدقة وبرّ الوالدين وصلة الرحم'];
-function renderJmCard(){const el=$('#jmCard');if(!el)return;if(pk(S.cur).getDay()!==5){el.hidden=true;return}
-  el.hidden=false;el.innerHTML=`<a href="#jumua" class="row" style="justify-content:space-between;text-decoration:none;color:inherit"><span style="font-size:18px">سنن الجمعة</span><span class="sub">للقراءة ←</span></a>`}
 function renderUdCard(){const el=$('#udCard');if(!el)return;const k=S.cur;
   if(!FEM()||UI.udHome===0||!((UD.gh&&k===today())||udDay(k))){el.hidden=true;return}
   el.hidden=false;el.innerHTML=`<a href="#nisa" class="row" style="justify-content:space-between;text-decoration:none;color:inherit"><span style="font-size:18px">لديكِ تذكير خاص</span><span class="sub">ركن المرأة ←</span></a>`}
@@ -2043,7 +2034,7 @@ const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['liste
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['tasks','قائمة المهام ♡']];
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(!['nisa','tasks'].includes(k)||UI.addr==='f'))};
-const TTL={today:'محاسبة النفس',quran:'المصحف',library:'المكتبة',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي',tasks:'متابعتي',jumua:'سنن الجمعة'};
+const TTL={today:'محاسبة النفس',quran:'المصحف',library:'المكتبة',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي',tasks:'متابعتي'};
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 function renderSettings(){
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>!['nisa','tasks'].includes(k)||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
@@ -3937,7 +3928,7 @@ function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhk
   if(v==='notes'){v='library';LBM='notes'}
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
   if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)&&!(v==='adhkar'&&A.mark))v=first;
-  S.view=['today','quran','library','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','jumua','shukr','subs','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
+  S.view=['today','quran','library','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
   if(S.view!=='adhkar'&&A.mark){azDrop();A.left=null}if(prevV==='adhkar'&&S.view==='today')renderToday(true);if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();if(S.view==='library')renderLibrary();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
