@@ -4993,6 +4993,7 @@ function lqDrawLogo(x,logo,cx,cy,w,color){
   const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;
   const ox=oc.getContext('2d');
   ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=color;ox.fillRect(0,0,oc.width,oc.height);
+  try{x.imageSmoothingQuality='high'}catch(e){}
   x.drawImage(oc,cx-w/2,cy,w,h);
   return h;
 }
@@ -5169,7 +5170,9 @@ async function lqCardBook(q,o){
     x.beginPath();x.moveTo(W/2-120,y-52);x.lineTo(W/2+120,y-52);x.stroke();
     x.fillStyle=lqDark(col.accent,.4);x.font='34px "Amiri"';x.fillText(src,W/2,y-16);
   }
-  if(logo)lqDrawLogo(x,logo,W/2,H-190,160,lqDark(col.ink,.2));
+  /* (بناء ١٤٢) اللوجو بنفس لون نص الاقتباس بالظبط وبأوباسيتي كامل، ومقاس ٢٠٠ — القناع الجديد
+     متقطوع من `assets/icon-foreground.png` (٦٧٥×٣٥١) مش من الصورة الصغيرة، فحوافه حادة */
+  if(logo)lqDrawLogo(x,logo,W/2,H-250,200,col.ink);
   x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',W/2,H-104);
   return c;
 }
@@ -5211,7 +5214,7 @@ async function lqCardCrop(q,o){
     nl.forEach((ln,ix)=>{x.fillText(ln,BW/2,cy+ix*44)});
     cy+=nl.length*44+(hasP?14:0)}
   if(hasP){x.fillStyle=lqDark(col.accent,.42);x.font='32px "Amiri"';x.fillText('صفحة '+AR(o.page),BW/2,cy)}
-  if(logo)lqDrawLogo(x,logo,BW/2,c.height-108,150,lqDark(col.ink,.15));
+  if(logo)lqDrawLogo(x,logo,BW/2,c.height-146,160,col.ink);
   x.fillStyle=lqDark(col.ink,.42);x.font='22px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',BW/2,c.height-26);
   return c;
 }
