@@ -564,6 +564,17 @@ body.libread .bnav{display:none}
 #libReader.warm{background:#191411}
 #libReader.warm #libView{background:#191411}
 #libReader.warm #libCanvas{filter:sepia(.42) saturate(.95) brightness(.9) contrast(1.03)}
+.lqsh{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;background:#0006}
+.lqsh[hidden]{display:none}
+.lqsh .c{background:var(--bg);width:100%;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + var(--sab));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px #0003}
+.lqsh .tpl{display:flex;gap:8px}
+.lqsh .tpl button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font:inherit;font-size:12.5px;color:inherit;cursor:pointer;line-height:1.35}
+.lqsh .tpl button.on{background:#0f3d2e;color:#f6eed8;border-color:#0f3d2e}
+.lqsh .pv{background:#eee8dc;border-radius:12px;padding:8px;display:grid;place-items:center;min-height:150px;overflow:hidden}
+.lqsh .pv img{width:auto;max-width:100%;max-height:40vh;height:auto;border-radius:8px;display:block;object-fit:contain}
+.lqsh .row2{display:flex;gap:8px;align-items:flex-end}
+.lqsh .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;flex:1}
+.lqsh .fld input{font:inherit;font-size:14px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;width:100%;box-sizing:border-box}
 .textLayer{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
 .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
 .textLayer ::selection{background:rgba(91,127,58,.35)}
@@ -1150,6 +1161,20 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <div class="qklist" id="libQkBody"></div>
   </div></div>
 </div>
+<div class="lqsh" id="lqShOv" hidden><div class="c">
+  <div class="lovhd"><b>مشاركة الاقتباس</b><button type="button" class="lovx" id="lqShX">إغلاق</button></div>
+  <div class="tpl">
+    <button type="button" data-lqtpl="book">بطاقة بألوان الكتاب</button>
+    <button type="button" data-lqtpl="crop">قصّة من الصفحة</button>
+  </div>
+  <p class="sub" id="lqShHint" style="margin:0;font-size:12px;line-height:1.7"></p>
+  <div class="pv" id="lqShPv"></div>
+  <div class="row2">
+    <label class="fld">اسم الكتاب<input type="text" id="lqShBook" placeholder="اسم الكتاب"></label>
+    <label class="fld" style="flex:0 0 110px">الصفحة<input type="number" id="lqShPage" inputmode="numeric" min="0" placeholder="—"></label>
+  </div>
+  <button type="button" class="btn" id="lqShGo">مشاركة</button>
+</div></div>
 <div class="libreader" id="bookReader" hidden>
   <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkSearchB">بحث</button><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
   <div class="bkview" id="bkView"></div>
@@ -3812,7 +3837,7 @@ $('#libSelB').addEventListener('click',e=>{
   if(!t||t.length<2)return;
   const src={book:$('#libName').textContent,bookId:LB.id,page:LB.page};
   if(act==='cp'){copyQuote(t,src.book,src.page);toast('اتنسخ مع المصدر ✓');return}
-  if(act==='sh'){shOpen({kind:'quote',body:t,title:src.book,sub:lqSrcLine(src.book,src.page)});return}
+  if(act==='sh'){lqShareOpen({text:t,book:src.book,bookId:src.bookId,page:src.page});return}
   lqAdd({text:t,book:src.book,bookId:src.bookId,page:src.page});
   try{renderNoteMode()}catch(err){}
   toast('اتحفظ في «مفكرتي» ✓');
@@ -4174,9 +4199,7 @@ bkLoad();bkHaveAll().then(()=>{if(bkHasBooks()){bkCat(false);renderAwbah()}});
 /* (بناء ١٣٩) الاقتباس هو الميزة الأساسية: بطاقة صورة جاهزة للمشاركة، وزرار يفتح صفحة الكتاب */
 function lqShare(id){
   const q=LQ.list.find(x=>x.id===id);if(!q)return;
-  if(q.img){lqShareImg(q);return}
-  shOpen({kind:'quote',body:q.text,title:q.book||'اقتباس',
-    sub:lqSrcLine(q.book,q.page,q.unit)+(q.tag?' · '+q.tag:'')});
+  lqShareOpen(q);                       // (بناء ١٣٩) شيت فيه القالبين ومعاينة مباشرة
 }
 async function lqShareImg(q){
   let v=q.inl||null;
@@ -4913,6 +4936,263 @@ $('#bkSres').addEventListener('click',e=>{
  const tx={libBack:'رجّعني',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
  for(const id in m){const el=document.getElementById(id);if(el)el.innerHTML=LBIco[m[id]]+'<span>'+tx[id]+'</span>'}
  const nb=document.getElementById('libNightB');if(nb&&LB.night)nb.classList.add('on')})();
+
+
+/* ================= (بناء ١٣٩) مشاركة الاقتباس: قالبان + معاينة مباشرة ================= */
+const LQSH={q:null,tpl:'book',book:'',page:0,n:0,cv:null,busy:false};
+const LQCOL={};
+const lqHexC=h=>{const v=String(h||'').match(/\w\w/g);return v?v.map(x=>parseInt(x,16)):[0,0,0]};
+const lqToHex=v=>'#'+v.map(c=>Math.max(0,Math.min(255,Math.round(c))).toString(16).padStart(2,'0')).join('');
+const lqDark=(h,t)=>{const v=lqHexC(h);return lqToHex(v.map(c=>c*(1-t)))};
+const lqLum=h=>{const v=lqHexC(h);return (v[0]*.3+v[1]*.59+v[2]*.11)/255};
+function lqAnalyze(cv){
+  const c=cv.getContext('2d',{willReadFrequently:true});
+  let d=null;try{d=c.getImageData(0,0,cv.width,cv.height).data}catch(e){return null}
+  if(!d)return null;
+  const q16=v=>Math.round(v/16)*16;
+  const freq=new Map();let n=0;
+  for(let i=0;i<d.length;i+=4*7){const k=q16(d[i])+','+q16(d[i+1])+','+q16(d[i+2]);freq.set(k,(freq.get(k)||0)+1);n++}
+  const arr=[...freq.entries()].sort((a,b)=>b[1]-a[1]);
+  const hex=k=>lqToHex(k.split(',').map(Number));
+  const paper=hex(arr[0][0]);
+  let acc=null,accSat=0;
+  arr.filter(([k,c])=>c>n*0.002).forEach(([k])=>{const v=k.split(',').map(Number);
+    const sat=Math.max(...v)-Math.min(...v);if(sat>accSat&&sat>30){accSat=sat;acc=k}});
+  const lum=[];for(let i=0;i<d.length;i+=4*5)lum.push([d[i]*.3+d[i+1]*.59+d[i+2]*.11,d[i],d[i+1],d[i+2]]);
+  lum.sort((a,b)=>a[0]-b[0]);
+  const cut=lum.slice(0,Math.max(1,Math.round(lum.length*0.005)));
+  const av=[0,0,0];cut.forEach(v=>{av[0]+=v[1];av[1]+=v[2];av[2]+=v[3]});
+  const ink=lqToHex(av.map(v=>v/cut.length));
+  return {paper:paper,ink:ink,accent:acc?hex(acc):lqDark(ink,-0),cover:paper};
+}
+async function lqDocFor(bookId){
+  if(LB.pdf&&LB.id===bookId)return {pdf:LB.pdf,own:false};
+  const b=LB.books.find(x=>x.id===bookId);if(!b)return null;
+  try{return {pdf:await lbDoc(b),own:true}}catch(e){return null}
+}
+async function lqColors(bookId,pageNo){
+  const key=bookId+'|'+(pageNo||1);
+  if(LQCOL[key])return LQCOL[key];
+  const d=await lqDocFor(bookId);if(!d)return null;
+  try{
+    const cover=await d.pdf.getPage(1);
+    const vp0=cover.getViewport({scale:.5});
+    const c0=document.createElement('canvas');c0.width=Math.round(vp0.width);c0.height=Math.round(vp0.height);
+    await cover.render({canvasContext:c0.getContext('2d'),viewport:vp0}).promise;
+    const cov=lqAnalyze(c0);
+    const pn=Math.max(1,Math.min(d.pdf.numPages,pageNo||1));
+    const pg=await d.pdf.getPage(pn);
+    const vp1=pg.getViewport({scale:.5});
+    const c1=document.createElement('canvas');c1.width=Math.round(vp1.width);c1.height=Math.round(vp1.height);
+    await pg.render({canvasContext:c1.getContext('2d'),viewport:vp1}).promise;
+    const pgc=lqAnalyze(c1);
+    if(!cov||!pgc)return null;
+    const darkCover=lqLum(cov.paper)<.55;
+    const col={paper:pgc.paper,ink:lqDark(pgc.ink,.45),accent:cov.accent,
+      band:darkCover?cov.paper:lqDark(pgc.ink,.55),
+      bandInk:darkCover?(lqLum(cov.accent)>.45?cov.accent:'#e8d9a8'):pgc.paper};
+    LQCOL[key]=col;return col;
+  }finally{if(d.own){try{d.pdf.destroy()}catch(e){}}}
+}
+/* سطور الصفحة بترتيب القراءة مع حدودها على الصفحة */
+function lqLines(items,vp){
+  const rows=new Map();
+  (items||[]).forEach(it=>{const t=it.str;if(t==null||t==='')return;
+    const y=Math.round(it.transform[5]/6)*6;if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
+  return [...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([y,list])=>{
+    const its=list.slice().sort((p,q)=>q.transform[4]-p.transform[4]);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    its.forEach(i=>{const t=pdfjsLib.Util.transform(vp.transform,i.transform);
+      const h=Math.hypot(t[2],t[3])||(i.height||10);
+      x0=Math.min(x0,t[4]);x1=Math.max(x1,t[4]+(i.width||0));y0=Math.min(y0,t[5]-h);y1=Math.max(y1,t[5])});
+    return {text:its.map(i=>i.str).join('').replace(/\u0000/g,''),bbox:{x0:x0,y0:y0,x1:x1,y1:y1}};
+  });
+}
+async function lqCropOf(q){
+  const d=await lqDocFor(q.bookId);if(!d)return null;
+  try{
+    const pn=Math.max(1,Math.min(d.pdf.numPages,+q.page||1));
+    const page=await d.pdf.getPage(pn);
+    const vp=page.getViewport({scale:1});
+    const tc=await page.getTextContent();
+    const lines=lqLines(tc.items,vp);
+    const qn=sNorm(q.text||'');
+    /* نلاقي أطول مقطع سطور بيغطي نص الاقتباس (من أول كلمة لآخر كلمة) */
+    const qw=new Set(qn.split(' ').filter(w=>w.length>1));
+    let best=null;
+    for(let i=0;i<lines.length;i++){
+      let acc='';
+      for(let j=i;j<lines.length&&j<i+8;j++){
+        acc+=(acc?' ':'')+sNorm(lines[j].text);
+        const aw=new Set(acc.split(' ').filter(w=>w.length>1));
+        let common=0;aw.forEach(w=>{if(qw.has(w))common++});
+        const score=common/Math.max(1,new Set([...aw,...qw]).size);
+        if(!best||score>best.score)best={i:i,j:j,score:score};
+        if(score>0.95)break;
+      }
+      if(best&&best.score>0.95)break;
+    }
+    let picked=[];
+    if(best&&best.score>=0.6)picked=lines.slice(best.i,best.j+1);
+    if(!picked.length){                       // مفيش مطابقة: السطر اللي فيه أكتر كلمات مشتركة
+      const words=new Set(qn.split(' ').filter(w=>w.length>2));
+      let b2=null,bestN=0;
+      lines.forEach(l=>{const ws=sNorm(l.text).split(' ');let c=0;ws.forEach(w=>{if(words.has(w))c++});
+        if(c>bestN){bestN=c;b2=l}});
+      if(b2&&bestN>=3)picked=[b2];
+    }
+    if(!picked.length)return null;
+    const bb={x0:Math.min(...picked.map(l=>l.bbox.x0)),x1:Math.max(...picked.map(l=>l.bbox.x1)),
+              y0:Math.min(...picked.map(l=>l.bbox.y0)),y1:Math.max(...picked.map(l=>l.bbox.y1))};
+    const padT=14,padB=10,padX=16,cw=bb.x1-bb.x0+padX*2,ch=(bb.y1-bb.y0)+padT+padB;
+    const S=Math.min(8,Math.max(1.6,1000/cw));
+    const vpS=page.getViewport({scale:S});
+    const pc=document.createElement('canvas');pc.width=Math.round(vpS.width);pc.height=Math.round(vpS.height);
+    await page.render({canvasContext:pc.getContext('2d'),viewport:vpS}).promise;
+    const src={cv:pc,sx:Math.max(0,(bb.x0-padX)*S),sy:Math.max(0,(bb.y0-padT)*S),sw:cw*S,sh:ch*S,
+      hl:{x:padX*S,y:padT*S,w:(bb.x1-bb.x0)*S,h:(bb.y1-bb.y0)*S}};
+    return src;
+  }finally{if(d.own){try{d.pdf.destroy()}catch(e){}}}
+}
+function lqWrap(x,text,maxW){
+  const w=String(text||'').split(/\s+/).filter(Boolean),L=[];let cur='';
+  for(const p of w){const t=cur?cur+' '+p:p;if(x.measureText(t).width>maxW&&cur){L.push(cur);cur=p}else cur=t}
+  if(cur)L.push(cur);return L}
+/* (أ) بطاقة بألوان الكتاب */
+async function lqCardBook(q,o){
+  const col=(await lqColors(q.bookId,o.page))||{paper:'#f6efdc',ink:'#1d2a22',accent:'#b8912a',band:'#0f3d2e',bandInk:'#e8d9a8'};
+  const logo=await shLogo();
+  const W=1080,fs=88,maxW=W-240;
+  const t=document.createElement('canvas').getContext('2d');
+  t.font=fs+'px "Amiri"';
+  const lines=lqWrap(t,o.text,maxW),lh=Math.round(fs*1.75);
+  const src=(o.book?('— '+o.book):'')+(o.page?((o.book?'، ':'— ')+'صفحة '+AR(o.page)):'');
+  const H=Math.max(1080,180+90+lines.length*lh+(src?90:0)+240);
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.fillStyle=col.paper;x.fillRect(0,0,W,H);
+  x.strokeStyle=col.accent;x.lineWidth=3;x.strokeRect(56,56,W-112,H-112);
+  x.strokeStyle=lqDark(col.ink,.75);x.globalAlpha=.35;x.lineWidth=1.5;x.strokeRect(72,72,W-144,H-144);x.globalAlpha=1;
+  if(o.book){
+    const bw=Math.min(620,W*0.56);
+    x.fillStyle=col.band;x.beginPath();
+    x.moveTo(W/2-bw/2,88);x.lineTo(W/2+bw/2,88);x.lineTo(W/2+bw/2+28,150);x.lineTo(W/2+bw/2,212);
+    x.lineTo(W/2-bw/2,212);x.lineTo(W/2-bw/2-28,150);x.closePath();x.fill();
+    x.fillStyle=col.bandInk;x.font='bold 44px "Amiri"';x.textAlign='center';x.direction='rtl';
+    x.fillText(o.book,W/2,166);
+  }
+  x.fillStyle=col.ink;x.font=fs+'px "Amiri"';x.textAlign='center';x.direction='rtl';
+  let y=300;
+  for(const l of lines){x.fillText(l,W/2,y);y+=lh}
+  if(src){
+    y+=20;x.strokeStyle=col.accent;x.lineWidth=2;
+    x.beginPath();x.moveTo(W/2-120,y-24);x.lineTo(W/2+120,y-24);x.stroke();
+    x.fillStyle=col.accent;x.font='34px "Amiri"';x.fillText(src,W/2,y+18);
+  }
+  if(logo){const bs=92,bx=(W-bs)/2,by=H-215;
+    x.fillStyle=col.paper;x.globalAlpha=.6;x.beginPath();
+    if(x.roundRect)x.roundRect(bx,by,bs,bs,20);else x.rect(bx,by,bs,bs);x.fill();x.globalAlpha=1;
+    const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;const ox=oc.getContext('2d');
+    ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=col.ink;ox.fillRect(0,0,oc.width,oc.height);
+    const lw=66,lh2=Math.round(lw*logo.height/logo.width);x.drawImage(oc,bx+(bs-lw)/2,by+(bs-lh2)/2,lw,lh2)}
+  x.fillStyle=col.accent;x.font='24px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',W/2,H-98);
+  return c;
+}
+/* (ب) قصّة من الصفحة */
+async function lqCardCrop(q,o){
+  const col=(await lqColors(q.bookId,o.page))||{paper:'#f6efdc',ink:'#1d2a22',accent:'#b8912a'};
+  const logo=await shLogo();
+  let src=null;
+  if(q.img){                                // اقتباس صورة: الصورة نفسها هي القصّة
+    const raw=q.inl||(await lbIdb('readonly',s=>s.get('q'+q.id)).catch(()=>null));
+    if(raw){const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=raw});
+      if(im)src={cv:im,sx:0,sy:0,sw:im.width,sh:im.height,hl:null}}
+  }
+  if(!src)src=await lqCropOf(q);
+  if(!src)return null;
+  const BW=1080,dispW=980;
+  const dispH=Math.round(src.sh*(dispW/src.sw));
+  const capH=(o.book||o.page)?170:120;
+  const c=document.createElement('canvas');c.width=BW;c.height=dispH+capH+110;
+  const x=c.getContext('2d');
+  x.fillStyle=col.paper;x.fillRect(0,0,c.width,c.height);
+  const dx=(BW-dispW)/2,dy=64;
+  x.save();x.shadowColor='rgba(0,0,0,0.18)';x.shadowBlur=22;x.shadowOffsetY=6;
+  x.fillStyle='#ffffff';x.fillRect(dx-2,dy-2,dispW+4,dispH+4);x.restore();
+  x.drawImage(src.cv,src.sx,src.sy,src.sw,src.sh,dx,dy,dispW,dispH);
+  if(src.hl){const k=dispW/src.sw;
+    x.save();x.globalAlpha=.28;x.fillStyle='#d4a950';
+    const h={x:dx+src.hl.x*k-3,y:dy+src.hl.y*k-3,w:src.hl.w*k+6,h:src.hl.h*k+6};
+    x.beginPath();if(x.roundRect)x.roundRect(h.x,h.y,h.w,h.h,10);else x.rect(h.x,h.y,h.w,h.h);x.fill();x.restore()}
+  x.strokeStyle='rgba(0,0,0,0.10)';x.lineWidth=1;x.strokeRect(dx-2,dy-2,dispW+4,dispH+4);
+  x.textAlign='center';x.direction='rtl';
+  let cy=dy+dispH+62;
+  if(o.book){x.fillStyle=col.ink;x.font='bold 34px "Amiri"';x.fillText(o.book,BW/2,cy);cy+=46}
+  if(o.page){x.fillStyle=col.accent;x.font='30px "Amiri"';x.fillText('صفحة '+AR(o.page),BW/2,cy);cy+=40}
+  if(logo){const bs=74,bx=(BW-bs)/2,by=c.height-112;
+    x.fillStyle=col.paper;x.globalAlpha=.6;x.beginPath();
+    if(x.roundRect)x.roundRect(bx,by,bs,bs,18);else x.rect(bx,by,bs,bs);x.fill();x.globalAlpha=1;
+    const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;const ox=oc.getContext('2d');
+    ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=col.ink;ox.fillRect(0,0,oc.width,oc.height);
+    const lw=54,lh3=Math.round(lw*logo.height/logo.width);x.drawImage(oc,bx+(bs-lw)/2,by+(bs-lh3)/2,lw,lh3)}
+  x.fillStyle=col.accent;x.font='22px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',BW/2,c.height-22);
+  return c;
+}
+async function lqBuildCard(q,o){
+  if(o.tpl==='crop')return await lqCardCrop(q,o);
+  return await lqCardBook(q,o);
+}
+/* الشيت */
+function lqShareOpen(q){
+  if(!q||(!q.text&&!q.img))return;
+  LQSH.q=q;LQSH.tpl=q.img?'crop':'book';LQSH.book=String(q.book||'').trim();LQSH.page=+q.page||0;
+  $('#lqShBook').value=LQSH.book;$('#lqShPage').value=LQSH.page?String(LQSH.page):'';
+  const ov=$('#lqShOv');if(!ov)return;
+  lqShTpl();ov.hidden=false;lqShPreview();
+}
+function lqShTpl(){
+  const ov=$('#lqShOv');if(!ov)return;
+  ov.querySelectorAll('[data-lqtpl]').forEach(b=>b.classList.toggle('on',b.dataset.lqtpl===LQSH.tpl));
+  const t=$('#lqShHint');
+  if(t)t.textContent=LQSH.tpl==='crop'?'صورة الجزء المحدد من الصفحة مع تظليل خفيف على النص.':'بطاقة بألوان غلاف الكتاب وورق الصفحة.';
+}
+async function lqShPreview(){
+  const box=$('#lqShPv');if(!box)return;
+  const n=++LQSH.n;
+  box.innerHTML='<p class="sub" style="padding:18px;text-align:center">بنجهّز المعاينة…</p>';
+  try{
+    const cv=await lqBuildCard(LQSH.q,{tpl:LQSH.tpl,book:LQSH.book,page:LQSH.page,text:LQSH.q.text});
+    if(n!==LQSH.n)return;
+    if(!cv){box.innerHTML='<p class="sub" style="padding:18px;text-align:center">القالب ده محتاج صفحة الكتاب على الجهاز.</p>';LQSH.cv=null;return}
+    LQSH.cv=cv;
+    box.innerHTML='';
+    const im=document.createElement('img');im.alt='معاينة البطاقة';im.src=cv.toDataURL('image/png');box.appendChild(im);
+  }catch(e){if(n===LQSH.n)box.innerHTML='<p class="sub" style="padding:18px;text-align:center">تعذّر تجهيز المعاينة.</p>'}
+}
+async function lqShSend(){
+  const cv=LQSH.cv;
+  if(!cv){toast('لسه المعاينة بتتجهّز');return}
+  const name='awbah-quote-'+Date.now().toString(36)+'.png';
+  const b64=cv.toDataURL('image/png').split(',')[1];
+  const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+  try{
+    if(FS&&SHP()&&SHP().share){
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      await SHP().share({title:'أوبة',files:[w.uri],dialogTitle:'مشاركة'});return}
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'أوبة'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  }catch(e){toast('تعذّرت المشاركة على هذا الجهاز')}
+}
+/* الأزرار */
+$('#lqShX').addEventListener('click',()=>{$('#lqShOv').hidden=true;LQSH.cv=null;LQSH.n++});
+$('#lqShOv').addEventListener('click',e=>{if(e.target.id==='lqShOv'){$('#lqShOv').hidden=true;LQSH.cv=null;LQSH.n++}});
+$('#lqShOv').addEventListener('click',e=>{const b=e.target.closest('[data-lqtpl]');if(!b)return;
+  LQSH.tpl=b.dataset.lqtpl;lqShTpl();lqShPreview()});
+$('#lqShBook').addEventListener('input',e=>{LQSH.book=e.target.value;clearTimeout(LQSH.t);LQSH.t=setTimeout(lqShPreview,450)});
+$('#lqShPage').addEventListener('input',e=>{LQSH.page=Math.max(0,+e.target.value||0);clearTimeout(LQSH.t2);LQSH.t2=setTimeout(lqShPreview,450)});
+$('#lqShGo').addEventListener('click',lqShSend);
 
 }
 </script>
