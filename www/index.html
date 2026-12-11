@@ -494,10 +494,10 @@ body.mqread .bnav{display:none}
 #libPageBox{margin:0 auto}
 .libzoom{position:absolute;left:10px;bottom:calc(70px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px 4px;box-shadow:0 2px 10px #0002}
 .libzoom span{font-size:11px;opacity:.75;line-height:1}
-#libSelB{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + var(--sab));z-index:7}
-.selbar{position:absolute;left:50%;transform:translateX(-50%);z-index:8;display:flex;gap:2px;background:#0f3d2e;border-radius:12px;padding:4px;box-shadow:0 6px 18px #0005}
+#libSelB{position:absolute;left:50%;bottom:auto;transform:translateX(-50%);z-index:9}
+.selbar{position:absolute;left:50%;bottom:auto;transform:translateX(-50%);z-index:9;display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:1px;height:auto;width:max-content;max-width:calc(100% - 14px);background:#0f3d2e;border-radius:999px;padding:3px 5px;box-shadow:0 4px 14px #0004}
 .selbar[hidden]{display:none}
-.selbar button{background:none;border:0;color:#f6eed8;font:inherit;font-size:13px;padding:7px 11px;border-radius:9px;cursor:pointer}
+.selbar button{background:none;border:0;color:#f6eed8;font:inherit;font-size:12.5px;line-height:1;padding:8px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .selbar button:active{background:#ffffff26}
 .lqc{display:flex;gap:8px;align-items:flex-start}
 .lqc>div:first-child{flex:1;min-width:0}
@@ -530,8 +530,8 @@ body.libread{padding-bottom:0}
 body.libread .bnav{display:none}
 /* الاقتباس: طبقة نص pdf.js فوق الصفحة، وتحديد جزء من صورة الصفحة */
 .libpage{position:relative;display:inline-block;line-height:0;transition:transform .18s ease,opacity .18s ease}
-.libpage.sln{transform:translateX(-6%);opacity:.5}
-.libpage.slp{transform:translateX(6%);opacity:.5}
+.libpage.sln{transform:translateX(6%);opacity:.5}
+.libpage.slp{transform:translateX(-6%);opacity:.5}
 .textLayer{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
 .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
 .textLayer ::selection{background:rgba(91,127,58,.35)}
@@ -1767,6 +1767,7 @@ function zRef(z){const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن
 const SHBR='بواسطة تطبيق أوبة';
 function shText(o){const L=[];if(o.kind==='ayah'){L.push('﴿'+o.body+'﴾','['+o.ref+']');if(SHC.taf&&o.taf)L.push('التفسير الميسر: '+o.taf)}
   else{L.push(o.body);if(o.ref)L.push(o.ref)}if(SHC.brand)L.push(SHBR);return L.join('\n\n')}
+
 /* the ayah object for a range g1..g2 (same surah) */
 function shAyah(g1,g2){g2=Math.max(g1,g2||g1);const s=gs(g1),a1=g1-QM.SL[s][0]+1,a2=g2-QM.SL[s][0]+1;
   const body=Array.from({length:g2-g1+1},(_,k)=>qBody(g1+k)+' '+AR(a1+k)).join(' ');
@@ -3681,14 +3682,18 @@ function lbSelText(){
   const box=$('#libText'),raw=sel.toString();
   if(!box||!box.children.length)return normAr(raw);
   const rg=sel.rangeCount?sel.getRangeAt(0):null;
-  const spans=[];
+  /* (بناء ١٣٩) حدود التحديد بتاخد السطر كامل: أي سطر اتلمس بيتضم من أوله لآخره،
+     عشان الاقتباس ما يبدأش بنص كلمة ولا ينتهي بنص كلمة */
+  const all=[],rows0=new Set();
   for(const el of box.children){
     const t=el.textContent||'';
     if(!t.trim()&&t!==' ')continue;
     let hit=false;
     try{hit=rg?rg.intersectsNode(el):sel.containsNode(el,true)}catch(e){hit=false}
-    if(hit)spans.push({x:el.offsetLeft||0,y:el.offsetTop||0,t:t});
+    const o={x:el.offsetLeft||0,y:el.offsetTop||0,t:t};
+    all.push(o);if(hit)rows0.add(Math.round(o.y/8)*8);
   }
+  const spans=rows0.size?all.filter(o=>rows0.has(Math.round(o.y/8)*8)):[];
   if(spans.length<2)return normAr(raw);
   const rows=new Map();
   for(const o of spans){const k=Math.round(o.y/8)*8;if(!rows.has(k))rows.set(k,[]);rows.get(k).push(o)}
@@ -3734,8 +3739,8 @@ $('#libSelB').addEventListener('click',e=>{
   lbSelHide();
   if(!t||t.length<2)return;
   const src={book:$('#libName').textContent,bookId:LB.id,page:LB.page};
-  if(act==='cp'){copyText(t);toast('اتنسخ ✓');return}
-  if(act==='sh'){shOpen({kind:'quote',body:t,title:src.book,sub:'صفحة '+AR(src.page)});return}
+  if(act==='cp'){copyQuote(t,src.book,src.page);toast('اتنسخ مع المصدر ✓');return}
+  if(act==='sh'){shOpen({kind:'quote',body:t,title:src.book,sub:lqSrcLine(src.book,src.page)});return}
   lqAdd({text:t,book:src.book,bookId:src.bookId,page:src.page});
   try{renderNoteMode()}catch(err){}
   toast('اتحفظ في «مفكرتي» ✓');
@@ -3800,6 +3805,10 @@ function normAr(t){t=String(t==null?'':t);
   t=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'');
   t=t.replace(/\s*\n\s*/g,' ').replace(/[ \t\u00A0]{2,}/g,' ');
   return t.trim()}
+function lqSrcLine(book,page,unit){const b=String(book||'').trim(),u=unit||'صفحة',g=+page||0;
+  return '— '+(b||'كتاب')+(g?('، '+u+' '+AR(g)):'')}
+function copyQuote(t,book,page,unit){const body=String(t||'').trim();
+  return copyText(body+(body?'\n':'')+lqSrcLine(book,page,unit))}
 function copyText(t){t=String(t||'');
   const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);return ok}catch(e){return false}};
   if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>{fb()});
@@ -4095,7 +4104,7 @@ function lqShare(id){
   const q=LQ.list.find(x=>x.id===id);if(!q)return;
   if(q.img){lqShareImg(q);return}
   shOpen({kind:'quote',body:q.text,title:q.book||'اقتباس',
-    sub:(q.page?'صفحة '+AR(q.page):'')+(q.tag?' · '+q.tag:'')});
+    sub:lqSrcLine(q.book,q.page,q.unit)+(q.tag?' · '+q.tag:'')});
 }
 async function lqShareImg(q){
   let v=q.inl||null;
@@ -4138,7 +4147,7 @@ $('#lqList').addEventListener('click',async e=>{
   if(sh){lqShare(sh.dataset.lqsh);return}
   if(go){lqGoto(go.dataset.lqgo);return}
   if(fv){const x=LQ.list.find(y=>y.id===fv.dataset.lqfv);if(!x)return;x.fav=!x.fav;lbQSave();renderQuotes();return}
-  if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyText(x.text);
+  if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyQuote(x.text,x.book,x.page,x.unit);
     c.textContent='تم النسخ ✓';setTimeout(()=>{c.textContent='نسخ'},1500)}
   else if(d){const id=d.dataset.lqdl;if(!confirm('حذف هذا الاقتباس؟'))return;
     LQ.list=LQ.list.filter(y=>y.id!==id);lbQSave();
