@@ -139,6 +139,9 @@ details>summary::-webkit-details-marker{display:none}
 /* prayer cards */
 .phd{display:flex;align-items:baseline;gap:8px;border:0;background:none;padding:0;font:inherit;font-size:21px;font-weight:700;color:var(--ink);text-align:start}.phd small{font-size:15px;font-weight:400;color:var(--mute)}.phd .bd{font-size:14px;font-weight:400}
 .psec{border-inline-start:5px solid var(--line)}.psec.s1{border-inline-start-color:var(--teal2)}.psec.s2{border-inline-start-color:var(--gold)}.psec.s3{border-inline-start-color:var(--qada)}
+/* prayer card header: name, time and status stay on one line, and the count stays in the header row instead of dropping under the name on a narrow screen */
+.psec h3{flex-wrap:nowrap;gap:8px}.psec h3>.phd{flex-wrap:nowrap;min-width:0;gap:6px}.psec h3>.phd>span,.psec h3>.phd>small{white-space:nowrap}.psec h3>.phd .bd{margin-inline-start:4px}.psec h3>small{flex:0 0 auto;white-space:nowrap}
+@media(max-width:380px){.psec h3{gap:6px}.psec h3>.phd{font-size:18px;gap:5px}.psec h3>.phd small{font-size:13px}.psec h3>.phd .bd{font-size:12px;padding:1px 6px}.psec h3>small{font-size:13px}}
 /* streak + week */
 .streak{display:grid;gap:8px}.streak .big{font-size:20px;font-weight:700}.streak .big b{font-size:30px;color:var(--teal2);margin-inline-end:4px}
 .streak .bar{height:10px;margin-top:0}.streak .sub{font-size:15px}
