@@ -4,7 +4,7 @@
   {
    "id": "nawawi",
    "title": "الأربعون النووية",
-   "author": "الإمام يحيى بن شرف النووي",
+   "author": "النووي",
    "file": "nawawi.json",
    "size": 45766,
    "license": "ملك عام (Unlicense)",
@@ -13,7 +13,7 @@
   {
    "id": "bukhari",
    "title": "صحيح البخاري",
-   "author": "الإمام محمد بن إسماعيل البخاري",
+   "author": "البخاري",
    "credit": "open-hadith-data by samt-qa — https://github.com/samt-qa/open-hadith-data — CC BY 4.0",
    "file": "bukhari.json",
    "size": 4408641,
@@ -22,7 +22,7 @@
   {
    "id": "adabmufrad",
    "title": "الأدب المفرد",
-   "author": "الإمام محمد بن إسماعيل البخاري",
+   "author": "البخاري",
    "credit": "open-hadith-data by samt-qa — https://github.com/samt-qa/open-hadith-data — CC BY 4.0",
    "file": "adabmufrad.json",
    "size": 679320,
