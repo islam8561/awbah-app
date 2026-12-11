@@ -139,5 +139,5 @@
 - **مراقبة الصوت على قناة المنبه بس** (`VOL = {STREAM_ALARM}`)، مش الرنّة والوسائط.
 - **المكالمة الحقيقية بس** هي اللي توقف الأذان: `inCall` بترجع true لـ`MODE_IN_CALL` و`MODE_IN_COMMUNICATION` بس، ومش `MODE_RINGTONE`.
 - **سطر «آخر أذان»** في الإعدادات → الصلاة بيكتب سبب التوقف (`AdhanService.writeLog`). أي شكوى «الأذان بيقف» أول حاجة تتقري السطر ده.
-- **ملفات الأذان** في `www/audio/adhan/`: خمسة منها (abdulbasit، husary، makkah، fajr-makkah، fajr-madinah) بقت ٩٦ ك.ب/ث مونو من archive.org (item `azaan-of-world-mosques-english`، و`31813MadinahFajrAdhanSheikhSunbul` لأذان المدينة).
+- **ملفات الأذان في `www/audio/adhan/` ما اتغيّرتش في ١٣٨:** إسلام قال الأصوات الحالية شغالة كويس، فمفيش تغيير في الجودة ولا زيادة في حجم الـAPK. (لو طلب أنقى بعدين: archive.org item `azaan-of-world-mosques-english` فيه نسخ ٩٦–١١١ ك.ب/ث.)
 - **«اقتبس كصورة»** في قارئ PDF: المستطيل بيتحدد بإصبعين (أو سحب بإصبع)، وبيتحفظ اقتباس صورة في «اقتباساتي» بنفس الوسم والملاحظة (`#libCrop` + `lbQuoteOpen({img})`). في شيت الاقتباس، خبّي مربع النص بـ`style.display` مش `hidden` لأن الـCSS بيغلب.

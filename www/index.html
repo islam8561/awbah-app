@@ -2249,7 +2249,7 @@ const curCC=()=>{if(PR.cc&&ccOf(PR.cc))return PR.cc;const c=cityIn('',PR.city);i
 const ccOpts=sel=>COUNTRIES.map(c=>`<option value="${c[0]}"${c[0]===sel?' selected':''}>${c[1]}</option>`).join('');
 const cityOpts=(cc,sel,other)=>{const c=ccOf(cc)||COUNTRIES[0];return c[3].map(x=>`<option${x[0]===sel?' selected':''}>${x[0]}</option>`).join('')+(other?`<option value="__"${sel==null||c[3].some(x=>x[0]===sel)?'':' selected'}>مكان آخر (إحداثيات)</option>`:'')};
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
-const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٣:٢١)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
+const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد (٤:٠٥)'],['abdulbasit2','عبد الباسط عبد الصمد — قصير (٣:٠٩)'],['qatami','ناصر القطامي'],['husary','محمود خليل الحصري'],['refaat','محمد رفعت'],['makkah','الحرم المكي']];
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
 const custOpts=sel=>(PR.custom||[]).map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.name)} (مؤذنك)</option>`).join('');
 const FADHANS=[['fajr-makkah','الحرم المكي'],['fajr-madinah','المسجد النبوي'],['fajr-afasy','مشاري العفاسي'],['fajr-trabulsi','أحمد الطرابلسي']];
