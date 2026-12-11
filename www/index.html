@@ -532,6 +532,38 @@ body.libread .bnav{display:none}
 .libpage{position:relative;display:inline-block;line-height:0;transition:transform .18s ease,opacity .18s ease}
 .libpage.sln{transform:translateX(6%);opacity:.5}
 .libpage.slp{transform:translateX(-6%);opacity:.5}
+.libtools{display:flex;gap:6px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none}
+.libtools::-webkit-scrollbar{display:none}
+.libtools .ltb{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;color:inherit;white-space:nowrap;cursor:pointer;flex:none}
+.libtools .ltb.on{background:#0f3d2e;color:#f6eed8;border-color:#0f3d2e}
+.libtools .ltb[hidden]{display:none}
+.libprog{height:6px;margin:0 12px 6px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;touch-action:manipulation}
+.libprog i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:999px;background:#0f3d2e;display:block;width:0}
+.libov{position:absolute;inset:0;background:#00000066;z-index:12;display:flex;align-items:flex-end;justify-content:center}
+.libov[hidden]{display:none}
+.lovcard{background:var(--bg);width:100%;max-height:82%;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + var(--sab));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px #0003}
+.lovhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lovx{background:none;border:0;color:inherit;font:inherit;font-size:13px;opacity:.75;cursor:pointer;padding:4px 6px}
+.skimnow{font-size:15px;text-align:center}
+.skimtrack{position:relative;padding:6px 0 0;flex:0 0 auto}
+.skimtrack input[type=range]{width:100%;height:30px;display:block;accent-color:#0f3d2e}
+.skimticks{position:relative;height:12px;margin-top:0;flex:0 0 12px}
+.skimticks .tick{position:absolute;top:0;width:3px;height:10px;border-radius:2px;transform:translateX(-50%)}
+.skimticks .tick.ch{background:#b8912a}
+.skimticks .tick.us{background:#0f3d2e;height:6px;top:4px}
+.skimrow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:nowrap;flex:0 0 auto}
+#libSkim .lovcard{max-height:74%;height:auto}
+.skimrow input[type=number]{width:92px;height:42px;font:inherit;font-size:16px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;text-align:center;box-sizing:border-box}
+.skimhint{margin:0;font-size:11.5px;line-height:1.7}
+.sbar{display:flex;gap:8px}
+.sbar input{flex:1;font:inherit;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit}
+.sres,.qklist{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.srow,.qkrow{display:flex;flex-direction:column;gap:3px;text-align:right;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;color:inherit;cursor:pointer}
+.spg,.qkpg{font-size:11.5px;color:#0f3d2e;font-weight:700}
+.stx,.qktx{font-size:13px;line-height:1.6;opacity:.9}
+#libReader.warm{background:#191411}
+#libReader.warm #libView{background:#191411}
+#libReader.warm #libCanvas{filter:sepia(.42) saturate(.95) brightness(.9) contrast(1.03)}
 .textLayer{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
 .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
 .textLayer ::selection{background:rgba(91,127,58,.35)}
@@ -1088,15 +1120,46 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <div class="libreader" id="libReader" hidden>
   <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
+  <div class="libtools" id="libTools">
+    <button type="button" class="ltb" id="libBack" hidden aria-label="رجّعني للموضع اللي قبله"></button>
+    <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
+    <button type="button" class="ltb" id="libQkB" aria-label="اقتباسات الكتاب"></button>
+    <button type="button" class="ltb" id="libNightB" aria-label="وضع ليلي دافي"></button>
+    <button type="button" class="ltb" id="libCropB" aria-label="قص الهوامش وملء العرض"></button>
+  </div>
   <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
+  <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
   <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage"></span><button class="btn ghost" id="libNext">التالية</button></div>
   <div class="libzoom" id="libZoom"><button type="button" class="btn ghost sm" id="libZoomP" aria-label="تكبير الصفحة">أ+</button><span id="libZoomV">١٠٠٪</span><button type="button" class="btn ghost sm" id="libZoomM" aria-label="تصغير الصفحة">أ−</button></div>
   <div class="selbar" id="libSelB" hidden><button type="button" data-sel="cp">نسخ</button><button type="button" data-sel="sv">حفظ الاقتباس</button><button type="button" data-sel="sh">مشاركة</button></div>
+  <div class="libov" id="libSkim" hidden><div class="lovcard">
+    <div class="lovhd"><b>تنقّل سريع</b><button type="button" class="lovx" id="skimX">إغلاق</button></div>
+    <div class="skimnow" id="skimNow">صفحة ١</div>
+    <div class="skimtrack"><input type="range" id="skimRange" min="1" max="1" value="1" step="1"><div class="skimticks" id="skimTicks"></div></div>
+    <div class="skimrow"><label>اذهب إلى صفحة <input type="number" id="skimPg" inputmode="numeric" min="1" value="1"></label><button type="button" class="btn sm" id="skimOk">انتقال</button></div>
+    <p class="sub skimhint">اسحب الشريط لأي صفحة. العلامات الذهبية = أبواب الكتاب، والعلامات الخضراء = اقتباساتك.</p>
+  </div></div>
+  <div class="libov" id="libSearch" hidden><div class="lovcard">
+    <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="libSearchX">إغلاق</button></div>
+    <div class="sbar"><input type="search" id="libSq" placeholder="اكتب كلمة…"><button type="button" class="btn sm" id="libSqGo">بحث</button></div>
+    <div class="sres" id="libSres"></div>
+    <p class="sub skimhint">البحث بيتجاهل التشكيل والهمزات: (ا / أ / إ / آ) و(ة / ه) و(ى / ي).</p>
+  </div></div>
+  <div class="libov" id="libQk" hidden><div class="lovcard">
+    <div class="lovhd"><b id="libQkName">اقتباسات الكتاب</b><button type="button" class="lovx" id="libQkX">إغلاق</button></div>
+    <div class="qklist" id="libQkBody"></div>
+  </div></div>
 </div>
 <div class="libreader" id="bookReader" hidden>
-  <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
+  <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkSearchB">بحث</button><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
   <div class="bkview" id="bkView"></div>
   <div class="bktoc" id="bkToc" hidden></div>
+  <div class="libov" id="bkSearchOv" hidden><div class="lovcard">
+    <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="bkSearchX">إغلاق</button></div>
+    <div class="sbar"><input type="search" id="bkSq" placeholder="اكتب كلمة…"><button type="button" class="btn sm" id="bkSqGo">بحث</button></div>
+    <div class="sres" id="bkSres"></div>
+    <p class="sub skimhint">البحث بيتجاهل التشكيل والهمزات: (ا / أ / إ / آ) و(ة / ه) و(ى / ي).</p>
+  </div></div>
   <div class="bkcr" id="bkCr" data-latn hidden></div>
   <div class="bkbar"><button class="btn ghost sm" id="bkPrev">→ السابق</button><span class="bkpos" id="bkPos"></span><button class="btn ghost sm" id="bkNext">التالي ←</button><button class="btn ghost sm" id="bkFontM" aria-label="تصغير الخط">أ−</button><button class="btn ghost sm" id="bkFontP" aria-label="تكبير الخط">أ+</button></div>
 </div>
@@ -3599,6 +3662,8 @@ async function lbRender(anchor){
    wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))}
   $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
+  const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
+  try{lbCropApply();lbBackBtn()}catch(e){}
   const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;lbSave()}}
 async function lbOpen(id){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
@@ -3606,14 +3671,15 @@ async function lbOpen(id){
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;
   $('#libReader').hidden=false;document.body.classList.add('libread');
   $('#libName').textContent=b.name||'كتاب';$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
-  LB.z=1;LB.zLive=0;lbZSet(1);lbSelHide();
+  LB.z=1;LB.zLive=0;lbZSet(1);lbSelHide();LB.back=null;LB.toc=null;lbBackBtn();
   $('#libPrev').disabled=true;$('#libNext').disabled=true;
   try{const pdf=await lbDoc(b);if(LB.id!==id){try{pdf.destroy()}catch(_){}return}
-    LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender()}
+    LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender();
+    lbTocLoad().catch(()=>{})}
   catch(e){if(LB.id===id)lbStatus(lbErr(e))}
 }
 function lbClose(){
-  if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;
+  if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;LB.back=null;LB.toc=null;
   $('#libReader').hidden=true;document.body.classList.remove('libread');
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
@@ -3631,28 +3697,34 @@ $('#libZoomP').onclick=()=>lbZoomBy(1.25);
 $('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
 /* سحب بالإصبع: شمال = الصفحة اللي جاية، يمين = اللي فاتت. والسحب ما بيقلّبش والتكبير شغّال (بيحرّك الصفحة بس) */
 (()=>{const v=$('#libView');if(!v)return;
-  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false;
+  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false,g2=null;
+  /* (بناء ١٣٩) وإنت مكبّر: سحب بإصبعين أفقي = تقليب. الإصبع الواحد بيفضل تحريك للصفحة */
+  const avg=()=>{const a=[...pts.values()];if(!a.length)return{x:0,y:0};return{x:a.reduce((t,o)=>t+o.x,0)/a.length,y:a.reduce((t,o)=>t+o.y,0)/a.length}};
   const dist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
   const mid=()=>{const a=[...pts.values()],r=v.getBoundingClientRect();return{x:(a[0].x+a[1].x)/2-r.left,y:(a[0].y+a[1].y)/2-r.top}};
   v.addEventListener('pointerdown',e=>{
     if(LBC.on)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false}
-    if(pts.size===2){const m=mid(),box=$('#libPageBox');
+    if(pts.size===2){const a0=avg();g2={x0:a0.x,y0:a0.y,x:a0.x,y:a0.y};const m=mid(),box=$('#libPageBox');
       pinch={d0:dist(),z0:LB.z||1,
         fx:box?Math.max(0,Math.min(1,(v.scrollLeft+m.x-box.offsetLeft)/(box.offsetWidth||1))):.5,
         fy:box?Math.max(0,Math.min(1,(v.scrollTop+m.y-box.offsetTop)/(box.offsetHeight||1))):.5};
       suppress=true}});
   v.addEventListener('pointermove',e=>{
     if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size>=2&&g2){const a1=avg();g2.x=a1.x;g2.y=a1.y}
     if(pinch&&pts.size>=2){const k=Math.max(.2,Math.min(5,dist()/pinch.d0));
       LB.zLive=Math.max(LBZMIN,Math.min(LBZMAX,pinch.z0*k));
       const cv=$('#libCanvas'),m=mid();
       if(cv){cv.style.transformOrigin=m.x+'px '+m.y+'px';cv.style.transform='scale('+(LB.zLive/pinch.z0)+')'}}});
   const end=e=>{
     if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
-    if(pinch&&pts.size<2){const z=LB.zLive||LB.z,a={fx:pinch.fx,fy:pinch.fy};pinch=null;LB.zLive=0;suppress=true;
-      if(Math.abs(z-(LB.z||1))>0.02){lbZSet(z);lbRender(a).catch(err=>lbStatus(lbErr(err)))}
-      else{const cv=$('#libCanvas');if(cv){cv.style.transform='';cv.style.transformOrigin=''}}
+    if(pinch&&pts.size<2){const z=LB.zLive||LB.z,a={fx:pinch.fx,fy:pinch.fy};const g=g2;pinch=null;g2=null;LB.zLive=0;suppress=true;
+      if(Math.abs(z-(LB.z||1))>0.02){lbZSet(z);lbRender(a).catch(err=>lbStatus(lbErr(err)));return}
+      const cv=$('#libCanvas');if(cv){cv.style.transform='';cv.style.transformOrigin=''}
+      /* سحب بإصبعين من غير تكبير = تقليب صفحة (إصبعين لشمال = الجاية) */
+      if(g&&LB.pdf&&!LBC.on){const dx=g.x-g.x0,dy=g.y-g.y0;
+        if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.15){lbStep(dx<0?1:-1)}}
       return}
     if(pts.size)return;
     const dx=e.clientX-sx,dy=e.clientY-sy,dt=Date.now()-st;
@@ -4625,6 +4697,223 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
   setInterval(()=>{const t=today();if(t!==S._t){S._t=t;renderMineBar();applyUI();renderToday(true);renderSubs();renderStrip();natPrayer()}},60000);
 })();
+
+/* ================= قارئ الكتب (بناء ١٣٩): تنقّل، رجّعني، قص الهوامش، وضع ليلي، دفتر اقتباسات، بحث بلا تشكيل ================= */
+const LBIco={
+ back:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/><path d="M20 12H6"/></svg>',
+ search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+ quotes:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6H5.5A1.5 1.5 0 004 7.5V11h5V6zM9 11c0 4-2 6-5 7"/><path d="M19 6h-3.5A1.5 1.5 0 0014 7.5V11h5V6zM19 11c0 4-2 6-5 7"/></svg>',
+ night:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>',
+ crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
+/* ---------- «رجّعني»: أي قفزة تسجّل الموضع القديم، وضغطة ترجّع له ---------- */
+function lbMark(){if(!LB.pdf)return;LB.back={page:LB.page,z:LB.z||1};lbBackBtn()}
+function lbBackBtn(){const b=$('#libBack');if(b)b.hidden=!LB.back}
+function lbBackGo(){const s=LB.back;if(!s||!LB.pdf)return;LB.back=null;lbBackBtn();
+  LB.page=Math.max(1,Math.min(LB.pages,s.page));
+  if(s.z&&Math.abs((LB.z||1)-s.z)>0.02)lbZSet(s.z);
+  lbRender().catch(e=>lbStatus(lbErr(e)));toast('رجعنا لصفحة '+AR(LB.page))}
+/* ---------- لوحة التنقل ---------- */
+async function lbTocLoad(){
+  LB.toc=[];
+  if(!LB.pdf)return;
+  try{
+    const o=await LB.pdf.getOutline();if(!o||!o.length)return;
+    const flat=[];const walk=(a,d)=>{(a||[]).forEach(i=>{flat.push({t:i.title||'',d:d,dest:i.dest});if(i.items)walk(i.items,d+1)})};
+    walk(o,0);
+    const out=[];
+    for(const it of flat.slice(0,80)){
+      let d=it.dest;let p=0;
+      try{if(typeof d==='string')d=await LB.pdf.getDestination(d);
+        if(Array.isArray(d)&&d.length){const idx=await LB.pdf.getPageIndex(d[0]);p=idx+1}}catch(e){p=0}
+      if(p>=1&&p<=LB.pages)out.push({t:it.t,p:p,d:it.d});
+    }
+    LB.toc=out;
+  }catch(e){LB.toc=[]}
+}
+function lbSkimTicks(){
+  const box=$('#skimTicks');if(!box)return;
+  const marks=[];
+  (LB.toc||[]).forEach(t=>marks.push({p:t.p,k:'ch',t:t.t}));
+  (LQ.list||[]).forEach(q=>{if(q.bookId===LB.id&&+q.page)marks.push({p:+q.page,k:'us'})});
+  box.innerHTML=marks.filter(m=>m.p>=1&&m.p<=LB.pages)
+    .map(m=>`<i class="tick ${m.k}" style="inset-inline-start:${((m.p-1)/Math.max(1,LB.pages-1))*100}%"${m.t?' title="'+esc(m.t)+'"':''}></i>`).join('');
+}
+function lbSkimOpen(){if(!LB.pdf)return;
+  const r=$('#skimRange');r.min='1';r.max=String(LB.pages);r.value=String(LB.page);
+  $('#skimNow').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
+  $('#skimPg').value=String(LB.page);$('#skimPg').max=String(LB.pages);
+  lbSkimTicks();$('#libSkim').hidden=false;
+  if(!LB.toc)lbTocLoad().then(()=>{if(!$('#libSkim').hidden)lbSkimTicks()}).catch(()=>{})}
+function lbSkimClose(){$('#libSkim').hidden=true}
+async function lbGotoPage(n,mark){
+  if(!LB.pdf)return;
+  n=Math.max(1,Math.min(LB.pages,+n||1));
+  if(mark!==false)lbMark();
+  LB.page=n;lbSelHide();lbSkimClose();
+  try{await lbRender()}catch(e){lbStatus(lbErr(e))}
+}
+/* ---------- قص الهوامش وملء العرض (المكان المقصوص بيتحفظ لكل كتاب) ---------- */
+function lbCropDetect(){
+  const cv=$('#libCanvas');if(!cv||!cv.width)return null;
+  const w=Math.min(240,cv.width),h=Math.max(1,Math.round(cv.height*w/cv.width));
+  const t=document.createElement('canvas');t.width=w;t.height=h;
+  const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(cv,0,0,w,h);
+  let d=null;try{d=x.getImageData(0,0,w,h).data}catch(e){return null}
+  if(!d)return null;
+  const bg=[d[0],d[1],d[2]];
+  const ink=i=>Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>66;
+  let l=w,r=-1,tp=h,b=-1;
+  for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){const i=(y*w+xx)*4;if(!ink(i))continue;if(xx<l)l=xx;if(xx>r)r=xx;if(y<tp)tp=y;if(y>b)b=y}
+  if(r<=l||b<=tp)return null;
+  const pad=3;
+  return {l:Math.max(0,(l-pad)/w),r:Math.max(0,(w-1-r-pad)/w),t:Math.max(0,(tp-pad)/h),b:Math.max(0,(h-1-b-pad)/h)};
+}
+function lbCropApply(){
+  const box=$('#libPageBox'),cv=$('#libCanvas');if(!box||!cv)return;
+  const bk=LB.books.find(x=>x.id===LB.id);
+  const c=bk&&bk.cropOn?bk.crop:null;
+  if(!c){box.style.transform='';box.style.transformOrigin='';box.classList.remove('cropped');return}
+  const W=cv.clientWidth||1,H=cv.clientHeight||1;
+  const k=Math.min(2.2,1/Math.max(.45,1-(c.l||0)-(c.r||0)));
+  box.classList.add('cropped');
+  box.style.transformOrigin='0 0';
+  box.style.transform='scale('+k+') translate('+(-(c.l||0)*W)+'px,'+(-(c.t||0)*H)+'px)';
+}
+function lbCropToggle(){
+  const bk=LB.books.find(x=>x.id===LB.id);if(!bk)return;
+  if(bk.cropOn){bk.cropOn=false;lbSave();lbCropApply();toast('رجعنا للصفحة كاملة');return}
+  const c=lbCropDetect();
+  if(!c){toast('الصفحة دي ملهاش هوامش تتقص');return}
+  bk.crop=c;bk.cropOn=true;lbSave();lbCropApply();toast('اتقصّت الهوامش وامتلت العرض ✓');
+}
+/* ---------- وضع ليلي دافي ---------- */
+function lbNightSet(on){
+  LB.night=!!on;
+  try{localStorage.setItem('libNight',LB.night?'1':'0')}catch(e){}
+  const r=$('#libReader');if(r)r.classList.toggle('warm',LB.night);
+  const b=$('#libNightB');if(b)b.classList.toggle('on',LB.night);
+}
+/* ---------- دفتر اقتباسات الكتاب ---------- */
+function lbQkOpen(){
+  const ov=$('#libQk');if(!ov)return;
+  const list=(LQ.list||[]).filter(q=>q.bookId&&q.bookId===LB.id);
+  const nm=$('#libQkName');if(nm)nm.textContent=($('#libName').textContent||'')+' · '+AR(list.length)+' اقتباس';
+  $('#libQkBody').innerHTML=list.length?list.map(q=>
+    `<button type="button" class="qkrow" data-qkjump="${esc(q.id)}">
+       <span class="qkpg">صفحة ${AR(q.page||1)}</span>
+       <span class="qktx">${esc(String(q.text||'').slice(0,140))}</span></button>`).join('')
+    :'<p class="sub" style="padding:16px;text-align:center">لسه مفيش اقتباسات من الكتاب ده.<br>حدد نص في الصفحة واضغط «حفظ الاقتباس».</p>';
+  ov.hidden=false;
+}
+/* ---------- بحث يتجاهل التشكيل والهمزات ---------- */
+function sNorm(t){t=String(t==null?'':t);
+  try{t=t.normalize('NFKC')}catch(e){}
+  return t.replace(/[\u0610-\u061A\u064B-\u0652\u0670\u0640\u06D6-\u06ED\u200B-\u200F\u202A-\u202E\uFEFF]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه')
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+/* نص الصفحة بترتيب القراءة: طبقة نص PDF بتخزّن الحروف بالترتيب البصري، فبنجمع كل سطر
+   ونرتّبه من اليمين لليسار (RTL) قبل التطبيع، وإلا البحث مش بيلاقي الكلمة */
+function lbItemsText(items){
+  const rows=new Map();
+  (items||[]).forEach(it=>{
+    const t=it&&it.str;if(!t||!t.trim())return;
+    const y=Math.round(((it.transform&&it.transform[5])||0)/6)*6;
+    if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
+  const out=[];
+  [...rows.keys()].sort((a,b)=>a-b).forEach(k=>{
+    const line=rows.get(k).slice().sort((a,b)=>((b.transform&&b.transform[4])||0)-((a.transform&&a.transform[4])||0));
+    out.push(line.map(i=>i.str).join(''))});
+  return out.join('\n');
+}
+const LBIDX={};
+async function lbIdxBuild(){
+  const id=LB.id;if(LBIDX[id])return LBIDX[id];
+  const n=Math.min(LB.pages,600),arr=[];
+  for(let i=1;i<=n;i++){
+    try{const p=await LB.pdf.getPage(i);const tc=await p.getTextContent();
+      arr.push(sNorm(lbItemsText(tc.items)))}catch(e){arr.push('')}
+    if(i%25===0)$('#libSres').textContent='بنجهّز البحث… '+AR(i)+' / '+AR(n);
+  }
+  LBIDX[id]=arr;return arr;
+}
+async function lbSearch(q){
+  const s=sNorm(q);const box=$('#libSres');
+  if(s.length<2){box.innerHTML='<p class="sub">اكتب كلمتين على الأقل.</p>';return}
+  box.innerHTML='<p class="sub">بندوّر…</p>';
+  const idx=await lbIdxBuild();const out=[];
+  for(let i=0;i<idx.length;i++){
+    const t=idx[i]||'';const at=t.indexOf(s);
+    if(at<0)continue;
+    out.push({p:i+1,snip:t.slice(Math.max(0,at-40),Math.min(t.length,at+s.length+60))});
+    if(out.length>=60)break;
+  }
+  box.innerHTML=out.length?out.map(r=>`<button type="button" class="srow" data-sjump="${r.p}">
+      <span class="spg">صفحة ${AR(r.p)}</span><span class="stx">…${esc(r.snip)}…</span></button>`).join('')
+    :'<p class="sub">مفيش نتائج. جرّب كلمة تانية (البحث بيتجاهل التشكيل والهمزات).</p>';
+}
+/* ---------- الأزرار ---------- */
+$('#libBack').addEventListener('click',lbBackGo);
+$('#libSearchB').addEventListener('click',()=>{const ov=$('#libSearch');ov.hidden=false;$('#libSq').value='';$('#libSres').innerHTML='';setTimeout(()=>{try{$('#libSq').focus()}catch(e){}},120)});
+$('#libSearchX').addEventListener('click',()=>{$('#libSearch').hidden=true});
+$('#libSqGo').addEventListener('click',()=>lbSearch($('#libSq').value));
+$('#libSq').addEventListener('keydown',e=>{if(e.key==='Enter')lbSearch($('#libSq').value)});
+$('#libSres').addEventListener('click',e=>{const b=e.target.closest('[data-sjump]');if(!b)return;
+  $('#libSearch').hidden=true;lbGotoPage(+b.dataset.sjump)});
+$('#libQkB').addEventListener('click',lbQkOpen);
+$('#libQkX').addEventListener('click',()=>{$('#libQk').hidden=true});
+$('#libQkBody').addEventListener('click',e=>{const b=e.target.closest('[data-qkjump]');if(!b)return;
+  const q=(LQ.list||[]).find(x=>x.id===b.dataset.qkjump);if(!q)return;
+  $('#libQk').hidden=true;lbGotoPage(+q.page||1)});
+$('#libNightB').addEventListener('click',()=>lbNightSet(!LB.night));
+$('#libCropB').addEventListener('click',lbCropToggle);
+$('#libProg').addEventListener('click',lbSkimOpen);
+$('#skimX').addEventListener('click',lbSkimClose);
+$('#skimRange').addEventListener('input',e=>{$('#skimNow').textContent='صفحة '+AR(+e.target.value)+' من '+AR(LB.pages);$('#skimPg').value=e.target.value});
+$('#skimRange').addEventListener('change',e=>lbGotoPage(+e.target.value));
+$('#skimOk').addEventListener('click',()=>lbGotoPage(+$('#skimPg').value));
+$('#skimPg').addEventListener('keydown',e=>{if(e.key==='Enter')lbGotoPage(+$('#skimPg').value)});
+/* تحميل الوضع الليلي المحفوظ */
+try{if(localStorage.getItem('libNight')==='1')lbNightSet(true)}catch(e){}
+/* بحث «مكتبة أوبة»: على النص نفسه، بنفس تجاهل التشكيل والهمزات */
+function bkSearch(q){
+  const b=BKC.book;if(!b)return [];
+  const s=sNorm(q);if(s.length<2)return [];
+  const out=[];
+  b.chapters.forEach((ch,ci)=>{
+    (ch.items||[]).forEach((it,ii)=>{
+      const t=sNorm((it.t||'')+' '+(it.f||''));
+      const at=t.indexOf(s);
+      if(at>=0)out.push({ch:ci,it:ii,t:(it.t||'').slice(0,120),hit:t.slice(Math.max(0,at-30),at+s.length+40)});
+    });
+  });
+  return out.slice(0,60);
+}
+
+/* ---------- بحث «مكتبة أوبة» ---------- */
+$('#bkSearchB').addEventListener('click',()=>{$('#bkSearchOv').hidden=false;$('#bkSq').value='';$('#bkSres').innerHTML='';setTimeout(()=>{try{$('#bkSq').focus()}catch(e){}},120)});
+$('#bkSearchX').addEventListener('click',()=>{$('#bkSearchOv').hidden=true});
+$('#bkSqGo').addEventListener('click',()=>bkSearchRun($('#bkSq').value));
+$('#bkSq').addEventListener('keydown',e=>{if(e.key==='Enter')bkSearchRun($('#bkSq').value)});
+function bkSearchRun(q){
+  const out=bkSearch(q),box=$('#bkSres');
+  if(sNorm(q).length<2){box.innerHTML='<p class="sub">اكتب كلمتين على الأقل.</p>';return}
+  box.innerHTML=out.length?out.map(r=>`<button type="button" class="srow" data-bkjump="${r.ch}:${r.it}">
+      <span class="spg">${esc(BKC.book.chapters[r.ch].title||'')}</span>
+      <span class="stx">…${esc(r.hit)}…</span></button>`).join('')
+    :'<p class="sub">مفيش نتائج في الكتاب ده.</p>';
+}
+$('#bkSres').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bkjump]');if(!b||!BKC.book)return;
+  const p=b.dataset.bkjump.split(':'),ci=+p[0],ii=+p[1];
+  $('#bkSearchOv').hidden=true;BKC.ch=ci;bkRender();
+  setTimeout(()=>{const v=$('#bkView'),el=v.children[ii+1];if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'})},120);
+});
+/* أيقونات شريط الأدوات */
+(function(){const m={libBack:'back',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
+ const tx={libBack:'رجّعني',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص الهوامش'};
+ for(const id in m){const el=document.getElementById(id);if(el)el.innerHTML=LBIco[m[id]]+'<span>'+tx[id]+'</span>'}
+ const nb=document.getElementById('libNightB');if(nb&&LB.night)nb.classList.add('on')})();
+
 }
 </script>
 </body>
