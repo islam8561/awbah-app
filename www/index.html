@@ -1054,6 +1054,15 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
     <div class="sts" id="bkCard"><h3 style="font-size:20px">نسخة احتياطية</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
       <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></div>
     </details>
+    <details class="card mt stgp" data-sg="library"><summary><span class="sgi">📚</span>المكتبة</summary>
+      <div class="sts"><h3 style="font-size:20px">نسخة احتياطية للمكتبة</h3>
+        <p class="sub" style="margin:4px 0 10px">اقتباساتك (بالوسوم والملاحظات والصور) ومواضع القراءة في كتبك، في ملف واحد تقدر تحفظه أو تبعته لنفسك — وأي حذف للتطبيق ما يضيّعش شغلك.</p>
+        <p class="sub" id="bkSt" style="margin:0 0 10px"></p>
+        <button class="btn sm" id="bkExp" type="button">تصدير نسخة</button>
+        <button class="btn ghost sm" id="bkImp" type="button">استيراد نسخة</button>
+        <input type="file" id="bkImpFile" accept=".json,application/json" hidden>
+      </div>
+    </details>
     <div class="card mt abt" id="abtCard">
       <div class="abh"><span class="abi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg></span><div><b><span data-gm="شارِك أوبة مع من تحب" data-gf="شارِكي أوبة مع من تحبين">شارِك أوبة مع من تحب</span></b>
         <small><span data-gm="أرسل التطبيق لأهلك وأصحابك لينتفعوا به، وقيّمه على Google Play ليصل إلى غيرهم." data-gf="أرسلي التطبيق لأهلكِ وصديقاتكِ لينتفعوا به، وقيّميه على Google Play ليصل إلى غيرهم.">أرسل التطبيق لأهلك وأصحابك لينتفعوا به، وقيّمه على Google Play ليصل إلى غيرهم.</span></small></div></div>
@@ -5193,6 +5202,100 @@ $('#lqShOv').addEventListener('click',e=>{const b=e.target.closest('[data-lqtpl]
 $('#lqShBook').addEventListener('input',e=>{LQSH.book=e.target.value;clearTimeout(LQSH.t);LQSH.t=setTimeout(lqShPreview,450)});
 $('#lqShPage').addEventListener('input',e=>{LQSH.page=Math.max(0,+e.target.value||0);clearTimeout(LQSH.t2);LQSH.t2=setTimeout(lqShPreview,450)});
 $('#lqShGo').addEventListener('click',lqShSend);
+
+
+/* ================= (بناء ١٣٩) نسخة احتياطية للمكتبة: تصدير/استيراد JSON ================= */
+const BKBKKEY='libBkAt';
+async function libBackupData(){
+  const qs=[];
+  for(const q of (LQ.list||[])){
+    const o={...q};
+    if(o.img&&!o.inl){
+      try{const raw=await lbIdb('readonly',s=>s.get('q'+o.id));if(raw)o.inl=raw}catch(e){}
+    }
+    qs.push(o);
+  }
+  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,
+    crop:b.crop||null,cropOn:!!b.cropOn}));
+  const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
+  Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
+  return {app:'awbah',kind:'library-backup',v:1,at:new Date().toISOString(),
+    quotes:qs,books:books,awbahPos:pos,night:(()=>{try{return localStorage.getItem('libNight')||'0'}catch(e){return '0'}})()};
+}
+function libBackupCounts(){
+  const q=(LQ.list||[]).length,b=(LB.books||[]).length;
+  let at='';try{at=localStorage.getItem(BKBKKEY)||''}catch(e){}
+  return {q:q,b:b,at:at};
+}
+function libBackupRender(){
+  const st=$('#bkSt');if(!st)return;
+  const c=libBackupCounts();
+  st.textContent='عندك '+AR(c.q)+' اقتباس و'+AR(c.b)+' كتاب في المكتبة.'+(c.at?(' آخر نسخة: '+c.at):' لسه ما عملتش نسخة.');
+}
+async function libBackupExport(){
+  const st=$('#bkSt');
+  try{
+    const data=await libBackupData();
+    const txt=JSON.stringify(data,null,1);
+    const name='awbah-library-'+new Date().toISOString().slice(0,10)+'.json';
+    const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+    if(FS&&SHP()&&SHP().share){
+      const b64=btoa(unescape(encodeURIComponent(txt)));
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      await SHP().share({title:'نسخة احتياطية — أوبة',files:[w.uri],dialogTitle:'احفظ النسخة أو ابعتها لنفسك'});
+    }else{
+      const blob=new Blob([txt],{type:'application/json'});
+      const f=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'نسخة احتياطية — أوبة'});
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+    }
+    try{localStorage.setItem(BKBKKEY,new Date().toLocaleDateString('ar-EG'))}catch(e){}
+    libBackupRender();
+    toast('النسخة اتجهّزت: '+AR(data.quotes.length)+' اقتباس و'+AR(data.books.length)+' كتاب');
+  }catch(e){if(st)st.textContent='تعذّر تجهيز النسخة. جرّب تاني.'}
+}
+async function libBackupImport(file){
+  const st=$('#bkSt');
+  const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>rej(r.error);r.readAsText(file)});
+  let d=null;try{d=JSON.parse(txt)}catch(e){d=null}
+  if(!d||d.kind!=='library-backup'||!Array.isArray(d.quotes)){
+    if(st)st.textContent='الملف ده مش نسخة احتياطية من أوبة.';
+    toast('الملف غير صالح');return}
+  let added=0,updated=0,imgs=0;
+  const byId=new Map((LQ.list||[]).map(q=>[q.id,q]));
+  for(const q of d.quotes){
+    if(!q||!q.id)continue;
+    const old=byId.get(q.id);
+    if(old){ if((+q.t||0)>(+old.t||0)){Object.assign(old,q);updated++} }
+    else{LQ.list.push(q);byId.set(q.id,q);added++}
+    if(q.img&&q.inl){try{await lbIdb('readwrite',s=>s.put(q.inl,'q'+q.id));imgs++}catch(e){}}
+  }
+  lbQSave();
+  let posHits=0;
+  if(Array.isArray(d.books)){
+    for(const nb of d.books){
+      const b=(LB.books||[]).find(x=>(x.name||'')===nb.name&&(+x.size||0)===(+nb.size||0));
+      if(!b)continue;
+      if(+nb.page>0)b.page=+nb.page;
+      if(nb.crop)b.crop=nb.crop;
+      b.cropOn=!!nb.cropOn;posHits++;
+    }
+    lbSave();
+  }
+  if(d.awbahPos&&typeof d.awbahPos==='object'){
+    const raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
+    Object.keys(d.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=d.awbahPos[t]});
+    try{localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
+  }
+  try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
+  if(st)st.textContent='اتضمّن: '+AR(added)+' اقتباس جديد، '+AR(updated)+' اتحدّث، '+AR(imgs)+' صورة، و'+AR(posHits)+' موضع قراءة.';
+  toast('تم استيراد النسخة ✓');
+}
+$('#bkExp').addEventListener('click',libBackupExport);
+$('#bkImp').addEventListener('click',()=>{const f=$('#bkImpFile');if(f)f.click()});
+$('#bkImpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;libBackupImport(f).catch(()=>{const st=$('#bkSt');if(st)st.textContent='تعذّر قراءة الملف.'})});
+document.addEventListener('click',e=>{if(e.target.closest('[data-stg="library"]'))libBackupRender()});
+try{libBackupRender()}catch(e){}
 
 }
 </script>
