@@ -230,3 +230,9 @@
 - **المصدر الصح:** `assets/icon-foreground.png` (الرسمة ٦٧٥×٣٥١ بخلفية شفافة). `www/img/logo-quote.png` بيتولد من قناة الألفا بتاعته: قص على `getbbox()`، وبعدها شدّ الحواف `alpha=(a-0.22)/(0.62-0.22)` بدل التدرّج الناعم.
 - **الرسم:** `lqDrawLogo(x,logo,cx,cy,w,color)` — `cy` هي **أعلى** المستطيل مش مركزه. في كارت الألوان: `W/2, H-250, 200, col.ink`؛ في كارت القص: `BW/2, c.height-146, 160, col.ink`. اللون لازم `col.ink` (نفس لون النص) بأوباسيتي كامل، مش `lqDark(...)`.
 - **المقاسات لازم تسيب فرق:** سطر «بواسطة تطبيق أوبة» على `H-104` (وكارت القص `c.height-26`)؛ اللوجو ارتفاعه `w*351/675`، فلو كبّرته راجع إنه ما يدخلش على السطر (كان بيحصل).
+
+## بناء ١٤٢ (١١ ديسمبر)
+- **من:** `dev/awbah-138` @ `fe2a0b6`، اتبنى على فرع `test/v142` (الـworkflow بيبني على `main` و`test/**`)، run 142 = https://github.com/islam8561/awbah-app/actions/runs/48881888106 — `versionCode 142` / `versionName "1.0.142"`، BUILD SUCCESSFUL.
+- **الـrelease:** https://github.com/islam8561/awbah-app/releases/tag/build-142 — الملفات: `awbah.apk` و`awbah.aab`. الـworkflow بينشر تلقائي على `main` بس، فاتعمل بالـAPI على نفس الكوميت.
+- **لازم full sha في `target_commitish`:** لو بعتّه ٧ حروف بيرجع 422 «tag_name is not a valid tag» (مضلّل). استخدم `rev-parse HEAD` كامل + `Content-Type: application/json`.
+- **التوقيع:** لسه debug (مفيش `KEYSTORE_B64`)، فنفس ملاحظة ١٣٦–١٤١: التثبيت فوق نسخة أقدم بيشتغل لأن الشهادة واحدة.
