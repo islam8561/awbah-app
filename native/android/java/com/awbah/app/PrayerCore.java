@@ -182,6 +182,8 @@ public final class PrayerCore {
             if (t <= now + 1000 || e.optInt("v", 1) == 0) continue;
             boolean fajr = "fajr".equals(e.optString("k", ""));
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
+            if (vo != null && !vo.isEmpty()) voice = vo;
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             Intent x = new Intent(c, AdhanService.class)
                 .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
@@ -213,6 +215,8 @@ public final class PrayerCore {
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
+            if (vo != null && !vo.isEmpty()) voice = vo;
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             AdhanService.play(c, voice, e.optString("n", ""), fajr);
             return;

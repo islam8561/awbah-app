@@ -171,6 +171,8 @@ public class AwbahNativePlugin extends Plugin {
             JSONObject cfg = PrayerCore.load(getContext());
             if (cfg != null) voice = cfg.optString(fajr ? "fvoice" : "voice", "");
         } catch (Exception ignored) { }
+        String vo = call.getString("voice", "");   // (162) the page sends this prayer's own voice
+        if (vo != null && !vo.isEmpty()) voice = vo;
         if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
         PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at);
         r.put("playing", AdhanService.playing);

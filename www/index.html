@@ -279,6 +279,43 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .qbov.ok{background:#1e6b3c}
 /* alarm overlay */
 .alov{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}.alov[hidden]{display:none}
+/* (بناء ١٦٢) صف إعداد بشرح ومثال، يفتح نافذة صغيرة (على طريقة «سبعون مرة») */
+.strows{margin:2px 0}
+.strow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--line);padding:13px 2px;color:inherit;font:inherit;cursor:pointer;border-radius:0}
+.strow:last-child{border-bottom:0}
+.si{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--teal2) 13%,transparent);color:var(--teal2)}
+.si svg{width:22px;height:22px}
+.strow .srb{flex:1;min-width:0}
+.strow .srb b{display:block;font-size:17px;line-height:1.5}
+.strow .sv{display:block;color:var(--teal2);font-weight:700;font-size:14.5px;margin-top:1px}
+.strow.off .sv{color:var(--mute)}
+.strow .sx{display:block;color:var(--mute);font-size:13.5px;line-height:1.7;margin-top:2px}
+.strow .sc{color:var(--mute);flex:none;font-size:22px;line-height:1}
+.sgh{font-size:15px;color:var(--mute);margin:18px 0 2px;font-weight:700}
+.bcard{border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 6px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.bcard h4{margin:0 0 6px;font-size:17px}
+.bcard .bl{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.bcard .bl i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--coral);color:#fff}
+.bcard .bl.ok i{background:var(--teal2)}
+.bcard .bl span{flex:1;min-width:0}
+.bcard.ok{border-color:var(--line);background:transparent}
+#ssOv .card{text-align:start;padding:20px;max-height:88vh;overflow:auto}
+.ssh{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.ssh h2{font-size:22px;margin:0;flex:1}
+.ssx{margin:0 0 10px;line-height:1.8;color:var(--mute);font-size:15px}
+.ssex{border-inline-start:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:15px;line-height:1.8}
+.ssex:empty{display:none}
+.ssf{position:sticky;bottom:-20px;background:var(--card);padding:10px 0 4px;margin-top:6px}
+.sso{display:flex;align-items:center;gap:10px;padding:11px 10px;border:1.5px solid var(--line);border-radius:12px;margin:0 0 8px;cursor:pointer}
+.sso.on{border-color:var(--teal2);background:color-mix(in srgb,var(--teal2) 9%,transparent)}
+.sso .sor{width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center}
+.sso.on .sor{border-color:var(--teal2)}.sso.on .sor::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--teal2)}
+.sso.sq .sor{border-radius:6px}.sso.sq.on .sor::after{border-radius:3px}
+.sso .srb{flex:1;min-width:0}.sso .srb b{display:block;font-size:16px}.sso .srb small{display:block;color:var(--mute);font-size:13.5px;line-height:1.6}
+.sso .btn{flex:none}
+.sstg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.sstg button{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:14.5px;min-height:38px}
+.sstg button.on{border-color:var(--teal2);background:var(--teal2);color:#fff}
 /* (build 117) no blue tap flash anywhere (Islam, 9 Dec: a tap on a dhikr card or a section looked like a text copy);
    a light press in the app's own colours instead */
 *{-webkit-tap-highlight-color:transparent}
@@ -1194,6 +1231,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
 <div class="qbc"><div class="qbdial" id="qbDial"><span class="n">ش</span><span class="e">ق</span><span class="s">ج</span><span class="w">غ</span></div><div class="qbneedle" id="qbNeedle"><i>🕋</i></div></div>
 <p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2"><span data-gm="أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا" data-gf="أبعِدي الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا">أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا</span></p></div>
+<div class="alov" id="ssOv" hidden><div class="card"><div class="ssh"><span class="si" id="ssIco"></span><h2 id="ssT"></h2></div><p class="ssx" id="ssX"></p><div class="ssex" id="ssEx"></div><div id="ssB"></div><div class="row ssf" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="ssOk" style="flex:1">حفظ وتفعيل</button><button class="btn ghost" id="ssNo">إلغاء</button></div></div></div>
 <div class="alov" id="batOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 12px">لتصل التنبيهات والأذان في وقتها</h2><div id="batBody"></div><div class="row mt"><button class="btn" id="batGo">فتح إعدادات البطارية</button><button class="btn ghost" id="batLater">لاحقًا</button></div></div></div>
 <div class="alov" id="geoOv" hidden><div class="card"><div style="font-size:40px;line-height:1">📍</div><h2 style="font-size:24px;margin:8px 0 10px">تحديد موقعك</h2><p style="margin:0 0 8px;line-height:1.9">تحتاج أوبة إلى موقعك التقريبي لتحسب مواقيت الصلاة واتجاه القبلة في مدينتك بدقة.</p><p class="sub" id="geoSub" style="margin:0 0 14px;line-height:1.8"></p><p id="geoSt" style="margin:0 0 12px;line-height:1.8" hidden></p>
   <div id="geoBtns"><button class="btn" id="geoGo" style="width:100%">📍 حدّد موقعي تلقائيًا</button><button class="btn ghost mt" id="geoMan" style="width:100%">اختيار الدولة والمدينة يدويًا</button></div>
@@ -2204,7 +2242,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     for(const id of ['qKhBox','qTafBox','qToolBox']){const tb=$('#'+id);if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}}
@@ -2713,9 +2751,9 @@ async function prayerAdhan(p,k,t){
   if(await isSilent(p==='fajr'))return;     // silent / vibrate / Do Not Disturb: the screen shows it, no sound (Fajr still plays under DND)
   /* (بناء ١٣٨) الأذان بيتشغّل من خدمة أندرويد دايمًا، حتى والتطبيق مفتوح: صوت الـWebView كان بيتوقف لما
      الشاشة تقفل أو التطبيق يروح للخلفية، والأذان كان بيسكت في نصّه. الصفحة بتعرض الشاشة بس. */
-  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr'});if(r&&r.playing)return}catch(e){}}
+  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr',voice:vOf(p)});if(r&&r.playing)return}catch(e){}}
   if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
-  playAdhan(p==='fajr'?(PR.fvoice||'fajr-makkah'):(PR.voice||'abdulbasit'));
+  playAdhan(vOf(p));
   watchAdhan(P)}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 /* a voice that no longer ships with the app falls back to a bundled default instead of silence */
@@ -2743,6 +2781,84 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return NUM(Math.floor(s/6
 setInterval(()=>{const el=document.getElementById('iqLeft');if(!el)return;const q=curIqama();if(!q){renderPrayer();return}el.textContent=mmss(q.end-new Date())},1000);
 function nextPrayer(){const now=new Date();for(const k of [today(),addD(today(),1)]){const t=ptimes(k);for(const p of ['fajr','sunrise','dhuhr','asr','maghrib','isha'])if(t[p]>now)return{p,t:t[p],k}}}// (build 100) after Fajr the next time is الشروق
 function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%60;return h?`${h} ساعة${r?` و${r} دقيقة`:''}`:`${r} دقيقة`}
+/* (بناء ١٦٢) الإعدادات على طريقة «سبعون مرة»: كل إعداد صف فيه أيقونة + اسمه + قيمته الحالية + شرح بمثال،
+   والضغط عليه بيفتح نافذة صغيرة فيها اختيارات قليلة وزرار «حفظ وتفعيل». SRD = تعريفات الصفوف الظاهرة دلوقتي. */
+const SIC0=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const SIC={
+ mosque:SIC0('<path d="M4 21h16"/><path d="M6 21v-7h12v7"/><path d="M7 14c0-3 2.2-4.5 5-6.5 2.8 2 5 3.5 5 6.5"/><path d="M12 4v3.5"/><path d="M10 21v-3a2 2 0 014 0v3"/>'),
+ sound:SIC0('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/>'),
+ moon:SIC0('<path d="M19 14.5A7.5 7.5 0 019.5 5 7.5 7.5 0 1019 14.5z"/>'),
+ bell:SIC0('<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>'),
+ voice:SIC0('<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M6 11.5a6 6 0 0012 0"/><path d="M12 17.5V21"/>'),
+ power:SIC0('<path d="M12 3.5v8"/><path d="M7.2 6.5a7 7 0 109.6 0"/>'),
+ list:SIC0('<path d="M4 7l2 2 3-3"/><path d="M11 8h9"/><path d="M4 15l2 2 3-3"/><path d="M11 16h9"/>'),
+ battery:SIC0('<rect x="3" y="7.5" width="16" height="9" rx="2"/><path d="M21 10.5v3"/><path d="M6.5 10.5v3M10 10.5v3"/>')};
+const minW=m=>NUM(String(m))+' '+(m>=3&&m<=10?'دقائق':'دقيقة');
+const P5N=['fajr','dhuhr','asr','maghrib','isha'];
+const vName=k=>{const a=[...ADHANS,...FADHANS].find(x=>x[0]===k);if(a)return a[1].replace(/\s*\(.*\)\s*$/,'');const c=(PR.custom||[]).find(x=>x.id===k);return c?c.name:'—'};
+const vOf=p=>p==='fajr'?(PR.fvoice||'fajr-makkah'):((PR.pv&&PR.pv[p])||PR.voice||'abdulbasit');
+let SRD={};
+function srowsHtml(defs){return`<div class="srows">${defs.map(d=>{SRD[d.id]=d;const v=d.val();
+  return`<button type="button" class="strow${d.off&&d.off()?' off':''}" data-srow="${d.id}"><span class="si">${SIC[d.ico]}</span><span class="srb"><b>${d.t}</b><span class="sv">${esc(v)}</span><span class="sx">${d.sx||d.x}</span></span><span class="sc">‹</span></button>`}).join('')}</div>`}
+function prDefs(){const k=today();return[
+ {id:'adhan',ico:'mosque',t:'الأذان عند دخول الوقت',x:'يُرفع الأذان كاملًا بصوت المؤذن الذي تختاره، حتى لو كان التطبيق مغلقًا أو الشاشة مقفلة، ويظهر معه إشعار فيه زر الإيقاف.',
+  sx:'يُرفع الأذان حتى والتطبيق مغلق.',get:()=>PR.adhan?1:0,set:v=>{PR.adhan=!!v},val:()=>PR.adhan?'يعمل':'متوقف',off:()=>!PR.adhan,
+  opts:()=>[{v:1,l:'يعمل',d:'يُرفع الأذان في وقت كل صلاة مختارة.'},{v:0,l:'متوقف',d:'لا يُرفع الأذان.'}]},
+ {id:'plist',ico:'list',t:'الصلوات المختارة',x:'الصلوات التي يُرفع لها الأذان ويصل تنبيهها. اضغط على الصلاة لتختارها أو تلغيها.',sx:'الصلوات التي يصلك لها الأذان والتنبيه.',multi:1,
+  get:()=>({...PR.list}),set:v=>{PR.list={...PR.list,...v}},val:()=>{const on=P5N.filter(p=>PR.list[p]);return on.length===5?'الصلوات الخمس':on.length?on.map(p=>PN[p]).join('، '):'لا شيء'},
+  opts:()=>P5N.map(p=>({v:p,l:PN[p]}))},
+ {id:'voice',ico:'sound',t:'صوت الأذان',x:'اختر المؤذن لكل الصلوات، أو اختر صلاة من الأعلى لتجعل لها صوتًا مختلفًا. اضغط ▶ لتسمع الصوت قبل أن تختار.',
+  sx:'المؤذن لكل صلاة، مع الاستماع قبل الاختيار.',tabs:1,get:()=>({voice:PR.voice||'abdulbasit',pv:{...(PR.pv||{})}}),
+  set:v=>{PR.voice=v.voice;PR.pv=v.pv},val:()=>{const d=P5N.slice(1).filter(p=>PR.pv&&PR.pv[p]&&PR.pv[p]!==PR.voice);return vName(PR.voice||'abdulbasit')+(d.length?' · و'+d.map(p=>PN[p]+': '+vName(PR.pv[p])).join('، '):'')},
+  opts:()=>[...ADHANS.map(([v,l])=>({v,l})),...(PR.custom||[]).filter(c=>c.id.indexOf('custom/f')!==0).map(c=>({v:c.id,l:c.name,d:'مؤذن من هاتفك'}))],play:1,add:1},
+ {id:'fvoice',ico:'moon',t:'صوت أذان الفجر',x:'لأذان الفجر صوت خاص فيه «الصلاة خير من النوم». اضغط ▶ لتسمع قبل أن تختار.',sx:'صوت خاص فيه «الصلاة خير من النوم».',
+  get:()=>PR.fvoice||'fajr-makkah',set:v=>{PR.fvoice=v},val:()=>vName(PR.fvoice||'fajr-makkah'),
+  opts:()=>[...FADHANS.map(([v,l])=>({v,l})),...(PR.custom||[]).map(c=>({v:c.id,l:c.name,d:'مؤذن من هاتفك'}))],play:1,add:1},
+ {id:'pre',ico:'bell',t:'تنبيه قبل الأذان',x:'إشعار قبل دخول الوقت لتستعد للصلاة.',sx:'إشعار قبل الأذان لتستعد للصلاة.',
+  get:()=>PR.pre?+PR.before||10:0,set:v=>{PR.pre=v>0;if(v>0)PR.before=v},val:()=>PR.pre?'قبل الأذان بـ'+minW(+PR.before||10):'متوقف',off:()=>!PR.pre,
+  ex:v=>v>0?`يصلك قبل أذان العصر: «بقي ${minW(v)} على أذان العصر — استعدّ للصلاة»`:'',
+  opts:()=>{const a=[5,10,15,20,30];if(PR.before&&!a.includes(+PR.before))a.push(+PR.before);return[{v:0,l:'إيقاف'},...a.sort((x,y)=>x-y).map(m=>({v:m,l:'قبل الأذان بـ'+minW(m)}))]}},
+ {id:'spk',ico:'voice',t:'تنبيه صوتي بالوقت المتبقي',x:'صوت يخبرك كم بقي على الصلاة، للصلوات المختارة، ويعمل والتطبيق مغلق. يتغيّر وحده مع تغيّر مواقيت الصلاة.',sx:'صوت يخبرك كم بقي على الصلاة.',
+  get:()=>+PR.spk||0,set:v=>{PR.spk=v},val:()=>+PR.spk?'قبل الأذان بـ'+minW(+PR.spk):'متوقف',off:()=>!+PR.spk,
+  ex:v=>v>0?`تسمع قبل المغرب: «${spkText('maghrib',k,v)}»`:'',opts:()=>[{v:0,l:'إيقاف'},...[5,10,15,20,30].map(m=>({v:m,l:'قبل الأذان بـ'+minW(m)}))],spk:1},
+ {id:'pow',ico:'power',t:'طريقة إيقاف الأذان',x:'قفل الشاشة وحده لا يوقف الأذان، حتى لا يسكت في نصفه.',sx:'من الإشعار، أو بزر الباور أيضًا.',
+  get:()=>PR.powStop?1:0,set:v=>{PR.powStop=!!v},val:()=>PR.powStop?'من الإشعار أو زر الباور':'من الإشعار فقط',
+  opts:()=>[{v:0,l:'من الإشعار فقط',d:'يكمل الأذان حتى لو أقفلت الشاشة، وتوقفه بزر «إيقاف» في الإشعار. (الافتراضي)'},{v:1,l:'من الإشعار أو زر الباور',d:'ضغطة على زر الباور توقف الأذان أيضًا.'}]}]}
+const SS={d:null,v:null,tg:'all'};
+function ssOpen(id){const d=SRD[id];if(!d)return;SS.d=d;SS.v=d.get();SS.tg='all';$('#ssIco').innerHTML=SIC[d.ico];$('#ssT').textContent=d.t;$('#ssX').textContent=d.x;ssPaint();$('#ssOv').hidden=false}
+function ssClose(){$('#ssOv').hidden=true;try{stopAdhan()}catch(e){}SS.d=null}
+function ssPaint(){const d=SS.d;if(!d)return;const v=SS.v;let h='';
+  if(d.tabs)h+=`<div class="sstg">${['all',...P5N.slice(1)].map(p=>`<button type="button" data-sstg="${p}" class="${SS.tg===p?'on':''}">${p==='all'?'كل الصلوات':PN[p]}</button>`).join('')}</div>`;
+  const cur=d.tabs?(SS.tg==='all'?v.voice:(v.pv[SS.tg]||v.voice)):v;
+  h+=d.opts().map(o=>{const on=d.multi?!!v[o.v]:String(cur)===String(o.v);
+    return`<div class="sso${on?' on':''}${d.multi?' sq':''}" role="${d.multi?'checkbox':'radio'}" aria-checked="${on}" tabindex="0" data-sso="${esc(String(o.v))}"><span class="sor"></span><span class="srb"><b>${esc(o.l)}</b>${o.d?`<small>${esc(o.d)}</small>`:''}</span>${d.play?`<button type="button" class="btn ghost sm" data-adp="k" data-adk="${esc(String(o.v))}">▶ استمع</button>`:''}${d.spk&&o.v>0?`<button type="button" class="btn ghost sm" data-ssspk="${o.v}">▶ استمع</button>`:''}</div>`}).join('');
+  if(d.add)h+=`<button type="button" class="btn ghost sm" id="adAdd">+ أضف صوت أذان من هاتفك</button>`;
+  $('#ssB').innerHTML=h;const ex=d.ex?d.ex(v):'';$('#ssEx').textContent=ex?'مثال: '+ex:''}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if(r){ssOpen(r.dataset.srow);return}
+  if(!SS.d||$('#ssOv').hidden)return;
+  if(e.target.closest('[data-adp],[data-ssspk]')){const s=e.target.closest('[data-ssspk]');if(s){if(!SPKOK){sayMsg('لم تُضف تسجيلات التنبيه الصوتي بعد');return}playClips(spkClips('maghrib',today(),+s.dataset.ssspk))}return}
+  const t=e.target.closest('[data-sstg]');if(t){SS.tg=t.dataset.sstg;ssPaint();return}
+  const o=e.target.closest('[data-sso]');if(o){const d=SS.d,raw=o.dataset.sso,val=isNaN(+raw)?raw:+raw;
+    if(d.multi)SS.v={...SS.v,[raw]:SS.v[raw]?0:1};
+    else if(d.tabs){const v={voice:SS.v.voice,pv:{...SS.v.pv}};if(SS.tg==='all'){v.voice=raw;v.pv={}}else{if(raw===v.voice)delete v.pv[SS.tg];else v.pv[SS.tg]=raw}SS.v=v}
+    else SS.v=val;ssPaint();return}
+  if(e.target.closest('#ssOk')){const d=SS.d;d.set(SS.v);ssClose();savePR();sayMsg('تم الحفظ والتفعيل');return}
+  if(e.target.closest('#ssNo')||e.target.id==='ssOv')ssClose()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.sso!=null){e.preventDefault();e.target.click()}});
+/* كارت «ما يلزم ليصلك الأذان في وقته»: إذن الإشعارات + البطارية غير مقيّدة، وكل سطر ناقص جنبه زرار يصلّحه */
+const BATH=`<div class="bcard" id="ptBat"><h4>ما يلزم ليصلك الأذان في وقته</h4><div id="ptBatL"><p class="sub" style="margin:0">جارٍ الفحص…</p></div></div>`;
+async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
+  if(!P){box.innerHTML='<p class="sub" style="margin:0">يُفحص هذا في تطبيق أندرويد: إذن الإشعارات، وألّا يقيّد الهاتف البطارية لأوبة.</p>';return}
+  let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions();nOk=p.display==='granted'}}catch(e){}
+  try{const s=await batState();if(s&&s.known)bOk=!!s.ignoring}catch(e){}
+  const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
+  box.innerHTML=(nOk===null?'':ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها، فلن يصلك الأذان ولا التنبيه','السماح','n'))
+   +(bOk===null?'':ln(bOk,bOk?'الهاتف لا يقيّد البطارية لأوبة':'الهاتف يقيّد البطارية لأوبة، فقد يتأخر الأذان أو لا يصل','ضبط','b'))
+   +`<p class="sub" style="margin:6px 0 0">في بعض الهواتف (شاومي، أوبو، هواوي…) فعّل أيضًا «التشغيل التلقائي» لأوبة. <a href="#" data-batfix="g" style="color:var(--teal2)">الخطوات</a></p>`;
+  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-batfix]');if(!b)return;e.preventDefault();const a=b.dataset.batfix;
+  if(a==='n'){try{await LN.requestPermissions()}catch(x){}batFill()}else if(a==='b')batOpenSettings();else batOpen()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`):'';
@@ -2753,25 +2869,12 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&!inL;if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 موقعي الحالي (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
    <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
-  box.innerHTML=`<div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoM()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
-   <h3 style="font-size:18px" class="mt">تنبيه قبل الأذان</h3>
-   <label class="row" style="gap:8px"><input type="checkbox" id="ptPre" ${PR.pre?'checked':''} style="width:22px;height:22px"> نبّهني قبل الأذان بـ <select id="ptBefore" style="width:auto">${[5,10,15,20,30].map(m=>`<option value="${m}"${PR.before==m?' selected':''}>${m} دقائق</option>`).join('')}${[5,10,15,20,30].includes(+PR.before)?'':`<option selected value="${PR.before}">${PR.before} دقيقة</option>`}</select> <input type="number" id="ptBeforeC" min="1" max="120" placeholder="رقم آخر" style="width:110px"></label>
-   <label class="row mt" style="gap:8px"><input type="checkbox" id="ptAdhan" ${PR.adhan?'checked':''} style="width:22px;height:22px"> تشغيل الأذان عند دخول الوقت</label>
-   <label class="row mt" style="gap:8px"><input type="checkbox" id="ptPowStop" ${PR.powStop?'checked':''} style="width:22px;height:22px"> زر الباور يوقف الأذان</label>
-   <p class="sub" style="margin:2px 0 0">مقفول افتراضيًّا: قفل الشاشة لوحده ما بيوقفش الأذان. الإيقاف دايمًا من إشعار الأذان.</p>
-   <div class="fg mt"><label class="f">صوت الأذان<select id="ptVoice">${ADHANS.map(([k,n])=>`<option value="${k}"${PR.voice===k?' selected':''}>${n}</option>`).join('')}${custOpts(PR.voice)}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="v">▶ استمع</button></div>
-   <label class="f">صوت أذان الفجر<select id="ptFVoice">${FADHANS.map(([k,n])=>`<option value="${k}"${PR.fvoice===k?' selected':''}>${n}</option>`).join('')}${custOpts(PR.fvoice)}</select></label><div style="align-self:end"><button type="button" class="btn ghost sm" data-adp="f">▶ استمع</button></div></div>
-   <div class="row mt" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" id="adAdd">+ أضف صوت أذان من هاتفك</button>${(PR.custom||[]).map(c=>`<button type="button" class="btn ghost sm" data-adrem="${esc(c.id)}" title="حذف هذا المؤذن">🗑 ${esc(c.name)}</button>`).join('')}</div>
+  box.innerHTML=`${BATH}<div class="fg mt"><label class="f">طريقة الحساب<select id="ptMethod"><option value="auto"${!PR.method||PR.method==='auto'?' selected':''}>تلقائي بحسب البلد (${METHODS[autoM()][0]})</option>${Object.entries(METHODS).map(([k,m])=>`<option value="${k}"${PR.method===k?' selected':''}>${m[0]}</option>`).join('')}</select></label><label class="f">صلاة العصر<select id="ptAsr"><option value="0"${PR.hanafi?'':' selected'}>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="1"${PR.hanafi?' selected':''}>الحنفي</option></select></label></div>
+   <h3 class="sgh">الأذان والتنبيهات</h3>${srowsHtml(prDefs())}
    <button type="button" class="btn ghost sm mt" data-tadhan="1">▶ جرّب الأذان بعد دقيقة</button>
    <p class="sub" style="margin:6px 0 0">يشغّل الأذان بصوت الصلاة القادمة نفسها بعد دقيقة — أغلق التطبيق أو أغلق الشاشة لتجرّبه كما في الواقع. لا يغيّر مواعيد الصلاة.</p>
    <p class="sub" id="tadhanMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>
    <p class="sub" id="adhanLog" style="margin:2px 0 0;opacity:.72;font-size:12px"></p>
-   <div class="daysel mt">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<label><input type="checkbox" data-ptp="${p}" ${PR.list[p]?'checked':''}> ${PN[p]}</label>`).join('')}</div>
-   <p class="sub mt">الرسالة: «بقي ${PR.before} دقائق على أذان العصر — استعدّ للصلاة»</p>
-   <h3 style="font-size:18px" class="mt">تنبيه صوتي بالوقت المتبقي</h3>
-   <label class="f">يُنطق قبل الأذان بـ<select id="ptSpk">${[[0,'إيقاف'],[5,'5 دقائق'],[10,'10 دقائق'],[15,'ربع ساعة'],[20,'20 دقيقة'],[30,'نصف ساعة']].map(([m,l])=>`<option value="${m}"${(+PR.spk||0)===m?' selected':''}>${l}</option>`).join('')}</select></label>
-   <p class="sub" style="margin:6px 0 0">يقول: «${esc(spkText('maghrib',today(),+PR.spk||10))}» للصلوات المختارة أعلاه، ويعمل والتطبيق مغلق. ${AN()?'':'(يعمل في تطبيق أندرويد فقط) '}وإذا تغيّر وقت الصلاة أو غيّرت المدة تغيّر التنبيه معه. بصوت رجل مسجَّل، لا صوت آلي.</p>
-   <button type="button" class="btn ghost sm mt" data-spk="1">▶ استمع للتجربة</button>
    <h3 style="font-size:18px" class="mt">وقت الإقامة</h3>
    <p class="sub" style="margin:2px 0 8px">${G('بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّل الدقائق بحسب مسجدك.','بعد الأذان يظهر عدّاد «متبقٍّ X على الإقامة». عدّلي الدقائق بحسب مسجدك.')}</p>
    <div class="iqg">${P5.map(p=>`<label class="f">${PN[p]}<span class="row" style="gap:4px;flex-wrap:nowrap"><input type="text" inputmode="numeric" maxlength="2" data-iq="${p}" value="${NUM(String(iqMin(p)))}"><small class="sub">د</small></span></label>`).join('')}</div>
@@ -2790,7 +2893,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
     <p class="sub" style="margin:4px 0 0;padding-inline-start:30px">وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.</p>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptDuha" ${duhaOn()?'checked':''} style="width:22px;height:22px;flex:none"> <span>تذكير صلاة الضحى قبل أذان الظهر بـ <select id="ptDuhaM" style="width:auto">${[30,45,60,90].map(m=>`<option value="${m}"${duhaOff()===m?' selected':''}>${NUM(m)} دقيقة</option>`).join('')}</select></span></label>
    <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ptVrs" ${vrsOn()?'checked':''} style="width:22px;height:22px;flex:none"> صوت آية مع تذكير الضحى وقيام الليل وسورة الكهف والختمة والورد، بصوت الشيخ مشاري العفاسي (بدل صوت التنبيه العادي)</label>`;
-  muteShow();
+  muteShow();batFill();
   if(document.getElementById('adhanLog')){adhanLogPaint();adhanLogFetch()}}
 /* (build 98) mute 30 minutes, prayer-time quiet, Fajr under DND, sunrise tick: on for everyone, each can be switched off here */
 async function muteShow(){const s=$('#ptMuteS'),b=$('#ptMuteB');if(!s||!b)return;const P=AN();let mu=0;if(P&&P.silent){try{const r=await P.silent();mu=+r.muteUntil||0}catch(e){}}
@@ -2851,7 +2954,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||(!t.close
   else if(t.dataset.ptp){PR.list={...PR.list,[t.dataset.ptp]:t.checked?1:0};savePR()}});
 function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
   for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
-    if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${PR.before} دقائق على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
+    if(PR.pre){const b=new Date(t[p].getTime()-PR.before*60000),id='pre_'+p;if(hm(b)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`بقي ${minW(PR.before)} على أذان ${pname(p,k)} — استعدّ للصلاة`,'أذان '+pname(p,k)+' '+t12(hm(t[p])),true)}}
     if(PR.iqN){const e=new Date(t[p].getTime()+iqMin(p)*60000),id='iq_'+p;if(iqMin(p)>0&&hm(e)===cur&&fired[id]!==k){markFired(id);if(!natOwns())showAlert(`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا',iqSOn()?'iqama':true)}}
     if(PR.adhan){const id='adh_'+p;if(hm(t[p])===cur&&fired[id]!==k){markFired(id);if(document.visibilityState==='hidden')continue;
       try{natClear()}catch(e){}prayerAdhan(p,k,t)}}}
@@ -2860,7 +2963,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -2933,7 +3036,7 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     const t=ptimes(k);/* (v128) لا إشعار أذكار من هنا: AzkarService هو اللي بيصدر الإشعار الواحد بصوته */
 
     for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
-      if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${PR.before} دقائق على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
+      if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${minW(PR.before)} على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
 
       /* (v128) الإقامة بصوتها صارت من IqamaService (صوت وإشعار واحد يختفي بعد الصوت)؛ ولو اختار المستخدم صوت التنبيه
          العادي تفضل إشعارًا عاديًا زي الأول */
@@ -2964,7 +3067,7 @@ const barRe=()=>{clearTimeout(barRe.t);barRe.t=setTimeout(()=>{barSync.k=null;ba
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}catch(e){}window.addEventListener('resize',barRe);
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''});
-  P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
+  P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p)}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
@@ -3627,9 +3730,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.look){UI.look=ds.look;if(ds.look==='sky'&&UI.mode==='auto')UI.mode='time';saveUI();reAddr()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
-  else if(ds.adp){playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
+  else if(ds.adp){if(ds.adk)playAdhan(ds.adk,b);else playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
   else if(b.id==='adAdd'){(async()=>{const P=AN();if(!P||!P.pickAdhan)return;try{const r=await P.pickAdhan();if(r&&r.id){PR.custom=(PR.custom||[]).filter(c=>c.id!==r.id).concat([{id:r.id,name:r.name||'مؤذني'}]);savePR()}}catch(e){}})()}
-  else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='abdulbasit';if(PR.fvoice===id)PR.fvoice='fajr-makkah';const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
+  else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='abdulbasit';if(PR.fvoice===id)PR.fvoice='fajr-makkah';if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===id)delete PR.pv[q]});const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
   else if(ds.nf){S.nf=ds.nf;renderNotes()}
   else if(ds.tog){const n=S.notes.find(x=>x.id===ds.tog);if(!n)return;n.st=n.st==='seen'?'todo':'seen';put('notes/'+n.id,{...n},0);renderNotes()}
   else if(ds.edn){const n=S.notes.find(x=>x.id===ds.edn);if(!n)return;S.editNote=n.id;renderKinds();
