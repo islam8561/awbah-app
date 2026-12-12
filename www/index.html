@@ -1114,6 +1114,17 @@ body.onb1.onbsp{--band:#0f3d2e}
       <button class="btn ghost sm" id="stReset">استعادة الإعدادات الأصلية</button></div>
     </details>
     <details class="card mt stgp" data-sg="gen"><summary><span class="sgi">⚙️</span>عام</summary>
+        <div class="sts"><h3 style="font-size:20px">الاسم</h3>
+          <div class="row" id="stNmRow" style="gap:10px;align-items:center">
+            <b id="stNm" style="font-size:20px;flex:1"></b>
+            <button class="btn ghost sm" id="stNmB" type="button">✎ تعديل</button>
+          </div>
+          <div class="row mt" id="stNmEdit" hidden style="gap:8px">
+            <input type="text" id="stNmIn" maxlength="24" autocomplete="off" style="flex:1" aria-label="اسمك">
+            <button class="btn sm" id="stNmOk" type="button">حفظ</button>
+            <button class="btn ghost sm" id="stNmX" type="button">إلغاء</button>
+          </div>
+          <p class="sub" id="stNmHint" style="margin:8px 0 0"></p></div>
         <div class="sts"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
     <div class="sts" id="bkCard"><h3 style="font-size:20px">النسخ الاحتياطي</h3>
       <p class="sub" style="margin:4px 0 10px">كل شيء في مكان واحد: نسخة نصية لكل بياناتك، ونسخة للمكتبة (الاقتباسات ومواضع القراءة). ومن يسجّل الدخول بحساب جوجل تصل بياناته تلقائيًّا إلى أجهزته.</p>
@@ -2423,6 +2434,10 @@ function stAddrRender(){const c=$('#stAddr');if(!c)return;
   c.innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button type="button" class="chip${(UI.addr||'m')===k?' on':''}" data-addr2="${k}">${l}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-addr2]');if(!b)return;pickAddr(b.dataset.addr2)});
 function renderSettings(){stAddrRender();
+  /* (بناء ١٥٣) صف الاسم: يعرض الاسم الحالي أو الافتراضي، وبيتعدّل من هنا */
+  {const nEl=$('#stNm'),hEl=$('#stNmHint');
+   if(nEl)nEl.textContent=nmShow(24)||NM_DEF();
+   if(hEl)hEl.textContent=(nmShow(24)?'يُستخدم في الودجت وفي رأس «محاسبة النفس»، وأي صيغة مقبولة: «إسلام»، «أبو محمد»، «أم عبد الله».':'هذا هو الاسم الافتراضي. اكتب اسمك ليظهر في الودجت وفي رأس «محاسبة النفس».');}
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>!['nisa','tasks'].includes(k)||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['paper','ورق كريمي'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose'||UI.look==='paper';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
@@ -2464,6 +2479,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
 $('#qKon').addEventListener('change',e=>{UI.kon=e.target.checked?1:0;saveUI();try{kpSync()}catch(x){}});
+/* (بناء ١٥٣) تعديل الاسم من الإعدادات — نفس سلوك شاشة الاسم: أي صيغة، والاسم المختصر بيتحدّث في الودجت والرأس */
+$('#stNmB').onclick=()=>{const e=$('#stNmEdit'),i=$('#stNmIn');if(!e)return;e.hidden=false;i.value=UI.nm||'';try{i.focus()}catch(x){}};
+$('#stNmX').onclick=()=>{$('#stNmEdit').hidden=true};
+function stNmSave(){const i=$('#stNmIn'),v=String((i&&i.value)||'').trim().slice(0,24);
+  UI.nm=v;UI.nn=v?0:1;UI.nms='u';
+  saveUI();$('#stNmEdit').hidden=true;
+  try{renderSettings()}catch(e){}try{nmPaint()}catch(e){}try{natPrayer()}catch(e){}
+  toast(v?'تم حفظ الاسم ✓':'تم — سيُنادى باسم «'+NM_DEF()+'»')}
+$('#stNmOk').onclick=stNmSave;
+$('#stNmIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stNmSave()}});
 $('#stCh').addEventListener('change',e=>{UI.cheer=e.target.checked?1:0;saveUI()});
 /* (بناء ١٥٢) إعداد واحد للرسالة اليومية: مفتاح + خيار (أول فتح / وقت) — والقديم بيتزامن معاه */
 function dyApply(){const on=UI.dy!==0||UI.dm!==0,w=(UI.dyw==='time')?'time':'open';
