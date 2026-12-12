@@ -5,6 +5,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# لو اتعمل push جديد على نفس فرع الاختبار، البناء القديم بيتلغي (main ما بيتلغيش أبدًا)
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,8 +24,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # كاش لتنزيلات npm و Gradle: البناء بيبقى أسرع من تاني مرة
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: deps-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: deps-${{ runner.os }}-
       - name: Install
-        run: npm install
+        run: npm install --prefer-offline --no-audit --no-fund
       - name: Add Android platform
         run: npx cap add android
       - name: Native code, icons, widget and splash (from native/android)
