@@ -1247,6 +1247,12 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <button type="button" data-lqtpl="crop">قصّة من الصفحة</button>
   </div>
   <p class="sub" id="lqShHint" style="margin:0;font-size:12px;line-height:1.7"></p>
+  <p class="sub" style="margin:12px 0 6px;font-size:12px">ظهور الشعار في الصورة</p>
+  <div class="tpl" id="lqShBrand">
+    <button type="button" data-lqbr="both">الشعار والنص</button>
+    <button type="button" data-lqbr="text">النص فقط</button>
+    <button type="button" data-lqbr="logo">الشعار فقط</button>
+  </div>
   <div class="pv" id="lqShPv"></div>
   <div class="row2">
     <label class="fld">اسم الكتاب<input type="text" id="lqShBook" placeholder="اسم الكتاب"></label>
@@ -5367,7 +5373,7 @@ $('#bkSres').addEventListener('click',e=>{
 
 
 /* ================= (بناء ١٣٩) مشاركة الاقتباس: قالبان + معاينة مباشرة ================= */
-const LQSH={q:null,tpl:'book',book:'',page:0,n:0,cv:null,busy:false};
+const LQSH={q:null,tpl:'book',book:'',page:0,n:0,cv:null,busy:false,brand:'both'};
 let LQLOGO=null;
 /* (بناء ١٤٢) لوجو الكارت: الرسمة بس (من غير سطر awbah.notes) كقناع أبيض، وبنلوّنه بلون غامق وقت الرسم */
 function lqLogoImg(){
@@ -5539,9 +5545,14 @@ async function lqCardBook(q,o){
   }
   if(!lines.length){t.font=fs+'px "Amiri"';lines=lqWrap(t,o.text,maxW)}
   const bn=lqBookName(o.book);
-  const src=(bn?('— '+bn):'')+(o.page?((bn?'، ':'— ')+'صفحة '+AR(o.page)):'');
+  const src=(bn?('— '+bn):'')+(o.page?((bn?'، ':'— ')+'ص '+AR(o.page)):'');
   /* (بناء ١٤٢) الارتفاع من المحتوى، والكتلة بتتوسّط رأسيًا بدل ما تفضل مكبوبة فوق */
-  const bodyTop=196,footH=(src?120:0)+250;
+  /* (بناء ١٥٦) خيار الشعار: الشعار والنص / النص بس / الشعار بس — الارتفاع بيتحسب على اللي ظاهر */
+  const brand=o.brand||'both';
+  const hasLogo=(brand!=='text')&&!!logo,hasBy=(brand!=='logo');
+  const logoW=200,logoH=hasLogo?Math.round(logoW*logo.height/logo.width):0;
+  const brandH=(hasBy?(26+30):0)+(hasLogo?(logoH+26):0)+72;
+  const bodyTop=196,footH=(src?120:0)+brandH;
   const H=Math.max(1080,bodyTop+lines.length*lh+footH);
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');
@@ -5560,8 +5571,9 @@ async function lqCardBook(q,o){
   }
   /* (بناء ١٤٢) اللوجو بنفس لون نص الاقتباس بالظبط وبأوباسيتي كامل، ومقاس ٢٠٠ — القناع الجديد
      متقطوع من `assets/icon-foreground.png` (٦٧٥×٣٥١) مش من الصورة الصغيرة، فحوافه حادة */
-  if(logo)lqDrawLogo(x,logo,W/2,H-250,200,col.ink);
-  x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',W/2,H-104);
+  let fy=H-72;
+  if(hasBy){fy-=26;x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText('بواسطة تطبيق أوبة',W/2,fy);fy-=30}
+  if(hasLogo){fy-=logoH;lqDrawLogo(x,logo,W/2,fy,logoW,col.ink)}
   return c;
 }
 /* (ب) قصّة من الصفحة */
@@ -5581,7 +5593,11 @@ async function lqCardCrop(q,o){
   const bn2=lqBookName(o.book);
   const hasN=!!bn2,hasP=!!o.page;
   const capH=(hasN?110:0)+(hasP?52:0)+16;         // مساحة كافية لسطر الكتاب وسطر الصفحة مع نزول الحروف
-  const footH=logo?126:64;
+  /* (بناء ١٥٦) نفس خيار الشعار في قالب القصّة */
+  const brand=o.brand||'both';
+  const hasLogo=(brand!=='text')&&!!logo,hasBy=(brand!=='logo');
+  const logoW=160,logoH=hasLogo?Math.round(logoW*logo.height/logo.width):0;
+  const footH=Math.max(64,(hasBy?(22+18):0)+(hasLogo?(logoH+16):0)+26);
   const c=document.createElement('canvas');c.width=BW;c.height=dispH+64+capH+footH;
   const x=c.getContext('2d');
   x.fillStyle=col.paper;x.fillRect(0,0,c.width,c.height);
@@ -5601,9 +5617,10 @@ async function lqCardCrop(q,o){
     const nl=lqWrap(x,bn2,BW-140).slice(0,2);
     nl.forEach((ln,ix)=>{x.fillText(ln,BW/2,cy+ix*44)});
     cy+=nl.length*44+(hasP?14:0)}
-  if(hasP){x.fillStyle=lqDark(col.accent,.42);x.font='32px "Amiri"';x.fillText('صفحة '+AR(o.page),BW/2,cy)}
-  if(logo)lqDrawLogo(x,logo,BW/2,c.height-146,160,col.ink);
-  x.fillStyle=lqDark(col.ink,.42);x.font='22px "Amiri"';x.textAlign='center';x.fillText('بواسطة تطبيق أوبة',BW/2,c.height-26);
+  if(hasP){x.fillStyle=lqDark(col.accent,.42);x.font='32px "Amiri"';x.fillText('ص '+AR(o.page),BW/2,cy)}
+  let fy=c.height-26;
+  if(hasBy){fy-=22;x.fillStyle=lqDark(col.ink,.42);x.font='22px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText('بواسطة تطبيق أوبة',BW/2,fy);fy-=18}
+  if(hasLogo){fy-=logoH;lqDrawLogo(x,logo,BW/2,fy,logoW,col.ink)}
   return c;
 }
 async function lqBuildCard(q,o){
@@ -5621,6 +5638,7 @@ function lqShareOpen(q){
 function lqShTpl(){
   const ov=$('#lqShOv');if(!ov)return;
   ov.querySelectorAll('[data-lqtpl]').forEach(b=>b.classList.toggle('on',b.dataset.lqtpl===LQSH.tpl));
+  ov.querySelectorAll('[data-lqbr]').forEach(b=>b.classList.toggle('on',b.dataset.lqbr===LQSH.brand));
   const t=$('#lqShHint');
   if(t)t.textContent=LQSH.tpl==='crop'?'صورة الجزء المحدد من الصفحة مع تظليل خفيف على النص.':'بطاقة بألوان غلاف الكتاب وورق الصفحة.';
 }
@@ -5629,7 +5647,7 @@ async function lqShPreview(){
   const n=++LQSH.n;
   box.innerHTML='<p class="sub" style="padding:18px;text-align:center">بنجهّز المعاينة…</p>';
   try{
-    const cv=await lqBuildCard(LQSH.q,{tpl:LQSH.tpl,book:LQSH.book,page:LQSH.page,text:LQSH.q.text});
+    const cv=await lqBuildCard(LQSH.q,{tpl:LQSH.tpl,book:LQSH.book,page:LQSH.page,text:LQSH.q.text,brand:LQSH.brand});
     if(n!==LQSH.n)return;
     if(!cv){box.innerHTML='<p class="sub" style="padding:18px;text-align:center">هذا القالب يحتاج صفحة الكتاب على الجهاز.</p>';LQSH.cv=null;return}
     LQSH.cv=cv;
@@ -5658,6 +5676,8 @@ $('#lqShX').addEventListener('click',()=>{$('#lqShOv').hidden=true;LQSH.cv=null;
 $('#lqShOv').addEventListener('click',e=>{if(e.target.id==='lqShOv'){$('#lqShOv').hidden=true;LQSH.cv=null;LQSH.n++}});
 $('#lqShOv').addEventListener('click',e=>{const b=e.target.closest('[data-lqtpl]');if(!b)return;
   LQSH.tpl=b.dataset.lqtpl;lqShTpl();lqShPreview()});
+$('#lqShOv').addEventListener('click',e=>{const b=e.target.closest('[data-lqbr]');if(!b)return;
+  LQSH.brand=b.dataset.lqbr;lqShTpl();lqShPreview()});
 $('#lqShBook').addEventListener('input',e=>{LQSH.book=e.target.value;clearTimeout(LQSH.t);LQSH.t=setTimeout(lqShPreview,450)});
 $('#lqShPage').addEventListener('input',e=>{LQSH.page=Math.max(0,+e.target.value||0);clearTimeout(LQSH.t2);LQSH.t2=setTimeout(lqShPreview,450)});
 $('#lqShGo').addEventListener('click',lqShSend);
