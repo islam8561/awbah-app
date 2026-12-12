@@ -725,11 +725,67 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
 <script>try{window.WN_OLD=!!(localStorage.getItem('daftari-db')||localStorage.getItem('ui')||localStorage.getItem('prayer'))}catch(e){window.WN_OLD=false}</script>
+<style>
+/* ===== (بناء ١٤٣) الأونبوردنج: افتتاح أخضر → ترحيب → الاسم → الودجت =====
+   خلفية كريمي في كل الشاشات ما عدا الافتتاح، والكروت أفتح من الخلفية بحدود ناعمة
+   (عشان الأبيض الفاقع متعب للعين). الألوان ثابتة هنا مش من الثيم: لحظة تعريف واحدة. */
+#onb{position:fixed;inset:0;z-index:300;background:#f6f2e6;color:#152626;overflow:hidden}
+#onb[hidden]{display:none}
+body.onb1{--band:#f6f2e6}
+body.onb1.onbsp{--band:#0f3d2e}
+#onb .oscr{position:absolute;inset:0;display:none;flex-direction:column;background:#f6f2e6}
+#onb .oscr.on{display:flex}
+#onb .osp{background:linear-gradient(170deg,#12503b,#0f3d2e 55%,#0a2b20);color:#f1f6f4;align-items:center;justify-content:center;text-align:center}
+#onb .osp .olg{width:min(62vw,250px);height:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.35))}
+#onb .osp .ospl{font-family:var(--bf,"Amiri"),"Amiri",serif;font-size:30px;color:#f4ead0;margin-top:22px}
+#onb .osp .obar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(58px + var(--sab));width:120px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+#onb .osp .obar i{display:block;height:100%;width:0;background:#d4a950;border-radius:99px;transition:width 1.5s ease}
+#onb .ohead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + var(--sat)) 20px 0;color:#5f6f6c;font-size:13px}
+#onb .obody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:22px 22px 8px}
+#onb .ocent{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:0}
+#onb h2{font-family:var(--bf,"Amiri"),"Amiri",serif;font-weight:700;color:#152626;font-size:30px;line-height:1.35;margin:0}
+#onb .osub{color:#5f6f6c;font-size:15px;line-height:1.9;margin-top:10px}
+#onb .ocard{background:#fffcf2;border:1px solid #e2e1da;border-radius:20px;box-shadow:0 6px 20px rgba(15,61,46,.06)}
+#onb .oprev .onk{display:block}
+#onb .oprev .onv{display:block}
+#onb .oprev{display:block;padding:16px 18px;text-align:center}
+#onb .oprev .onk{font-size:12.5px;color:#5f6f6c}
+#onb .oprev .onv{font-family:var(--bf,"Amiri"),"Amiri",serif;font-size:32px;color:#152626;margin-top:4px;min-height:1.35em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#onb .openp{width:52px;height:52px;border-radius:16px;background:#e7efec;display:grid;place-items:center;color:#0f3d2e;margin:16px auto 0}
+#onb .onm{display:block;width:100%;margin-top:12px;background:#fffcf2;border:1.5px solid #0f3d2e;border-radius:18px;padding:13px 16px;font-family:var(--bf,"Amiri"),"Amiri",serif;font-size:28px;line-height:1.5;text-align:center;color:#152626;min-height:0}
+#onb .onm:focus{outline:none}
+#onb .onm:focus-visible{outline:none}
+#onb .onm::placeholder{color:#b3bcb8}
+#onb .ohint{color:#5f6f6c;font-size:13px;text-align:center;margin:10px 0 0;line-height:1.8}
+#onb .ochips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+#onb .ochip{background:#fffcf2;border:1.5px solid #e2e1da;border-radius:18px;padding:16px 10px;text-align:center;font-size:18px;font-weight:700;color:#152626;font-family:inherit}
+#onb .ochip small{display:block;font-weight:400;font-size:12.5px;color:#5f6f6c;margin-top:5px;line-height:1.6}
+#onb .ochip.on{background:#0f3d2e;border-color:#0f3d2e;color:#fff}
+#onb .ochip.on small{color:#cfe0d6}
+#onb .olink{display:block;width:100%;margin:14px 0 0;padding:8px;background:transparent;border:0;color:#5f6f6c;font-size:14px;text-decoration:underline;font-family:inherit}
+#onb .ofoot{padding:12px 22px calc(18px + var(--sab))}
+#onb .obtn{width:100%;min-height:54px;border:0;border-radius:18px;background:#0f3d2e;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
+#onb .oskip{background:transparent;border:0;color:#5f6f6c;font-size:14px;padding:8px 2px;font-family:inherit}
+#onb .odots{display:flex;gap:6px;justify-content:center;margin:16px 0 0}
+#onb .odots i{width:7px;height:7px;border-radius:99px;background:#cfcabc}
+#onb .odots i.on{background:#0f3d2e;width:20px}
+#onb .owg{background:linear-gradient(160deg,#12503b,#0f3d2e);border-radius:22px;padding:16px;color:#f1f6f4;margin-top:18px}
+#onb .owg .ohd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cfe0d6}
+#onb .owg .onm2{font-family:var(--bf,"Amiri"),"Amiri",serif;font-size:22px;margin-top:8px;color:#f4ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#onb .owg .orw{display:flex;justify-content:space-between;gap:6px;margin-top:10px;font-size:12.5px;color:#e7f0ea}
+#onb .owg .orw span{white-space:nowrap}
+</style>
+<style>
+/* (بناء ١٤٣) اسم المستخدم في رأس الوجهة الرئيسية */
+.nmhdr{font-size:14px;opacity:.85;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmhdr[hidden]{display:none}
+</style>
+
 </head>
 <body>
 <header class="top">
   <div class="sky" aria-hidden="true"><i class="stars"></i><i class="moon"></i><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><svg class="hill" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V26C50 12 110 10 170 20S300 34 400 14V40Z"/></svg></div>
-  <div class="row"><h1 class="brand" id="vTitle">أوبة</h1><span class="save" id="save">جارِ التحميل…</span></div>
+  <div class="row"><h1 class="brand" id="vTitle">أوبة</h1><span class="nmhdr" id="nmHdr" hidden></span><span class="save" id="save">جارِ التحميل…</span></div>
   <div class="date" id="dateBar">
     <button class="nav" id="prev" aria-label="اليوم السابق">→</button>
     <h2 id="dTitle"></h2><span class="hij" id="dHij"></span>
@@ -1251,6 +1307,66 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
      <p class="sub" id="shMsg" style="margin:8px 0 0;text-align:center"></p>
      </div>
    </div></div>
+
+
+<!-- (بناء ١٤٣) شاشات الأونبوردنج: تُعرض مرة واحدة عند أول تشغيل، وبعدها localStorage.onb1='1' -->
+<div id="onb" hidden>
+  <section class="oscr osp" data-o="splash">
+    <div>
+      <img class="olg" src="img/logo.png" alt="أوبة">
+      <div class="ospl">رفيق المسلم</div>
+    </div>
+    <div class="obar"><i id="onbBar"></i></div>
+  </section>
+
+  <section class="oscr" data-o="welcome">
+    <div class="obody ocent">
+      <img src="img/logo.png" alt="أوبة" style="width:min(50vw,190px);height:auto">
+      <h2 style="margin-top:30px;font-size:34px">أهلًا بيك في أوبة</h2>
+      <p class="osub" style="max-width:320px">رفيق هادي لوردك من القرآن والذكر — خطوة واحدة ونبدأ.</p>
+      <div class="odots"><i class="on"></i><i></i><i></i></div>
+    </div>
+    <div class="ofoot"><button class="obtn" type="button" data-onbnext="name">ابدأ</button></div>
+  </section>
+
+  <section class="oscr" data-o="name">
+    <div class="ohead"><span>خطوة ١ من ٢</span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
+    <div class="obody">
+      <div class="ocard oprev"><div class="onk">معاينة</div><div class="onv" id="onbPrev">أهلًا بك</div></div>
+      <h2 style="margin-top:22px">إزاي تُحبّ نناديك؟</h2>
+      <div class="openp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+      <input id="onbNm" class="onm" type="text" maxlength="24" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="اسمك" placeholder="اكتب اسمك">
+      <p class="ohint">أي صيغة تحبها: «إسلام»، «أبو حمزة»، «أم زين».</p>
+      <div class="ochips">
+        <button class="ochip on" type="button" data-onbaddr="m">ذكر</button>
+        <button class="ochip" type="button" data-onbaddr="f">أنثى</button>
+      </div>
+      <button class="olink" type="button" data-onbnoname>من غير اسم</button>
+      <div class="odots"><i class="on"></i><i></i></div>
+    </div>
+    <div class="ofoot"><button class="obtn" type="button" data-onbnext="name2">كمّل</button></div>
+  </section>
+
+  <section class="oscr" data-o="widget">
+    <div class="ohead"><span>خطوة ٢ من ٢</span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
+    <div class="obody">
+      <h2>أغيّر الاسم في الودجت كمان؟</h2>
+      <p class="osub">ودجت الشاشة الرئيسية هيقدر يناديك باسمك.</p>
+      <div class="owg">
+        <div class="ohd"><span id="onbWgD">الثلاثاء ١٢ ربيع الآخر</span><span id="onbWgT">١٠:٢٤ ص</span></div>
+        <div class="onm2" id="onbWgN">اقترب وقت الظهر</div>
+        <div class="orw"><span id="onbWgF">الفجر ٥:١٢</span><span id="onbWgZ">الظهر ١١:٥٦</span><span id="onbWgA">العصر ٣:١٤</span></div>
+        <div class="orw"><span id="onbWgM">المغرب ٥:٥٢</span><span id="onbWgI">العشاء ٧:٢٠</span></div>
+      </div>
+      <div class="ochips">
+        <button class="ochip on" type="button" data-onbwg="1">نعم، غيّره<small id="onbWgS">الودجت يقول «اسمك»</small></button>
+        <button class="ochip" type="button" data-onbwg="0">لا، سيبه<small>يفضل زي ما هو</small></button>
+      </div>
+      <div class="odots"><i></i><i class="on"></i></div>
+    </div>
+    <div class="ofoot"><button class="obtn" type="button" data-onbnext="done">يلا نبدأ</button></div>
+  </section>
+</div>
 
 
 <script>
@@ -2211,6 +2327,108 @@ $('#addrF').onclick=()=>pickAddr('f');
 if(UI.addr==null){UI.addr='m';try{saveUI()}catch(e){}}
 if(localStorage.getItem('syncUid'))$('#addrSync').hidden=true;
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}const u={...UI};delete u.addr;put('config/ui',u,600);applyUI();renderSettings()}
+/* ===== (بناء ١٤٣) اسم المستخدم + شاشات الأونبوردنج =====
+   الاسم يُخزَّن كما كتبه المستخدم في UI.nm، والنسخة القصيرة للعرض تُشتق من nmShow():
+   أول كلمتين لو المساحة تسمح، وإلا أول كلمة، وإلا الاسم الافتراضي «أخي» / «أختي» حسب UI.addr.
+   الودجت بياخد nmShow(12) والوجهة الرئيسية nmShow(18). */
+const NM_DEF=()=>((ONB&&ONB.on?ONB.addr:UI.addr)==='f'?'أختي':'أخي');
+function nmCut(s,lim){s=String(s||'');const a=Array.from(s);return a.length<=lim?s:a.slice(0,Math.max(1,lim-1)).join('')+'…'}
+function nmShort(full,lim){const w=String(full||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'';
+  if(w.length>1){const t=w[0]+' '+w[1];if(Array.from(t).length<=lim)return t}return nmCut(w[0],lim)}
+function nmShow(lim){const s=nmShort(UI.nm,lim||14);return s||(UI.nn?NM_DEF():'')}
+function nmPaint(){const e=document.getElementById('nmHdr');if(!e)return;const s=nmShow(18);e.textContent=s;e.hidden=!s||S.view!=='today'}
+const ONB={on:false,step:'',nm:'',addr:'m',nn:0,wg:1,wgKnown:false,wgCount:0,barT:0};
+function onbPick(k){const b=$('#onb');if(!b)return null;return b.querySelector('[data-o="'+k+'"]')}
+function onbShow(k){const b=$('#onb');if(!b)return;
+  ONB.on=true;ONB.step=k;b.hidden=false;document.body.classList.add('onb1');
+  b.querySelectorAll('[data-o]').forEach(s=>s.classList.toggle('on',s.dataset.o===k));
+  document.body.classList.toggle('onbsp',k==='splash');
+  try{barSync.k=null;barSync()}catch(e){}
+  if(k==='splash'){const i=$('#onbBar');if(i){i.style.width='0';setTimeout(()=>{i.style.width='62%'},60)}
+    clearTimeout(ONB.barT);ONB.barT=setTimeout(()=>{if(ONB.on&&ONB.step==='splash')onbShow('welcome')},1700);return}
+  if(k==='name'){onbPaint();setTimeout(()=>{try{$('#onbNm').focus()}catch(e){}},280);return}
+  if(k==='widget')onbWgFill();
+}
+function onbPaint(){const v=$('#onbPrev');if(v){const s=nmShort(ONB.nm,14)||(ONB.nn?NM_DEF():'');v.textContent=s?'أهلًا '+s:'أهلًا بك'}
+  const b=$('#onb');if(!b)return;
+  b.querySelectorAll('[data-onbaddr]').forEach(x=>x.classList.toggle('on',x.dataset.onbaddr===ONB.addr));
+}
+function onbWgFill(){const b=$('#onb');if(!b)return;
+  const nm=nmShort(ONB.nm,12)||(ONB.nn?NM_DEF():'');
+  const a=$('#onbWgN'),s=$('#onbWgS');
+  if(a)a.textContent=(nm?nm+'، ':'')+'اقترب وقت الظهر';
+  if(s)s.textContent='الودجت يقول «'+(nm||'اسمك')+'»';
+  b.querySelectorAll('[data-onbwg]').forEach(x=>x.classList.toggle('on',(x.dataset.onbwg==='1'?1:0)===ONB.wg));
+  try{const k=today(),t=ptimes(k);
+    const D=$('#onbWgD');if(D)D.textContent=wgDay(k);
+    const C=$('#onbWgT');if(C)C.textContent=t12(hm(new Date()));
+    const set=(id,p,l)=>{const e=$(id);if(e)e.textContent=l+' '+t12(hm(t[p]))};
+    set('#onbWgF','fajr','الفجر');set('#onbWgZ','dhuhr','الظهر');set('#onbWgA','asr','العصر');
+    set('#onbWgM','maghrib','المغرب');set('#onbWgI','isha','العشاء');
+  }catch(e){}
+}
+/* الودجت سؤال بيظهر بس لو الودجت متضاف فعلًا على شاشة الهاتف */
+function onbProbeWidget(){const P=AN();if(!P||!P.widgetInfo)return;
+  try{P.widgetInfo().then(r=>{ONB.wgKnown=true;ONB.wgCount=(r&&+r.count)||0}).catch(()=>{})}catch(e){}}
+function onbFinish(skip){
+  ONB.on=false;clearTimeout(ONB.barT);
+  try{
+    if(!skip){
+      UI.nm=String(ONB.nm||'').trim().slice(0,24);
+      UI.nn=ONB.nn?1:0;
+      UI.addr=ONB.addr==='f'?'f':'m';
+      UI.wgnm=ONB.wg?1:0;
+    }
+    if(UI.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');
+    UI.onb1=1;
+    try{localStorage.setItem('onb1','1')}catch(e){}
+  }catch(e){}
+  const b=$('#onb');if(b)b.hidden=true;
+  document.body.classList.remove('onb1','onbsp');
+  try{saveUI()}catch(e){}
+  try{reAddr()}catch(e){}
+  try{nmPaint()}catch(e){}
+  try{natPrayer()}catch(e){}
+  try{barSync.k=null;barSync()}catch(e){}
+  try{renderToday(true)}catch(e){}
+  try{route()}catch(e){}
+}
+function onbWire(){const b=$('#onb');if(!b||b.dataset.w)return;b.dataset.w='1';
+  b.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('[data-onbskip]')){
+      if(ONB.step==='widget'){ONB.wg=0;onbFinish()}else onbFinish(true);
+      return}
+    const a=t.closest('[data-onbaddr]');
+    if(a){ONB.addr=a.dataset.onbaddr==='f'?'f':'m';onbPaint();return}
+    if(t.closest('[data-onbnoname]')){ONB.nn=1;ONB.nm='';const i=$('#onbNm');if(i)i.value='';onbPaint();return}
+    const g=t.closest('[data-onbwg]');
+    if(g){ONB.wg=g.dataset.onbwg==='1'?1:0;onbWgFill();return}
+    const n=t.closest('[data-onbnext]');
+    if(!n)return;
+    const k=n.dataset.onbnext;
+    if(k==='name'){onbShow('name');return}
+    if(k==='name2'){const i=$('#onbNm');ONB.nm=String((i&&i.value)||'').trim();if(ONB.nm)ONB.nn=0;
+      if((ONB.nm||ONB.nn)&&ONB.wgKnown&&ONB.wgCount>0){onbShow('widget')}else{onbFinish()}
+      return}
+    if(k==='done'){onbFinish();return}
+  });
+  const i=$('#onbNm');
+  if(i)i.addEventListener('input',()=>{ONB.nm=i.value;ONB.nn=0;onbPaint()});
+  document.addEventListener('keydown',e=>{
+    if(!ONB.on||e.key!=='Enter')return;
+    if(ONB.step==='name'){e.preventDefault();const n=document.querySelector('[data-onbnext="name2"]');if(n)n.click()}
+  });
+}
+function onbBoot(){
+  let done=false;try{done=localStorage.getItem('onb1')==='1'}catch(e){}
+  if(done)return;
+  onbWire();onbProbeWidget();
+  ONB.addr=(UI.addr==='f')?'f':'m';
+  onbShow('splash');
+}
+setTimeout(onbBoot,0);
+
 const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['hifz','الحفظ'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['tasks','متابعتي: قائمة المهام']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['tasks','قائمة المهام ♡']];
@@ -2706,7 +2924,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0}))}
-  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
+  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),
@@ -3650,7 +3868,7 @@ const LBMK='libBooks';
 const LB={books:[],pdf:null,pages:0,page:1,id:null,task:null,z:1,zLive:0};
 const lbNative=()=>{const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))return (C.Plugins&&C.Plugins.AwbahNative)||null;return null};
 const lbLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LBMK)||'[]');LB.books=Array.isArray(v)?v:[]}catch(e){LB.books=[]}};
-const lbSave=()=>{try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){}};
+const lbSave=()=>{try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){}try{libCloudPush()}catch(e){}};
 function lbSz(n){n=+n||0;if(n<=0)return '';if(n<1024)return AR(n)+' بايت';
   if(n<1048576)return AR(Math.round(n/1024))+' كيلوبايت';
   return AR(Math.round(n/1048576*10)/10).replace('.','٫')+' ميجابايت'}
@@ -3980,7 +4198,7 @@ setTimeout(()=>{try{lbMigrate()}catch(e){}},1500);
 const LQMK='libQuotes';
 const LQ={list:[],filter:'',draft:null,skip:''};
 const lbQLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LQMK)||'[]');LQ.list=Array.isArray(v)?v:[]}catch(e){LQ.list=[]}};
-const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}};
+const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}try{libCloudPush()}catch(e){}};
 function normAr(t){t=String(t==null?'':t);
   try{t=t.normalize('NFKC')}catch(e){}
   t=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'');
@@ -4391,7 +4609,7 @@ function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhk
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
   
   $('#dateBar').style.display=S.view==='today'?'':'none';renderMineBar();
-  $('#vTitle').textContent=TTL[S.view]||'أوبة';document.body.classList.toggle('mqread',S.view==='quran'&&$('#mqTop').hidden);try{renderBnav()}catch(e){}}
+  $('#vTitle').textContent=TTL[S.view]||'أوبة';document.body.classList.toggle('mqread',S.view==='quran'&&$('#mqTop').hidden);try{renderBnav()}catch(e){}try{nmPaint()}catch(e){}}
 addEventListener('hashchange',route);
 /* ---------- «قائمة المهام» (لمن اختارت «مؤنث»): مهام اليوم، الأولويات، الأهداف، الملاحظات، الماء، العادات الأسبوعية، مع تشجيع باسمها وألوان تختارها ---------- */
 const TK={days:{},hb:[],pf:{},ld:0,ed:null};
@@ -4805,6 +5023,12 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
+  /* (بناء ١٤٣) المكتبة: قائمة الكتب ومواضع القراءة والاقتباسات تتابع الحساب زي باقي البيانات */
+  db.doc('config/library').onSnapshot(s=>{
+    if(dirty('config/library'))return;
+    if(!s.exists){try{if((LB.books||[]).length||(LQ.list||[]).length)libCloudPush()}catch(e){}return}
+    try{libCloudMerge(s.data())}catch(e){}
+  },err);
   setInterval(()=>{const t=today();if(t!==S._t){S._t=t;renderMineBar();applyUI();renderToday(true);renderSubs();renderStrip();natPrayer()}},60000);
 })();
 
@@ -5467,6 +5691,50 @@ $('#bkImp').addEventListener('click',()=>{const f=$('#bkImpFile');if(f)f.click()
 $('#bkImpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;libBackupImport(f).catch(()=>{const st=$('#bkSt');if(st)st.textContent='تعذّر قراءة الملف.'})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-stg="library"]'))libBackupRender()});
 try{libBackupRender()}catch(e){}
+/* ================= (بناء ١٤٣) المكتبة تدخل المزامنة السحابية =================
+   اللي بيتزامن: قائمة الكتب وموضع القراءة لكل كتاب، والاقتباسات (نصها ووسمها)، ومواضع «مكتبة أوبة».
+   اللي ما بيتزامنش ويفضل على الجهاز: ملفات PDF نفسها (التطبيق بيقرأها من مكانها على الموبايل)، وصور الاقتباسات. */
+function libCloudData(){
+  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,crop:b.crop||null,cropOn:!!b.cropOn,z:+b.z||0}));
+  const quotes=(LQ.list||[]).map(q=>{const o={...q};delete o.inl;return o});
+  const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
+  Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
+  let night='0';try{night=localStorage.getItem('libNight')||'0'}catch(e){}
+  return {books,quotes,awbahPos:pos,night,at:Date.now()};
+}
+function libCloudPush(){try{put('config/library',libCloudData(),1200)}catch(e){}}
+function libCloudMerge(c){
+  if(!c||typeof c!=='object')return 0;
+  let ch=0;
+  if(Array.isArray(c.quotes)){
+    const byId=new Map((LQ.list||[]).map(q=>[q.id,q]));
+    for(const q of c.quotes){
+      if(!q||!q.id)continue;
+      const old=byId.get(q.id);
+      if(!old){LQ.list.push(q);byId.set(q.id,q);ch++}
+      else if((+q.t||0)>(+old.t||0)){const inl=old.inl;Object.assign(old,q);if(inl&&!old.inl)old.inl=inl;ch++}
+    }
+    if(ch)try{lbQSave()}catch(e){}
+  }
+  if(Array.isArray(c.books)){
+    for(const nb of c.books){
+      const b=(LB.books||[]).find(x=>(x.name||'')===nb.name&&(+x.size||0)===(+nb.size||0));
+      if(!b)continue;
+      if(+nb.page>0&&+nb.page!==+b.page){b.page=+nb.page;ch++}
+      if(nb.crop)b.crop=nb.crop;
+      b.cropOn=!!nb.cropOn;
+      if(+nb.z>0)b.z=+nb.z;
+    }
+    if(ch)try{lbSave()}catch(e){}
+  }
+  if(c.awbahPos&&typeof c.awbahPos==='object'){
+    try{const raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
+      Object.keys(c.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=c.awbahPos[t]});
+      localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
+  }
+  if(ch)try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
+  return ch;
+}
 
 
 /* ================= (بناء ١٣٩) تحديد النص بالسطور: دوسة على أول سطر ودوسة على آخر سطر ================= */

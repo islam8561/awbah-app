@@ -60,6 +60,7 @@ public final class PrayerCore {
     /** What to show right now: either "iqama of X in …" or "X at hh:mm, in …". */
     static final class State {
         String title = "", label = "", name = "", when = "";   // when: the time shown beside the name ("2:37 م")
+        String nm = "", shortLabel = "";   // (بناء ١٤٣) nm: الاسم المختصر اللي كتبه المستخدم، shortLabel: الحالة بلا «متبقٍّ على»
         long target = 0;      // countdown target (epoch ms)
         long nextChange = 0;  // when this state stops being true
         boolean iqama = false;
@@ -68,6 +69,7 @@ public final class PrayerCore {
     static State state(JSONObject d, long now) {
         State st = new State();
         if (d == null) return st;
+        st.nm = d.optString("nm", "");   // (بناء ١٤٣) الاسم من الإعدادات، والودجت بيناديه بيه
         JSONArray ev = d.optJSONArray("ev");
         if (ev == null) return st;
         for (int i = 0; i < ev.length(); i++) {
@@ -77,7 +79,7 @@ public final class PrayerCore {
             String n = e.optString("n");
             if (now >= t && now < iqEnd) {
                 st.iqama = true; st.name = n; st.when = e.optString("s"); st.target = iqEnd; st.nextChange = iqEnd;
-                st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة";
+                st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة"; st.shortLabel = "الإقامة";
                 return st;
             }
             if (t > now) {
@@ -85,11 +87,11 @@ public final class PrayerCore {
                 long sr = sunriseBetween(d, now, t);
                 if (sr > 0) {
                     st.name = "الشروق"; st.when = sunriseLabel(d, sr); st.target = sr; st.nextChange = sr;
-                    st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق";
+                    st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق"; st.shortLabel = "الشروق";
                     return st;
                 }
                 st.name = n; st.when = e.optString("s"); st.target = t; st.nextChange = t;
-                st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n;
+                st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n; st.shortLabel = "أذان " + n;
                 return st;
             }
         }

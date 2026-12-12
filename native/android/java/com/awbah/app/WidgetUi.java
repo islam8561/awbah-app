@@ -243,7 +243,10 @@ final class WidgetUi {
             v.setViewVisibility(R.id.w_cells, View.GONE);
             return v;
         }
-        v.setTextViewText(R.id.w_label, st.label);
+        // (بناء ١٤٣) الاسم المختصر اللي كتبه المستخدم في الأونبوردنج: «إسلام، أذان الظهر»
+        String lbl = st.label;
+        if (st.nm != null && !st.nm.isEmpty() && !st.shortLabel.isEmpty()) lbl = st.nm + "، " + st.shortLabel;
+        v.setTextViewText(R.id.w_label, lbl);
         v.setViewVisibility(R.id.w_count, View.VISIBLE);
         v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (st.target - now), null, true);
         v.setChronometerCountDown(R.id.w_count, true);
