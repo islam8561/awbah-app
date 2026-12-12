@@ -1257,6 +1257,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="libreader" id="bookReader" hidden>
   <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkSearchB">بحث</button><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
   <div class="bkview" id="bkView"></div>
+  <div class="selbar" id="bkSelB" style="bottom:62px" hidden><button type="button" data-bksel="sv">اقتباس</button><button type="button" data-bksel="cp">نسخ</button><button type="button" data-bksel="x">إلغاء</button></div>
   <div class="bktoc" id="bkToc" hidden></div>
   <div class="libov" id="bkSearchOv" hidden><div class="lovcard">
     <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="bkSearchX">إغلاق</button></div>
@@ -4338,7 +4339,10 @@ $('#libShot').onclick=()=>{if($('#libReader').hidden)return;lbCropMode(!LBC.on)}
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 })();
 /* نافذة الاقتباس */
-function lbQuoteOpen(d){LQ.draft=d;LQ.skip=normAr(d.text||'');$('#qsv').hidden=false;lbSelHide();
+function lbQuoteOpen(d){d=d||{};
+  /* لو الشيت اتحاول يفتح من غير نص، ناخد التحديد الحالي بنفسه */
+  if(!d.img&&!d.text){const sv=window.getSelection?String(window.getSelection()||''):'';const st=normAr(sv);if(st.length>=2)d.text=st}
+  LQ.draft=d;LQ.skip=normAr(d.text||'');$('#qsv').hidden=false;lbSelHide();
   $('#qsvSrc').textContent=(d.book||'كتاب')+' — '+(d.unit||'صفحة')+' '+AR(d.page||1);
   const ta=$('#qsvText'),pv=$('#qsvPrev'),tl=$('#qsvTextL');
   if(d.img){ta.style.display='none';if(tl)tl.style.display='none';pv.hidden=false;pv.innerHTML='<img src="'+d.img+'" alt="الجزء المحدد من الصفحة">'}
@@ -4537,7 +4541,7 @@ $('#bkList').addEventListener('click',e=>{
   if(o)bkOpenBook(o.dataset.bkopen);
   else if(d)bkDownload(BKC.cat.books.find(b=>b.id===d.dataset.bkdl));
   else if(x){const id=x.dataset.bkdel;lbIdb('readwrite',s=>s.delete(id),'b').then(()=>{bkHaveAll().then(renderAwbah)})}});
-$('#bkClose').onclick=bkClose;
+$('#bkClose').onclick=()=>{$('#bkSelB').hidden=true;bkClose()};
 $('#bkPrev').onclick=()=>bkStep(-1);
 $('#bkNext').onclick=()=>bkStep(1);
 $('#bkFontM').onclick=()=>bkFont(-1);
@@ -4545,20 +4549,30 @@ $('#bkFontP').onclick=()=>bkFont(1);
 $('#bkTocBtn').onclick=()=>{BKC.tocOn=!BKC.tocOn;$('#bkToc').hidden=!BKC.tocOn;if(BKC.tocOn)bkToc()};
 $('#bkToc').addEventListener('click',e=>{const b=e.target.closest('[data-bkch]');if(!b)return;
   BKC.ch=+b.dataset.bkch;BKC.tocOn=false;$('#bkToc').hidden=true;bkRender();$('#bkView').scrollTop=0});
-/* تحديد نص في كتاب → نفس نافذة الاقتباس بتاعة المكتبة */
+/* تحديد نص في كتاب → شريط تحديد، والاقتباس بيفتح بنص التحديد الحالي */
 let bkSelT=0;
+function bkSelHide(){const b=$('#bkSelB');if(b)b.hidden=true}
+function bkSelNow(){
+  const sel=window.getSelection();if(!sel||sel.isCollapsed)return '';
+  const t=normAr(String(sel.toString()||''));if(t.length<2)return '';
+  let n=sel.anchorNode;if(!n)return '';if(n.nodeType===3)n=n.parentNode;
+  if(!$('#bkView').contains(n))return '';
+  return t}
+function bkSelBar(){
+  const b=$('#bkSelB');if(!b)return;
+  if($('#bookReader').hidden||!BKC.book||!$('#qsv').hidden){b.hidden=true;return}
+  b.hidden=!bkSelNow()}
 document.addEventListener('selectionchange',()=>{
   if($('#bookReader').hidden||!BKC.book)return;
-  clearTimeout(bkSelT);
-  bkSelT=setTimeout(()=>{
-    if(!$('#qsv').hidden)return;
-    const sel=window.getSelection();if(!sel||sel.isCollapsed)return;
-    const t=normAr(sel.toString());if(t.length<2||t===LQ.skip)return;
-    let n=sel.anchorNode;if(!n)return;if(n.nodeType===3)n=n.parentNode;
-    if(!$('#bkView').contains(n))return;
-    lbQuoteOpen({text:t,book:BKC.book.title,bookId:BKC.book.id,page:BKC.ch+1,unit:'الموضع'});
-  },600);
-});
+  clearTimeout(bkSelT);bkSelT=setTimeout(bkSelBar,180)});
+$('#bkSelB').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bksel]');if(!b)return;
+  const k=b.dataset.bksel,t=bkSelNow();
+  if(k==='x'){const s=window.getSelection();if(s)try{s.removeAllRanges()}catch(e){}bkSelHide();return}
+  if(!t){bkSelHide();return}
+  if(k==='cp'){copyText(t);bkSelHide();return}
+  bkSelHide();
+  lbQuoteOpen({text:t,book:BKC.book.title,bookId:BKC.book.id,page:BKC.ch+1,unit:'الموضع'})});
 bkLoad();bkHaveAll().then(()=>{if(bkHasBooks()){bkCat(false);renderAwbah()}});
 /* (بناء ١٣٩) الاقتباس هو الميزة الأساسية: بطاقة صورة جاهزة للمشاركة، وزرار يفتح صفحة الكتاب */
 function lqShare(id){
