@@ -1143,7 +1143,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <div class="libreader" id="libReader" hidden>
-  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
+  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libFszB" aria-label="حجم خط القارئ" title="حجم الخط" style="min-width:52px;font-weight:700">TT</button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
   <div class="libtools" id="libTools">
     <button type="button" class="ltb" id="libBack" hidden aria-label="رجّعني للموضع اللي قبله"></button>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
@@ -1154,7 +1154,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div id="libHl"></div><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
   <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
   <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage"></span><button class="btn ghost" id="libNext">التالية</button></div>
-  <div class="libzoom" id="libZoom"><button type="button" class="btn ghost sm" id="libZoomP" aria-label="تكبير الصفحة">أ+</button><span id="libZoomV">١٠٠٪</span><button type="button" class="btn ghost sm" id="libZoomM" aria-label="تصغير الصفحة">أ−</button></div>
+  <!-- (بناء ١٤٣) اتشال زر التكبير/التصغير العايم — كان بيغطي كلمات. التكبير بالإصبعين بس. -->
   <div class="selbar" id="libSelB" hidden><button type="button" data-sel="cp">نسخ</button><button type="button" data-sel="sv">حفظ الاقتباس</button><button type="button" data-sel="sh">مشاركة</button></div>
   <div class="libov" id="libSkim" hidden><div class="lovcard">
     <div class="lovhd"><b>تنقّل سريع</b><button type="button" class="lovx" id="skimX">إغلاق</button></div>
@@ -1162,6 +1162,11 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <div class="skimtrack"><input type="range" id="skimRange" min="1" max="1" value="1" step="1"><div class="skimticks" id="skimTicks"></div></div>
     <div class="skimrow"><label>اذهب إلى صفحة <input type="number" id="skimPg" inputmode="numeric" min="1" value="1"></label><button type="button" class="btn sm" id="skimOk">انتقال</button></div>
     <p class="sub skimhint">اسحب الشريط لأي صفحة. العلامات الذهبية = أبواب الكتاب، والعلامات الخضراء = اقتباساتك.</p>
+  </div></div>
+  <div class="libov" id="libFszOv" hidden><div class="lovcard">
+    <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
+    <p class="sub" style="margin:0 0 10px">يكبّر واجهة القارئ: الأزرار وسطر الصفحة والاقتباسات. نص الكتاب نفسه بيتكبّر بالإصبعين على الصفحة.</p>
+    <div class="chips" id="libFszChips" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
   </div></div>
   <div class="libov" id="libSearch" hidden><div class="lovcard">
     <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="libSearchX">إغلاق</button></div>
@@ -2052,10 +2057,27 @@ function prOpen(id){PRS.id=id;PRS.arc=0;const f=FARD.find(x=>x.id===id),v=+day(S
 document.addEventListener('click',e=>{if(e.target.id==='prX'||e.target.id==='prSheet')$('#prSheet').hidden=true});
 
 /* ---------- Android back button: close what's open, then go back a screen, never quit by surprise ---------- */
+/* (بناء ١٤٣) نوافذ المكتبة والقارئ: الرجوع يقفلها واحدة واحدة، الأحدث الأول. كانت مش في القايمة
+   القديمة، فضغطة الرجوع كانت بتقفل القارئ كله والنافذة تفضل مفتوحة. */
+function ovBackOne(){
+  const T=[['libFszOv',()=>{$('#libFszOv').hidden=true}],
+           ['lqShOv',()=>{const b=$('#lqShX');if(b)b.click();else $('#lqShOv').hidden=true}],
+           ['libSearch',()=>{const b=$('#libSearchX');if(b)b.click();else $('#libSearch').hidden=true}],
+           ['libQk',()=>{const b=$('#libQkX');if(b)b.click();else $('#libQk').hidden=true}],
+           ['libSkim',()=>{try{lbSkimClose()}catch(e){$('#libSkim').hidden=true}}],
+           ['bkSearchOv',()=>{const b=$('#bkSearchX');if(b)b.click();else $('#bkSearchOv').hidden=true}]];
+  for(const[id,f]of T){const el=$('#'+id);if(el&&!el.hidden){f();return true}}
+  return false;
+}
+addEventListener('popstate',()=>{ovBackOne()});
+
 const NAV={d:0,back:false};
 addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
 (()=>{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!AP)return;
   AP.addListener('backButton',()=>{
+    /* (بناء ١٤٣) أول ضغطة رجوع تقفل النافذة المفتوحة (بحث/اقتباسات/شيت المشاركة/تخطّي الصفحات…)
+       واللي بعدها تقفل القارئ أو ترجع لشاشة تانية — مش تقفل التطبيق على المستخدم */
+    if(ovBackOne())return;
     if(!$('#bookReader').hidden){bkClose();return}
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
@@ -3729,47 +3751,84 @@ function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZ
   /* (بناء ١٤٢) السبب الحقيقي إن التقليب بإصبع واحد كان واقف: مع touch-action يسمح بالتمرير الأفقي
      المتصفح بيسحب الإيماءة ويبعت pointercancel بعد أول حركة، فالكود ما بيشوفش السحبة. عند ١٠٠٪
      بنسمح بالتمرير الرأسي بس (الأفقي بيوصل لمعالج التقليب)، وإنت مكبّر بنسمح بالاتجاهين للتحريك. */
-  const box=$('#libView');if(box)box.style.touchAction=(LB.z>1.02)?'pan-x pan-y':'pan-y'}
+  const box=$('#libView');if(box)box.style.touchAction=(LB.z>1.02)?'none':'pan-y'}
 function lbAnchor(){const wrap=$('#libView'),cv=$('#libCanvas');if(!wrap||!cv)return{fx:.5,fy:.5};
   const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
   return{fx:Math.max(0,Math.min(1,(w.left+w.width/2-r.left)/(r.width||1))),
          fy:Math.max(0,Math.min(1,(w.top+w.height/2-r.top)/(r.height||1)))}}
 function lbZoomBy(f){if(!LB.pdf)return;const a=lbAnchor();lbZSet((LB.z||1)*f);lbRender(a).catch(e=>lbStatus(lbErr(e)))}
-$('#libZoomP').onclick=()=>lbZoomBy(1.25);
-$('#libZoomM').onclick=()=>lbZoomBy(1/1.25);
+(()=>{const P=$('#libZoomP'),M=$('#libZoomM');if(P)P.onclick=()=>lbZoomBy(1.25);if(M)M.onclick=()=>lbZoomBy(1/1.25)})();
 /* سحب بالإصبع: شمال = الصفحة اللي جاية، يمين = اللي فاتت. والسحب ما بيقلّبش والتكبير شغّال (بيحرّك الصفحة بس) */
 (()=>{const v=$('#libView');if(!v)return;
-  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false,g2=null,lastPt=null;
+  const pts=new Map();let sx=0,sy=0,st=0,pinch=null,suppress=false,g2=null,lastPt=null,pan0=null;
   /* (بناء ١٣٩) وإنت مكبّر: سحب بإصبعين أفقي = تقليب. الإصبع الواحد بيفضل تحريك للصفحة */
   const avg=()=>{const a=[...pts.values()];if(!a.length)return{x:0,y:0};return{x:a.reduce((t,o)=>t+o.x,0)/a.length,y:a.reduce((t,o)=>t+o.y,0)/a.length}};
   const dist=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1};
   const mid=()=>{const a=[...pts.values()],r=v.getBoundingClientRect();return{x:(a[0].x+a[1].x)/2-r.left,y:(a[0].y+a[1].y)/2-r.top}};
+  /* (بناء ١٤٣) التقليب بإصبعين بقى على أحداث اللمس نفسها مش على pointer events: في WebView على
+     الجهاز كان المتصفح بيلغي مؤشرات الإصبعين (pointercancel) فالإيماءة ما كانتش توصل خالص،
+     وإحنا هنا بنمنع السلوك الافتراضي فالإيماءة تفضل بإيدينا. */
+  let t2=null;
+  const tmid=e=>({x:(e.touches[0].clientX+e.touches[1].clientX)/2,y:(e.touches[0].clientY+e.touches[1].clientY)/2});
+  const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)||1;
   v.addEventListener('touchstart',e=>{
     if(!LBC.on&&e.touches&&e.touches.length===2&&e.cancelable)e.preventDefault();   // إصبعين = تقليب/تكبير، مش تمرير
+    if(e.touches&&e.touches.length===2){const m=tmid(e);t2={x0:m.x,y0:m.y,x:m.x,y:m.y,d0:tdist(e),turn:false}}
   },{passive:false});
+  /* (بناء ١٤٣) على WebView في الجهاز كان المتصفح بيسحب إيماءة الإصبعين (pinch/scroll) ويبعت
+     pointercancel، فالتقليب بإصبعين وإنت مكبّر ما كانش بيوصل. بنمنع السلوك الافتراضي طول ما
+     في إصبعين على الشاشة، فالإيماءة تفضل بإيدينا. */
+  v.addEventListener('touchmove',e=>{
+    if(!LBC.on&&e.touches&&e.touches.length>=2&&e.cancelable)e.preventDefault();
+    if(t2&&e.touches&&e.touches.length>=2){const m=tmid(e);t2.x=m.x;t2.y=m.y;
+      const dz=Math.abs(tdist(e)/t2.d0-1);
+      const dx=m.x-t2.x0,dy=m.y-t2.y0;
+      t2.turn=(dz<0.12&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.15)}
+  },{passive:false});
+  v.addEventListener('touchend',e=>{
+    if(!t2||(e.touches&&e.touches.length>0))return;
+    const t=t2;t2=null;
+    if(t.turn&&LB.pdf&&!LBC.on){const dx=t.x-t.x0;lbStep(dx<0?1:-1)}
+  },{passive:true});
   v.addEventListener('pointerdown',e=>{
-    if(LBC.on)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false;lastPt={x:sx,y:sy}}
+    if(LBC.on)return;
+    /* (بناء ١٤٣) إصبع قديم لسه مسجّل (ضاع pointerup بتاعه) كان بيخلي أي إيماءة جديدة تتحسب
+       إصبعين، فالتقليب بإصبعين بعد سحبة سابقة كان بيقف. بنشيل أي إصبع ساكن من أكتر من ثانية. */
+    {const now=Date.now();for(const[k,p0]of[...pts])if(now-(p0.t||0)>1200)pts.delete(k)}
+    if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false;lastPt={x:sx,y:sy};
+      pan0={x:sx,y:sy,sl:v.scrollLeft,st:v.scrollTop,moved:false}}
     if(pts.size===2){const a0=avg();g2={x0:a0.x,y0:a0.y,x:a0.x,y:a0.y};const m=mid(),box=$('#libPageBox');
       pinch={d0:dist(),z0:LB.z||1,
         fx:box?Math.max(0,Math.min(1,(v.scrollLeft+m.x-box.offsetLeft)/(box.offsetWidth||1))):.5,
         fy:box?Math.max(0,Math.min(1,(v.scrollTop+m.y-box.offsetTop)/(box.offsetHeight||1))):.5};
       suppress=true}});
   v.addEventListener('pointermove',e=>{
-    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});lastPt={x:e.clientX,y:e.clientY};
+    if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});lastPt={x:e.clientX,y:e.clientY};
+    /* (بناء ١٤٣) وإنت مكبّر بنحرّك الصفحة بإيدينا: مع touch-action:none المتصفح مش بيتمرّر،
+       وده اللي خلّى الإيماءة توصل كاملة بدل ما يتلغى بـpointercancel. */
+    if(pan0&&pts.size===1&&!pinch&&!LBC.on&&(LB.z||1)>1.02){
+      const ddx=e.clientX-pan0.x,ddy=e.clientY-pan0.y;
+      if(Math.hypot(ddx,ddy)>6){pan0.moved=true;v.scrollLeft=pan0.sl-ddx;v.scrollTop=pan0.st-ddy;
+        if(e.cancelable){try{e.preventDefault()}catch(_){}}}
+      return}
     if(pts.size>=2&&g2){const a1=avg();g2.x=a1.x;g2.y=a1.y}
-    if(pinch&&pts.size>=2){const k=Math.max(.2,Math.min(5,dist()/pinch.d0));
+    if(pinch&&pts.size>=2){const kk=dist()/pinch.d0;if(Math.abs(kk-1)<0.06)return;   // (١٤٣) اهتزاز إصبعين مش تكبير
+      const k=Math.max(.2,Math.min(5,kk));
       LB.zLive=Math.max(LBZMIN,Math.min(LBZMAX,pinch.z0*k));
       const cv=$('#libCanvas'),m=mid();
       if(cv){cv.style.transformOrigin=m.x+'px '+m.y+'px';cv.style.transform='scale('+(LB.zLive/pinch.z0)+')'}}});
   const end=e=>{
     if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+    if(pts.size===0)pan0=null;
     if(pinch&&pts.size<2){const z=LB.zLive||LB.z,a={fx:pinch.fx,fy:pinch.fy};const g=g2;pinch=null;g2=null;LB.zLive=0;suppress=true;
-      if(Math.abs(z-(LB.z||1))>0.02){lbZSet(z);lbRender(a).catch(err=>lbStatus(lbErr(err)));return}
-      const cv=$('#libCanvas');if(cv){cv.style.transform='';cv.style.transformOrigin=''}
-      /* سحب بإصبعين من غير تكبير = تقليب صفحة (إصبعين لشمال = الجاية) */
-      if(g&&LB.pdf&&!LBC.on){const dx=g.x-g.x0,dy=g.y-g.y0;
-        if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.15){lbStep(dx<0?1:-1)}}
+      const base=LB.z||1, zr=Math.abs(z-base)/Math.max(.001,base);
+      const dx=g?g.x-g.x0:0, dy=g?g.y-g.y0:0;
+      const swipe=!!g&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.15;
+      const cv0=$('#libCanvas');if(cv0){cv0.style.transform='';cv0.style.transformOrigin=''}
+      /* (بناء ١٤٣) على الجهاز المسافتين بين الإصبعين بتهتز شوية أثناء السحب المتوازي، وكانت
+         أي هزة بتتحسب تكبير فالتقليب ما بيحصلش أبدًا. القاعدة: سحبة أفقية واضحة وتغيير تكبير
+         صغير (أقل من ١٢٪) = تقليب؛ تغيير كبير = تكبير. */
+      if(zr>0.02){lbZSet(z);lbRender(a).catch(err=>lbStatus(lbErr(err)));return}
       return}
     if(pts.size)return;
     /* (بناء ١٤٢) بعض نسخ أندرويد/webview بتبعت pointerup بإحداثيات ٠٫٠ — بنكمّل بآخر نقطة معروفة
@@ -3863,6 +3922,8 @@ function renderLibrary(){renderLibMode();
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
 $('#lbClose').onclick=lbClose;
+$('#libFszB').onclick=()=>{lbFszApply();$('#libFszOv').hidden=false};
+$('#libFszX').onclick=()=>{$('#libFszOv').hidden=true};
 $('#libPrev').onclick=()=>lbStep(-1);
 $('#libNext').onclick=()=>lbStep(1);
 $('#libList').addEventListener('click',e=>{const o=e.target.closest('[data-libopen]'),d=e.target.closest('[data-libdel]');
@@ -4736,6 +4797,19 @@ const LBIco={
  quotes:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6H5.5A1.5 1.5 0 004 7.5V11h5V6zM9 11c0 4-2 6-5 7"/><path d="M19 6h-3.5A1.5 1.5 0 0014 7.5V11h5V6zM19 11c0 4-2 6-5 7"/></svg>',
  night:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>',
  crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
+/* ---------- (بناء ١٤٣) حجم خط القارئ: نفس درجات «حجم خط الواجهة» (١٠٠/١١٠/١٢٠/١٣٠٪) ---------- */
+const RDF=[100,110,120,130];
+const RDFN={100:'عادي ١٠٠٪',110:'مريح ١١٠٪',120:'كبير ١٢٠٪',130:'كبير جدًا ١٣٠٪'};
+const rdfVal=()=>RDF.reduce((a,b)=>Math.abs(b-(+localStorage.rdf||100))<Math.abs(a-(+localStorage.rdf||100))?b:a,100);
+function lbFszApply(){const v=rdfVal();
+  try{localStorage.rdf=String(v)}catch(e){}
+  document.querySelectorAll('#libReader .librtop,#libReader .libtools,#libReader .librbot,#libReader .selbar,#libReader .libprog').forEach(el=>{
+    el.style.zoom=(v===100)?'':String(v/100)});
+  const c=$('#libFszChips');
+  if(c)c.innerHTML=RDF.map(k=>`<button type="button" class="chip${k===v?' on':''}" data-rdf="${k}">${RDFN[k]}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rdf]');if(!b)return;
+  try{localStorage.rdf=b.dataset.rdf}catch(x){}lbFszApply()});
+setTimeout(()=>{try{lbFszApply()}catch(e){}},900);
 /* ---------- «رجّعني»: أي قفزة تسجّل الموضع القديم، وضغطة ترجّع له ---------- */
 function lbMark(){if(!LB.pdf)return;LB.back={page:LB.page,z:LB.z||1};lbBackBtn()}
 function lbBackBtn(){const b=$('#libBack');if(b)b.hidden=!LB.back}
