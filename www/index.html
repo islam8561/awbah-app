@@ -539,6 +539,7 @@ body.libread .bnav{display:none}
 .libtools .ltb{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;color:inherit;white-space:nowrap;cursor:pointer;flex:none}
 .libtools .ltb.on{background:#0f3d2e;color:#f6eed8;border-color:#0f3d2e}
 .libtools .ltb[hidden]{display:none}
+#libPrev:disabled,#libNext:disabled{opacity:.4}
 .libprog{height:6px;margin:0 12px 6px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;touch-action:manipulation}
 .libprog i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:999px;background:#0f3d2e;display:block;width:0}
 .libov{position:absolute;inset:0;background:#00000066;z-index:12;display:flex;align-items:flex-end;justify-content:center}
@@ -3926,7 +3927,7 @@ async function lbRender(anchor){
    const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
    wrap.scrollLeft+=Math.round((r.left+fx*r.width)-(w.left+w.width/2));
    wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))}
-  $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
+  $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);lbNavBtn();
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
   try{lbCropApply();lbBackBtn()}catch(e){}
@@ -3949,6 +3950,11 @@ function lbClose(){
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;LB.back=null;LB.toc=null;
   $('#libReader').hidden=true;document.body.classList.remove('libread');
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
+/* (بناء ١٤٩) أزرار التقليب: «السابقة» بتتقفل عند أول صفحة، و«التالية» بتتحول لـ«انتهى الكتاب» عند آخر صفحة */
+function lbNavBtn(){const p=$('#libPrev'),n=$('#libNext');if(!p||!n)return;
+  p.disabled=LB.page<=1;
+  const last=LB.pages>0&&LB.page>=LB.pages;
+  n.disabled=last;n.textContent=last?'انتهى الكتاب':'التالية'}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
   const box=$('#libPageBox');if(box)box.classList.add(d>0?'sln':'slp');
   const v=$('#libView');if(v){v.scrollTop=0;v.scrollLeft=0}
