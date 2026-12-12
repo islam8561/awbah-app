@@ -1093,6 +1093,9 @@ body.onb1.onbsp{--band:#0f3d2e}
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
+    <div class="sts"><h3 style="font-size:20px">صيغة المخاطبة</h3>
+      <p class="sub" style="margin:4px 0 10px">تُحدَّد صياغة الخطاب في الأذكار والتذكيرات. تُختار أول مرة في شاشة الاسم، ويمكنك تغييرها هنا.</p>
+      <div class="chips" id="stAddr"></div></div>
     <div class="sts"><h3 style="font-size:20px">حجم خط الواجهة</h3>
       <p class="sub" style="margin:4px 0 10px">يكبّر التطبيق كله بنفس الشكل في كل الشاشات: الحروف والأزرار والمسافات.</p>
       <div class="chips" id="stSc"></div>
@@ -1107,8 +1110,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
     </details>
     <details class="card mt stgp" data-sg="gen"><summary><span class="sgi">⚙️</span>عام</summary>
-    <div class="sts"><h3 style="font-size:20px">خاطبني بصيغة</h3><p class="sub" style="margin:4px 0 10px">مثل: أضف / أضيفي، أكمل / أكملي. تُختار أول مرة في شاشة الاسم، ويمكنك تغييرها هنا في أي وقت، وهي مستقلة عن المظهر.</p><div class="chips" id="stAddr"></div></div>
-    <div class="sts"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
+        <div class="sts"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
     <div class="sts" id="bkCard"><h3 style="font-size:20px">نسخة احتياطية</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
       <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></div>
     </details>
@@ -1165,10 +1167,6 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
-<div class="tkov" id="tkNm" hidden><div class="tkcard tkbox"><span class="tkpill nv">✿ أهلًا بكِ</span><h2>عرّفينا باسمكِ</h2><p class="tkcn">لنناديكِ به ونفرح معكِ بكل إنجاز</p>
-  <input type="text" id="tkNmIn" maxlength="30" placeholder="اسمكِ الكريم" aria-label="اسمكِ"><button class="tkgo" id="tkNmGo">ابدئي يومكِ ✦</button><button class="tkgh" id="tkNmLater">لاحقًا</button>
-  <div id="tkNmG"><p class="tkcn" style="margin:12px 0 6px">أو</p><button class="tkgh" data-syin="1">المتابعة بحساب Google</button></div>
-  <p class="tkcn" style="font-size:11.5px;margin:12px 0 0;line-height:1.7">اسمكِ يُحفظ على جهازكِ فقط، ولا يُرفع إلى السحابة إلا إذا سجّلتِ دخولكِ بحساب Google وفعّلتِ المزامنة.</p></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="frSheet" hidden><div class="card" id="frCard"><div class="row"><h3 style="flex:1;font-size:22px">سنن الجمعة</h3><button class="btn ghost sm" id="frX">إغلاق</button></div><div id="frBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
@@ -1209,9 +1207,9 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   </div></div>
   <div class="libov" id="libFszOv" hidden><div class="lovcard">
     <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
-    <p class="sub" style="margin:0 0 10px">درجة تكبير الصفحة الافتراضية: يُفتح الكتاب على هذه الدرجة. تُحفظ لكل كتاب على حدة، ويمكنك التكبير والتصغير بالإصبعين في أي وقت.</p>
+    <p class="sub" style="margin:0 0 10px">درجة تكبير الصفحة الافتراضية: يُفتح الكتاب على هذه الدرجة، فتظهر الصفحة وخطها أكبر. تُحفظ لكل كتاب على حدة، ويمكنك التكبير والتصغير بالإصبعين في أي وقت.</p>
     <div style="display:flex;align-items:center;gap:10px;direction:rtl;margin:0 0 12px">
-      <input type="range" id="libFszR" min="85" max="160" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--teal)">
+      <input type="range" id="libFszR" min="85" max="250" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--teal)">
       <b id="libFszV" style="min-width:64px;text-align:center">١٠٠٪</b>
     </div>
     <div class="chips" id="libFszChips" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
@@ -2551,7 +2549,7 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id){fired[id]=today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
-function showAlert(label,sub,kind){try{$('#tkNm').hidden=true}catch(e){}$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
+function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
 function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
@@ -3953,7 +3951,8 @@ function lbClose(){
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
   const box=$('#libPageBox');if(box)box.classList.add(d>0?'sln':'slp');
-  lbRender().catch(e=>lbStatus(lbErr(e))).then(()=>{if(box)box.classList.remove('sln','slp')})}
+  const v=$('#libView');if(v){v.scrollTop=0;v.scrollLeft=0}
+  lbRender().catch(e=>lbStatus(lbErr(e))).then(()=>{if(box)box.classList.remove('sln','slp');const w=$('#libView');if(w){w.scrollTop=0;w.scrollLeft=0}})}
 /* التكبير والتصغير: بينكبر الرسم نفسه (مش بس الشاشة)، والموضع اللي في النص بيفضل ثابت */
 const LBZMIN=0.85,LBZMAX=4;
 function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZoomV');if(v)v.textContent=AR(Math.round(LB.z*100))+'٪';
@@ -4004,6 +4003,8 @@ function lbZoomBy(f){if(!LB.pdf)return;const a=lbAnchor();lbZSet((LB.z||1)*f);lb
     /* (بناء ١٤٣) إصبع قديم لسه مسجّل (ضاع pointerup بتاعه) كان بيخلي أي إيماءة جديدة تتحسب
        إصبعين، فالتقليب بإصبعين بعد سحبة سابقة كان بيقف. بنشيل أي إصبع ساكن من أكتر من ثانية. */
     {const now=Date.now();for(const[k,p0]of[...pts])if(now-(p0.t||0)>1200)pts.delete(k)}
+    /* (بناء ١٤٨) الإصبع بيتسجّل هنا — ده اللي كان ناقص: كل معالجات المؤشر تحت بتشترط وجوده في pts */
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});
     if(pts.size===1){sx=e.clientX;sy=e.clientY;st=Date.now();suppress=false;lastPt={x:sx,y:sy};
       pan0={x:sx,y:sy,sl:v.scrollLeft,st:v.scrollTop,moved:false}}
     if(pts.size===2){const a0=avg();g2={x0:a0.x,y0:a0.y,x:a0.x,y:a0.y};const m=mid(),box=$('#libPageBox');
@@ -4609,10 +4610,10 @@ function tkDay(k){let d=TK.days[k];if(!d){d={t:[],p:['','','','',''],pd:[0,0,0,0
   if(k===today()){for(let i=1;i<=7;i++){const o=TK.days[addD(k,-i)];if(o){d.t=(o.t||[]).filter(x=>!x.d).map(x=>({i:x.i,x:x.x,d:0}));break}}}TK.days[k]=d}
   d.t=d.t||[];d.g=d.g||[];d.p=d.p||['','','','',''];d.pd=d.pd||[0,0,0,0,0];return d}
 let tkLast=-1;
-function tkWho(){const n=(TK.pf.nm||'').trim(),a=TKA[Math.random()*TKA.length|0];
+function tkWho(){const n=nmShow(20),a=TKA[Math.random()*TKA.length|0];
   if(n&&TK.pf.un!==0){const r=Math.random();return r<.4?'يا '+n:r<.7?a:'يا '+n+'، '+a}return a}
 function tkMsg(L){let i;do{i=Math.random()*L.length|0}while(L.length>1&&i===tkLast);tkLast=i;return L[i].replace('{w}',tkWho())}
-function tkGreet(){const h=new Date().getHours(),g=h<12?'صباح الخير':h<17?'نهاركِ سعيد':'مساء الخير',n=(TK.pf.nm||'').trim();
+function tkGreet(){const h=new Date().getHours(),g=h<12?'صباح الخير':h<17?'نهاركِ سعيد':'مساء الخير',n=nmShow(20);
   return g+' '+(n&&TK.pf.un!==0?'يا '+n:TKA[(+today().replace(/-/g,'')%TKA.length)])}
 function tkFx(big){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;const th=tkTh(),ch=['♥','✦','✿','♡','✧'],w=document.createElement('div');w.className='tkfx';
   for(let i=0;i<(big?34:12);i++){const s=document.createElement('span');s.textContent=ch[i%5];s.style.cssText=`left:${5+Math.random()*90}%;color:${i%3?th.ac:th.pl};--dx:${(Math.random()*160-80)|0}px;font-size:${12+Math.random()*(big?16:8)|0}px;animation-delay:${Math.random()*.25}s`;w.appendChild(s)}
@@ -4649,15 +4650,9 @@ function renderTasks(){const root=$('#tkRoot');if(!root)return;const th=tkTh(),k
   <div class="tkcard"><span class="tkpill">⚙ إعدادات هذا القسم</span>
    <p class="tkcn" style="margin:0 0 8px">الألوان</p><div class="tkths">${TKTH.map(t=>`<button class="tkth${t.id===th.id?' on':''}" data-tkth="${t.id}" style="background:linear-gradient(135deg,${t.b2} 50%,${t.ac} 50%)" aria-label="${t.n}" title="${t.n}"></button>`).join('')}</div>
    <label class="tkchk"><input type="checkbox" id="tkUn"${TK.pf.un!==0?' checked':''}> اذكري اسمي في التشجيع</label>
-   <form class="tkadd" data-tkf="nm"><input type="text" maxlength="30" value="${esc(TK.pf.nm||'')}" placeholder="اسمكِ الكريم" aria-label="اسمكِ"><button class="tkplus sv" aria-label="حفظ الاسم">حفظ</button></form>
-   <p class="tkcn" style="margin:10px 0 0;font-size:12px">اسمكِ يُحفظ على جهازكِ فقط${sy?'، وهو مرتبط الآن بحسابكِ لأنكِ فعّلتِ المزامنة.':'، ولا يُرفع إلى السحابة إلا إذا سجّلتِ دخولكِ بحساب Google وفعّلتِ المزامنة.'}</p>
+   <p class="tkcn" style="margin:10px 0 0;font-size:12px">${(UI.nm||'').trim()?('تظهرين في التشجيع باسم «'+esc(nmShow(20))+'» — وهو الاسم الذي كتبتِه في شاشة الاسم.'):'اكتبي اسمك في شاشة الاسم أول تشغيل ليظهر في التشجيع.'} يُحفظ مع بقية بياناتك على جهازك${sy?'، وفي حسابك أيضًا لأن المزامنة مفعّلة':''}.</p>
    ${sy?'':'<button class="tkgh" data-syin="1">تسجيل الدخول بجوجل</button>'}</div></div>`;
-  const nm=$('#tkNm');if(nm){let gn='';try{gn=((SY.user&&SY.user.displayName)||'').trim().split(/\s+/)[0]}catch(e){}
-    if(!TK.pf.nm&&gn&&sy&&TK.ld){TK.pf.nm=gn.slice(0,30);TK.pf.asked=1;tkSave();return renderTasks()}   /* signed in with Google: use her account name, never ask */
-    const need=TK.ld&&!TK.pf.asked&&!TK.pf.nm&&!sy&&S.view==='tasks';
-    if(need&&dlgOpen()&&nm.hidden){clearTimeout(renderTasks.t);renderTasks.t=setTimeout(()=>{if(S.view==='tasks')renderTasks()},1200)}   /* wait for the other dialog */
-    else if(need&&nm.hidden){$('#tkNmIn').value='';nm.style.cssText=`--b1:${th.b1};--b2:${th.b2};--cd:${th.cd};--ik:${th.ik};--mu:${th.mu};--ln:${th.ln};--ac:${th.ac};--pl:${th.pl};--pn:${th.pn};--sf:${th.sf}`;nm.hidden=false}
-    else if(!need)nm.hidden=true;$('#tkNmG').hidden=sy}}
+}
 function tkDone(kind,id){const d=tkDay(today()),L=kind==='t'?d.t:d.g,x=L.find(v=>v.i===id);if(!x)return;x.d=x.d?0:1;
   if(x.d){const all=kind==='t'&&d.t.length&&d.t.every(v=>v.d);if(all&&!d.cel){d.cel=1;tkToast(tkMsg(TKALL),true)}else tkToast(tkMsg(TKM),false)}else if(kind==='t')d.cel=0;
   tkSave();renderTasks()}
@@ -4673,14 +4668,11 @@ document.addEventListener('click',e=>{const r=e.target.closest('#tkRoot');if(!r)
   else if(D.tkrs){askSure(b,()=>{const d=tkDay(k);d.t.forEach(v=>v.d=0);d.g.forEach(v=>v.d=0);d.pd=[0,0,0,0,0];d.w=0;d.cel=0;tkSave();renderTasks()})}});
 document.addEventListener('submit',e=>{const f=e.target.closest('#tkRoot form');if(!f)return;e.preventDefault();const k=today(),d=tkDay(k),v=(f.querySelector('input').value||'').trim();
   if(f.dataset.tkef){const [kd,id]=f.dataset.tkef.split(':'),L=kd==='t'?d.t:d.g,x=L.find(q=>q.i===id);if(x&&v)x.x=v;TK.ed=null;tkSave();renderTasks();return}
-  const t=f.dataset.tkf;if(t==='nm'){TK.pf.nm=v.slice(0,30);TK.pf.asked=1;tkSave();renderTasks();tkToast(v?`أهلًا بكِ يا ${v}، سعدنا بكِ`:'تم',false);return}
   if(!v)return;if(t==='t')d.t.push({i:tkId(),x:v,d:0});else if(t==='g')d.g.push({i:tkId(),x:v,d:0});else if(t==='h')TK.hb.push({id:tkId(),n:v,done:{}});
   tkSave();renderTasks()});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#tkRoot'))return;const d=tkDay(today());
   if(t.id==='tkNote'){d.n=t.value;tkSave()}else if(t.dataset.tkp!=null){d.p[+t.dataset.tkp]=t.value;tkSave()}});
 document.addEventListener('change',e=>{if(e.target.id==='tkUn'){TK.pf.un=e.target.checked?1:0;tkSave();renderTasks()}});
-$('#tkNmGo').onclick=()=>{TK.pf.nm=($('#tkNmIn').value||'').trim().slice(0,30);TK.pf.asked=1;tkSave();$('#tkNm').hidden=true;renderTasks()};
-$('#tkNmLater').onclick=()=>{TK.pf.asked=1;tkSave();$('#tkNm').hidden=true;renderTasks()};
 setTimeout(()=>{if(!TK.ld){TK.ld=1;if(S.view==='tasks')renderTasks()}},3000);
 
 
@@ -5017,9 +5009,9 @@ const LBIco={
  crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
 /* ---------- (بناء ١٤٣) حجم خط القارئ: نفس درجات «حجم خط الواجهة» (١٠٠/١١٠/١٢٠/١٣٠٪) ---------- */
 /* (بناء ١٤٣) حرية كاملة: سلايدر من ٨٥٪ لـ١٦٠٪، والأربع درجات اختصارات سريعة تحته */
-const RDF=[100,110,120,130];
-const RDFN={100:'عادي ١٠٠٪',110:'مريح ١١٠٪',120:'كبير ١٢٠٪',130:'كبير جدًا ١٣٠٪'};
-const RDMIN=85,RDMAX=160;
+const RDF=[100,125,150,175];
+const RDFN={100:'عادي ١٠٠٪',125:'أكبر ١٢٥٪',150:'كبير ١٥٠٪',175:'كبير جدًا ١٧٥٪'};
+const RDMIN=85,RDMAX=250;
 const rdfVal=()=>{const v=Math.round((+localStorage.rdf||100)/5)*5;return Math.max(RDMIN,Math.min(RDMAX,v))};
 /* (بناء ١٤٣) الدرجة بقت تكبير الصفحة الافتراضي لكل كتاب — مش حجم خط الواجهة */
 function lbFszApply(save){const v=rdfVal();
