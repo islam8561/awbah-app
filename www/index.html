@@ -3868,7 +3868,7 @@ const LBMK='libBooks';
 const LB={books:[],pdf:null,pages:0,page:1,id:null,task:null,z:1,zLive:0};
 const lbNative=()=>{const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))return (C.Plugins&&C.Plugins.AwbahNative)||null;return null};
 const lbLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LBMK)||'[]');LB.books=Array.isArray(v)?v:[]}catch(e){LB.books=[]}};
-const lbSave=()=>{try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){}try{libCloudPush()}catch(e){}};
+const lbSave=()=>{try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){}try{libCloudPush(20000)}catch(e){}};
 function lbSz(n){n=+n||0;if(n<=0)return '';if(n<1024)return AR(n)+' بايت';
   if(n<1048576)return AR(Math.round(n/1024))+' كيلوبايت';
   return AR(Math.round(n/1048576*10)/10).replace('.','٫')+' ميجابايت'}
@@ -4198,7 +4198,7 @@ setTimeout(()=>{try{lbMigrate()}catch(e){}},1500);
 const LQMK='libQuotes';
 const LQ={list:[],filter:'',draft:null,skip:''};
 const lbQLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LQMK)||'[]');LQ.list=Array.isArray(v)?v:[]}catch(e){LQ.list=[]}};
-const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}try{libCloudPush()}catch(e){}};
+const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}try{libCloudPush(2000)}catch(e){}};
 function normAr(t){t=String(t==null?'':t);
   try{t=t.normalize('NFKC')}catch(e){}
   t=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'');
@@ -5702,7 +5702,8 @@ function libCloudData(){
   let night='0';try{night=localStorage.getItem('libNight')||'0'}catch(e){}
   return {books,quotes,awbahPos:pos,night,at:Date.now()};
 }
-function libCloudPush(){try{put('config/library',libCloudData(),1200)}catch(e){}}
+/* تأجيل طويل لموضع القراءة: تقليب الصفحات ما يعملش كتابة سحابية كل صفحة */
+function libCloudPush(delay){try{put('config/library',libCloudData(),delay||2000)}catch(e){}}
 function libCloudMerge(c){
   if(!c||typeof c!=='object')return 0;
   let ch=0;
