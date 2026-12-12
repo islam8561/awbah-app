@@ -488,6 +488,8 @@ body.mqread .bnav{display:none}
 .libreader{position:fixed;inset:0;z-index:76;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}
 .libreader[hidden]{display:none}
 .librtop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+/* (بناء ١٤٣) مع تكبير خط القارئ: اسم الكتاب بيتقصّر عشان الأزرار ما تخرجش بره الشاشة */
+.librtop .btn{flex:0 0 auto}.librtop>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .librtop b{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #libView{flex:1;min-height:0;overflow:auto;padding:10px;background:light-dark(#eee8dc,#0b1512);touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #libCanvas{display:block;border-radius:6px;background:#fff;box-shadow:0 2px 12px #0003;direction:ltr}
@@ -1166,6 +1168,10 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div class="libov" id="libFszOv" hidden><div class="lovcard">
     <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
     <p class="sub" style="margin:0 0 10px">يكبّر واجهة القارئ: الأزرار وسطر الصفحة والاقتباسات. نص الكتاب نفسه بيتكبّر بالإصبعين على الصفحة.</p>
+    <div style="display:flex;align-items:center;gap:10px;direction:rtl;margin:0 0 12px">
+      <input type="range" id="libFszR" min="85" max="160" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--teal)">
+      <b id="libFszV" style="min-width:64px;text-align:center">١٠٠٪</b>
+    </div>
     <div class="chips" id="libFszChips" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
   </div></div>
   <div class="libov" id="libSearch" hidden><div class="lovcard">
@@ -4798,17 +4804,23 @@ const LBIco={
  night:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>',
  crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
 /* ---------- (بناء ١٤٣) حجم خط القارئ: نفس درجات «حجم خط الواجهة» (١٠٠/١١٠/١٢٠/١٣٠٪) ---------- */
+/* (بناء ١٤٣) حرية كاملة: سلايدر من ٨٥٪ لـ١٦٠٪، والأربع درجات اختصارات سريعة تحته */
 const RDF=[100,110,120,130];
 const RDFN={100:'عادي ١٠٠٪',110:'مريح ١١٠٪',120:'كبير ١٢٠٪',130:'كبير جدًا ١٣٠٪'};
-const rdfVal=()=>RDF.reduce((a,b)=>Math.abs(b-(+localStorage.rdf||100))<Math.abs(a-(+localStorage.rdf||100))?b:a,100);
+const RDMIN=85,RDMAX=160;
+const rdfVal=()=>{const v=Math.round((+localStorage.rdf||100)/5)*5;return Math.max(RDMIN,Math.min(RDMAX,v))};
 function lbFszApply(){const v=rdfVal();
   try{localStorage.rdf=String(v)}catch(e){}
   document.querySelectorAll('#libReader .librtop,#libReader .libtools,#libReader .librbot,#libReader .selbar,#libReader .libprog').forEach(el=>{
     el.style.zoom=(v===100)?'':String(v/100)});
+  const r=$('#libFszR');if(r)r.value=String(v);
+  const lv=$('#libFszV');if(lv)lv.textContent=AR(v)+'٪';
   const c=$('#libFszChips');
   if(c)c.innerHTML=RDF.map(k=>`<button type="button" class="chip${k===v?' on':''}" data-rdf="${k}">${RDFN[k]}</button>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdf]');if(!b)return;
   try{localStorage.rdf=b.dataset.rdf}catch(x){}lbFszApply()});
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='libFszR')return;
+  try{localStorage.rdf=e.target.value}catch(x){}lbFszApply()});
 setTimeout(()=>{try{lbFszApply()}catch(e){}},900);
 /* ---------- «رجّعني»: أي قفزة تسجّل الموضع القديم، وضغطة ترجّع له ---------- */
 function lbMark(){if(!LB.pdf)return;LB.back={page:LB.page,z:LB.z||1};lbBackBtn()}
