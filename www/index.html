@@ -2438,7 +2438,7 @@ function renderSettings(){stAddrRender();
   /* (بناء ١٥٣) صف الاسم: يعرض الاسم الحالي أو الافتراضي، وبيتعدّل من هنا */
   {const nEl=$('#stNm'),hEl=$('#stNmHint');
    if(nEl)nEl.textContent=nmShow(24)||NM_DEF();
-   if(hEl)hEl.textContent=(nmShow(24)?'يُستخدم في الودجت وفي رأس «محاسبة النفس»، وأي صيغة مقبولة: «إسلام»، «أبو محمد»، «أم عبد الله».':'هذا هو الاسم الافتراضي. اكتب اسمك ليظهر في الودجت وفي رأس «محاسبة النفس».');}
+   if(hEl)hEl.textContent=(nmShow(24)?'يُستخدم في الودجت وفي رأس «محاسبة النفس»، وأي صيغة مقبولة: «إسلام»، «وسام»، «أمل».':'هذا هو الاسم الافتراضي. اكتب اسمك ليظهر في الودجت وفي رأس «محاسبة النفس».');}
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>!['nisa','tasks'].includes(k)||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['paper','ورق كريمي'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose'||UI.look==='paper';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
