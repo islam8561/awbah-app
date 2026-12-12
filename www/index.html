@@ -1041,6 +1041,9 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
       <div class="daysel" id="stFx"></div>
       <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
       <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
+    <div class="sts"><h3 style="font-size:20px">صيغة المخاطبة</h3>
+      <p class="sub" style="margin:4px 0 10px">تحدد صياغة الخطاب في الأذكار والتذكيرات. بتتحدد أول مرة في شاشة الاسم، وتقدر تغيّرها هنا.</p>
+      <div class="chips" id="stAddr"></div></div>
     <div class="sts"><h3 style="font-size:20px">حجم خط الواجهة</h3>
       <p class="sub" style="margin:4px 0 10px">يكبّر التطبيق كله بنفس الشكل في كل الشاشات: الحروف والأزرار والمسافات.</p>
       <div class="chips" id="stSc"></div>
@@ -2214,7 +2217,10 @@ const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr
 const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(!['nisa','tasks'].includes(k)||UI.addr==='f'))};
 const TTL={today:'محاسبة النفس',quran:'المصحف',library:'المكتبة',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي',tasks:'متابعتي'};
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
-function renderSettings(){
+function stAddrRender(){const c=$('#stAddr');if(!c)return;
+  c.innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button type="button" class="chip${(UI.addr||'m')===k?' on':''}" data-addr2="${k}">${l}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-addr2]');if(!b)return;pickAddr(b.dataset.addr2)});
+function renderSettings(){stAddrRender();
   const H=UI.hideTabs||[];$('#stTabs').innerHTML=TABN.filter(([k])=>!['nisa','tasks'].includes(k)||UI.addr==='f').map(([k,n])=>`<label><input type="checkbox" data-tabv="${k}" ${H.includes(k)?'':'checked'}> ${n}</label>`).join('');
   $('#stLook').innerHTML=[['awbah','أوبة (الأساسي)'],['paper','ورق كريمي'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']].map(([k,l])=>`<button class="chip${(UI.look||'awbah')===k?' on':''}" data-look="${k}">${l}</button>`).join('');$('#stThBox').hidden=UI.look==='rose'||UI.look==='paper';
   $('#stTh').innerHTML=THEMES.map(t=>`<button style="background:${t.b}" class="${UI.theme===t.id?'on':''}" data-th="${t.id}" aria-label="${t.n}">${t.n}</button>`).join('');
