@@ -2203,7 +2203,9 @@ function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,
 function pickAddr(a){UI.addr=a;if(a==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');$('#addrOv').hidden=true;saveUI();reAddr();renderSettings();renderToday(true);route()}
 $('#addrM').onclick=()=>pickAddr('m');
 $('#addrF').onclick=()=>pickAddr('f');
-if(UI.addr==null)$('#addrOv').hidden=false;
+/* (بناء ١٤٣) اتشال سؤال «مذكر/مؤنث» من داخل البرنامج: الصياغة بتتحدد من شاشة الاسم في
+   الأونبوردنج. القيمة الافتراضية مذكر لحد ما الأونبوردنج يكتبها. */
+if(UI.addr==null){UI.addr='m';try{saveUI()}catch(e){}}
 if(localStorage.getItem('syncUid'))$('#addrSync').hidden=true;
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}const u={...UI};delete u.addr;put('config/ui',u,600);applyUI();renderSettings()}
 const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['hifz','الحفظ'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['tasks','متابعتي: قائمة المهام']];
