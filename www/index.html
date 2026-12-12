@@ -1172,16 +1172,6 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 </main>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
-<div class="azov" id="addrOv" hidden style="align-items:center"><div class="azin" style="text-align:center;height:auto;width:88%;max-width:400px;border-radius:22px;padding:26px 18px">
-  <b style="font-size:22px">مرحبًا بك في أوبة</b>
-  <p class="sub" style="margin:12px 0 18px;font-size:15px;line-height:1.9">يُرجى اختيارُ صيغةِ المخاطبةِ المناسبةِ لك، ليكونَ الخطابُ في التطبيقِ ملائمًا</p>
-  <div class="row" style="justify-content:center;gap:12px"><button class="btn" id="addrM" style="min-width:110px;padding:12px">مذكر</button><button class="btn" id="addrF" style="min-width:110px;padding:12px">مؤنث</button></div>
-  <p class="sub" style="margin:16px 0 0;font-size:13px;line-height:1.9">اختيارُ «مؤنث» يُظهِرُ في «متابعتي» أقسامًا خاصّةً بالمرأة. ويمكنُ تغييرُ هذا الاختيارِ في أيِّ وقتٍ من الإعدادات. يُحفَظُ الاختيارُ على هذا الجهازِ وحدَه، ولا يُرسَلُ إلى أيِّ جهةٍ.</p>
-  <div id="addrSync" style="margin-top:16px;border-top:1px solid rgba(128,128,128,.25);padding-top:14px">
-    <p class="sub" style="margin:0 0 12px;font-size:13px;line-height:1.9">المزامنةُ مع جوجل اختياريّة، وهي تحفظُ بياناتِ التطبيقِ في حسابِ جوجل لتبقى عند تحديثِ التطبيقِ أو تغييرِ الهاتفِ.</p>
-    <button class="btn ghost" data-syin="1">تسجيل الدخول بجوجل</button>
-  </div>
-</div></div>
 <div class="tkov" id="tkNm" hidden><div class="tkcard tkbox"><span class="tkpill nv">✿ أهلًا بكِ</span><h2>عرّفينا باسمكِ</h2><p class="tkcn">لنناديكِ به ونفرح معكِ بكل إنجاز</p>
   <input type="text" id="tkNmIn" maxlength="30" placeholder="اسمكِ الكريم" aria-label="اسمكِ"><button class="tkgo" id="tkNmGo">ابدئي يومكِ ✦</button><button class="tkgh" id="tkNmLater">لاحقًا</button>
   <div id="tkNmG"><p class="tkcn" style="margin:12px 0 6px">أو</p><button class="tkgh" data-syin="1">المتابعة بحساب Google</button></div>
@@ -2319,13 +2309,16 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 /* first launch (or first launch after this update): ask once how to address the user; the answer never leaves the device */
-function pickAddr(a){UI.addr=a;if(a==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');$('#addrOv').hidden=true;saveUI();reAddr();renderSettings();renderToday(true);route()}
-$('#addrM').onclick=()=>pickAddr('m');
-$('#addrF').onclick=()=>pickAddr('f');
+function pickAddr(a){UI.addr=(a==='f')?'f':'m';UI.hideTabs=UI.hideTabs||[];
+  if(UI.addr==='f')UI.hideTabs=UI.hideTabs.filter(x=>x!=='nisa');
+  else if(!UI.hideTabs.includes('nisa'))UI.hideTabs.push('nisa');
+  const o=$('#addrOv');if(o)o.hidden=true;
+  saveUI();reAddr();renderSettings();renderToday(true);route()}
+const oAM=$('#addrM'),oAF=$('#addrF');if(oAM)oAM.onclick=()=>pickAddr('m');if(oAF)oAF.onclick=()=>pickAddr('f');
 /* (بناء ١٤٣) اتشال سؤال «مذكر/مؤنث» من داخل البرنامج: الصياغة بتتحدد من شاشة الاسم في
    الأونبوردنج. القيمة الافتراضية مذكر لحد ما الأونبوردنج يكتبها. */
 if(UI.addr==null){UI.addr='m';try{saveUI()}catch(e){}}
-if(localStorage.getItem('syncUid'))$('#addrSync').hidden=true;
+const oAS=$('#addrSync');if(oAS&&localStorage.getItem('syncUid'))oAS.hidden=true;
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}const u={...UI};delete u.addr;put('config/ui',u,600);applyUI();renderSettings()}
 /* ===== (بناء ١٤٣) اسم المستخدم + شاشات الأونبوردنج =====
    الاسم يُخزَّن كما كتبه المستخدم في UI.nm، والنسخة القصيرة للعرض تُشتق من nmShow():
@@ -2379,7 +2372,9 @@ function onbFinish(skip){
       UI.addr=ONB.addr==='f'?'f':'m';
       UI.wgnm=ONB.wg?1:0;
     }
-    if(UI.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');
+    UI.hideTabs=UI.hideTabs||[];
+    if(UI.addr==='f')UI.hideTabs=UI.hideTabs.filter(x=>x!=='nisa');
+    else if(!UI.hideTabs.includes('nisa'))UI.hideTabs.push('nisa');
     UI.onb1=1;
     try{localStorage.setItem('onb1','1')}catch(e){}
   }catch(e){}
@@ -2447,7 +2442,6 @@ function renderSettings(){stAddrRender();
   $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Noto Sans Arabic'?'واضح':FN[f]} — سبحان الله</button>`).join('');
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
   $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1],['kon','الشاشة تبقى مضاءة في المصحف والسبحة',UI.kon!==0]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
-  $('#stAddr').innerHTML=[['m','مذكر'],['f','مؤنث']].map(([k,l])=>`<button class="chip${(UI.addr||'m')===k?' on':''}" data-addr="${k}">${l}</button>`).join('');
   $('#stDm').checked=UI.dm!==0;$('#stDy').checked=UI.dy!==0;$('#stCh').checked=UI.cheer!==0;$('#stDmT').value=UI.dmt||'09:00';
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
   $('#stSc').innerHTML=SCS.map(n=>`<button class="chip${scVal()===n?' on':''}" data-sc="${n}">${NUM(n)}% · ${SCN[n]}</button>`).join('');
@@ -3580,7 +3574,6 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.ft){UI.font=ds.ft;saveUI()}
   else if(ds.zfn){UI.zf=ds.zfn;saveUI()}
   else if(ds.look){UI.look=ds.look;if(ds.look==='sky'&&UI.mode==='auto')UI.mode='time';saveUI();reAddr()}
-  else if(ds.addr){UI.addr=ds.addr;if(ds.addr==='f')UI.hideTabs=(UI.hideTabs||[]).filter(x=>x!=='nisa');saveUI();reAddr();renderSettings();renderToday(true);route()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
