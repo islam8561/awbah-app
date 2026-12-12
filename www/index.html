@@ -4196,8 +4196,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lbm]');if(
 function renderLibrary(){renderLibMode();
   const L=LB.books;
   $('#libList').innerHTML=L.length?L.map(b=>{const sz=lbSz(b.size),pg=+b.page||0;
-    return `<div class="card note"><div><strong>${esc(b.name)}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}</div></div>
-    <div class="acts"><button class="btn sm" data-libopen="${esc(b.id)}">فتح</button><button class="btn ghost sm" data-libdel="${esc(b.id)}">حذف</button></div></div>`}).join('')
+    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(b.name)}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}</div></div>
+    <div class="acts"><button class="btn sm" data-libopen="${esc(b.id)}">فتح</button><button class="btn ghost sm" data-libren="${esc(b.id)}" aria-label="تعديل اسم الكتاب" title="تعديل اسم الكتاب">✎</button><button class="btn ghost sm" data-libdel="${esc(b.id)}">حذف</button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
 $('#lbClose').onclick=lbClose;
@@ -4208,8 +4208,35 @@ $('#libFszB').onclick=()=>{
 $('#libFszX').onclick=()=>{$('#libFszOv').hidden=true};
 $('#libPrev').onclick=()=>lbStep(-1);
 $('#libNext').onclick=()=>lbStep(1);
-$('#libList').addEventListener('click',e=>{const o=e.target.closest('[data-libopen]'),d=e.target.closest('[data-libdel]');
-  if(o)lbOpen(o.dataset.libopen);else if(d)lbDel(d.dataset.libdel)});
+$('#libList').addEventListener('click',e=>{const o=e.target.closest('[data-libopen]'),d=e.target.closest('[data-libdel]'),
+  r=e.target.closest('[data-libren]'),sv=e.target.closest('[data-librnsave]'),cx=e.target.closest('[data-librnx]');
+  if(o)lbOpen(o.dataset.libopen);else if(d)lbDel(d.dataset.libdel);
+  else if(r)lbRename(r.dataset.libren);
+  else if(sv)lbRenameSave(sv.dataset.librnsave);
+  else if(cx)renderLibrary()});
+/* (بناء ١٥٧) تعديل اسم الكتاب: الاسم بيتحفظ في قائمة المكتبة (localStorage + IndexedDB + السحابة) فيفضل بعد التحديث،
+   والاقتباسات اللي من نفس الكتاب وبنفس الاسم القديم بتتحدّث معاه */
+function lbRename(id){
+  const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
+  const card=document.querySelector('[data-libcard="'+id+'"]');if(!card)return;
+  card.innerHTML=`<div style="flex:1"><input id="libRn" maxlength="120" value="${esc(b.name||'')}" aria-label="اسم الكتاب" style="width:100%">
+    <div class="sub">الاسم ده بيظهر في المكتبة وفي بطاقات الاقتباس.</div></div>
+    <div class="acts"><button class="btn sm" data-librnsave="${esc(id)}">حفظ</button><button class="btn ghost sm" data-librnx="${esc(id)}">إلغاء</button></div>`;
+  const inp=$('#libRn');
+  if(inp){inp.focus();try{inp.setSelectionRange(0,inp.value.length)}catch(e){}}
+}
+function lbRenameSave(id){
+  const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
+  const inp=$('#libRn');const v=String(inp?inp.value:'').trim();
+  if(!v){toast('اكتب اسم للكتاب');return}
+  const old=String(b.name||'');
+  if(v===old){renderLibrary();return}
+  b.name=v;lbSave();
+  try{let ch=false;
+    (LQ.list||[]).forEach(q=>{if(q&&q.bookId===id&&String(q.book||'')===old){q.book=v;ch=true}});
+    if(ch)lbQSave()}catch(e){}
+  renderLibrary();toast('اتغيّر اسم الكتاب');
+}
 $('#libFile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('#libMsg').textContent='اختر ملف PDF فقط.';return}
