@@ -1145,7 +1145,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <div class="libreader" id="libReader" hidden>
-  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libFszB" aria-label="حجم خط القارئ" title="حجم الخط" style="min-width:52px;font-weight:700">TT</button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
+  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libFszB" aria-label="تكبير الصفحة الافتراضي" title="تكبير الصفحة" style="min-width:52px;font-weight:700">T<span style="font-size:76%">t</span></button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
   <div class="libtools" id="libTools">
     <button type="button" class="ltb" id="libBack" hidden aria-label="رجّعني للموضع اللي قبله"></button>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
@@ -1167,7 +1167,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   </div></div>
   <div class="libov" id="libFszOv" hidden><div class="lovcard">
     <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
-    <p class="sub" style="margin:0 0 10px">يكبّر واجهة القارئ: الأزرار وسطر الصفحة والاقتباسات. نص الكتاب نفسه بيتكبّر بالإصبعين على الصفحة.</p>
+    <p class="sub" style="margin:0 0 10px">درجة تكبير الصفحة الافتراضية: الكتاب بيفتح على الدرجة دي. بتتحفظ لكل كتاب لوحده، وتقدر تكبّر وتصغّر بالإصبعين في أي وقت.</p>
     <div style="display:flex;align-items:center;gap:10px;direction:rtl;margin:0 0 12px">
       <input type="range" id="libFszR" min="85" max="160" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--teal)">
       <b id="libFszV" style="min-width:64px;text-align:center">١٠٠٪</b>
@@ -3737,7 +3737,8 @@ async function lbOpen(id){
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;
   $('#libReader').hidden=false;document.body.classList.add('libread');
   $('#libName').textContent=b.name||'كتاب';$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
-  LB.z=1;LB.zLive=0;lbZSet(1);lbSelHide();LB.back=null;LB.toc=null;lbBackBtn();
+  const bz=Math.max(LBZMIN,Math.min(LBZMAX,+b.z||1));
+  LB.z=bz;LB.zLive=0;lbZSet(bz);lbSelHide();LB.back=null;LB.toc=null;lbBackBtn();
   $('#libPrev').disabled=true;$('#libNext').disabled=true;
   try{const pdf=await lbDoc(b);if(LB.id!==id){try{pdf.destroy()}catch(_){}return}
     LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender();
@@ -3752,7 +3753,7 @@ function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return
   const box=$('#libPageBox');if(box)box.classList.add(d>0?'sln':'slp');
   lbRender().catch(e=>lbStatus(lbErr(e))).then(()=>{if(box)box.classList.remove('sln','slp')})}
 /* التكبير والتصغير: بينكبر الرسم نفسه (مش بس الشاشة)، والموضع اللي في النص بيفضل ثابت */
-const LBZMIN=1,LBZMAX=4;
+const LBZMIN=0.85,LBZMAX=4;
 function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZoomV');if(v)v.textContent=AR(Math.round(LB.z*100))+'٪';
   /* (بناء ١٤٢) السبب الحقيقي إن التقليب بإصبع واحد كان واقف: مع touch-action يسمح بالتمرير الأفقي
      المتصفح بيسحب الإيماءة ويبعت pointercancel بعد أول حركة، فالكود ما بيشوفش السحبة. عند ١٠٠٪
@@ -3928,7 +3929,10 @@ function renderLibrary(){renderLibMode();
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
 $('#lbClose').onclick=lbClose;
-$('#libFszB').onclick=()=>{lbFszApply();$('#libFszOv').hidden=false};
+$('#libFszB').onclick=()=>{
+  const b=(LB.books||[]).find(x=>x.id===LB.id);
+  if(b&&b.z){try{localStorage.rdf=String(Math.round(b.z*100))}catch(e){}}
+  lbFszApply();$('#libFszOv').hidden=false};
 $('#libFszX').onclick=()=>{$('#libFszOv').hidden=true};
 $('#libPrev').onclick=()=>lbStep(-1);
 $('#libNext').onclick=()=>lbStep(1);
@@ -4809,18 +4813,20 @@ const RDF=[100,110,120,130];
 const RDFN={100:'عادي ١٠٠٪',110:'مريح ١١٠٪',120:'كبير ١٢٠٪',130:'كبير جدًا ١٣٠٪'};
 const RDMIN=85,RDMAX=160;
 const rdfVal=()=>{const v=Math.round((+localStorage.rdf||100)/5)*5;return Math.max(RDMIN,Math.min(RDMAX,v))};
-function lbFszApply(){const v=rdfVal();
-  try{localStorage.rdf=String(v)}catch(e){}
-  document.querySelectorAll('#libReader .librtop,#libReader .libtools,#libReader .librbot,#libReader .selbar,#libReader .libprog').forEach(el=>{
-    el.style.zoom=(v===100)?'':String(v/100)});
+/* (بناء ١٤٣) الدرجة بقت تكبير الصفحة الافتراضي لكل كتاب — مش حجم خط الواجهة */
+function lbFszApply(save){const v=rdfVal();
+  if(save){try{localStorage.rdf=String(v)}catch(e){}
+    const b=(LB.books||[]).find(x=>x.id===LB.id);
+    if(b){b.z=v/100;try{lbSave()}catch(e){}}}
   const r=$('#libFszR');if(r)r.value=String(v);
   const lv=$('#libFszV');if(lv)lv.textContent=AR(v)+'٪';
   const c=$('#libFszChips');
-  if(c)c.innerHTML=RDF.map(k=>`<button type="button" class="chip${k===v?' on':''}" data-rdf="${k}">${RDFN[k]}</button>`).join('')}
+  if(c)c.innerHTML=RDF.map(k=>`<button type="button" class="chip${k===v?' on':''}" data-rdf="${k}">${RDFN[k]}</button>`).join('');
+  if(save&&LB.pdf&&!$('#libReader').hidden){lbZSet(v/100);lbRender().catch(()=>{})}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdf]');if(!b)return;
-  try{localStorage.rdf=b.dataset.rdf}catch(x){}lbFszApply()});
+  try{localStorage.rdf=b.dataset.rdf}catch(x){}lbFszApply(true)});
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='libFszR')return;
-  try{localStorage.rdf=e.target.value}catch(x){}lbFszApply()});
+  try{localStorage.rdf=e.target.value}catch(x){}lbFszApply(true)});
 setTimeout(()=>{try{lbFszApply()}catch(e){}},900);
 /* ---------- «رجّعني»: أي قفزة تسجّل الموضع القديم، وضغطة ترجّع له ---------- */
 function lbMark(){if(!LB.pdf)return;LB.back={page:LB.page,z:LB.z||1};lbBackBtn()}
