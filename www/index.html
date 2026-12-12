@@ -593,7 +593,6 @@ body.libread .bnav{display:none}
 #qsvPrev img{max-width:100%;max-height:32vh;border-radius:10px;border:1px solid var(--line)}
 #qsv{z-index:90}
 
-
 .mq.tools .mqbot{bottom:calc(62px + var(--sab));padding-bottom:8px}.mq.tools .mauto{bottom:calc(76px + var(--sab))}
 .lsbar{bottom:calc(62px + var(--sab))!important;padding-bottom:10px!important}
 .stopsay{bottom:calc(76px + var(--sab))!important}.lsmini{bottom:calc(76px + var(--sab))!important}
@@ -766,9 +765,6 @@ body.onb1.onbsp{--band:#0f3d2e}
 #onb .ofoot{padding:12px 22px calc(18px + var(--sab))}
 #onb .obtn{width:100%;min-height:54px;border:0;border-radius:18px;background:#0f3d2e;color:#fff;font-size:17px;font-weight:700;font-family:inherit}
 #onb .oskip{background:transparent;border:0;color:#5f6f6c;font-size:14px;padding:8px 2px;font-family:inherit}
-#onb .odots{display:flex;gap:6px;justify-content:center;margin:16px 0 0}
-#onb .odots i{width:7px;height:7px;border-radius:99px;background:#cfcabc}
-#onb .odots i.on{background:#0f3d2e;width:20px}
 #onb .owg{background:linear-gradient(160deg,#12503b,#0f3d2e);border-radius:22px;padding:16px;color:#f1f6f4;margin-top:18px}
 #onb .owg .ohd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cfe0d6}
 #onb .owg .onm2{font-family:var(--bf,"Amiri"),"Amiri",serif;font-size:22px;margin-top:8px;color:#f4ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1306,18 +1302,10 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <div class="obar"><i id="onbBar"></i></div>
   </section>
 
-  <section class="oscr" data-o="welcome">
-    <div class="obody ocent">
-      <img src="img/logo.png" alt="أوبة" style="width:min(50vw,190px);height:auto">
-      <h2 style="margin-top:30px;font-size:34px">أهلًا بك في أوبة</h2>
-      <p class="osub" style="max-width:320px">رفيق هادئ لوردك من القرآن والذكر — خطوة واحدة ونبدأ.</p>
-      <div class="odots"><i class="on"></i><i></i><i></i></div>
-    </div>
-    <div class="ofoot"><button class="obtn" type="button" data-onbnext="name">ابدأ</button></div>
-  </section>
+
 
   <section class="oscr" data-o="name">
-    <div class="ohead"><span>خطوة ١ من ٢</span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
+    <div class="ohead"><span></span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
     <div class="obody">
       <div class="ocard oprev"><div class="onk">معاينة</div><div class="onv" id="onbPrev">أهلًا بك</div></div>
       <h2 style="margin-top:22px">كيف تحبّ أن نناديك؟</h2>
@@ -1329,13 +1317,12 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
         <button class="ochip" type="button" data-onbaddr="f">أنثى</button>
       </div>
       <button class="olink" type="button" data-onbnoname>بدون اسم</button>
-      <div class="odots"><i class="on"></i><i></i></div>
     </div>
     <div class="ofoot"><button class="obtn" type="button" data-onbnext="name2">متابعة</button></div>
   </section>
 
   <section class="oscr" data-o="widget">
-    <div class="ohead"><span>خطوة ٢ من ٢</span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
+    <div class="ohead"><span></span><button class="oskip" type="button" data-onbskip>تخطّي</button></div>
     <div class="obody">
       <h2>هل أغيّر الاسم في الودجت أيضًا؟</h2>
       <p class="osub">ودجت الشاشة الرئيسية يستطيع أن يناديك باسمك.</p>
@@ -1349,7 +1336,6 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
         <button class="ochip on" type="button" data-onbwg="1">نعم، غيّره<small id="onbWgS">الودجت يقول «اسمك»</small></button>
         <button class="ochip" type="button" data-onbwg="0">لا، اتركه<small>يبقى كما هو</small></button>
       </div>
-      <div class="odots"><i></i><i class="on"></i></div>
     </div>
     <div class="ofoot"><button class="obtn" type="button" data-onbnext="done">لنبدأ</button></div>
   </section>
@@ -2335,7 +2321,7 @@ function onbShow(k){const b=$('#onb');if(!b)return;
   document.body.classList.toggle('onbsp',k==='splash');
   try{barSync.k=null;barSync()}catch(e){}
   if(k==='splash'){const i=$('#onbBar');if(i){i.style.width='0';setTimeout(()=>{i.style.width='62%'},60)}
-    clearTimeout(ONB.barT);ONB.barT=setTimeout(()=>{if(ONB.on&&ONB.step==='splash')onbShow('welcome')},1700);return}
+    clearTimeout(ONB.barT);ONB.barT=setTimeout(()=>{if(ONB.on&&ONB.step==='splash')onbShow('name')},1700);return}
   if(k==='name'){onbPaint();setTimeout(()=>{try{$('#onbNm').focus()}catch(e){}},280);return}
   if(k==='widget')onbWgFill();
 }
