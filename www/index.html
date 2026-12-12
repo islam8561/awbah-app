@@ -3901,7 +3901,12 @@ const LBMK='libBooks';
 const LB={books:[],pdf:null,pages:0,page:1,id:null,task:null,z:1,zLive:0};
 const lbNative=()=>{const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))return (C.Plugins&&C.Plugins.AwbahNative)||null;return null};
 const lbLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LBMK)||'[]');LB.books=Array.isArray(v)?v:[]}catch(e){LB.books=[]}};
-const lbSave=()=>{try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){}try{libCloudPush(20000)}catch(e){}};
+const lbSave=()=>{let ok=1;
+  try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){ok=0}
+  /* (بناء ١٥٣) نسخة دائمة في IndexedDB: لو مساحة localStorage امتلأت أو اتمسحت، قائمة الكتب ترجع */
+  try{lbIdb('readwrite',s=>s.put(JSON.parse(JSON.stringify(LB.books)),'__libBooks'),'b')}catch(e){}
+  if(!ok&&!lbSave.warned){lbSave.warned=1;try{toast('مساحة التخزين على الجهاز امتلأت — كتبك محفوظة داخل التطبيق لكن القائمة قد لا تُحفظ')}catch(e){}}
+  try{libCloudPush(20000)}catch(e){}};
 function lbSz(n){n=+n||0;if(n<=0)return '';if(n<1024)return AR(n)+' بايت';
   if(n<1048576)return AR(Math.round(n/1024))+' كيلوبايت';
   return AR(Math.round(n/1048576*10)/10).replace('.','٫')+' ميجابايت'}
@@ -4208,6 +4213,22 @@ $('#libFile').addEventListener('change',async e=>{
     lbAddBook({id:id,name:f.name,size:f.size,uri:'idb:'+id,page:1})}
   catch(err){$('#libMsg').textContent='تعذّر قراءة الملف.'}});
 lbLoad();
+/* (بناء ١٥٣) استرجاع قائمة الكتب والاقتباسات من IndexedDB لو localStorage ضاع أو امتلأ */
+async function lbRestore(){
+  try{
+    const b=await lbIdb('readonly',s=>s.get('__libBooks'),'b');
+    if(Array.isArray(b)&&b.length>(LB.books||[]).length){
+      LB.books=b;try{localStorage.setItem(LBMK,JSON.stringify(b))}catch(e){};try{renderLibrary()}catch(e){}
+    }
+  }catch(e){}
+  try{
+    const q=await lbIdb('readonly',s=>s.get('__libQuotes'),'b');
+    if(Array.isArray(q)&&q.length>(LQ.list||[]).length){
+      LQ.list=q;try{localStorage.setItem(LQMK,JSON.stringify(q))}catch(e){};try{renderNoteMode();renderQuotes()}catch(e){}
+    }
+  }catch(e){}
+}
+setTimeout(()=>{try{lbRestore()}catch(e){}},2500);
 /* (بناء ١٤٢) ترحيل الكتب القديمة: اللي اتضافت قبل النسخ كان بيتقرا من مكانه على الهاتف. بننسخه
    جوه التطبيق مرة واحدة (عند أول فتح للمكتبة بعد التحديث) عشان محدش يفقد كتاب بعد حذف الأصل. */
 async function lbMigrate(){
@@ -4234,7 +4255,9 @@ setTimeout(()=>{try{lbMigrate()}catch(e){}},1500);
 const LQMK='libQuotes';
 const LQ={list:[],filter:'',draft:null,skip:''};
 const lbQLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LQMK)||'[]');LQ.list=Array.isArray(v)?v:[]}catch(e){LQ.list=[]}};
-const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}try{libCloudPush(2000)}catch(e){}};
+const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(e){}
+  try{lbIdb('readwrite',s=>s.put(JSON.parse(JSON.stringify(LQ.list)),'__libQuotes'),'b')}catch(e){}
+  try{libCloudPush(2000)}catch(e){}};
 function normAr(t){t=String(t==null?'':t);
   try{t=t.normalize('NFKC')}catch(e){}
   t=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'');
