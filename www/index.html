@@ -1253,7 +1253,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div class="pv" id="lqShPv"></div>
   <div class="row" style="gap:10px;align-items:center;margin:2px 0 8px">
     <span style="font-size:13px">الشعار</span>
-    <button type="button" class="chk" id="lqShLogo" role="switch" aria-checked="true" aria-label="إظهار الشعار في الصورة"></button>
+    <button type="button" class="chk" id="lqShLogo" role="switch" aria-checked="true" aria-label="إظهار الشعار في الصورة" style="width:30px;height:30px;border-radius:8px"></button>
   </div>
   <div class="row2">
     <label class="fld">اسم الكتاب<input type="text" id="lqShBook" placeholder="اسم الكتاب"></label>
@@ -4223,22 +4223,24 @@ function lbRename(id){
   const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
   const card=document.querySelector('[data-libcard="'+id+'"]');if(!card)return;
   card.innerHTML=`<div style="flex:1"><input id="libRn" maxlength="120" value="${esc(b.name||'')}" aria-label="اسم الكتاب" style="width:100%">
-    <div class="sub">الاسم ده بيظهر في المكتبة وفي بطاقات الاقتباس.</div></div>
+    <div class="sub">يظهر هذا الاسم في المكتبة وفي بطاقات الاقتباس.</div></div>
     <div class="acts"><button class="btn sm" data-librnsave="${esc(id)}">حفظ</button><button class="btn ghost sm" data-librnx="${esc(id)}">إلغاء</button></div>`;
   const inp=$('#libRn');
-  if(inp){inp.focus();try{inp.setSelectionRange(0,inp.value.length)}catch(e){}}
+  if(inp){inp.focus();try{inp.setSelectionRange(0,inp.value.length)}catch(e){}
+    /* Enter = حفظ، Escape = إلغاء */
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lbRenameSave(id)}else if(e.key==='Escape')renderLibrary()})}
 }
 function lbRenameSave(id){
   const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
   const inp=$('#libRn');const v=String(inp?inp.value:'').trim();
-  if(!v){toast('اكتب اسم للكتاب');return}
+  if(!v){toast('اكتب اسمًا للكتاب');return}
   const old=String(b.name||'');
   if(v===old){renderLibrary();return}
   b.name=v;lbSave();
   try{let ch=false;
     (LQ.list||[]).forEach(q=>{if(q&&q.bookId===id&&String(q.book||'')===old){q.book=v;ch=true}});
     if(ch)lbQSave()}catch(e){}
-  renderLibrary();toast('اتغيّر اسم الكتاب');
+  renderLibrary();toast('تم تغيير اسم الكتاب');
 }
 $('#libFile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -4604,7 +4606,8 @@ $('#bkSelB').addEventListener('click',e=>{
   const k=b.dataset.bksel,t=bkSelNow();
   if(k==='x'){const s=window.getSelection();if(s)try{s.removeAllRanges()}catch(e){}bkSelHide();return}
   if(!t){bkSelHide();return}
-  if(k==='cp'){copyText(t);bkSelHide();return}
+  /* النسخ بياخد المصدر تحته زي باقي القارئ: «— اسم الكتاب، اسم الفصل» */
+  if(k==='cp'){const c=BKC.book&&BKC.book.chapters[BKC.ch];copyText(t+'\n— '+(BKC.book?BKC.book.title:'')+(c&&c.title?'، '+c.title:''));bkSelHide();return}
   bkSelHide();
   lbQuoteOpen({text:t,book:BKC.book.title,bookId:BKC.book.id,page:BKC.ch+1,unit:'الموضع'})});
 bkLoad();bkHaveAll().then(()=>{if(bkHasBooks()){bkCat(false);renderAwbah()}});
