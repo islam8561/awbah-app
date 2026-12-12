@@ -2357,6 +2357,7 @@ function onbFinish(skip){
     if(!skip){
       UI.nm=String(ONB.nm||'').trim().slice(0,24);
       UI.nn=ONB.nn?1:0;
+      UI.nms='u';            /* الاسم ده المستخدم كتبه بنفسه — يفضل بعد تسجيل الخروج */
       UI.addr=ONB.addr==='f'?'f':'m';
       UI.wgnm=ONB.wg?1:0;
     }
@@ -3465,6 +3466,10 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
     if(wipe){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';const K=Object.keys(st);for(let i=0;i<K.length;i+=40)await Promise.all(K.slice(i,i+40).map(k=>fs.doc(base+k).delete()));
       try{await firebase.auth().currentUser.delete()}catch(e){if(FA()){const r=await FA().signInWithGoogle();await firebase.auth().currentUser.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken));await firebase.auth().currentUser.delete()}else throw e}}
     try{FA()&&await FA().signOut()}catch(e){}try{await firebase.auth().signOut()}catch(e){}
+    /* (بناء ١٥٣) الاسم اللي جاء من الحساب يتمسح مع الخروج ويرجع «أخي/أختي»؛
+       والاسم اللي كتبه المستخدم بإيده (nms='u') يفضل زي ما هو */
+    try{if(UI.nms!=='u'&&(UI.nm||UI.nn)){UI.nm='';UI.nn=0;delete UI.nms;
+      const u={...UI};delete u.addr;localStorage.setItem('ui',JSON.stringify(u))}}catch(e){}
     localStorage.removeItem('syncUid');location.reload()}
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
@@ -5007,7 +5012,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('days').orderBy('d','desc').limit(400).onSnapshot(s=>{s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(aShown())renderAdhkar();renderSebha();renderRp()},err);
-  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr;UI={...UI0,...s.data()};if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
+  db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr,hadNm=(UI.nm||'').trim(),hadSrc=UI.nms;UI={...UI0,...s.data()};if(!UI.nms)UI.nms=hadSrc||(UI.nm?((UI.nm||'').trim()===hadNm?'u':'g'):'');if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));alDedupe();renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
   db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();natPrayer();rmTry()},err);
