@@ -85,14 +85,11 @@ public class AdhanService extends Service {
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
         if (f == null || f.isEmpty()) { stop("startfail"); return START_NOT_STICKY; }
         if (at > 0 && !test) {
-            // the real adhan alarm: one adhan per prayer time, whoever gets here first (alarm or refresh)
+            // (build 138) one adhan per prayer time, whoever asks first (the page or the alarm) — and that one is
+            // always this service: the page no longer plays the adhan itself, it only shows the screen.
             android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
-            if (sp.getLong("adhanAt", 0) == at || System.currentTimeMillis() > at + 240000L || PrayerCore.foreground) {
-                // an adhan is already playing (the refresh or the page got here first): a second alarm must not cut it
-                if (playing) return START_NOT_STICKY;
-                if (PrayerCore.foreground) sp.edit().putLong("adhanAt", at).apply();   // the page plays it
-                startFg(build()); stopForeground(true); stopSelf(); return START_NOT_STICKY;
-            }
+            if (playing) return START_NOT_STICKY;                                        // already sounding: never cut it
+            if (System.currentTimeMillis() > at + 240000L) return START_NOT_STICKY;      // too late to be the adhan
             sp.edit().putLong("adhanAt", at).apply();
         }
         DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
@@ -160,7 +157,9 @@ public class AdhanService extends Service {
         } catch (Exception ignored) { }
     }
 
-    private static final int[] VOL = {AudioManager.STREAM_ALARM, AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC};
+    /** (build 138) only the alarm stream: the adhan plays on it, so an alarm-volume key is the user silencing it.
+     *  Ring and media volumes move on their own (another app, a headset, Do Not Disturb) and used to cut the adhan. */
+    private static final int[] VOL = {AudioManager.STREAM_ALARM};
 
     /** A phone call ends the adhan for good: the call takes the sound while it lasts, and the adhan must not
      *  come back when the call ends. Only a call changes the audio mode - a notification, a message, or pulling
@@ -170,8 +169,8 @@ public class AdhanService extends Service {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) return false;
             int m = am.getMode();
-            return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION
-                || m == AudioManager.MODE_RINGTONE;
+            // (build 138) a real call only: MODE_RINGTONE also shows up for other things and used to kill the adhan
+            return m == AudioManager.MODE_IN_CALL || m == AudioManager.MODE_IN_COMMUNICATION;
         } catch (Exception e) { return false; }
     }
 
@@ -186,8 +185,10 @@ public class AdhanService extends Service {
         } catch (Exception ignored) { }
     }
 
-    /** the power button stops the adhan — but the phone locking itself does not. A notification can light
-     *  the screen for a moment and the phone locks again right after; that used to cut the adhan in the middle. */
+    /** (build 138) the screen locking never stops the adhan: the phone locks itself after the screen timeout and
+     *  that used to cut the adhan in the middle (the log said «قفل الشاشة» after 1:34). The adhan now stops only
+     *  from its notification — unless the user turns on «زر الباور يوقف الأذان» in the settings, and then only a
+     *  screen-off that is not the automatic timeout counts. */
     private void watchScreen() {
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -200,6 +201,10 @@ public class AdhanService extends Service {
                     if (!armed) return;
                     // the screen was already locked when we started: the lock is not the user
                     if (screenOffAtStart) { ignoredScreenOff++; return; }
+                    boolean powStop;
+                    try { JSONObject c0 = PrayerCore.load(AdhanService.this); powStop = c0 != null && c0.optBoolean("powStop", false); }
+                    catch (Exception e) { powStop = false; }
+                    if (!powStop) { ignoredScreenOff++; return; }        // the screen locking on its own is not the user
                     // the first ten seconds, or a screen that was only just lit: that is the phone, not the user
                     if (now - startedAt < 10000L || now - lastScreenOn < 60000L) { ignoredScreenOff++; return; }
                     stop("screen");

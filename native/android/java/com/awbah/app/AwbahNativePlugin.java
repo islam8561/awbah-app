@@ -12,6 +12,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONObject;
 
 /** Bridge from the web app: it hands over the next days' prayer times; the widget and the
  *  persistent notification are then kept up to date natively, even when the app is closed. */
@@ -41,6 +42,38 @@ public class AwbahNativePlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("muteUntil", PrayerCore.muteUntil(getContext()));
         call.resolve(r);
+    }
+
+    /** (build 104) every Android version: the status bar and the button bar match the page under them
+     *  (the look, the accent colour, day/night) with dark or light icons so they stay readable.
+     *  Android 14 and older: the bars are coloured here. Android 15+: the page itself is drawn under the bars,
+     *  so only the icons are switched (a light look such as «ورق» needs dark icons). */
+    @PluginMethod
+    public void bars(PluginCall call) {
+        final String top = call.getString("top"), bottom = call.getString("bottom");
+        final boolean paint = android.os.Build.VERSION.SDK_INT < 35;
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.Window w = getActivity().getWindow();
+                androidx.core.view.WindowInsetsControllerCompat c =
+                    androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                if (top != null) {
+                    int ct = android.graphics.Color.parseColor(top);
+                    if (paint) w.setStatusBarColor(ct);
+                    c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(ct) > 0.5);
+                }
+                if (bottom != null) {
+                    int cb = android.graphics.Color.parseColor(bottom);
+                    boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(cb) > 0.5;
+                    // dark button icons exist from Android 8: older phones keep a dark bar so the buttons stay visible
+                    if (!light || android.os.Build.VERSION.SDK_INT >= 26) {
+                        if (paint) w.setNavigationBarColor(cb);
+                        c.setAppearanceLightNavigationBars(light);
+                    }
+                }
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
     }
 
     /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
@@ -97,6 +130,13 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** (build 122) «جرّب التذكير بعد دقيقة» in the adhkar reminder settings */
+    @PluginMethod
+    public void testAzkar(PluginCall call) {
+        PrayerCore.testAzkar(getContext(), call.getInt("sec", 60), call.getString("k", "s"));
+        call.resolve();
+    }
+
     /** who is playing the adhan right now, and whether a call is running. The page asks this before it plays,
      *  so the phone's own adhan and the page's never sound together; and it watches it so a call ends both. */
     @PluginMethod
@@ -117,6 +157,24 @@ public class AwbahNativePlugin extends Plugin {
         } catch (Exception ignored) { }
         PrayerCore.adhanFocus(getContext(), false);
         call.resolve();
+    }
+
+    /** (build 138) the app is open at prayer time: the page asks, and the phone's own service plays the adhan.
+     *  The page never plays it itself any more, so locking the screen or leaving the app cannot cut it. */
+    @PluginMethod
+    public void adhanPlay(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean fajr = Boolean.TRUE.equals(call.getBoolean("fajr", false));
+        long at = call.getLong("at", 0L);
+        String voice = null;
+        try {
+            JSONObject cfg = PrayerCore.load(getContext());
+            if (cfg != null) voice = cfg.optString(fajr ? "fvoice" : "voice", "");
+        } catch (Exception ignored) { }
+        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+        PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at);
+        r.put("playing", AdhanService.playing);
+        call.resolve(r);
     }
 
     /** the page played the adhan: mark the prayer time so a late alarm stays silent */
@@ -208,6 +266,36 @@ public class AwbahNativePlugin extends Plugin {
     public void adhanLog(PluginCall call) {
         JSObject r = new JSObject();
         r.put("log", PrayerCore.adhanLog(getContext()));
+        call.resolve(r);
+    }
+
+    /** (build 114) the last morning / evening adhkar reminder, and what the phone does with the reminder channels:
+     *  { log, ch: { id: { imp, snd } }, nv, nm (notification volume / max) } */
+    @PluginMethod
+    public void azkLog(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        r.put("log", AzkarService.logText(c));
+        JSObject ch = new JSObject();
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+                for (String id : new String[]{"awbah-pre", "awbah-azkar2", "awbah-iqama"}) {
+                    android.app.NotificationChannel x = nm == null ? null : nm.getNotificationChannel(id);
+                    if (x == null) continue;
+                    JSObject o = new JSObject();
+                    o.put("imp", x.getImportance());
+                    o.put("snd", x.getSound() != null);
+                    ch.put(id, o);
+                }
+            }
+        } catch (Throwable ignored) { }
+        r.put("ch", ch);
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            r.put("nv", am.getStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION));
+            r.put("nm", am.getStreamMaxVolume(android.media.AudioManager.STREAM_NOTIFICATION));
+        } catch (Throwable ignored) { }
         call.resolve(r);
     }
 
@@ -319,4 +407,364 @@ public class AwbahNativePlugin extends Plugin {
         r.put("opened", ok);
         call.resolve(r);
     }
+
+    /** (build 122) «تابعنا وتواصل معنا»: a web page (Telegram / Facebook open in their own app when installed) or the mail app */
+    @PluginMethod
+    public void openLink(PluginCall call) {
+        String url = call.getString("url", "");
+        boolean ok = false;
+        if (url != null && (url.startsWith("https://") || url.startsWith("mailto:"))) {
+            try {
+                Intent i = new Intent(url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i); ok = true;
+            } catch (Throwable ignored) { }
+        }
+        JSObject r = new JSObject();
+        r.put("opened", ok);
+        call.resolve(r);
+    }
+
+    // ---------- home-screen widgets ----------
+    /** the page a widget shortcut asked for ("adhkar" / "quran" / "times"), once; "" when none */
+    @PluginMethod
+    public void takeGo(PluginCall call) {
+        String g = MainActivity.go;
+        MainActivity.go = null;
+        JSObject r = new JSObject();
+        r.put("go", g == null ? "" : g);
+        call.resolve(r);
+    }
+
+    /** the taps made on the widget's tasbih since the last call: { p: { "yyyy-MM-dd": { id: n } } } (then cleared) */
+    @PluginMethod
+    public void tbTake(PluginCall call) {
+        JSObject r = new JSObject();
+        try { r.put("p", new JSObject(WidgetUi.take(getContext()).toString())); }
+        catch (Exception e) { r.put("p", new JSObject()); }
+        call.resolve(r);
+    }
+
+    /** how many widgets are on the home screen, and whether the phone can add one from inside the app */
+    @PluginMethod
+    public void widgetInfo(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        r.put("count", WidgetUi.count(c));
+        boolean pin = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26)
+                pin = android.appwidget.AppWidgetManager.getInstance(c).isRequestPinAppWidgetSupported();
+        } catch (Throwable ignored) { }
+        r.put("pin", pin);
+        call.resolve(r);
+    }
+
+    /** «أضف الودجت للشاشة الرئيسية»: the phone's own «إضافة إلى الشاشة الرئيسية؟» (k: "full" | "small") */
+    @PluginMethod
+    public void widgetPin(PluginCall call) {
+        Context c = getContext();
+        boolean ok = false;
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.appwidget.AppWidgetManager wm = android.appwidget.AppWidgetManager.getInstance(c);
+                Class<?> k = "small".equals(call.getString("k", "full")) ? PrayerWidgetSmall.class : PrayerWidget.class;
+                if (wm.isRequestPinAppWidgetSupported())
+                    ok = wm.requestPinAppWidget(new android.content.ComponentName(c, k), null, null);
+            }
+        } catch (Throwable ignored) { }
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        call.resolve(r);
+    }
+    /* ---------- «المكتبة»: كتب PDF ----------
+       The book stays where it is on the phone: we take a lasting permission on the phone's own
+       address for the file (content://) and read it from there page by page. Nothing is copied
+       into the app's storage. */
+
+    /** «+ إضافة كتاب PDF»: the user picks a PDF from his phone */
+    @PluginMethod
+    public void pickPdf(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/pdf");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(call, i, "pickPdfResult");
+        } catch (Exception e) {
+            call.reject("تعذّر فتح مستعرض الملفات");
+        }
+    }
+
+    @ActivityCallback
+    private void pickPdfResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        try {
+            if (result.getResultCode() != android.app.Activity.RESULT_OK
+                || result.getData() == null || result.getData().getData() == null) {
+                call.resolve(new JSObject());          // the user closed the picker: nothing to do
+                return;
+            }
+            android.net.Uri uri = result.getData().getData();
+            try {
+                getContext().getContentResolver()
+                    .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { }
+            String name = "كتاب";
+            long size = 0;
+            try (android.database.Cursor cur = getContext().getContentResolver().query(uri, null, null, null, null)) {
+                if (cur != null && cur.moveToFirst()) {
+                    int ix = cur.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                    if (ix >= 0) {
+                        String n = cur.getString(ix);
+                        if (n != null && !n.isEmpty()) name = n;
+                    }
+                    int sx = cur.getColumnIndex(android.provider.OpenableColumns.SIZE);
+                    if (sx >= 0 && !cur.isNull(sx)) size = cur.getLong(sx);
+                }
+            } catch (Exception ignored) { }
+            if (size <= 0) {
+                try (android.content.res.AssetFileDescriptor afd =
+                         getContext().getContentResolver().openAssetFileDescriptor(uri, "r")) {
+                    if (afd != null) size = afd.getLength();
+                } catch (Exception ignored) { }
+            }
+            JSObject ret = new JSObject();
+            ret.put("uri", uri.toString());
+            ret.put("name", name);
+            ret.put("size", size < 0 ? 0 : size);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة بيانات الملف");
+        }
+    }
+
+    /** one part of the book's bytes, read straight from the phone's file (base64, so nothing is
+     *  re-encoded or lost); the page asks for the next part until it gets a short one */
+    @PluginMethod
+    public void pdfChunk(PluginCall call) {
+        String uri = call.getString("uri", "");
+        long off = call.getLong("offset", 0L);
+        int len = call.getInt("len", 524288);
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        if (len < 1) len = 1;
+        if (len > 4194304) len = 4194304;
+        android.net.Uri u = android.net.Uri.parse(uri);
+        byte[] buf = new byte[len];
+        int total = -1;
+        // a real file behind the uri: jump straight to the offset instead of reading from the start
+        try (android.os.ParcelFileDescriptor pfd = getContext().getContentResolver().openFileDescriptor(u, "r")) {
+            if (pfd != null) {
+                try (java.io.FileInputStream fin = new java.io.FileInputStream(pfd.getFileDescriptor())) {
+                    java.nio.channels.FileChannel ch = fin.getChannel();
+                    ch.position(off);
+                    int t = 0;
+                    while (t < len) {
+                        int r = fin.read(buf, t, len - t);
+                        if (r <= 0) break;
+                        t += r;
+                    }
+                    total = t;
+                }
+            }
+        } catch (Exception ignored) { total = -1; }
+        if (total >= 0) {
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+            return;
+        }
+        try (java.io.InputStream in = getContext().getContentResolver().openInputStream(u)) {
+            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            long skipped = 0;
+            while (skipped < off) {
+                long sk = in.skip(off - skipped);
+                if (sk <= 0) break;
+                skipped += sk;
+            }
+            total = 0;
+            while (total < len) {
+                int r = in.read(buf, total, len - total);
+                if (r <= 0) break;
+                total += r;
+            }
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    /* (build 134) a book is read from start to end through one open stream, part after part.
+     * Asking for a part "from byte N" made some phone file providers ignore N (skip() returns 0 there),
+     * so the same first part came back again and again and the page waited at 99%. */
+    private final java.util.Map<String, java.io.InputStream> pdfIn = new java.util.HashMap<>();
+
+    @PluginMethod
+    public void pdfOpen(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        try {
+            java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            String id = "s" + System.nanoTime();
+            synchronized (pdfIn) { pdfIn.put(id, new java.io.BufferedInputStream(in, 262144)); }
+            JSObject ret = new JSObject();
+            ret.put("id", id);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    @PluginMethod
+    public void pdfRead(PluginCall call) {
+        String id = call.getString("id", "");
+        int len = call.getInt("len", 524288);
+        if (len < 1) len = 1;
+        if (len > 4194304) len = 4194304;
+        java.io.InputStream in;
+        synchronized (pdfIn) { in = pdfIn.get(id); }
+        if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+        try {
+            byte[] buf = new byte[len];
+            int total = 0;
+            while (total < len) {
+                int r = in.read(buf, total, len - total);
+                if (r < 0) break;
+                if (r == 0) continue;
+                total += r;
+            }
+            if (total < len) {                                   // the end of the file: let it go
+                synchronized (pdfIn) { pdfIn.remove(id); }
+                try { in.close(); } catch (Exception ignored) { }
+            }
+            byte[] out = (total == len) ? buf : java.util.Arrays.copyOf(buf, total);
+            JSObject ret = new JSObject();
+            ret.put("data", android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP));
+            ret.put("read", total);
+            call.resolve(ret);
+        } catch (Exception e) {
+            synchronized (pdfIn) { pdfIn.remove(id); }
+            try { in.close(); } catch (Exception ignored) { }
+            call.reject("تعذّر قراءة الملف");
+        }
+    }
+
+    @PluginMethod
+    public void pdfClose(PluginCall call) {
+        String id = call.getString("id", "");
+        java.io.InputStream in;
+        synchronized (pdfIn) { in = pdfIn.remove(id); }
+        if (in != null) { try { in.close(); } catch (Exception ignored) { } }
+        call.resolve();
+    }
+
+    /* ---------- (بناء ١٤٢) نسخة الكتاب جوه مساحة التطبيق ----------
+       (أ) الكتب بتفضل في التطبيق بعد ما المستخدم يمسح الملف من الموبايل: بننسخ الـPDF مرة واحدة
+       لمخزن التطبيق الخاص وبنقرا من النسخة دي.
+       (ب) الحذف من «كتبي» بيمسح النسخة نفسها وبيحرّر المساحة. */
+
+    private java.io.File booksDir() {
+        java.io.File d = new java.io.File(getContext().getFilesDir(), "books");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private boolean isOwnBook(String uri) {
+        if (uri == null || !uri.startsWith("file://")) return false;
+        try {
+            String p = new java.io.File(android.net.Uri.parse(uri).getPath()).getCanonicalPath();
+            return p.startsWith(booksDir().getCanonicalPath() + java.io.File.separator);
+        } catch (Exception e) { return false; }
+    }
+
+    /** copies the picked PDF into the app's own storage once (same source → same file, no duplicates) */
+    @PluginMethod
+    public void pdfImport(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
+        java.io.File tmp = null;
+        try {
+            String key = java.util.UUID.nameUUIDFromBytes(uri.getBytes("UTF-8")).toString();
+            java.io.File out = new java.io.File(booksDir(), key + ".pdf");
+            if (out.exists() && out.length() > 0) {
+                JSObject ret = new JSObject();
+                ret.put("uri", "file://" + out.getAbsolutePath());
+                ret.put("size", out.length());
+                ret.put("copied", false);
+                call.resolve(ret);
+                return;
+            }
+            tmp = new java.io.File(booksDir(), key + ".part");
+            long total = 0;
+            try (java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+                 java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(tmp))) {
+                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                byte[] buf = new byte[262144];
+                int r;
+                while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); total += r; }
+                os.flush();
+            }
+            if (!tmp.renameTo(out)) { call.reject("تعذّر نسخ الكتاب"); return; }
+            JSObject ret = new JSObject();
+            ret.put("uri", "file://" + out.getAbsolutePath());
+            ret.put("size", total);
+            ret.put("copied", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            if (tmp != null) { try { tmp.delete(); } catch (Exception ignored) { } }
+            call.reject("تعذّر نسخ الكتاب إلى التطبيق");
+        }
+    }
+
+    /** deletes the app's own copy (never touches a file that lives outside the app) */
+    @PluginMethod
+    public void pdfDelete(PluginCall call) {
+        String uri = call.getString("uri", "");
+        long freed = 0;
+        boolean deleted = false;
+        if (isOwnBook(uri)) {
+            try {
+                java.io.File f = new java.io.File(android.net.Uri.parse(uri).getPath());
+                freed = f.length();
+                deleted = f.delete();
+            } catch (Exception ignored) { }
+        }
+        JSObject ret = new JSObject();
+        ret.put("deleted", deleted);
+        ret.put("freed", freed);
+        call.resolve(ret);
+    }
+
+    /** how much space the app's copies take now */
+    @PluginMethod
+    public void pdfUsed(PluginCall call) {
+        long total = 0;
+        java.io.File[] fs = booksDir().listFiles();
+        if (fs != null) for (java.io.File f : fs) total += f.length();
+        JSObject ret = new JSObject();
+        ret.put("used", total);
+        call.resolve(ret);
+    }
+
+    /** the book was removed from «كتبي»: let go of the permission we held on the phone's file
+     *  (the file itself is never touched) */
+    @PluginMethod
+    public void pdfForget(PluginCall call) {
+        String uri = call.getString("uri", "");
+        if (uri != null && !uri.isEmpty()) {
+            try {
+                getContext().getContentResolver().releasePersistableUriPermission(
+                    android.net.Uri.parse(uri), Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { }
+        }
+        call.resolve();
+    }
+
 }

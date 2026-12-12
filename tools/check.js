@@ -32,7 +32,12 @@ const STUB = () => {
   const base = `http://127.0.0.1:${server.address().port}/index.html`;
   const browser = await chromium.launch();
   const sizes = QUICK ? [[390, 100]] : [[320, 100], [390, 100], [768, 100], [1024, 100], [390, 130]];
-  const problems = [];
+  const problems = [], warns = [];
+  // ١) كل ملفات JSON في www/data و docs لازم تتقري من غير غلط
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of [...walk(ROOT + '/data'), ...walk(path.join(__dirname, '..', 'docs'))].filter(f => f.endsWith('.json'))) {
+    try { JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { problems.push(`ملف JSON بايظ: ${path.relative(path.join(__dirname, '..'), f)} — ${e.message}`); }
+  }
   if (SHOTS) fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
   for (const [w, zoom] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, locale: 'ar' });
@@ -52,6 +57,20 @@ const STUB = () => {
       await page.waitForTimeout(350);
       const sw = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       if (sw[0] > sw[1] + 1) problems.push(`[${w}px ${zoom}%] شاشة ${v}: تمدد أفقي ${sw[0]} > ${sw[1]}`);
+      // ٢) قاعدة الأرقام: أي رقم إنجليزي ظاهر للمستخدم (برّه ltr / data-latn / الخانات) = تحذير
+      const lat = await page.evaluate(() => {
+        const out = [], root = document.querySelector('.view.on'); if (!root) return out;
+        const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n; (n = tw.nextNode());) {
+          const t = n.nodeValue.trim(); if (!/[0-9]/.test(t) || /[A-Za-z]/.test(t)) continue; // الأسماء اللاتيني (MP3Quran…) مسموحة
+          const el = n.parentElement;
+          if (!el || el.closest('[dir="ltr"],[data-latn],input,textarea,select,script,style,svg,[hidden]')) continue;
+          if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+          out.push(t.slice(0, 60));
+        }
+        return out.slice(0, 5);
+      });
+      if (lat.length && w === 390 && zoom === 100) warns.push(`شاشة ${v}: أرقام إنجليزي ظاهرة: ${lat.map(x => '«' + x + '»').join('، ')}`);
       if (SHOTS) await page.screenshot({ path: path.join(__dirname, 'shots', `${v}-${w}-${zoom}.png`) });
     }
     [...new Set(errs)].forEach(e => problems.push(`[${w}px ${zoom}%] ${e}`));
@@ -59,6 +78,7 @@ const STUB = () => {
     await ctx.close();
   }
   await browser.close(); server.close();
+  if (warns.length) console.log('\n⚠ تحذيرات (مش بتوقف الفحص):\n' + warns.join('\n'));
   if (problems.length) { console.log('\n✗ مشاكل:\n' + problems.join('\n')); process.exit(1); }
   console.log('\n✓ كله تمام: مفيش أخطاء ولا تمدد أفقي، والصفحة بتستجيب.');
 })().catch(e => { console.error(e); server.close(); process.exit(2); });
