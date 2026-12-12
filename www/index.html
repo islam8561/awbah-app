@@ -835,6 +835,7 @@ body.onb1.onbsp{--band:#0f3d2e}
     <div class="row mt" style="gap:6px"><span class="sub">خط التفسير</span><button class="btn ghost sm" id="qTo" aria-label="تصغير التفسير">أ−</button><button class="btn ghost sm" id="qTi" aria-label="تكبير التفسير">أ+</button><span style="flex:1"></span><button class="btn ghost sm" id="qMarkGo" hidden></button></div>
     <form id="qsf" class="row mt"><input type="search" id="qsq" placeholder="ابحث بكلمة من الآية" data-pm="ابحث بكلمة من الآية" data-pf="ابحثي بكلمة من الآية" style="flex:1;min-width:180px"><button class="btn">بحث</button></form>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="qsT" checked style="width:22px;height:22px"> <span data-gm="ابحث في التفسير أيضًا" data-gf="ابحثي في التفسير أيضًا">ابحث في التفسير أيضًا</span></label>
+    <label class="row mt" style="gap:8px"><input type="checkbox" id="qKon" style="width:22px;height:22px"> إبقاء الشاشة مضاءة أثناء القراءة</label>
     <div id="qsr" class="mt" style="display:grid;gap:6px"></div>
    </div></div>
    <div class="mqpanel" id="qTafBox" hidden><div class="mqin">
@@ -1070,60 +1071,63 @@ body.onb1.onbsp{--band:#0f3d2e}
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
     <details class="card mt stgp" data-sg="notif"><summary><span class="sgi">🔔</span>الإشعارات والودجت</summary>
     <div class="sts"><h3 style="font-size:20px">الإشعارات</h3>
-      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> إشعار ثابت في شريط الإشعارات بالصلاة القادمة والوقت المتبقي عليها (صامت، بلا صوت ولا اهتزاز)</label>
+      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stOng" style="width:22px;height:22px;flex:none"> الإشعار الدائم: الصلاة القادمة والوقت المتبقي عليها في شريط الإشعارات (صامت، بلا صوت ولا اهتزاز)</label>
       <p class="sub" id="stOngNote" style="margin:6px 0 0"></p>
       <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stCh" style="width:22px;height:22px;flex:none"> رسائل تشجيع عند إتمام الأذكار، وترحيب عند العودة إلى طاعة غبت عنها</label>
-      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stDy" style="width:22px;height:22px;flex:none"> «تذكير اليوم» عند أول فتح للتطبيق في اليوم: آية مع تفسيرها، أو حديث مع شرحه</label>
-      <label class="row mt" style="gap:8px"><input type="checkbox" id="stDm" style="width:22px;height:22px"> رسالة يومية (حديث أو آية) الساعة <input type="time" id="stDmT" style="width:auto"></label>
+      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="stDy" style="width:22px;height:22px;flex:none"> رسالة يومية: آية مع تفسيرها، أو حديث مع شرحه</label>
+      <div class="chips mt" id="stDyM"></div>
+      <label class="row mt" id="stDmTRow" style="gap:8px">الساعة <input type="time" id="stDmT" style="width:auto"></label>
       <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
     <div class="sts" id="wgCard" hidden><h3 style="font-size:20px">الودجت على الشاشة الرئيسية</h3>
       <p class="sub" style="margin:4px 0 10px">الساعة والتاريخ ومواقيت الصلاة على شاشة الهاتف، مع أزرار للأذكار والمصحف والصلاة، وسبحة تعمل داخل الودجت نفسه.</p>
       <div class="sub">المظهر</div><div class="chips" id="wgM" style="margin-top:6px"></div>
-      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="wgSc" style="width:22px;height:22px;flex:none"> أزرار الأذكار والمصحف والصلاة والسبحة</label>
+      <label class="row mt" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="wgSc" style="width:22px;height:22px;flex:none"> إظهار أزرار الأذكار والمصحف والصلاة والسبحة في الودجت</label>
       <div class="row mt" id="wgAddR" style="gap:8px;flex-wrap:wrap"><button class="btn" id="wgAdd">+ أضف الودجت للشاشة الرئيسية</button><button class="btn ghost" id="wgAddS">+ الودجت الصغير</button></div>
       <p class="sub" id="wgHint" style="margin:8px 0 0"></p></div>
     </details>
     <details class="card mt stgp" data-sg="look"><summary><span class="sgi">🎨</span>الشكل والخط</summary>
-    <div class="sts"><h3 style="font-size:20px;margin-bottom:10px">المظهر</h3><div class="chips" id="stLook"></div>
-      <div id="stThBox"><h3 style="font-size:20px;margin:18px 0 10px">اللون</h3><div class="sw" id="stTh"></div></div>
-      <h3 style="font-size:20px;margin:18px 0 10px">الوضع</h3><div class="chips" id="stMode"></div></div>
-    <div class="sts"><h3 style="font-size:20px;margin-bottom:10px">خط التطبيق</h3><div class="chips" id="stFont"></div>
-      <h3 style="font-size:20px;margin:18px 0 10px">خط الأذكار والسبحة</h3><div class="chips" id="stZf"></div>
-      <h3 style="font-size:20px;margin:18px 0 6px">عند الضغط على الذكر</h3>
-      <div class="daysel" id="stFx"></div>
-      <h3 style="font-size:20px;margin:18px 0 10px">طريقة عرض الأذكار</h3><div class="chips" id="stZv"></div>
-      <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> اعرض فضل كل ذكر تحته</label></div>
+    <div class="sts"><h3 style="font-size:20px;margin-bottom:10px">الشكل</h3>
+      <div class="sub">المظهر</div><div class="chips" id="stLook"></div>
+      <div id="stThBox"><div class="sub mt">اللون</div><div class="sw" id="stTh"></div></div>
+      <div class="sub mt">الوضع</div><div class="chips" id="stMode"></div></div>
+    <div class="sts"><h3 style="font-size:20px;margin-bottom:10px">الخطوط والأحجام</h3>
+      <div class="sub">خط التطبيق</div><div class="chips" id="stFont"></div>
+      <div class="sub mt">خط الأذكار والسبحة</div><div class="chips" id="stZf"></div>
+      <div class="sub mt">حجم خط الواجهة (يكبّر التطبيق كله: الحروف والأزرار والمسافات)</div><div class="chips" id="stSc"></div>
+      <div class="sub mt">حجم خط الأذكار <span id="stZsV"></span></div>
+      <div class="stp"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">−</button><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">+</button></div>
+      <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p></div>
+    <div class="sts"><h3 style="font-size:20px">الأذكار</h3>
+      <div class="sub">طريقة العرض</div><div class="chips" id="stZv"></div>
+      <label class="row mt" style="gap:8px"><input type="checkbox" id="stZfd" style="width:22px;height:22px"> إظهار فضل كل ذكر تحت نصّه</label>
+      <div class="sub mt">عند الضغط على الذكر</div>
+      <div class="daysel" id="stFx"></div></div>
+    <div class="sts"><h3 style="font-size:20px">شكل الأرقام</h3>
+      <p class="sub" style="margin:4px 0 10px">أينما ظهر رقم: المواقيت والتواريخ والعدّادات والإشعارات والودجت.</p>
+      <div class="chips" id="stNum"></div>
+      <p class="sub" id="stNumPv" style="margin:10px 0 0">مثال: 1234 · 7:45 ص · 20 ربيع الآخر 1447هـ</p></div>
     <div class="sts"><h3 style="font-size:20px">صيغة المخاطبة</h3>
       <p class="sub" style="margin:4px 0 10px">تُحدَّد صياغة الخطاب في الأذكار والتذكيرات. تُختار أول مرة في شاشة الاسم، ويمكنك تغييرها هنا.</p>
       <div class="chips" id="stAddr"></div></div>
-    <div class="sts"><h3 style="font-size:20px">حجم خط الواجهة</h3>
-      <p class="sub" style="margin:4px 0 10px">يكبّر التطبيق كله بنفس الشكل في كل الشاشات: الحروف والأزرار والمسافات.</p>
-      <div class="chips" id="stSc"></div>
-      <h3 style="font-size:20px;margin:18px 0 6px">شكل الأرقام</h3>
-      <p class="sub" style="margin:0 0 10px">أينما ظهر رقم: المواقيت والتواريخ والعدّادات والإشعارات والودجت.</p>
-      <div class="chips" id="stNum"></div>
-      <p class="sub" id="stNumPv" style="margin:10px 0 0">مثال: 1234 · 7:45 ص · 20 ربيع الآخر 1447هـ</p>
-
-      <h3 style="font-size:20px" class="mt">حجم خط الأذكار <span id="stZsV" class="sub"></span></h3>
-      <div class="stp"><button class="btn ghost sm" data-st="zs" data-d="-1" aria-label="تصغير خط الأذكار">−</button><button class="btn ghost sm" data-st="zs" data-d="1" aria-label="تكبير خط الأذكار">+</button></div>
-      <p id="stPrev" style="font-family:var(--zf,Amiri),serif;font-size:var(--zs,22px);line-height:1.9;margin:8px 0 0">سبحان الله وبحمده، سبحان الله العظيم</p>
-      <button class="btn ghost sm mt" id="stReset">استعادة الإعدادات الأصلية</button></div>
+    <div class="sts"><h3 style="font-size:20px">استعادة الإعدادات الأصلية</h3>
+      <p class="sub" style="margin:4px 0 10px">تُرجع إعدادات الشكل والخط والأذكار لحالتها الأولى. اسمك وأقسامك وبياناتك وتسجيلاتك لا تتأثر.</p>
+      <button class="btn ghost sm" id="stReset">استعادة الإعدادات الأصلية</button></div>
     </details>
     <details class="card mt stgp" data-sg="gen"><summary><span class="sgi">⚙️</span>عام</summary>
         <div class="sts"><h3 style="font-size:20px">الأقسام الظاهرة</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي." data-gf="أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.">أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.</span></p><div class="daysel" id="stTabs"></div></div>
-    <div class="sts" id="bkCard"><h3 style="font-size:20px">نسخة احتياطية</h3><p class="sub" style="margin:4px 0 10px"><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
-      <details class="mt"><summary>استرجاع من نسخة احتياطية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details></div>
+    <div class="sts" id="bkCard"><h3 style="font-size:20px">النسخ الاحتياطي</h3>
+      <p class="sub" style="margin:4px 0 10px">كل شيء في مكان واحد: نسخة نصية لكل بياناتك، ونسخة للمكتبة (الاقتباسات ومواضع القراءة). ومن يسجّل الدخول بحساب جوجل تصل بياناته تلقائيًّا إلى أجهزته.</p>
+      <div class="sub">نسخة نصية</div>
+      <p class="sub" style="margin:4px 0 8px"><span data-gm="انسخ جميع بياناتك نصًّا واحفظه في أي مكان." data-gf="انسخي جميع بياناتك نصًّا واحفظيه في أي مكان.">انسخ جميع بياناتك نصًّا واحفظه في أي مكان.</span></p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkMsg"></span>
+      <details class="mt"><summary>استرجاع من نسخة نصية</summary><textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px"></textarea><button class="btn ghost sm mt" id="bkLoad">استرجاع</button></details>
+      <div class="sub mt">نسخة المكتبة</div>
+      <p class="sub" style="margin:4px 0 8px">اقتباساتك (بالوسوم والملاحظات والصور) ومواضع القراءة في كتبك، في ملف واحد يمكنك حفظه أو إرساله لنفسك — فلا يضيع عملك بحذف التطبيق.</p>
+      <p class="sub" id="bkSt" style="margin:0 0 10px"></p>
+      <button class="btn sm" id="bkExp" type="button">تصدير نسخة</button>
+      <button class="btn ghost sm" id="bkImp" type="button">استيراد نسخة</button>
+      <input type="file" id="bkImpFile" accept=".json,application/json" hidden></div>
     </details>
-    <details class="card mt stgp" data-sg="library"><summary><span class="sgi">📚</span>المكتبة</summary>
-      <div class="sts"><h3 style="font-size:20px">نسخة احتياطية للمكتبة</h3>
-        <p class="sub" style="margin:4px 0 10px">اقتباساتك (بالوسوم والملاحظات والصور) ومواضع القراءة في كتبك، في ملف واحد يمكنك حفظه أو إرساله لنفسك — فلا يضيع عملك بحذف التطبيق.</p>
-        <p class="sub" id="bkSt" style="margin:0 0 10px"></p>
-        <button class="btn sm" id="bkExp" type="button">تصدير نسخة</button>
-        <button class="btn ghost sm" id="bkImp" type="button">استيراد نسخة</button>
-        <input type="file" id="bkImpFile" accept=".json,application/json" hidden>
-      </div>
-    </details>
-    <div class="card mt abt" id="abtCard">
+        <div class="card mt abt" id="abtCard">
       <div class="abh"><span class="abi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg></span><div><b><span data-gm="شارِك أوبة مع من تحب" data-gf="شارِكي أوبة مع من تحبين">شارِك أوبة مع من تحب</span></b>
         <small><span data-gm="أرسل التطبيق لأهلك وأصحابك لينتفعوا به، وقيّمه على Google Play ليصل إلى غيرهم." data-gf="أرسلي التطبيق لأهلكِ وصديقاتكِ لينتفعوا به، وقيّميه على Google Play ليصل إلى غيرهم.">أرسل التطبيق لأهلك وأصحابك لينتفعوا به، وقيّمه على Google Play ليصل إلى غيرهم.</span></small></div></div>
       <div class="abb"><button type="button" class="btn ghost" data-ab="share"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span data-gm="شارك التطبيق" data-gf="شاركي التطبيق">شارك التطبيق</span></button><button type="button" class="btn abr" data-ab="rate"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="currentColor"/></svg><span data-gm="قيّم التطبيق" data-gf="قيّمي التطبيق">قيّم التطبيق</span></button></div>
@@ -2299,6 +2303,9 @@ const oAM=$('#addrM'),oAF=$('#addrF');if(oAM)oAM.onclick=()=>pickAddr('m');if(oA
 /* (بناء ١٤٣) اتشال سؤال «مذكر/مؤنث» من داخل البرنامج: الصياغة بتتحدد من شاشة الاسم في
    الأونبوردنج. القيمة الافتراضية مذكر لحد ما الأونبوردنج يكتبها. */
 if(UI.addr==null){UI.addr='m';try{saveUI()}catch(e){}}
+/* (بناء ١٥٢) ترحيل إعداد الرسالة اليومية القديم إلى الخيار الجديد */
+if(UI.dyw!=='open'&&UI.dyw!=='time'){UI.dyw=(UI.dm!==0?'time':'open');
+  if(UI.dyw==='time'){UI.dy=0;UI.dm=1}else{UI.dy=1;UI.dm=0}}
 const oAS=$('#addrSync');if(oAS&&localStorage.getItem('syncUid'))oAS.hidden=true;
 function saveUI(){try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}const u={...UI};delete u.addr;put('config/ui',u,600);applyUI();renderSettings()}
 /* ===== (بناء ١٤٣) اسم المستخدم + شاشات الأونبوردنج =====
@@ -2422,8 +2429,15 @@ function renderSettings(){stAddrRender();
   $('#stFont').innerHTML=FONTS.map(f=>`<button class="fch${UI.font===f?' on':''}" style="font-family:'${f}'" data-ft="${f}">${FN[f]} — بسم الله</button>`).join('');
   $('#stZf').innerHTML=ZFONTS.map(f=>`<button class="fch${UI.zf===f?' on':''}" style="font-family:'${f}'" data-zfn="${f}">${f==='Noto Sans Arabic'?'واضح':FN[f]} — سبحان الله</button>`).join('');
   $('#stZv').innerHTML=[['list','قائمة رأسية'],['cards','بطاقات أفقية (ذكر في كل شاشة)']].map(([k,l])=>`<button class="chip${(UI.zv||'list')===k?' on':''}" data-zv="${k}">${l}</button>`).join('');
-  $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1],['kon','إبقاء الشاشة مضاءة في المصحف والسبحة',UI.kon!==0]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
-  $('#stDm').checked=UI.dm!==0;$('#stDy').checked=UI.dy!==0;$('#stCh').checked=UI.cheer!==0;$('#stDmT').value=UI.dmt||'09:00';
+  $('#stFx').innerHTML=[['fxf','وميض خفيف',UI.fxf!==0],['fxv','اهتزاز',UI.fxv!==0],['fxt','صوت تكّة',UI.fxt===1]].map(([k,l,on])=>`<label><input type="checkbox" data-fx="${k}" ${on?'checked':''}> ${l}</label>`).join('');
+  /* (بناء ١٥٢) رسالة يومية واحدة بخيارين: عند أول فتح، أو في وقت أحدده */
+  const dyOn=(UI.dy!==0||UI.dm!==0),dyw=(UI.dyw==='time'?'time':'open');
+  $('#stDy').checked=dyOn;
+  $('#stDyM').innerHTML=[['open','عند أول فتح للتطبيق'],['time','في وقت أحدده']].map(([k,l])=>`<button class="chip${dyw===k?' on':''}" data-dyw="${k}">${l}</button>`).join('');
+  $('#stDyM').hidden=!dyOn;$('#stDmTRow').hidden=!dyOn||dyw!=='time';
+  $('#stDmT').value=UI.dmt||'09:00';
+  $('#stCh').checked=UI.cheer!==0;
+  const qk=$('#qKon');if(qk)qk.checked=UI.kon!==0;
   $('#stZfd').checked=UI.zfd!==0;$('#stOng').checked=!!PR.ong;$('#stOngNote').textContent=AN()?G('إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.','إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):'الإشعار الثابت يعمل في تطبيق أندرويد فقط.';
   $('#stSc').innerHTML=SCS.map(n=>`<button class="chip${scVal()===n?' on':''}" data-sc="${n}">${NUM(n)}% · ${SCN[n]}</button>`).join('');
   $('#stNum').innerHTML=NUMS.map(([k,l])=>`<button class="chip${(UI.num||'ar')===k?' on':''}" data-numsh="${k}">${l}</button>`).join('');
@@ -2447,11 +2461,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-numsh]');i
   try{natPrayer()}catch(x){}try{natSched()}catch(x){}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stStep(b.dataset.st,+b.dataset.d)});
 $('#stOng').addEventListener('change',e=>{PR.ong=e.target.checked;savePR()});
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(k==='kon'){kpSync();return}if(e.target.checked)tapFx(e.target.closest('label'),false)});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;UI[k]=e.target.checked?1:0;saveUI();if(e.target.checked)tapFx(e.target.closest('label'),false)});
+$('#qKon').addEventListener('change',e=>{UI.kon=e.target.checked?1:0;saveUI();try{kpSync()}catch(x){}});
 $('#stCh').addEventListener('change',e=>{UI.cheer=e.target.checked?1:0;saveUI()});
-$('#stDy').addEventListener('change',e=>{UI.dy=e.target.checked?1:0;saveUI()});$('#stDm').addEventListener('change',e=>{UI.dm=e.target.checked?1:0;saveUI();renderDm()});$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI()});
+/* (بناء ١٥٢) إعداد واحد للرسالة اليومية: مفتاح + خيار (أول فتح / وقت) — والقديم بيتزامن معاه */
+function dyApply(){const on=UI.dy!==0||UI.dm!==0,w=(UI.dyw==='time')?'time':'open';
+  UI.dyw=w;UI.dy=(on&&w==='open')?1:0;UI.dm=(on&&w==='time')?1:0;
+  saveUI();renderDm();try{natSched()}catch(e){}}
+$('#stDy').addEventListener('change',e=>{const on=e.target.checked;
+  UI.dy=on?1:0;UI.dm=0;UI.dyw=(UI.dyw==='time')?'time':'open';
+  if(on&&UI.dyw==='time')UI.dm=1;
+  dyApply();renderSettings()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dyw]');if(!b)return;
+  UI.dyw=b.dataset.dyw==='time'?'time':'open';UI.dy=1;UI.dm=UI.dyw==='time'?1:0;dyApply();renderSettings()});
+$('#stDmT').addEventListener('change',e=>{UI.dmt=e.target.value||'09:00';saveUI();renderDm();try{natSched()}catch(e){}});
 $('#stZfd').addEventListener('change',e=>{UI.zfd=e.target.checked?1:0;saveUI();A.left=null});
-$('#stReset').onclick=()=>{UI={...UI0};saveUI()};
+$('#stReset').onclick=()=>{
+  /* (بناء ١٥٢) بترجّع إعدادات الشكل والخط والأذكار بس — الاسم والأقسام والصياغة وبيانات المستخدم ما تتلمسش */
+  const K=['theme','look','mode','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','kon','wgm','wgsc','zfd','brand1','font3'];
+  K.forEach(k=>{if(k in UI0)UI[k]=UI0[k];else delete UI[k]});
+  saveUI();try{reAddr()}catch(e){}try{renderToday(true)}catch(e){}try{natPrayer()}catch(e){}try{kpSync()}catch(e){}};
 
 /* ---------- sebha ---------- */
 const TB=[{id:'subhan',t:'سبحان الله'},{id:'hamd',t:'الحمد لله'},{id:'akbar',t:'الله أكبر'},{id:'tahlil',t:'لا إله إلا الله'},{id:'istg',t:'أستغفر الله وأتوب إليه',a:'s96'},{id:'salat',t:'اللهم صل وسلم على نبينا محمد',a:98},{id:'sbhd',t:'سبحان الله وبحمده',a:'s91'},{id:'hawq',t:'لا حول ولا قوة إلا بالله'},{id:'sbh',t:'سبحان الله وبحمده، سبحان الله العظيم'}];
