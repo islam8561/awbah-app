@@ -77,6 +77,28 @@ const STUB = () => {
     console.log(`✓ ${w}px ${zoom}% — ${views.length} شاشة`);
     await ctx.close();
   }
+  // ٣) أسماء ونصوص طويلة من غير مسافات (زي «تفسير_السعدي_…pdf»): ممنوع توسّع الصفحة
+  {
+    const L = 'تفسير_السعدي_كاملًا_تيسير_الرحمن_في_تفسير_القرآن_السعدي_ط.pdf', X = 'نص_طويل_من_غير_مسافات_'.repeat(5);
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 } });
+    await ctx.addInitScript(STUB);
+    await ctx.addInitScript(([L, X]) => {
+      localStorage.setItem('onb1', '1');
+      localStorage.setItem('libBooks', JSON.stringify([{ id: 'bx', name: L, size: 54000000, uri: 'idb:bx', page: 6 }]));
+      localStorage.setItem('libQuotes', JSON.stringify([{ id: 'q1', text: X, book: L, bookId: 'bx', page: 3, t: Date.now(), kind: 'اقتباس', tag: X.slice(0, 40) }]));
+    }, [L, X]);
+    const page = await ctx.newPage();
+    await page.goto(base + '#library', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    const wide = async name => { const r = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); if (r[0] > r[1] + 1) problems.push(`[360px] أسماء طويلة — ${name}: تمدد أفقي ${r[0]} > ${r[1]}`); };
+    await wide('كتبي');
+    for (const [sel, name] of [['[data-lbm="notes"]', 'مفكرتي'], ['[data-lqf="all"]', 'اقتباساتي'], ['[data-lqf="book"]', 'حسب الكتاب']]) {
+      await page.evaluate(sel => { const e = document.querySelector(sel); if (e) e.click(); }, sel); await page.waitForTimeout(400);
+      if (name === 'مفكرتي') await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /اقتباساتي/.test(x.textContent) && x.offsetParent); b && b.click(); });
+      await page.waitForTimeout(300); await wide(name);
+    }
+    console.log('✓ أسماء طويلة — المكتبة و«اقتباساتي»');
+    await ctx.close();
+  }
   await browser.close(); server.close();
   if (warns.length) console.log('\n⚠ تحذيرات (مش بتوقف الفحص):\n' + warns.join('\n'));
   if (problems.length) { console.log('\n✗ مشاكل:\n' + problems.join('\n')); process.exit(1); }

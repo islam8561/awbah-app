@@ -193,6 +193,9 @@ details>summary::-webkit-details-marker{display:none}
 .chip.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
 a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}a.chip.on{color:var(--onaccent)}.mineBar:not(:empty){margin-bottom:14px}.mineBar .mbl{font-size:14px;align-self:center;margin-inline-end:4px}
 .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+/* اسم ملف طويل من غير مسافات (زي «تفسير_السعدي_…pdf») لازم يتكسر، وإلا الصفحة كلها بتعرض أكبر من الشاشة */
+.note>div{min-width:0}[data-libcard] strong,.lqc .lqh strong,.lqc .lqtx{overflow-wrap:anywhere;word-break:break-word}
+[data-lqb]{max-width:100%;overflow-wrap:anywhere;text-align:start}
 .note a{color:var(--teal2);overflow-wrap:anywhere}
 .pwv{font-family:monospace;direction:ltr;display:inline-block;background:var(--soft);padding:2px 10px;border-radius:8px;margin-inline-start:6px;overflow-wrap:anywhere}
 .vrow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.vrow label{flex:1 1 200px}
@@ -877,7 +880,7 @@ body.onb1.onbsp{--band:#0f3d2e}
     <div id="libBooks">
     <div class="card">
       <h3 style="font-size:20px">كتبي</h3>
-      <p class="sub" style="margin:6px 0 14px">أضِف كتبك بصيغة PDF واقرأها من داخل أوبة. الكتاب يبقى في مكانه على هاتفك، ولا تُنسخ منه نسخة.</p>
+      <p class="sub" style="margin:6px 0 14px">أضِف كتبك بصيغة PDF واقرأها من داخل أوبة. يحفظ التطبيق نسخة من الكتاب داخله، فيبقى معك حتى لو حذفت الملف الأصلي.</p>
       <button class="btn" id="libAddBtn">+ إضافة كتاب PDF</button>
       <input type="file" id="libFile" accept="application/pdf,.pdf" hidden>
       <p class="sub" id="libMsg" style="margin:10px 0 0"></p>
@@ -4008,7 +4011,7 @@ async function lbOpen(id){
   LB.id=id;LB.pages=0;LB.page=Math.max(1,+b.page||1);
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;
   $('#libReader').hidden=false;document.body.classList.add('libread');
-  $('#libName').textContent=b.name||'كتاب';$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
+  $('#libName').textContent=lbNice(b.name);$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
   const bz=Math.max(LBZMIN,Math.min(LBZMAX,+b.z||1));
   LB.z=bz;LB.zLive=0;lbZSet(bz);lbSelHide();LB.back=null;LB.toc=null;lbBackBtn();
   $('#libPrev').disabled=true;$('#libNext').disabled=true;
@@ -4173,7 +4176,7 @@ async function lbAdd(){
       let uri=r.uri,local='';
       try{const c=await P.pdfImport({uri:r.uri});
         if(c&&c.uri){local=c.uri;uri=c.uri}}catch(err){}
-      lbAddBook({id:'b'+Date.now().toString(36),name:r.name||'كتاب',size:+r.size||0,uri:uri,src:local?'':r.uri,local:local,page:1});
+      lbAddBook({id:'b'+Date.now().toString(36),name:lbNice(r.name||'كتاب'),size:+r.size||0,uri:uri,src:local?'':r.uri,local:local,page:1});
       if(!local)msg.textContent='أُضيف الكتاب من موضعه على الهاتف (مساحة النسخ غير كافية) — إن حذفت الملف الأصلي فلن يُفتح.'}
     catch(e){msg.textContent='تعذّر إضافة الملف، جرّب مرة أخرى.'}
     return}
@@ -4196,10 +4199,12 @@ function renderLibMode(){const m=$('#libMode');if(!m)return;
   const AW=$('#libAwbah');if(AW)AW.hidden=LBM!=='awbah';
   if(LBM==='notes'){try{renderNoteMode();renderNotes()}catch(e){}}else if(LBM==='awbah'){renderAwbah()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lbm]');if(!b)return;LBM=b.dataset.lbm;renderLibMode()});
+/* اسم الكتاب للعرض: من غير «.pdf» و«_» بدل المسافة. الاسم بيفضل من اسم الملف (قرار إسلام)، ده تنضيف بس */
+function lbNice(n){n=String(n||'');const s=n.replace(/\.pdf$/i,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();return s||n||'كتاب'}
 function renderLibrary(){renderLibMode();
   const L=LB.books;
   $('#libList').innerHTML=L.length?L.map(b=>{const sz=lbSz(b.size),pg=+b.page||0;
-    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(b.name)}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}</div></div>
+    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(lbNice(b.name))}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}</div></div>
     <div class="acts"><button class="btn sm" data-libopen="${esc(b.id)}">فتح</button><button class="btn ghost sm" data-libren="${esc(b.id)}" aria-label="تعديل اسم الكتاب" title="تعديل اسم الكتاب" style="min-width:64px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn ghost sm" data-libdel="${esc(b.id)}">حذف</button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
@@ -4222,7 +4227,7 @@ $('#libList').addEventListener('click',e=>{const o=e.target.closest('[data-libop
 function lbRename(id){
   const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
   const card=document.querySelector('[data-libcard="'+id+'"]');if(!card)return;
-  card.innerHTML=`<div style="flex:1"><input id="libRn" maxlength="120" value="${esc(b.name||'')}" aria-label="اسم الكتاب" style="width:100%">
+  card.innerHTML=`<div style="flex:1"><input id="libRn" maxlength="120" value="${esc(lbNice(b.name))}" aria-label="اسم الكتاب" style="width:100%">
     <div class="sub">يظهر هذا الاسم في المكتبة وفي بطاقات الاقتباس.</div></div>
     <div class="acts"><button class="btn sm" data-librnsave="${esc(id)}">حفظ</button><button class="btn ghost sm" data-librnx="${esc(id)}">إلغاء</button></div>`;
   const inp=$('#libRn');
@@ -4234,11 +4239,11 @@ function lbRenameSave(id){
   const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
   const inp=$('#libRn');const v=String(inp?inp.value:'').trim();
   if(!v){toast('اكتب اسمًا للكتاب');return}
-  const old=String(b.name||'');
-  if(v===old){renderLibrary();return}
+  const old=String(b.name||''),oldN=lbNice(old);
+  if(v===old||v===oldN&&old===oldN){renderLibrary();return}
   b.name=v;lbSave();
   try{let ch=false;
-    (LQ.list||[]).forEach(q=>{if(q&&q.bookId===id&&String(q.book||'')===old){q.book=v;ch=true}});
+    (LQ.list||[]).forEach(q=>{if(q&&q.bookId===id&&(String(q.book||'')===old||String(q.book||'')===oldN)){q.book=v;ch=true}});
     if(ch)lbQSave()}catch(e){}
   renderLibrary();toast('تم تغيير اسم الكتاب');
 }
@@ -4247,7 +4252,7 @@ $('#libFile').addEventListener('change',async e=>{
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('#libMsg').textContent='اختر ملف PDF فقط.';return}
   const id='b'+Date.now().toString(36);
   try{const buf=await f.arrayBuffer();await lbIdb('readwrite',s=>s.put(buf,id));
-    lbAddBook({id:id,name:f.name,size:f.size,uri:'idb:'+id,page:1})}
+    lbAddBook({id:id,name:lbNice(f.name),size:f.size,uri:'idb:'+id,page:1})}
   catch(err){$('#libMsg').textContent='تعذّر قراءة الملف.'}});
 lbLoad();
 /* (بناء ١٥٣) استرجاع قائمة الكتب والاقتباسات من IndexedDB لو localStorage ضاع أو امتلأ */
@@ -4427,7 +4432,7 @@ function renderQuotes(){
   const books=[...new Set(LQ.list.map(x=>x.book).filter(Boolean))];
   const T=[['all','الكل '+LQ.list.length],['book','حسب الكتاب'],['notes','خواطري'],['fav','المفضلة']];
   let chips=T.map(([k,l])=>`<button class="chip${LQF===k?' on':''}" data-lqf="${k}">${esc(l)}</button>`);
-  if(LQF==='book'&&books.length)chips=chips.concat(books.map(b=>`<button class="chip${LQB===b?' on':''}" data-lqb="${esc(b)}">${esc(b)}</button>`));
+  if(LQF==='book'&&books.length)chips=chips.concat(books.map(b=>`<button class="chip${LQB===b?' on':''}" data-lqb="${esc(b)}">${esc(lbNice(b))}</button>`));
   $('#lqChips').innerHTML=chips.join('');
   const match=x=>{
     if(LQF==='book'&&LQB&&x.book!==LQB)return false;
@@ -4437,7 +4442,7 @@ function renderQuotes(){
     return ((x.text||'')+' '+(x.book||'')+' '+(x.note||'')+' '+(x.tag||'')+' '+(x.kind||'')).includes(q)};
   const L=LQ.list.filter(match).sort((a,b)=>(b.t||0)-(a.t||0));
   $('#lqList').innerHTML=L.length?L.map(x=>`<div class="card note lqc"><div>
-    <div class="lqh"><strong>${esc(x.book||'اقتباس')}</strong>${x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
+    <div class="lqh"><strong>${esc(x.book?lbNice(x.book):'اقتباس')}</strong>${x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
     ${x.img?`<img class="lqimg" data-lqimg="${esc(x.id)}" alt="اقتباس من صورة الصفحة"${x.inl?' src="'+x.inl+'"':''}>`:`<div class="lqtx">${esc(x.text)}</div>`}
     ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}<div class="sub">${fmtS.format(new Date(x.t))}</div></div>
     <div class="lqa"><button class="icb${x.fav?' on':''}" data-lqfv="${esc(x.id)}" aria-label="المفضلة" aria-pressed="${x.fav?'true':'false'}">${x.fav?'★':'☆'}</button>
@@ -5786,7 +5791,7 @@ async function libBackupImport(file){
   let posHits=0;
   if(Array.isArray(d.books)){
     for(const nb of d.books){
-      const b=(LB.books||[]).find(x=>(x.name||'')===nb.name&&(+x.size||0)===(+nb.size||0));
+      const b=(LB.books||[]).find(x=>lbNice(x.name)===lbNice(nb.name)&&(+x.size||0)===(+nb.size||0));
       if(!b)continue;
       if(+nb.page>0)b.page=+nb.page;
       if(nb.crop)b.crop=nb.crop;
@@ -5836,7 +5841,7 @@ function libCloudMerge(c){
   }
   if(Array.isArray(c.books)){
     for(const nb of c.books){
-      const b=(LB.books||[]).find(x=>(x.name||'')===nb.name&&(+x.size||0)===(+nb.size||0));
+      const b=(LB.books||[]).find(x=>lbNice(x.name)===lbNice(nb.name)&&(+x.size||0)===(+nb.size||0));
       if(!b)continue;
       if(+nb.page>0&&+nb.page!==+b.page){b.page=+nb.page;ch++}
       if(nb.crop)b.crop=nb.crop;
