@@ -1223,6 +1223,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
+<div class="prsheet" id="kfSheet" hidden><div class="card" id="kfCard"><div class="row"><h3 style="flex:1;font-size:22px">سورة الكهف</h3><button class="btn ghost sm" id="kfX">إغلاق</button></div><div id="kfBody"></div></div></div>
 <div class="prsheet" id="frSheet" hidden><div class="card" id="frCard"><div class="row"><h3 style="flex:1;font-size:22px">سنن الجمعة</h3><button class="btn ghost sm" id="frX">إغلاق</button></div><div id="frBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
@@ -1652,6 +1653,17 @@ function frClose(){$('#frSheet').hidden=true}
 function frTick(){if(FR_TICKED)return;FR_TICKED=true;setV('sunan_fri',1);frClose();if(S.view==='today')renderToday(true)}
 /* سورة الكهف: opens the mushaf on the surah, and reaching its last page ticks the item on the day the reading started */
 let KAHF={on:false,day:null};
+/* (بعد ١٦٢، طلب إسلام) «اقرأها» بتاعة الكهف بتفتح السورة في شيت فوق صفحة الجمعة زي باقي البنود، بدل ما تنقلك للمصحف.
+   النص من data/quran.json (t، نص المجمع زي ما هو) بخط حفص، والبند بيتعلّم لوحده لما توصل آخر السورة (نفس قاعدة kahfReach). */
+async function kahfSheet(){KAHF={on:true,day:S.cur,t:Date.now()};const b=$('#kfBody');$('#kfSheet').hidden=false;
+  if(!b.dataset.on){b.innerHTML='<p class="sub">جارٍ التحميل…</p>';await qLoad();const d=Q.data;if(!d||!d.t){b.innerHTML='<p class="sub">تعذّر تحميل السورة.</p>';return}
+    const g0=QM.SL[18][0],n=QM.SL[18][1];let h='<p class="hza" style="text-align:center;cursor:default">'+esc(qBody(1))+'</p>';
+    for(let i=0;i<n;i++)h+=`<p class="hza" style="cursor:default">${esc(d.t[g0-1+i])}</p>`;
+    b.innerHTML=`<div class="hzl" style="padding:6px 0">${h}</div><p class="sub" id="kfEnd" style="text-align:center;margin:10px 0 0"></p>`;b.dataset.on='1'}
+  $('#kfCard').scrollTop=0;$('#kfEnd').textContent=''}
+function kahfSheetClose(){$('#kfSheet').hidden=true}
+document.addEventListener('click',e=>{if(e.target.id==='kfX'||e.target.id==='kfSheet')kahfSheetClose()});
+document.addEventListener('scroll',e=>{const c=e.target;if(!c||c.id!=='kfCard'||!KAHF.on)return;if(c.scrollTop+c.clientHeight>=c.scrollHeight-40){kahfReach(1e9);const en=$('#kfEnd');if(en)en.textContent='تمّت قراءة سورة الكهف ✓'}},true);
 function kahfOpen(){KAHF={on:true,day:S.cur,t:Date.now()};const pg=gpage(QM.SL[18][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
 function kahfReach(p){if(!KAHF.on||p<sP1(18))return;KAHF.on=false;if(Date.now()-(KAHF.t||0)>6*3600e3)return;const keep=S.cur;S.cur=KAHF.day||today();setV('kahf',1);S.cur=keep;toast('تمّت قراءة سورة الكهف ✓');if(S.view==='today')renderToday(true)}
 document.addEventListener('click',e=>{if(e.target.id==='frX'||e.target.id==='frSheet')frClose();if(e.target.id==='frDone')frTick()});
@@ -2257,7 +2269,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     /* لو القسم اتفتح من زرار في صفحة تانية (إعدادات الصلاة من تبويب الصلاة)، الرجوع يرجّعك للصفحة دي */
@@ -3894,7 +3906,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.q){OPEN.has(ds.q)?OPEN.delete(ds.q):OPEN.add(ds.q);renderToday(true)}
   else if(ds.acat){lrStop(1);azDrop();A.cat=ds.acat;A.left=null;stopAU();renderAdhkar();if(ds.acat[0]==='h'){const t=$('#aHead');t.scrollIntoView&&t.scrollIntoView({block:'start'})}}
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
-  else if(ds.frdo){ds.frdo==='kahf'?kahfOpen():frOpen()}
+  else if(ds.frdo){ds.frdo==='kahf'?kahfSheet():frOpen()}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
   else if(ds.apr){azDrop();A.pr=ds.apr;A.left=null;stopAU();renderAdhkar()}
