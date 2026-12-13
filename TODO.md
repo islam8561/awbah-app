@@ -57,6 +57,32 @@
   - أيقونة حجم الخط في قارئ المكتبة بقت TT زي الأذكار، ورسالة الموقع بتقول «من صفحة القبلة».
 - [x] **بناء ١٦٣** (١٣ ديسمبر، بإذن إسلام): من `dev/awbah-138` @ `411a620` على فرع `test/v163` — https://github.com/islam8561/awbah-app/actions/runs/49142350985 . فيه كل اللي فوق + **سورة الكهف يوم الجمعة في شيت فوق الصفحة** (`kahfSheet`، `#kfSheet`، نص `Q.data.t` بخط حفص، والبند بيتعلّم لما توصل آخر السورة). من غير release (اختيار إسلام في ١٦٢)، والـAPK من «Artifacts».
 - [ ] تجربة إسلام لبناء ١٦٣ على الموبايل (الإعدادات الجديدة، التحريك ورا النوافذ، رسالة البطارية، الكهف).
+- [x] **الإصدار الرسمي ١٦٦** (١٣ ديسمبر، بإذن إسلام): دمج `dev/awbah-138` في `main` (كوميت `1f5719c`)، والـworkflow بيبني وينشر release تلقائي. **إسلام بيرفع `awbah.aab` على Google Play بنفسه** (بعد ما يتأكد إن SHA-1 مفتاح الرفع في Play Console = `21:09:ED:C4:B3:99:95:FD:E4:39:31:E8:29:6C:7C:D6:F5:7A:62:E6`)، ويملا الإقرارات اللي تحت.
+- [ ] `docs/version.json`: `play.latest` = ١٦٦ بعد ما جوجل تقبل النسخة.
+
+## ٠٠٠. أفكار بعد إصدار ١٦٦ (اتكلمنا عنها ١٣ ديسمبر — لسه ما اتقررش ترتيبها)
+**نماذج اتعملت (موك):**
+- [ ] ثيمات المواسم (رمضان، العشر، الأعياد).
+- [ ] تسبيح باللمس / بالصوت.
+- [ ] «حصاد الأسبوع».
+- [ ] ختمة جماعية.
+
+**أفكار اتبحثت:**
+- [ ] قرآن للاستماع في قيام الليل.
+- [ ] تسبيح بالصوت.
+- [ ] «الورد أولًا» (قفل لطيف لحد ما الورد يخلص).
+- [ ] تكرار دائري للحفظ.
+- [ ] مواقيت الهيئة المصرية العامة للمساحة.
+- [ ] «السماء الحية» (خلفية بتتغيّر مع الوقت).
+- [ ] وضع المواصلات.
+
+**المكتبة:**
+- [ ] من غير وميض أبيض وقت التحميل.
+- [ ] تمرير متصل بين الصفحات.
+- [ ] تظليل ملوّن مع ملاحظات.
+- [ ] علامات (bookmarks).
+- [ ] تصدير الاقتباسات.
+- [ ] وقت القراءة.
 - [ ] **قبل رفع أي نسخة لـGoogle Play** (طلب إسلام ١٣ ديسمبر: «جهزلي القرار»):
   - **Full-screen intent** (App content ← Full-screen intent): التطبيق فيه منبّهات يضبطها المستخدم (الأذان والتذكيرات). النص المقترح: *"Awbah is a prayer-times app. The user sets adhan alarms and dhikr reminders; when the user turns on the full-screen option, the reminder is shown over the lock screen at the time they chose. It is off by default."*
   - **إذن البطارية** (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`): مفيش فورم له، بس جوجل ممكن تسأل في المراجعة. الرد الجاهز: *"The adhan must play at the exact prayer time even when the app is closed; some phones stop background apps and the adhan arrives late or not at all. The app only asks when the user taps the fix button, and the user can refuse."*
