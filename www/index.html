@@ -3301,7 +3301,7 @@ setTimeout(()=>{if(PR.gps)gpsLocate(true);else if(!PR.asked)geoAsk()},2500);
 let geoLater=false;
 async function geoAsk(){await waitFree();if(PR.gps||PR.asked||geoLater)return;geoOpen()}
 function geoFill(cc,sel){$('#geoCC').innerHTML=ccOpts(cc);$('#geoCity').innerHTML=cityOpts(cc,sel)}
-function geoOpen(){$('#geoSub').textContent=G('يُستخدم الموقع على جهازك لحساب المواقيت فقط، ويتحدّث تلقائيًا كلما فتحت التطبيق، ويمكنك تغييره في أي وقت من صفحة الصلاة.','يُستخدم الموقع على جهازكِ لحساب المواقيت فقط، ويتحدّث تلقائيًا كلما فتحتِ التطبيق، ويمكنكِ تغييره في أي وقت من صفحة الصلاة.');
+function geoOpen(){$('#geoSub').textContent=G('يُستخدم الموقع على جهازك لحساب المواقيت فقط، ويتحدّث تلقائيًا كلما فتحت التطبيق، ويمكنك تغييره في أي وقت من صفحة القبلة.','يُستخدم الموقع على جهازكِ لحساب المواقيت فقط، ويتحدّث تلقائيًا كلما فتحتِ التطبيق، ويمكنكِ تغييره في أي وقت من صفحة القبلة.');
   $('#geoSt').hidden=true;$('#geoBtns').hidden=false;$('#geoPick').hidden=true;$('#geoGo').disabled=false;$('#geoOv').hidden=false}
 function geoPick(msg){const cc=(!PR.asked&&!PR.gps&&tzCC())||curCC(),c=ccOf(cc);geoFill(cc,cityIn(cc,PR.city)?PR.city:c[3][0][0]);$('#geoBtns').hidden=true;$('#geoPick').hidden=false;
   const st=$('#geoSt');st.textContent=msg||'';st.hidden=!msg}
