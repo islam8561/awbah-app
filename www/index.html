@@ -144,6 +144,9 @@ details>summary::-webkit-details-marker{display:none}
 .abt-tg{border-color:#229ed955!important}.abt-fb{border-color:#0866ff55!important}.abt-ml{border-color:#0f3d2e44!important}
 .mt{margin-top:16px}
 /* adhkar opened from «يومي», in a sheet over it */
+/* (بعد ١٦٢) لما أي نافذة أو شيت مفتوح، الصفحة اللي وراه ما تتحركش (html.ovl من ovlWatch) */
+html.ovl,html.ovl body{overflow:hidden!important;overscroll-behavior:none}
+.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,.alov *,.lqsh *,.qsheet *,.libov *{overscroll-behavior:contain}
 .azov{position:fixed;inset:0;z-index:48;background:#0006;display:flex;align-items:flex-end}.azov[hidden]{display:none}
 .azin{background:var(--bg);width:100%;max-width:760px;margin:0 auto;height:94%;border-radius:20px 20px 0 0;overflow:auto;padding:0 14px calc(20px + var(--sab))}
 .rdb{border:1px solid var(--teal2);background:transparent;border-radius:99px;padding:2px 12px;min-height:32px;color:var(--teal2);font-size:15px}
@@ -2230,6 +2233,12 @@ function ovBackOne(){
   return false;
 }
 addEventListener('popstate',()=>{ovBackOne()});
+/* (بعد ١٦٢، بلاغ إسلام) السحب جوّه نافذة كان بيحرّك الصفحة اللي وراها. أي نافذة/شيت ظاهر = html.ovl يقفل تمرير الصفحة.
+   بنراقب الـhidden على أي عنصر بدل ما نعدّل كل دالة فتح وقفل. */
+const OVSEL='.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,.sebha,.qbov,.libreader,#bookReader';
+let ovlT=0;function ovlCheck(){ovlT=0;let on=false;document.querySelectorAll(OVSEL).forEach(el=>{if(!on&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).display!=='none')on=true});
+  document.documentElement.classList.toggle('ovl',on)}
+new MutationObserver(()=>{if(!ovlT)ovlT=requestAnimationFrame(ovlCheck)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
 
 const NAV={d:0,back:false};
 addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
