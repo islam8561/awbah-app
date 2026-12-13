@@ -130,9 +130,10 @@ details>summary::-webkit-details-marker{display:none}
 /* (بعد ١٦٢) الإعدادات سلسلة: قائمة أقسام، والقسم يفتح لوحده بسهم رجوع، والرجوع للقائمة */
 #v-settings:not(.sg1) .stgp:not([open])>summary::after{transform:rotate(135deg)}
 #v-settings.sg1 .stgp:not([open]),#v-settings.sg1 #abtCard,#v-settings.sg1 #rightsCard,#v-settings.sg1 .stsr,#v-settings.sg1 #syncCard,#v-settings.sg1 #stNone{display:none!important}
-#v-settings.sg1 .stgp{margin-top:0}#v-settings.sg1 .stgp[open]>summary::after{order:-1;margin:0 2px 0 6px;transform:rotate(-45deg)}
+#v-settings.sg1 .stgp{margin-top:0}
+.stlink{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;color:var(--ink);text-decoration:none;min-height:56px}.stlink .sc{color:var(--mute);font-size:24px}#v-settings.sg1 .stgp[open]>summary::after{order:-1;margin:0 2px 0 6px;transform:rotate(-45deg)}
 .stgp .sgi{width:38px;height:38px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
-.sts{border-top:1px solid var(--line);padding:16px 0}.sts.stx{display:none}.stgp[open]{padding-bottom:4px}
+.sts{border-top:1px solid var(--line);padding:16px 0}.sts.stx{display:none}.stgp.stx{display:none!important}.stgp[open]{padding-bottom:4px}
 .abt .abh{display:flex;gap:12px;align-items:flex-start}.abt .abi{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
 .abt .abh b{display:block;font-size:21px;margin-bottom:4px}.abt .abh small{color:var(--mute);font-size:16px;line-height:1.8}
 .abb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.abb .btn{min-height:54px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px}
@@ -1048,10 +1049,10 @@ body.onb1.onbsp{--band:#0f3d2e}
       <div id="ocList"></div>
       <p class="sub" style="margin:10px 0 0">التواريخ الهجرية بحسب تقويم أم القرى المستخدم في التطبيق، وقد تختلف يومًا عن رؤية الهلال في بلدك.</p>
     </details>
-    <div class="card"><h3 style="font-size:20px;margin-bottom:6px">مواقيت الصلاة</h3><p class="sub" id="ptLoc" style="margin:0 0 10px"></p><div id="ptSet"></div></div>
+    <a class="card mt stlink" href="#settings" data-stg="prayer"><span>إعدادات الصلاة والأذان</span><span class="sc" aria-hidden="true">‹</span></a>
   </section>
   <section class="view" id="v-tadhkirat">
-    <div class="card mt" id="azSet"></div>
+    <a class="card stlink" href="#settings" data-stg="azkar"><span>إعدادات الأذكار والتذكيرات</span><span class="sc" aria-hidden="true">‹</span></a>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px"><span data-gm="قوالب جاهزة (اضغط وعدّل الوقت)" data-gf="قوالب جاهزة (اضغطي وعدّلي الوقت)">قوالب جاهزة (اضغط وعدّل الوقت)</span></h3><div class="chips" id="alP"></div></div>
     <details class="card mt" id="alBox"><summary id="alFT">+ منبه جديد</summary>
       <form id="alf" class="fg mt">
@@ -1064,13 +1065,6 @@ body.onb1.onbsp{--band:#0f3d2e}
       </form>
     </details>
     <div class="sublist mt" id="alList"></div>
-    <div class="card mt"><h3 style="font-size:20px">ذكر صوتي متكرر</h3><p class="sub" style="margin:4px 0 10px">يُشغَّل الذكر بصوت حصن المسلم كل مدة، والتطبيق مفتوح أو مغلق، ما دام الخيار مفعَّلًا. يتوقف وقت الأذان ويعود بعده.</p>
-      <div class="fg"><label class="f">الذكر<select id="rpSel"></select></label><label class="f">كل<select id="rpEv"><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15" selected>15 دقيقة</option><option value="30">نصف ساعة</option><option value="60">ساعة</option></select></label>
-      <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p>
-      <p class="sub" style="margin:6px 0 0">في وضع الصامت أو الاهتزاز أو عدم الإزعاج لا يُشغَّل أي صوت.</p>
-      <details class="mt"><summary class="sub">لكي يعمل الذكر المتكرر والتطبيق مغلق</summary>
-        <ol class="sub" style="margin:8px 0 0;padding-inline-start:22px;line-height:1.9;list-style-type:arabic-indic"><li>فتح إعدادات البطارية من الزر أدناه، واختيار «أوبة» ثم «غير مقيَّد» أو «السماح بالنشاط في الخلفية».</li><li>في إعدادات التطبيق: تفعيل «التشغيل التلقائي» إن وُجد.</li><li>عدم إغلاق التطبيق من قائمة التطبيقات الأخيرة بالسحب.</li></ol>
-        <button class="btn ghost sm mt" id="rpBat" type="button">فتح إعدادات البطارية</button></details></div>
   </section>
 
 
@@ -1138,9 +1132,22 @@ body.onb1.onbsp{--band:#0f3d2e}
     <div class="stsr"><input type="search" id="stQ" placeholder="ابحث في الإعدادات… مثل: الخط" data-pm="ابحث في الإعدادات… مثل: الخط" data-pf="ابحثي في الإعدادات… مثل: الخط" aria-label="بحث في الإعدادات"></div>
     <p class="sub" id="stNone" hidden>لا يوجد إعداد بهذا الاسم.</p>
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
-    <details class="card mt stgp" data-sg="notif"><summary><span class="sgi">🔔</span>الإشعارات والودجت</summary>
-    <div class="sts"><h3 style="font-size:20px">الإشعارات</h3><div id="stNotR"></div>
-      <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
+    <details class="card mt stgp" data-sg="prayer"><summary><span class="sgi">🕌</span>الصلاة والأذان</summary>
+    <div class="sts"><p class="sub" id="ptLoc" style="margin:0 0 6px"></p><div id="ptSet"></div></div>
+    </details>
+    <details class="card mt stgp" data-sg="azkar"><summary><span class="sgi">📿</span>الأذكار والتذكيرات</summary>
+    <div class="sts" id="azSet"></div>
+    <div class="sts"><h3 style="font-size:20px">تذكيرات أخرى</h3><div id="stRemR"></div><div id="stNotR"></div></div>
+    <div class="sts"><h3 style="font-size:20px">ذكر صوتي متكرر</h3><p class="sub" style="margin:4px 0 10px">يُشغَّل الذكر بصوت حصن المسلم كل مدة، والتطبيق مفتوح أو مغلق، ما دام الخيار مفعَّلًا. يتوقف وقت الأذان ويعود بعده.</p>
+      <div class="fg"><label class="f">الذكر<select id="rpSel"></select></label><label class="f">كل<select id="rpEv"><option value="5">5 دقائق</option><option value="10">10 دقائق</option><option value="15" selected>15 دقيقة</option><option value="30">نصف ساعة</option><option value="60">ساعة</option></select></label>
+      <div style="align-self:end" class="row"><button class="btn" id="rpOn">تشغيل</button><button class="btn ghost" id="rpTest">استمع الآن</button></div></div><p class="sub" id="rpMsg"></p>
+      <p class="sub" style="margin:6px 0 0">في وضع الصامت أو الاهتزاز أو عدم الإزعاج لا يُشغَّل أي صوت.</p>
+      <details class="mt"><summary class="sub">لكي يعمل الذكر المتكرر والتطبيق مغلق</summary>
+        <ol class="sub" style="margin:8px 0 0;padding-inline-start:22px;line-height:1.9;list-style-type:arabic-indic"><li>فتح إعدادات البطارية من الزر أدناه، واختيار «أوبة» ثم «غير مقيَّد» أو «السماح بالنشاط في الخلفية».</li><li>في إعدادات التطبيق: تفعيل «التشغيل التلقائي» إن وُجد.</li><li>عدم إغلاق التطبيق من قائمة التطبيقات الأخيرة بالسحب.</li></ol>
+        <button class="btn ghost sm mt" id="rpBat" type="button">فتح إعدادات البطارية</button></details></div>
+    <div class="sts"><h3 style="font-size:20px">عرض الأذكار وخطها</h3><div id="stAzR"></div></div>
+    </details>
+    <details class="card mt stgp" data-sg="notif"><summary><span class="sgi">📱</span>الودجت</summary>
     <div class="sts" id="wgCard" hidden><h3 style="font-size:20px">الودجت على الشاشة الرئيسية</h3>
       <p class="sub" style="margin:4px 0 10px">الساعة والتاريخ ومواقيت الصلاة على شاشة الهاتف، مع أزرار للأذكار والمصحف والصلاة، وسبحة تعمل داخل الودجت نفسه.</p>
       <div id="wgRows"></div>
@@ -1150,7 +1157,6 @@ body.onb1.onbsp{--band:#0f3d2e}
     <details class="card mt stgp" data-sg="look"><summary><span class="sgi">🎨</span>الشكل والخط</summary>
     <div class="sts"><h3 style="font-size:20px">الشكل</h3><div id="stLookR"></div></div>
     <div class="sts"><h3 style="font-size:20px">الخطوط والأحجام</h3><div id="stFontR"></div></div>
-    <div class="sts"><h3 style="font-size:20px">الأذكار</h3><div id="stAzR"></div></div>
     <div class="sts"><h3 style="font-size:20px">الأرقام والمخاطبة</h3><div id="stNumR"></div></div>
     <div class="sts"><h3 style="font-size:20px">استعادة الإعدادات الأصلية</h3>
       <p class="sub" style="margin:4px 0 10px">تُرجع إعدادات الشكل والخط والأذكار لحالتها الأولى. اسمك وأقسامك وبياناتك وتسجيلاتك لا تتأثر.</p>
@@ -1912,13 +1918,13 @@ function stSearch(q){const n=stN(q).trim(),W=n.split(/\s+/).filter(Boolean).map(
     if(n){g.hidden=!hit;g.open=!!hit}else{g.hidden=false;g.open=false}if(hit)any=1});
   ['#abtCard','#rightsCard'].forEach(id=>{const c=$(id);if(c)c.hidden=!!n});$('#stNone').hidden=!n||!!any}
 document.addEventListener('input',e=>{if(e.target.id==='stQ'){const v=$('#v-settings');if(v)v.classList.remove('sg1');stSearch(e.target.value)}});
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-stg]');if(!a)return;setTimeout(()=>{const g=document.querySelector(`#v-settings .stgp[data-sg="${a.dataset.stg}"]`);if(g)sgOpen(g)},250)});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-stg]');if(!a)return;setTimeout(()=>{const g=document.querySelector(`#v-settings .stgp[data-sg="${a.dataset.stg}"]`);if(g)sgOpen(g,1)},250)});
 /* (بعد ١٦٢) الإعدادات سلسلة (طلب إسلام): الضغط على قسم يفتحه لوحده، وعنوانه بيبقى زرار رجوع، وزرار الرجوع ودخول الإعدادات من جديد بيرجّعوا للقائمة */
-function sgOpen(g){const v=$('#v-settings');if(!v||!g)return;const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}
+function sgOpen(g,via){const v=$('#v-settings');if(!v||!g)return;v.dataset.via=via?'1':'';const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}
   v.querySelectorAll('.stgp').forEach(x=>{x.open=x===g});v.classList.add('sg1');scrollTo(0,0)}
 function sgBack(){const v=$('#v-settings');if(!v||!v.classList.contains('sg1'))return false;v.classList.remove('sg1');v.querySelectorAll('.stgp').forEach(x=>{x.open=false});scrollTo(0,0);return true}
 document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .stgp>summary');if(!sm)return;const q=$('#stQ');if(q&&q.value)return;
-  e.preventDefault();const g=sm.parentElement;if($('#v-settings').classList.contains('sg1')&&g.open)sgBack();else sgOpen(g)});
+  e.preventDefault();const g=sm.parentElement,v=$('#v-settings');if(v.classList.contains('sg1')&&g.open){if(v.dataset.via&&NAV.d>0){NAV.d--;NAV.back=true;history.back()}else sgBack()}else sgOpen(g)});
 addEventListener('hashchange',()=>{sgBack()});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
 if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'')}).catch(()=>{el.textContent='أوبة'});
@@ -2254,7 +2260,8 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
-    if(S.view==='settings'&&sgBack())return;
+    /* لو القسم اتفتح من زرار في صفحة تانية (إعدادات الصلاة من تبويب الصلاة)، الرجوع يرجّعك للصفحة دي */
+    if(S.view==='settings'){const via=$('#v-settings').dataset.via;if(sgBack()&&!via)return}
     for(const id of ['qKhBox','qTafBox','qToolBox']){const tb=$('#'+id);if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}}
     if(NAV.d>0){NAV.d--;NAV.back=true;history.back();return}
     const first=['today','quran','adhkar','sebha','alarms','subs','library'].find(x=>!(UI.hideTabs||[]).includes(x))||'today';
@@ -2493,7 +2500,7 @@ function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.que
    الإعدادات اللي في UI بتتحفظ بـ saveUI (اللي بيعيد رسم الصفحة)، واللي في PR بـ savePR. */
 const uiS=(...f)=>()=>{saveUI();f.forEach(g=>{try{g()}catch(e){}})};
 const dyCur=()=>(UI.dy!==0||UI.dm!==0)?(UI.dyw==='time'?'time':'open'):'off';
-function stNotDefs(){return[ongDef(),
+function stNotDefs(){return[
  {id:'cheer',ico:'star',t:'رسائل التشجيع',x:'رسائل تشجيع عند إتمام الأذكار، وترحيب عند العودة إلى طاعة غبت عنها.',sx:'عند إتمام الأذكار والعودة إلى طاعة.',
   get:()=>UI.cheer!==0?1:0,set:v=>{UI.cheer=v?1:0},val:()=>UI.cheer!==0?'تعمل':'متوقفة',off:()=>UI.cheer===0,
   opts:()=>[{v:1,l:'تعمل',d:'(الافتراضي)'},{v:0,l:'متوقفة'}],save:uiS()},
@@ -2564,11 +2571,11 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
   opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()}]}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ssNm'){e.preventDefault();$('#ssOk').click()}});
 function renderSettings(){const F=(id,defs)=>{const el=$(id);if(el)el.innerHTML=srowsHtml(defs)};
-  F('#stNotR',stNotDefs());F('#stLookR',stLookDefs());F('#stFontR',stFontDefs());F('#stAzR',stAzDefs());F('#stNumR',stNumDefs());F('#stGenR',stGenDefs());
+  F('#stNotR',stNotDefs());F('#stLookR',stLookDefs());F('#stFontR',stFontDefs().filter(d=>d.id!=='zf'&&d.id!=='zs'));F('#stAzR',[...stAzDefs(),...stFontDefs().filter(d=>d.id==='zf'||d.id==='zs')]);F('#stNumR',stNumDefs());F('#stGenR',stGenDefs());
   const qk=$('#qKon');if(qk)qk.checked=UI.kon!==0;
   wgRender();const q=$('#stQ');if(q&&q.value)stSearch(q.value)}
 /* (build 113) the widgets' settings: Android only, three choices */
-function wgRender(){const c=$('#wgCard');let P=null;try{P=AN()}catch(e){}if(!c)return;c.hidden=!P;if(!P)return;
+function wgRender(){const c=$('#wgCard');let P=null;try{P=AN()}catch(e){}if(!c)return;c.hidden=!P;const wg=c.closest('.stgp');if(wg)wg.classList.toggle('stx',!P);if(!P)return;
   $('#wgRows').innerHTML=srowsHtml(wgDefs());
   const how=G('أو اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم اختر «الأدوات» وابحث عن «أوبة».','أو اضغطي مطولًا على مكان فارغ في الشاشة الرئيسية، ثم اختاري «الأدوات» وابحثي عن «أوبة».');
   $('#wgHint').textContent=how;
@@ -3034,17 +3041,17 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
   box.innerHTML=`${BATH}<h3 class="sgh">المواقيت</h3>${srowsHtml(ptTimeDefs())}
-   <h3 class="sgh">الأذان والتنبيهات</h3>${srowsHtml(prDefs())}
+   <h3 class="sgh">الأذان والتنبيهات</h3>${srowsHtml(prDefs().filter(d=>d.id!=='third'))}
    <div class="stact"><button type="button" class="btn ghost sm" data-tadhan="1">▶ جرّب الأذان بعد دقيقة</button></div>
    <p class="sub" style="margin:6px 0 0">يشغّل الأذان بصوت الصلاة القادمة نفسها بعد دقيقة — أغلق التطبيق أو أغلق الشاشة لتجرّبه كما في الواقع. لا يغيّر مواعيد الصلاة.</p>
    <p class="sub" id="tadhanMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>
    <p class="sub" id="adhanLog" style="margin:2px 0 0;opacity:.72;font-size:12px"></p>
-   <h3 class="sgh">الإقامة</h3>${srowsHtml(iqDefs())}
+   <h3 class="sgh">الإقامة والإشعار الدائم</h3>${srowsHtml([...iqDefs(),ongDef()])}
    <h3 class="sgh">في المسجد وأثناء الصلاة</h3>
    <div class="stact" style="align-items:center"><button type="button" class="btn ghost sm" data-mute="1" id="ptMuteB">🔕 إسكات كل الأصوات ٣٠ دقيقة</button><span class="sub" id="ptMuteS"></span></div>
    <p class="sub" style="margin:4px 0 0">${G('تجده أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.','تجدينه أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.')}</p>
-   ${srowsHtml(mosqDefs())}
-   <h3 class="sgh">تذكيرات بصوت</h3>${srowsHtml(remDefs())}`;
+   ${srowsHtml(mosqDefs())}`;
+  const rr=$('#stRemR');if(rr)rr.innerHTML=srowsHtml([...remDefs(),...prDefs().filter(d=>d.id==='third')]);
   muteShow();batFill();
   if(document.getElementById('adhanLog')){adhanLogPaint();adhanLogFetch()}}
 /* (build 98) mute 30 minutes, prayer-time quiet, Fajr under DND, sunrise tick: on for everyone, each can be switched off here */
@@ -3383,7 +3390,7 @@ function azDefs(){const sum=a=>{if(!a.on||(!a.s&&!a.m))return'متوقف';return
    +(AN()?'':'<p class="sub" style="margin:8px 0 0">الصوت يعمل في تطبيق أندرويد.</p>')}]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssazp]');if(!b||!SS.d)return;playA(azFile(b.dataset.ssazp,SS.v),'azp'+b.dataset.ssazp)});
 function renderAzk(){const el=$('#azSet');if(!el)return;
-  el.innerHTML=`<h3 style="font-size:20px;margin-bottom:4px">إعدادات الأذكار</h3><h3 class="sgh">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml(azDefs())}
+  el.innerHTML=`<h3 class="sgh" style="margin-top:0">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml(azDefs())}
    ${AN()&&AN().testAzkar?`<div class="stact"><button type="button" class="btn ghost sm" data-aztest="1">▶ ${G('جرّب','جرّبي')} التذكير بعد دقيقة</button></div><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
