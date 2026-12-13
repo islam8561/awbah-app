@@ -1,15 +1,6 @@
 {
- "v": 1,
+ "v": 2,
  "books": [
-  {
-   "id": "nawawi",
-   "title": "الأربعون النووية",
-   "author": "النووي",
-   "file": "nawawi.json",
-   "size": 45766,
-   "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
-  },
   {
    "id": "bukhari",
    "title": "صحيح البخاري",
@@ -17,7 +8,87 @@
    "credit": "open-hadith-data by samt-qa — https://github.com/samt-qa/open-hadith-data — CC BY 4.0",
    "file": "bukhari.json",
    "size": 4408641,
-   "license": "CC BY 4.0 (بيانات samt-qa) / متون الأحاديث ملك عام"
+   "license": "CC BY 4.0 (بيانات samt-qa) / متون الأحاديث ملك عام",
+   "cat": "كتب السنة"
+  },
+  {
+   "id": "muslim",
+   "title": "صحيح مسلم",
+   "author": "مسلم",
+   "cat": "كتب السنة",
+   "file": "muslim.json",
+   "size": 7427722,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "abudawud",
+   "title": "سنن أبي داود",
+   "author": "أبو داود",
+   "cat": "كتب السنة",
+   "file": "abudawud.json",
+   "size": 5117778,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "tirmidhi",
+   "title": "سنن الترمذي",
+   "author": "الترمذي",
+   "cat": "كتب السنة",
+   "file": "tirmidhi.json",
+   "size": 5447517,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "nasai",
+   "title": "سنن النسائي",
+   "author": "النسائي",
+   "cat": "كتب السنة",
+   "file": "nasai.json",
+   "size": 5130314,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "ibnmajah",
+   "title": "سنن ابن ماجه",
+   "author": "ابن ماجه",
+   "cat": "كتب السنة",
+   "file": "ibnmajah.json",
+   "size": 3773120,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "malik",
+   "title": "موطأ مالك",
+   "author": "مالك بن أنس",
+   "cat": "كتب السنة",
+   "file": "malik.json",
+   "size": 1729728,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+  },
+  {
+   "id": "nawawi",
+   "title": "الأربعون النووية",
+   "author": "النووي",
+   "file": "nawawi.json",
+   "size": 45766,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "cat": "الأربعينات"
+  },
+  {
+   "id": "qudsi40",
+   "title": "الأربعون القدسية",
+   "cat": "الأربعينات",
+   "file": "qudsi40.json",
+   "size": 51588,
+   "license": "ملك عام (Unlicense)",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
   },
   {
    "id": "adabmufrad",
@@ -26,7 +97,28 @@
    "credit": "open-hadith-data by samt-qa — https://github.com/samt-qa/open-hadith-data — CC BY 4.0",
    "file": "adabmufrad.json",
    "size": 679320,
-   "license": "CC BY 4.0 (بيانات samt-qa) / متون الأحاديث ملك عام"
+   "license": "CC BY 4.0 (بيانات samt-qa) / متون الأحاديث ملك عام",
+   "cat": "الآداب والأخلاق"
+  },
+  {
+   "id": "hadeethenc",
+   "title": "الأحاديث النبوية مع شرحها",
+   "author": "موسوعة الأحاديث النبوية",
+   "cat": "شروح الحديث",
+   "file": "hadeethenc.json",
+   "size": 9036769,
+   "license": "متاحة مجانًا من hadeethenc.com (بلا رخصة مكتوبة)",
+   "credit": "النص والشرح من «موسوعة الأحاديث النبوية» — hadeethenc.com (متاحة مجانًا)"
+  },
+  {
+   "id": "hadeethenc-nisa",
+   "title": "أحاديث المرأة المسلمة مع شرحها",
+   "author": "موسوعة الأحاديث النبوية",
+   "cat": "النساء",
+   "file": "hadeethenc-nisa.json",
+   "size": 417757,
+   "license": "متاحة مجانًا من hadeethenc.com (بلا رخصة مكتوبة)",
+   "credit": "النص والشرح من «موسوعة الأحاديث النبوية» — hadeethenc.com (متاحة مجانًا)"
   }
  ]
 }
