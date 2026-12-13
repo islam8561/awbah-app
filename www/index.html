@@ -1137,7 +1137,7 @@ body.onb1.onbsp{--band:#0f3d2e}
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
     <details class="card mt stgp" data-sg="notif"><summary><span class="sgi">🔔</span>الإشعارات والودجت</summary>
     <div class="sts"><h3 style="font-size:20px">الإشعارات</h3><div id="stNotR"></div>
-      <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة والإشعار الدائم: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
+      <p class="sub" style="margin:6px 0 0">الأذان والتنبيه قبله ووقت الإقامة: من قسم <a href="#alarms" style="color:var(--teal2)">الصلاة</a>.</p></div>
     <div class="sts" id="wgCard" hidden><h3 style="font-size:20px">الودجت على الشاشة الرئيسية</h3>
       <p class="sub" style="margin:4px 0 10px">الساعة والتاريخ ومواقيت الصلاة على شاشة الهاتف، مع أزرار للأذكار والمصحف والصلاة، وسبحة تعمل داخل الودجت نفسه.</p>
       <div id="wgRows"></div>
@@ -2484,7 +2484,7 @@ function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.que
    الإعدادات اللي في UI بتتحفظ بـ saveUI (اللي بيعيد رسم الصفحة)، واللي في PR بـ savePR. */
 const uiS=(...f)=>()=>{saveUI();f.forEach(g=>{try{g()}catch(e){}})};
 const dyCur=()=>(UI.dy!==0||UI.dm!==0)?(UI.dyw==='time'?'time':'open'):'off';
-function stNotDefs(){return[
+function stNotDefs(){return[ongDef(),
  {id:'cheer',ico:'star',t:'رسائل التشجيع',x:'رسائل تشجيع عند إتمام الأذكار، وترحيب عند العودة إلى طاعة غبت عنها.',sx:'عند إتمام الأذكار والعودة إلى طاعة.',
   get:()=>UI.cheer!==0?1:0,set:v=>{UI.cheer=v?1:0},val:()=>UI.cheer!==0?'تعمل':'متوقفة',off:()=>UI.cheer===0,
   opts:()=>[{v:1,l:'تعمل',d:'(الافتراضي)'},{v:0,l:'متوقفة'}],save:uiS()},
@@ -2940,7 +2940,7 @@ function iqDefs(){return[
  {id:'iqn',ico:'bell',t:'التنبيه وقت الإقامة',x:'إشعار عند حلول وقت الإقامة، بصوت التنبيه العادي أو بصوت «قد قامت الصلاة» بصوت الشيخ مشاري العفاسي.',sx:'إشعار عند حلول وقت الإقامة.',
   get:()=>!PR.iqN?0:iqSOn()?2:1,set:v=>{PR.iqN=v>0;if(v>0)PR.iqS=v===2},val:()=>!PR.iqN?'متوقف':iqSOn()?'بصوت «قد قامت الصلاة»':'بصوت التنبيه العادي',off:()=>!PR.iqN,
   opts:()=>[{v:0,l:'إيقاف'},{v:1,l:'بصوت التنبيه العادي'},{v:2,l:'بصوت «قد قامت الصلاة»',d:'بصوت الشيخ مشاري العفاسي.'}]},
- ongDef()]}
+]}
 function mosqDefs(){return[
  {id:'dq',ico:'quiet',t:'إسكات الذكر المتكرر وقت الصلاة',x:'الذكر الصوتي المتكرر يسكت من وقت الأذان حتى بعد الإقامة بالمدة التي تختارها، ثم يعود وحده.',sx:'يسكت من الأذان حتى بعد الإقامة.',
   get:()=>PR.dqOn!==false?(+PR.dq||15):0,set:v=>{PR.dqOn=v>0;if(v>0)PR.dq=v},val:()=>PR.dqOn!==false?'حتى بعد الإقامة بـ'+minW(+PR.dq||15):'لا يسكت',off:()=>PR.dqOn===false,
@@ -3030,7 +3030,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
    <p class="sub" style="margin:6px 0 0">يشغّل الأذان بصوت الصلاة القادمة نفسها بعد دقيقة — أغلق التطبيق أو أغلق الشاشة لتجرّبه كما في الواقع. لا يغيّر مواعيد الصلاة.</p>
    <p class="sub" id="tadhanMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>
    <p class="sub" id="adhanLog" style="margin:2px 0 0;opacity:.72;font-size:12px"></p>
-   <h3 class="sgh">الإقامة والإشعار الدائم</h3>${srowsHtml(iqDefs())}
+   <h3 class="sgh">الإقامة</h3>${srowsHtml(iqDefs())}
    <h3 class="sgh">في المسجد وأثناء الصلاة</h3>
    <div class="stact" style="align-items:center"><button type="button" class="btn ghost sm" data-mute="1" id="ptMuteB">🔕 إسكات كل الأصوات ٣٠ دقيقة</button><span class="sub" id="ptMuteS"></span></div>
    <p class="sub" style="margin:4px 0 0">${G('تجده أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.','تجدينه أيضًا زرًّا في الإشعار الثابت. يُسكت الأذان والذكر المتكرر والتنبيهات الصوتية، ثم تعود وحدها.')}</p>
