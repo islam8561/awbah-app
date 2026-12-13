@@ -595,6 +595,7 @@ body.mqread .bnav{display:none}
 .bktoc button{display:block;width:100%;text-align:start;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px}
 .bktoc button.on{color:var(--gold);font-weight:700}
 .bkbar{display:flex;gap:6px;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#bkTk[aria-pressed="true"]{background:var(--soft);border-color:#0f3d2e;color:#0f3d2e}
 .bkbar .bkpos{flex:1;min-width:90px;text-align:center;font-size:13px;opacity:.8}
 .bkau{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bksz{margin-top:2px}
@@ -1323,7 +1324,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <p class="sub skimhint">يتجاهل البحث التشكيل والهمزات: (ا / أ / إ / آ) و(ة / ه) و(ى / ي).</p>
   </div></div>
   <div class="bkcr" id="bkCr" data-latn hidden></div>
-  <div class="bkbar"><button class="btn ghost sm" id="bkPrev">→ السابق</button><span class="bkpos" id="bkPos"></span><button class="btn ghost sm" id="bkNext">التالي ←</button><button class="btn ghost sm" id="bkFontM" aria-label="تصغير الخط">أ−</button><button class="btn ghost sm" id="bkFontP" aria-label="تكبير الخط">أ+</button></div>
+  <div class="bkbar"><button class="btn ghost sm" id="bkPrev">→ السابق</button><span class="bkpos" id="bkPos"></span><button class="btn ghost sm" id="bkNext">التالي ←</button><button class="btn ghost sm" id="bkFontM" aria-label="تصغير الخط">أ−</button><button class="btn ghost sm" id="bkFontP" aria-label="تكبير الخط">أ+</button><button class="btn ghost sm" id="bkTk" aria-pressed="true" title="إظهار التشكيل أو إخفاؤه">التشكيل</button></div>
 </div>
 <nav class="bnav" id="bnav" aria-label="الأقسام"></nav>
 <div class="cheer" id="cheer" hidden role="status" aria-live="polite"><span class="chi" aria-hidden="true">🌿</span><div><b id="chT"></b><p id="chQ"></p><small id="chS"></small></div></div>
@@ -4798,7 +4799,12 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
    فمش محتاج تنزيل. أي كتاب تاني بيتنزّل مرة واحدة من صفحة المشروع (GitHub Pages) وبيتخزن نصًّا في
    قاعدة بيانات المتصفح (store 'b')، فبيشتغل بلا إنترنت. الموضع اللي وقف عنده بيتحفظ لكل كتاب. */
 const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/');
-const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize';
+const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer';
+/* إخفاء التشكيل (اختيار القارئ): نص الآيات نفسه ما بيتلمسش، والباقي بيتعرض من غير حركات */
+const bkTkOff=()=>{try{return localStorage.getItem(BKTKEY)==='0'}catch(e){return false}};
+const bkNoTk=t=>String(t||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+/* رقم نسخة كل كتاب منزَّل (الكتالوج فيه ver)؛ لو الكتالوج أحدث بيظهر زرار «تحديث» */
+const bkVers=()=>{try{return JSON.parse(localStorage.getItem(BKVKEY)||'{}')||{}}catch(e){return{}}};
 const BKSZ=[17,19,21,24,27];
 /* حجم مختصر للبطاقة ولشريط التنزيل: «٤٫٢ م.ب» أو «٦٦٣ ك.ب» */
 const bkSz=n=>{n=+n||0;if(n<=0)return '';if(n<1048576)return AR(Math.round(n/1024))+'\u00a0ك.ب';
@@ -4830,10 +4836,11 @@ function renderAwbah(){
   if(BKC.fc&&cats.indexOf(BKC.fc)<0)BKC.fc='';
   const C=$('#bkCats');if(C){C.hidden=cats.length<2;
     C.innerHTML=[['','الكل']].concat(cats.map(c=>[c,c])).map(([k,l])=>`<button type="button" class="chip${BKC.fc===k?' on':''}" data-bkcat="${esc(k)}">${esc(l)}</button>`).join('')}
+  const vv=bkVers();
   const card=b=>{
-    const has=b.builtin||(BKC.have&&BKC.have.has(b.id));
+    const has=b.builtin||(BKC.have&&BKC.have.has(b.id)),upd=has&&!b.builtin&&(+b.ver||1)>(+vv[b.id]||1);
     return `<div class="card note"><div><strong>${esc(b.title)}</strong>${b.author?`<div class="sub bkau">${esc(b.author)}</div>`:''}${b.size?`<div class="sub bksz">${bkSz(b.size)}</div>`:''}</div>
-      <div class="acts">${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`};
+      <div class="acts">${upd?`<button class="btn ghost sm" data-bkdl="${esc(b.id)}">تحديث</button>`:''}${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`};
   L.innerHTML=(BKC.fc?[BKC.fc]:cats).map(c=>{const bs=all.filter(b=>bkCatOf(b)===c);if(!bs.length)return '';
     return (BKC.fc||cats.length<2?'':`<div class="bkghd">${esc(c)}</div>`)+bs.map(card).join('')}).join('');
 }
@@ -4854,6 +4861,7 @@ async function bkDownload(meta){
     const bk=JSON.parse(txt);
     if(!bk||!Array.isArray(bk.chapters))throw new Error('ملف الكتاب غير صالح.');
     await lbIdb('readwrite',s=>s.put(txt,meta.id),'b');
+    try{const vv=bkVers();vv[meta.id]=+meta.ver||1;localStorage.setItem(BKVKEY,JSON.stringify(vv))}catch(e){}
     bkMsg('تم التنزيل.');clearTimeout(bkMsgT);bkMsgT=setTimeout(()=>bkMsg(''),2500);
     await bkHaveAll();renderAwbah();
   }catch(e){bkMsg((e&&e.message)||'تعذّر التنزيل.')}
@@ -4893,13 +4901,15 @@ function bkRender(){
   const bcr=$('#bkCr');if(bcr){if(b.credit){bcr.hidden=false;bcr.textContent=b.credit;bcr.classList.toggle('rtl',/[\u0600-\u06FF]/.test(b.credit))}else{bcr.hidden=true;bcr.textContent='';bcr.classList.remove('rtl')}}
   const ch=b.chapters[BKC.ch]||{title:'',items:[]};
   $('#bkView').style.fontSize=BKSZ[BKC.sz]+'px';
+  const off=bkTkOff(),T=v=>esc(off?bkNoTk(v):v);
+  const tb=$('#bkTk');if(tb){tb.setAttribute('aria-pressed',off?'false':'true');tb.textContent=off?'التشكيل':'التشكيل ✓'}
   $('#bkView').innerHTML='<div class="bkh">'+esc(ch.title)+'</div>'+ch.items.map((it,i)=>{
     /* حديث مشروح (موسوعة الأحاديث): النص، ثم التخريج والدرجة، ثم الشرح والفوائد */
-    if(it.s||it.h)return '<p><span class="bkhd2">'+esc(it.t)+'</span>'+(it.s?'<span class="bksrc">'+esc(it.s)+'</span>':'')+
-      (it.f?'<span class="bksh"><span class="bklb">الشرح: </span>'+esc(it.f)+'</span>':'')+
-      ((it.h&&it.h.length)?'<span class="bkfw"><span class="bklb">من فوائد الحديث:</span><br>'+it.h.map(x=>'• '+esc(x)).join('<br>')+'</span>':'')+'</p>';
-    if(it.f)return '<p><span class="bkay">'+esc(it.t)+'</span><span class="bktaf">'+esc(it.f)+'</span></p>';
-    return '<p>'+esc(it.t)+(it.n?'<span class="bknum">'+AR(it.n)+'</span>':'')+'</p>'}).join('');
+    if(it.s||it.h)return '<p><span class="bkhd2">'+T(it.t)+'</span>'+(it.s?'<span class="bksrc">'+esc(it.s)+'</span>':'')+
+      (it.f?'<span class="bksh"><span class="bklb">الشرح: </span>'+T(it.f)+'</span>':'')+
+      ((it.h&&it.h.length)?'<span class="bkfw"><span class="bklb">من فوائد الحديث:</span><br>'+it.h.map(x=>'• '+T(x)).join('<br>')+'</span>':'')+'</p>';
+    if(it.f)return '<p><span class="bkay">'+esc(it.t)+'</span><span class="bktaf">'+T(it.f)+'</span></p>';
+    return '<p>'+T(it.t)+(it.n?'<span class="bknum">'+AR(it.n)+'</span>':'')+'</p>'}).join('');
   $('#bkPos').textContent=ch.title+' · '+AR(BKC.ch+1)+' / '+AR(b.chapters.length);
   if(BKC.tocOn)bkToc();
   bkSavePos();
@@ -4927,6 +4937,7 @@ $('#bkPrev').onclick=()=>bkStep(-1);
 $('#bkNext').onclick=()=>bkStep(1);
 $('#bkFontM').onclick=()=>bkFont(-1);
 $('#bkFontP').onclick=()=>bkFont(1);
+$('#bkTk').onclick=()=>{const v=$('#bkView'),top=v?v.scrollTop:0;try{localStorage.setItem(BKTKEY,bkTkOff()?'1':'0')}catch(e){}bkRender();if(v)v.scrollTop=top};
 $('#bkTocBtn').onclick=()=>{BKC.tocOn=!BKC.tocOn;$('#bkToc').hidden=!BKC.tocOn;if(BKC.tocOn)bkToc()};
 $('#bkToc').addEventListener('click',e=>{const b=e.target.closest('[data-bkch]');if(!b)return;
   BKC.ch=+b.dataset.bkch;BKC.tocOn=false;$('#bkToc').hidden=true;bkRender();$('#bkView').scrollTop=0});

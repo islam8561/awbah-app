@@ -1,15 +1,16 @@
 {
- "v": 2,
+ "v": 3,
  "books": [
   {
    "id": "bukhari",
    "title": "صحيح البخاري",
    "author": "البخاري",
-   "credit": "open-hadith-data by samt-qa — https://github.com/samt-qa/open-hadith-data — CC BY 4.0",
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
    "file": "bukhari.json",
-   "size": 4408641,
-   "license": "CC BY 4.0 (بيانات samt-qa) / متون الأحاديث ملك عام",
-   "cat": "كتب السنة"
+   "size": 8552979,
+   "license": "ملك عام (Unlicense)",
+   "cat": "كتب السنة",
+   "ver": 2
   },
   {
    "id": "muslim",
