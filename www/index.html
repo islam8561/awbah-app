@@ -575,7 +575,8 @@ body.mqread .bnav{display:none}
 .lqh{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px}
 .lqh strong{font-size:15px}
 .lqh .tag.k{background:var(--gold);color:#fff;border-color:var(--gold)}
-.lqa{display:flex;flex-direction:column;gap:6px}
+.lqa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.lqc{flex-direction:column;align-items:stretch}.lqc>div{min-width:0}
+.lqb{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:4px 12px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}.lqb.on{background:var(--teal2);border-color:var(--teal2);color:var(--onaccent)}.lqb.del{color:#b3261e}
 .icb{background:none;border:1px solid var(--line);border-radius:10px;width:34px;height:34px;font-size:15px;line-height:1;color:inherit;cursor:pointer;padding:0}
 .icb.on{color:var(--gold);border-color:var(--gold)}
 .librbot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px calc(10px + var(--sab));border-top:1px solid var(--line)}
@@ -1304,10 +1305,6 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   </div>
   <p class="sub" id="lqShHint" style="margin:0;font-size:12px;line-height:1.7"></p>
   <div class="pv" id="lqShPv"></div>
-  <div class="row" style="gap:10px;align-items:center;margin:2px 0 8px">
-    <span style="font-size:13px">الشعار</span>
-    <button type="button" class="chk" id="lqShLogo" role="switch" aria-checked="true" aria-label="إظهار الشعار في الصورة" style="width:30px;height:30px;border-radius:8px"></button>
-  </div>
   <div class="row2">
     <label class="fld">اسم الكتاب<input type="text" id="lqShBook" placeholder="اسم الكتاب"></label>
     <label class="fld" style="flex:0 0 110px">الصفحة<input type="number" id="lqShPage" inputmode="numeric" min="0" placeholder="—"></label>
@@ -2064,7 +2061,7 @@ if(SHC.sz!=='sq'&&SHC.sz!=='story')SHC.sz='auto';// (build 109) the old fixed si
 function shSave(){try{localStorage.setItem('share',JSON.stringify({brand:SHC.brand,th:SHC.th,sz:SHC.sz,kind:SHC.kind,taf:SHC.taf,ded:SHC.ded}))}catch(e){}}
 function zBody(z){return String(z.t||'').replace(/\s*\*\s*/g,' ').replace(/[ \t]+\n/g,'\n').trim()}
 function zRef(z){const src=(zQ(z)||{}).s||z.s||(z.cu?'ذكر أضفته':'حصن المسلم');return src+(z.n>1?' · تُقال '+zTimes(z.n):'')}
-const SHBR='بواسطة تطبيق أوبة';
+const SHBR='أوبة رفيق المسلم';
 function shText(o){const L=[];if(o.kind==='ayah'){L.push('﴿'+o.body+'﴾','['+o.ref+']');if(SHC.taf&&o.taf)L.push('التفسير الميسر: '+o.taf)}
   else{L.push(o.body);if(o.ref)L.push(o.ref)}if(SHC.brand)L.push(SHBR);return L.join('\n\n')}
 
@@ -2088,7 +2085,7 @@ function shPaint(){const img=SHC.kind==='img';$('#shKind').querySelectorAll('[da
   $('#shTh').innerHTML=Object.entries(SHT).map(([k,t])=>`<button type="button" class="${SHC.th===k?'on':''}" data-shth="${k}" style="background:${t.bg}" aria-label="${t.n}" aria-pressed="${SHC.th===k}"></button>`).join('');
   $('#shSz').innerHTML=Object.entries(SHZ).map(([k,z])=>`<button type="button" class="${SHC.sz===k?'on':''}" data-shsz="${k}" aria-pressed="${SHC.sz===k}">${z.n}</button>`).join('');
   const tp=$('#shTip');tp.classList.toggle('off',!SHC.brand);
-  tp.textContent=SHC.brand?(img?'اضغط على الشعار لإخفائه':'اضغط على «بواسطة تطبيق أوبة» لإخفائها'):(img?'+ إظهار شعار أوبة':'+ إظهار «بواسطة تطبيق أوبة»');
+  tp.textContent=SHC.brand?(img?'اضغط على الشعار لإخفائه':'اضغط على «أوبة رفيق المسلم» لإخفائه'):(img?'+ إظهار شعار أوبة':'+ إظهار «بواسطة تطبيق أوبة»');
   if(!img){const o=SHC.cur,brand=SHC.brand;SHC.brand=0;const t=o?NUM(shText(o)):'';SHC.brand=brand;
     $('#shTx').innerHTML=esc(t)+(brand?`\n\n<button type="button" class="shbr" data-shbr="1">${SHBR}</button>`:'')}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
@@ -3567,7 +3564,7 @@ function qMeta(p){try{khRow()}catch(e){}const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(
 async function qRender(){const p=Q.page;qMeta(p);if(!await mMount())return;mScroll(p);mMark();if(!Q.data)qLoad()}
 function qBody(g){return String((Q.data&&Q.data.t[g-1])||'').replace(/\u00a0/g,' ').replace(/\s*[\u0660-\u0669]+\s*$/,'').trim()}
 function qRef(g){const s=gs(g),n=g-QM.SL[s][0]+1;return 'سورة '+QM.N[s]+': '+AR(n)}
-function qShareText(g){return '﴿'+qBody(g)+'﴾\n\n['+qRef(g)+']'+(SHC.brand?'\n\nبواسطة تطبيق أوبة':'')}
+function qShareText(g){return '﴿'+qBody(g)+'﴾\n\n['+qRef(g)+']'+(SHC.brand?'\n\n'+SHBR:'')}
 function qSheet(g){if(!Q.data){qLoad().then(()=>Q.data&&qSheet(g));return}Q.hi=g;qMarkAya();const s=gs(g);
   $('#qShT').textContent=`تفسير ${QM.N[s]} ﴿${AR(g-QM.SL[s][0]+1)}﴾`;$('#qShB').textContent=Q.data.f[g-1];$('#qSheet').hidden=false;$('#qSheet .card').scrollTop=0}
 function qTafRender(){if(!Q.data){qLoad().then(()=>Q.data&&qTafRender());return}const p=Q.page;let t='';
@@ -4635,10 +4632,26 @@ const lbQSave=()=>{try{localStorage.setItem(LQMK,JSON.stringify(LQ.list))}catch(
   try{lbIdb('readwrite',s=>s.put(JSON.parse(JSON.stringify(LQ.list)),'__libQuotes'),'b')}catch(e){}
   try{libCloudPush(2000)}catch(e){}};
 function normAr(t){t=String(t==null?'':t);
+  t=t.replace(/\u0627\uFDF2/g,'\uFDF2').replace(/\uFDFA/g,'\uE000');
   try{t=t.normalize('NFKC')}catch(e){}
+  t=t.replace(/\uE000/g,'\uFDFA');
+  t=arPdfFix(t);
   t=t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u061C\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g,'');
   t=t.replace(/\s*\n\s*/g,' ').replace(/[ \t\u00A0]{2,}/g,' ');
   return t.trim()}
+/* (بعد ١٦٦، بلاغ إسلام) تنضيف نص الـPDF العربي اللي خطوطه بترميز قديم: «اﷲ» بقت «االله»، علامة ﷺ بتيجي حرف لاتيني،
+   عناوين بخط زخرفي بتطلع رموز لاتينية، و«» والأقواس بتيجي معكوسة، والحركات بتنفصل عن حرفها. تبديل حروف الربط (اجلنة/إىل/يف)
+   اتصلح في pdf.worker نفسه (runBidiTransform). كل القواعد هنا آمنة على النص السليم. */
+function arPdfFix(t){
+  t=t.replace(/(^|[^\u0621-\u064A])اال(له|لهم)/g,'$1ال$2');
+  const ar=(t.match(/[\u0621-\u064A]/g)||[]).length,la=(t.match(/[A-Za-z\u00C0-\u024F]/g)||[]).length;
+  if(ar<8||ar<la*2)return t;
+  t=t.replace(/(النبي|رسول الله|الرسول|محمد)\s?[A-Za-z](?=[\s:.,،؛!؟)(»«]|$)/g,'$1 ﷺ');
+  t=t.split(/( +)/).filter(w=>!(/\S/.test(w)&&!/[\u0600-\u06FF0-9\u0660-\u0669]/.test(w)&&/[<>{}\[\]|~^\u00A1-\u00AA\u00AC-\u00BA\u00BC-\u024F\u2020-\u2030]/.test(w))).join('');
+  const sw=(a,b)=>{const i=t.indexOf(a),j=t.indexOf(b);if(i>=0&&(j<0||i<j))t=t.replace(new RegExp('['+a.replace(/[()]/g,'\\$&')+b.replace(/[()]/g,'\\$&')+']','g'),c=>c===a?b:a)};
+  sw('»','«');sw(')','(');
+  t=t.replace(/(^|[^\u0621-\u064A\u0671-\u06D3\u064B-\u0652\u0670])[\u064B-\u0652\u0670]+/g,'$1').replace(/([\u064B-\u0652\u0670])\1+/g,'$1');
+  return t.replace(/ {2,}/g,' ').trim()}
 function lqSrcLine(book,page,unit){const b=String(book||'').trim(),u=unit||'صفحة',g=+page||0;
   return '— '+(b||'كتاب')+(g?('، '+u+' '+AR(g)):'')}
 function copyQuote(t,book,page,unit){const body=String(t||'').trim();
@@ -4779,11 +4792,11 @@ function renderQuotes(){
     <div class="lqh"><strong>${esc(x.book?lbNice(x.book):'اقتباس')}</strong>${x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
     ${x.img?`<img class="lqimg" data-lqimg="${esc(x.id)}" alt="اقتباس من صورة الصفحة"${x.inl?' src="'+x.inl+'"':''}>`:`<div class="lqtx">${esc(x.text)}</div>`}
     ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}<div class="sub">${fmtS.format(new Date(x.t))}</div></div>
-    <div class="lqa"><button class="icb${x.fav?' on':''}" data-lqfv="${esc(x.id)}" aria-label="المفضلة" aria-pressed="${x.fav?'true':'false'}">${x.fav?'★':'☆'}</button>
-      <button class="icb" data-lqsh="${esc(x.id)}" aria-label="مشاركة">↗</button>
-      ${x.bookId?`<button class="icb" data-lqgo="${esc(x.id)}" aria-label="افتح في الكتاب">📖</button>`:''}
-      ${x.img?'':`<button class="icb" data-lqcp="${esc(x.id)}" aria-label="نسخ">⧉</button>`}
-      <button class="icb" data-lqdl="${esc(x.id)}" aria-label="حذف">🗑</button></div></div>`).join('')
+    <div class="lqa"><button class="lqb${x.fav?' on':''}" data-lqfv="${esc(x.id)}" aria-pressed="${x.fav?'true':'false'}">${x.fav?'في المفضلة ✓':'إضافة إلى المفضلة'}</button>
+      <button class="lqb" data-lqsh="${esc(x.id)}">مشاركة</button>
+      ${x.img?'':`<button class="lqb" data-lqcp="${esc(x.id)}">نسخ</button>`}
+      ${x.bookId?`<button class="lqb" data-lqgo="${esc(x.id)}">فتح في الكتاب</button>`:''}
+      <button class="lqb del" data-lqdl="${esc(x.id)}">حذف</button></div></div>`).join('')
     :`<div class="empty">${G('لا توجد اقتباسات هنا بعد. حدِّد نصًّا في أي كتاب، أو اضغط «+ اقتباس جديد».','لا توجد اقتباسات هنا بعد. حدِّدي نصًّا في أي كتاب، أو اضغطي «+ اقتباس جديد».')}</div>`;
   lbQImgs();
 }
@@ -5872,7 +5885,7 @@ $('#bkSres').addEventListener('click',e=>{
 /* ================= (بناء ١٣٩) مشاركة الاقتباس: قالبان + معاينة مباشرة ================= */
 const LQLOGOK='lqshlogo';
 const LQSH={q:null,tpl:'book',book:'',page:0,n:0,cv:null,busy:false,
-  logo:(()=>{try{const v=localStorage.getItem('lqshlogo');return v===null?true:v==='1'}catch(e){return true}})()};
+  logo:false}; /* (بعد ١٦٦، طلب إسلام) مفيش شعار في صورة الاقتباس خالص، والاسم «أوبة رفيق المسلم» بيفضل */
 let LQLOGO=null;
 /* (بناء ١٤٢) لوجو الكارت: الرسمة بس (من غير سطر awbah.notes) كقناع أبيض، وبنلوّنه بلون غامق وقت الرسم */
 function lqLogoImg(){
@@ -5970,10 +5983,12 @@ async function lqCropOf(q){
     const qset=new Set(qn.split(' ').filter(Boolean));
     const ratio=lines.map(l=>{const ws=sNorm(l.text).split(' ').filter(Boolean);
       if(!ws.length)return 0;let c=0;ws.forEach(w=>{if(qset.has(w))c++});return c/ws.length});
+    /* (بعد ١٦٦) الاقتباس الطويل ممكن يعدّي على سطر فاصل («**» أو سطر فاضي) — بنكمّل لحد ٣ سطور من غير مطابقة
+       بدل ما نقف عند أول سطر، فالقصّة تاخد الاقتباس كله (وبحدّها الأقصى الصفحة نفسها) */
     let i0=-1,i1=-1;
     for(let i=0;i<lines.length;i++){
       if(ratio[i]>=0.6){if(i0<0)i0=i;i1=i}
-      else if(i0>=0)break;
+      else if(i0>=0&&i-i1>3)break;
     }
     let picked=[];
     if(i0>=0)picked=lines.slice(i0,i1+1);
@@ -6070,7 +6085,7 @@ async function lqCardBook(q,o){
   /* (بناء ١٤٢) اللوجو بنفس لون نص الاقتباس بالظبط وبأوباسيتي كامل، ومقاس ٢٠٠ — القناع الجديد
      متقطوع من `assets/icon-foreground.png` (٦٧٥×٣٥١) مش من الصورة الصغيرة، فحوافه حادة */
   let fy=H-72;
-  fy-=26;x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText('بواسطة تطبيق أوبة',W/2,fy);fy-=30;
+  fy-=26;x.fillStyle=lqDark(col.ink,.42);x.font='26px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText(SHBR,W/2,fy);fy-=30;
   if(hasLogo){fy-=logoH;lqDrawLogo(x,logo,W/2,fy,logoW,col.ink)}
   return c;
 }
@@ -6116,7 +6131,7 @@ async function lqCardCrop(q,o){
     cy+=nl.length*44+(hasP?14:0)}
   if(hasP){x.fillStyle=lqDark(col.accent,.42);x.font='32px "Amiri"';x.fillText('ص '+AR(o.page),BW/2,cy)}
   let fy=c.height-26;
-  fy-=22;x.fillStyle=lqDark(col.ink,.42);x.font='22px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText('بواسطة تطبيق أوبة',BW/2,fy);fy-=18;
+  fy-=22;x.fillStyle=lqDark(col.ink,.42);x.font='22px "Amiri"';x.textAlign='center';x.direction='rtl';x.fillText(SHBR,BW/2,fy);fy-=18;
   if(hasLogo){fy-=logoH;lqDrawLogo(x,logo,BW/2,fy,logoW,col.ink)}
   return c;
 }
@@ -6173,10 +6188,6 @@ $('#lqShX').addEventListener('click',()=>{$('#lqShOv').hidden=true;LQSH.cv=null;
 $('#lqShOv').addEventListener('click',e=>{if(e.target.id==='lqShOv'){$('#lqShOv').hidden=true;LQSH.cv=null;LQSH.n++}});
 $('#lqShOv').addEventListener('click',e=>{const b=e.target.closest('[data-lqtpl]');if(!b)return;
   LQSH.tpl=b.dataset.lqtpl;lqShTpl();lqShPreview()});
-$('#lqShLogo').addEventListener('click',()=>{LQSH.logo=!LQSH.logo;
-  $('#lqShLogo').setAttribute('aria-checked',LQSH.logo?'true':'false');
-  try{localStorage.setItem(LQLOGOK,LQSH.logo?'1':'0')}catch(e){}
-  lqShPreview()});
 $('#lqShBook').addEventListener('input',e=>{LQSH.book=e.target.value;clearTimeout(LQSH.t);LQSH.t=setTimeout(lqShPreview,450)});
 $('#lqShPage').addEventListener('input',e=>{LQSH.page=Math.max(0,+e.target.value||0);clearTimeout(LQSH.t2);LQSH.t2=setTimeout(lqShPreview,450)});
 $('#lqShGo').addEventListener('click',lqShSend);
