@@ -29,3 +29,6 @@ Please check updates at: http://tanzil.net/updates/
 - خطوط الواجهة: Amiri, Cairo, Tajawal, Almarai, Noto, IBM Plex Sans Arabic — SIL Open Font License 1.1
 - المزامنة: Firebase (Google) · بناء التطبيق: Capacitor (MIT)
 - سياسة الخصوصية: https://islam8561.github.io/awbah-app/privacy.html
+
+---
+pdf.js (pdfjs-dist 3.11.174, legacy build) — Apache License 2.0 — https://github.com/mozilla/pdf.js

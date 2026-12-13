@@ -1,0 +1,27 @@
+name: فحص سريع (من غير APK)
+# بيشغّل tools/check.js على كل push في فروع التعديل: أخطاء كونسول، تمدد أفقي،
+# الصفحة واقفة، ملفات JSON بايظة. ما بيبنيش APK ولا بينشر حاجة.
+on:
+  push:
+    branches: ['dev/**', 'claude/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: فحص التطبيق
+        run: node tools/check.js

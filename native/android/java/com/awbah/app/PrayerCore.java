@@ -43,10 +43,6 @@ public final class PrayerCore {
     static final int NOTIF_ID = 7001;
     static final String ACTION = "com.awbah.app.PRAYER_TICK";
     static final String ACTION_MUTE = "com.awbah.app.MUTE30", ACTION_UNMUTE = "com.awbah.app.UNMUTE";
-    private static final int GOLD = 0xFFE9C46A, CREAM = 0xFFF4EBD4, DIM = 0xB3F4EBD4;
-    // «ورق» look: brown ink on cream by day, cream ink on near-black paper after dark
-    private static final int P_TITLE_D = 0xFFA8752C, P_TIME_D = 0xFF43301C, P_NAME_D = 0xB38A7355, P_CITY_D = 0x999A8464;
-    private static final int P_TITLE_N = 0xFFD9B06A, P_TIME_N = 0xFFF0E4CC, P_NAME_N = 0xB3F0E4CC, P_CITY_N = 0x99F0E4CC;
 
     private PrayerCore() {}
 
@@ -63,7 +59,8 @@ public final class PrayerCore {
 
     /** What to show right now: either "iqama of X in …" or "X at hh:mm, in …". */
     static final class State {
-        String title = "", label = "", name = "";
+        String title = "", label = "", name = "", when = "";   // when: the time shown beside the name ("2:37 م")
+        String nm = "", shortLabel = "";   // (بناء ١٤٣) nm: الاسم المختصر اللي كتبه المستخدم، shortLabel: الحالة بلا «متبقٍّ على»
         long target = 0;      // countdown target (epoch ms)
         long nextChange = 0;  // when this state stops being true
         boolean iqama = false;
@@ -72,6 +69,7 @@ public final class PrayerCore {
     static State state(JSONObject d, long now) {
         State st = new State();
         if (d == null) return st;
+        st.nm = d.optString("nm", "");   // (بناء ١٤٣) الاسم من الإعدادات، والودجت بيناديه بيه
         JSONArray ev = d.optJSONArray("ev");
         if (ev == null) return st;
         for (int i = 0; i < ev.length(); i++) {
@@ -80,20 +78,20 @@ public final class PrayerCore {
             long t = e.optLong("t"), iqEnd = t + e.optLong("iq") * 60000L;
             String n = e.optString("n");
             if (now >= t && now < iqEnd) {
-                st.iqama = true; st.name = n; st.target = iqEnd; st.nextChange = iqEnd;
-                st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة";
+                st.iqama = true; st.name = n; st.when = e.optString("s"); st.target = iqEnd; st.nextChange = iqEnd;
+                st.title = "إقامة صلاة " + n; st.label = "متبقٍّ على الإقامة"; st.shortLabel = "الإقامة";
                 return st;
             }
             if (t > now) {
                 // (build 100) between the end of Fajr's iqama and sunrise, the next time is الشروق (Fajr's time ends there), not الظهر
                 long sr = sunriseBetween(d, now, t);
                 if (sr > 0) {
-                    st.name = "الشروق"; st.target = sr; st.nextChange = sr;
-                    st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق";
+                    st.name = "الشروق"; st.when = sunriseLabel(d, sr); st.target = sr; st.nextChange = sr;
+                    st.title = "الشروق " + sunriseLabel(d, sr); st.label = "متبقٍّ على الشروق"; st.shortLabel = "الشروق";
                     return st;
                 }
-                st.name = n; st.target = t; st.nextChange = t;
-                st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n;
+                st.name = n; st.when = e.optString("s"); st.target = t; st.nextChange = t;
+                st.title = n + " " + e.optString("s"); st.label = "متبقٍّ على أذان " + n; st.shortLabel = "أذان " + n;
                 return st;
             }
         }
@@ -140,6 +138,7 @@ public final class PrayerCore {
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
         try { scheduleAzkar(c, d, now); } catch (Exception ignored) {}
+        try { scheduleIqamaAlarm(c, d, now); } catch (Exception ignored) {}
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
@@ -150,6 +149,10 @@ public final class PrayerCore {
         long mu = muteUntil(c);
         if (mu > now && mu < next) next = mu + 1000;
         schedule(c, next);
+        // (build 108) the change itself (adhan → iqama → الشروق → next adhan) gets its own setAlarmClock alarm, the
+        // kind the adhan uses: phones (Oppo, Xiaomi and others) hold back setExactAndAllowWhileIdle in deep sleep, so the
+        // notification stayed on Fajr instead of counting down to الشروق until the phone woke up
+        scheduleChange(c, watching && st.nextChange > now ? st.nextChange : 0);
         String say = null;
         try { say = dueSpeech(c, d, now); } catch (Exception ignored) {}
         if (say != null) speak(c, say, done);
@@ -179,6 +182,8 @@ public final class PrayerCore {
             if (t <= now + 1000 || e.optInt("v", 1) == 0) continue;
             boolean fajr = "fajr".equals(e.optString("k", ""));
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
+            if (vo != null && !vo.isEmpty()) voice = vo;
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             Intent x = new Intent(c, AdhanService.class)
                 .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
@@ -205,10 +210,13 @@ public final class PrayerCore {
             if (e.optInt("v", 1) == 0) continue;                     // this prayer is switched off in the settings
             if (p.getLong("adhanAt", 0) == t) return;                // already handled
             p.edit().putLong("adhanAt", t).apply();
-            if (foreground) return;                                  // the page is on screen: it plays it
+            // (build 138) the phone's own service plays the adhan even while the app is open: the page's sound
+            // used to die when the screen locked or the app went to the background, so the adhan was cut in half.
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
             String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
+            if (vo != null && !vo.isEmpty()) voice = vo;
             if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
             AdhanService.play(c, voice, e.optString("n", ""), fajr);
             return;
@@ -241,6 +249,34 @@ public final class PrayerCore {
         catch (Exception e) {
             try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, best, pi); } catch (Exception ignored) { }
         }
+    }
+
+    // ---------- (v128) الإقامة: one setAlarmClock alarm for the next one, straight to IqamaService ----------
+    /** «قد قامت الصلاة» at the iqama time of the next prayer, played by the app: the notification and the voice are one,
+     *  and the notification dismisses itself when the voice ends. Re-armed on every refresh, like the adhan.
+     *  Only when the user kept the recorded voice («مع صوت قد قامت الصلاة»); with the plain notification sound the page
+     *  keeps scheduling an ordinary notification (natSched). */
+    static void scheduleIqamaAlarm(Context c, JSONObject d, long now) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent i = new Intent(c, IqamaService.class);
+        PendingIntent none = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7407, i, fl) : PendingIntent.getService(c, 7407, i, fl);
+        JSONArray ev = d == null ? null : d.optJSONArray("ev");
+        if (d == null || !d.optBoolean("iqn", false) || !d.optBoolean("iqs", true) || ev == null) { am.cancel(none); return; }
+        for (int k = 0; k < ev.length(); k++) {
+            JSONObject e = ev.optJSONObject(k);
+            if (e == null) continue;
+            int iq = e.optInt("iq", 0);
+            long t = e.optLong("t") + iq * 60000L;
+            if (iq <= 0 || t <= now + 1000) continue;
+            Intent x = new Intent(c, IqamaService.class).putExtra("name", e.optString("n", "")).putExtra("at", t);
+            PendingIntent px = Build.VERSION.SDK_INT >= 26
+                ? PendingIntent.getForegroundService(c, 7407, x, fl) : PendingIntent.getService(c, 7407, x, fl);
+            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openApp(c)), px); } catch (Exception ignored) { }
+            return;
+        }
+        am.cancel(none);
     }
 
     // ---------- «ذكر صوتي متكرر»: one setAlarmClock alarm for the next turn, straight to DhikrService ----------
@@ -282,6 +318,21 @@ public final class PrayerCore {
         if (!dhikrOn(d)) { scheduleDhikr(c, d, now); return; }
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("rpNext", now + d.optJSONObject("rp").optInt("ev") * 60000L).apply();
         scheduleDhikr(c, d, now);
+    }
+
+    /** (build 122) «جرّب التذكير بعد دقيقة»: the adhkar reminder's own service and sound, on a timer.
+     *  Its own alarm slot (7416), so the real chain (7413) is left as it is. */
+    static void testAzkar(Context c, int sec, String k) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        Intent x = new Intent(c, AzkarService.class).putExtra("k", "m".equals(k) ? "m" : "s").putExtra("at", at).putExtra("test", true);
+        PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7416, x, fl) : PendingIntent.getService(c, 7416, x, fl);
+        try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi); }
+        catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception e2) { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+        }
     }
 
     static final String ACTION_TEST = "com.awbah.app.ADHAN_TEST";
@@ -336,9 +387,14 @@ public final class PrayerCore {
     /** start the adhan from anywhere (page, alarm receiver), and never lose it: if the phone refuses to
      *  start a service in the background, the old notification rings instead */
     static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr) {
+        startAdhan(c, file, name, title, test, sched, fajr, 0L);
+    }
+
+    /** `at` is the prayer time (ms) when the page asks for the adhan itself, so the alarm that follows stays silent */
+    static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at) {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", file).putExtra("name", name).putExtra("title", title)
-            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr);
+            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr).putExtra("at", at);
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
@@ -655,7 +711,7 @@ public final class PrayerCore {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(c));
         if (isMuted) {
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm", new Locale("ar"));
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("h:mm", new Locale("ar", "EG"));
             b.setSubText("🔕 صامت حتى " + f.format(new java.util.Date(mu)));
             b.addAction(0, "إلغاء الإسكات", muteIntent(c, false));
         } else {
@@ -664,100 +720,28 @@ public final class PrayerCore {
         try { nm.notify(NOTIF_ID, b.build()); } catch (SecurityException ignored) {}
     }
 
-    // ---------- home-screen widget ----------
-    static final int[] NAME_IDS = {R.id.w_n0, R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4, R.id.w_n5};
-    static final int[] TIME_IDS = {R.id.w_t0, R.id.w_t1, R.id.w_t2, R.id.w_t3, R.id.w_t4, R.id.w_t5};
+    // ---------- home-screen widgets (WidgetUi) ----------
+    static int widgetCount(Context c) { return WidgetUi.count(c); }
 
-    static int widgetCount(Context c) {
-        try {
-            return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, PrayerWidget.class)).length;
-        } catch (Exception e) { return 0; }
-    }
-
-    /** true when the widget should be drawn in its night colours: the app's own mode wins, otherwise the phone's */
-    static boolean nightNow(Context c, JSONObject d, long now) {
-        String mode = d == null ? "auto" : d.optString("mode", "auto");
-        if ("dark".equals(mode)) return true;
-        if ("light".equals(mode)) return false;
-        if ("time".equals(mode)) {
-            JSONArray days = d == null ? null : d.optJSONArray("days");
-            if (days != null) {
-                long firstFajr = 0, lastMaghrib = 0;
-                for (int i = 0; i < days.length(); i++) {
-                    JSONObject o = days.optJSONObject(i);
-                    JSONArray p = o == null ? null : o.optJSONArray("p");
-                    if (p == null || p.length() < 5) continue;
-                    JSONArray f = p.optJSONArray(0), m = p.optJSONArray(4);
-                    if (f == null || m == null) continue;
-                    long fajr = f.optLong(2), maghrib = m.optLong(2);
-                    if (firstFajr == 0 || fajr < firstFajr) firstFajr = fajr;
-                    if (maghrib > lastMaghrib) lastMaghrib = maghrib;
-                    if (now >= fajr && now < maghrib) return false;
-                }
-                if (firstFajr > 0 && now >= firstFajr && now <= lastMaghrib) return true;
-            }
-        }
-        int m = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return m == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    static void updateWidgets(Context c, JSONObject d, State st, long now) {
-        AppWidgetManager wm = AppWidgetManager.getInstance(c);
-        int[] ids = wm.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
-        if (ids == null || ids.length == 0) return;
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
-        v.setOnClickPendingIntent(R.id.w_root, openApp(c));
-        boolean paper = d != null && "paper".equals(d.optString("look", ""));
-        boolean night = nightNow(c, d, now);
-        int bgR = paper ? (night ? R.drawable.widget_bg_paper_night : R.drawable.widget_bg_paper)
-                        : (night ? R.drawable.widget_bg_night : R.drawable.widget_bg);
-        int cTitle = paper ? (night ? P_TITLE_N : P_TITLE_D) : GOLD;
-        int cTime = paper ? (night ? P_TIME_N : P_TIME_D) : CREAM;
-        int cName = paper ? (night ? P_NAME_N : P_NAME_D) : DIM;
-        int cCity = paper ? (night ? P_CITY_N : P_CITY_D) : DIM;
-        v.setInt(R.id.w_root, "setBackgroundResource", bgR);
-        v.setTextColor(R.id.w_title, cTitle);
-        v.setTextColor(R.id.w_label, cName);
-        v.setTextColor(R.id.w_city, cCity);
-        v.setTextColor(R.id.w_count, cTime);
-        if (d == null || st.target == 0) {
-            v.setTextViewText(R.id.w_title, "افتح «أوبة» مرة واحدة لتظهر المواقيت");
-            v.setTextViewText(R.id.w_label, "");
-            v.setViewVisibility(R.id.w_count, android.view.View.GONE);
-            wm.updateAppWidget(ids, v);
-            return;
-        }
-        v.setTextViewText(R.id.w_title, st.title);
-        v.setTextViewText(R.id.w_label, st.label);
-        v.setTextViewText(R.id.w_city, d.optString("city", ""));
-        v.setViewVisibility(R.id.w_count, android.view.View.VISIBLE);
-        v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (st.target - now), null, true);
-        v.setChronometerCountDown(R.id.w_count, true);
-        // the day table: today, or tomorrow once today's isha (and its iqama) is over
-        JSONArray days = d.optJSONArray("days");
-        JSONArray day = null;
-        if (days != null) {
-            for (int i = 0; i < days.length() && day == null; i++) {
-                JSONObject o = days.optJSONObject(i);
-                JSONArray p = o == null ? null : o.optJSONArray("p");
-                if (p == null || p.length() == 0) continue;
-                long isha = p.optJSONArray(p.length() - 1).optLong(2);
-                if (isha + 30 * 60000L > now) day = p;
-            }
-        }
-        for (int i = 0; i < NAME_IDS.length; i++) {
-            JSONArray r = day == null ? null : day.optJSONArray(i);
-            String n = r == null ? "" : r.optString(0), s = r == null ? "" : r.optString(1);
-            boolean next = r != null && n.equals(st.name) && Math.abs(r.optLong(2) - st.target) < 3 * 3600 * 1000L;
-            v.setTextViewText(NAME_IDS[i], n);
-            v.setTextViewText(TIME_IDS[i], s);
-            v.setTextColor(NAME_IDS[i], next ? cTitle : cName);
-            v.setTextColor(TIME_IDS[i], next ? cTitle : cTime);
-        }
-        wm.updateAppWidget(ids, v);
-    }
+    static void updateWidgets(Context c, JSONObject d, State st, long now) { WidgetUi.update(c, d, st, now); }
 
     // ---------- wake up at the next change ----------
+    /** at: the moment the shown state changes (0 = none). Separate from the 15-minute check so neither cancels the other. */
+    static void scheduleChange(Context c, long at) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7006, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (at <= 0) { am.cancel(pi); return; }
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, openApp(c)), pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (Exception e) {
+            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception ignored) { }
+        }
+    }
+
     static void schedule(Context c, long at) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
