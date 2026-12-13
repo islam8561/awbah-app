@@ -194,7 +194,10 @@ details>summary::-webkit-details-marker{display:none}
 a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}a.chip.on{color:var(--onaccent)}.mineBar:not(:empty){margin-bottom:14px}.mineBar .mbl{font-size:14px;align-self:center;margin-inline-end:4px}
 .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 /* اسم ملف طويل من غير مسافات (زي «تفسير_السعدي_…pdf») لازم يتكسر، وإلا الصفحة كلها بتعرض أكبر من الشاشة */
-.note>div{min-width:0}[data-libcard] strong,.lqc .lqh strong,.lqc .lqtx{overflow-wrap:anywhere;word-break:break-word}
+.note>div{min-width:0}.lqc .lqtx{overflow-wrap:anywhere;word-break:break-word}
+[data-libcard] strong,.lqc .lqh strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#libName{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--mute) 60%,transparent);text-underline-offset:5px}
+#lbInfo{z-index:90}#lbInfo .card{text-align:start}#lbInfo h2{font-size:21px;line-height:1.7;margin:0 0 12px;overflow-wrap:anywhere}.lbil{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.lbil span{color:var(--mute)}
 [data-lqb]{max-width:100%;overflow-wrap:anywhere;text-align:start}
 .note a{color:var(--teal2);overflow-wrap:anywhere}
 .pwv{font-family:monospace;direction:ltr;display:inline-block;background:var(--soft);padding:2px 10px;border-radius:8px;margin-inline-start:6px;overflow-wrap:anywhere}
@@ -1231,6 +1234,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="qbov" id="qbOv" hidden><div class="st"><button id="qbX">إغلاق</button></div><h2 style="font-size:24px">اتجاه القبلة</h2><p class="meta" id="qbDeg"></p>
 <div class="qbc"><div class="qbdial" id="qbDial"><span class="n">ش</span><span class="e">ق</span><span class="s">ج</span><span class="w">غ</span></div><div class="qbneedle" id="qbNeedle"><i>🕋</i></div></div>
 <p class="meta" id="qbSt" style="font-size:20px"></p><p class="hint2"><span data-gm="أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا" data-gf="أبعِدي الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا">أبعِد الهاتف عن أي مغناطيس أو حديد ليكون الاتجاه دقيقًا</span></p></div>
+<div class="alov" id="lbInfo" hidden><div class="card"><h2 id="lbInfoT"></h2><div id="lbInfoB"></div><button class="btn mt" id="lbInfoX" style="width:100%">إغلاق</button></div></div>
 <div class="alov" id="ssOv" hidden><div class="card"><div class="ssh"><span class="si" id="ssIco"></span><h2 id="ssT"></h2></div><p class="ssx" id="ssX"></p><div class="ssex" id="ssEx"></div><div id="ssB"></div><div class="row ssf" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="ssOk" style="flex:1">حفظ وتفعيل</button><button class="btn ghost" id="ssNo">إلغاء</button></div></div></div>
 <div class="alov" id="batOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 12px">لتصل التنبيهات والأذان في وقتها</h2><div id="batBody"></div><div class="row mt"><button class="btn" id="batGo">فتح إعدادات البطارية</button><button class="btn ghost" id="batLater">لاحقًا</button></div></div></div>
 <div class="alov" id="geoOv" hidden><div class="card"><div style="font-size:40px;line-height:1">📍</div><h2 style="font-size:24px;margin:8px 0 10px">تحديد موقعك</h2><p style="margin:0 0 8px;line-height:1.9">تحتاج أوبة إلى موقعك التقريبي لتحسب مواقيت الصلاة واتجاه القبلة في مدينتك بدقة.</p><p class="sub" id="geoSub" style="margin:0 0 14px;line-height:1.8"></p><p id="geoSt" style="margin:0 0 12px;line-height:1.8" hidden></p>
@@ -1244,7 +1248,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <div class="libreader" id="libReader" hidden>
-  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName"></b><button class="btn ghost sm" id="libFszB" aria-label="تكبير الصفحة الافتراضي" title="تكبير الصفحة" style="min-width:52px;font-weight:700">T<span style="font-size:76%">t</span></button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
+  <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName" role="button" tabindex="0" title="تفاصيل الكتاب"></b><button class="btn ghost sm" id="libFszB" aria-label="تكبير الصفحة الافتراضي" title="تكبير الصفحة" style="min-width:52px;font-weight:700">T<span style="font-size:76%">t</span></button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
   <div class="libtools" id="libTools">
     <button type="button" class="ltb" id="libBack" hidden aria-label="العودة إلى الموضع السابق"></button>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
@@ -2242,7 +2246,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     for(const id of ['qKhBox','qTafBox','qToolBox']){const tb=$('#'+id);if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}}
@@ -2963,7 +2967,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -4267,7 +4271,15 @@ $('#libSelB').addEventListener('click',e=>{
   try{renderNoteMode()}catch(err){}
   toast('اتحفظ في «مفكرتي» ✓');
 });
-function lbAddBook(b){
+/* (١٣ ديسمبر) الاسم الطويل بيتقصّ بـ«…» في القايمة والقارئ، والضغط على الاسم فوق في القارئ بيعرض الاسم كامل وتفاصيل الكتاب */
+function lbInfoOpen(){const b=LB.books.find(x=>x.id===LB.id);if(!b)return;const q=(LQ.list||[]).filter(x=>x.bookId===b.id).length;
+  const ln=(k,v)=>v?`<div class="lbil"><span>${k}</span><b>${v}</b></div>`:'';
+  $('#lbInfoT').textContent=lbNice(b.name);
+  $('#lbInfoB').innerHTML=ln('الحجم',lbSz(b.size))+ln('عدد الصفحات',LB.pages?AR(LB.pages):'')+ln('الموضع الحالي',LB.page?'صفحة '+AR(LB.page):'')+ln('الاقتباسات',AR(q))+ln('أُضيف في',b.added&&fmtS?fmtS.format(new Date(b.added)):'');
+  $('#lbInfo').hidden=false}
+document.addEventListener('click',e=>{if(e.target.closest('#libName'))lbInfoOpen();else if(e.target.closest('#lbInfoX')||e.target.id==='lbInfo')$('#lbInfo').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='libName')lbInfoOpen()});
+function lbAddBook(b){if(!b.added)b.added=Date.now();
   LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();lbOpen(b.id)}
 async function lbAdd(){
   const msg=$('#libMsg');msg.textContent='';
