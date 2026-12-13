@@ -370,7 +370,16 @@ public class AwbahNativePlugin extends Plugin {
     public void batterySettings(PluginCall call) {
         Context c = getContext();
         boolean ok = false;
+        // (after 162) first the system's one-tap prompt "let Awbah always run in the background?"
+        // (needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); some phones lack it, so fall back to the list
         try {
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                Intent q = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(q); ok = true;
+            }
+        } catch (Throwable e0) { ok = false; }
+        if (!ok) try {
             Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i); ok = true;
         } catch (Throwable e1) {
