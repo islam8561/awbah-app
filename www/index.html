@@ -4328,9 +4328,9 @@ async function lbRender(anchor){
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
   try{lbCropApply();lbBackBtn()}catch(e){}
   const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;lbSave()}}
-async function lbOpen(id){
+async function lbOpen(id,goPg){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
-  LB.id=id;LB.pages=0;LB.page=Math.max(1,+b.page||1);
+  LB.id=id;LB.pages=0;LB.page=Math.max(1,+goPg||+b.page||1);
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;
   $('#libReader').hidden=false;document.body.classList.add('libread');
   $('#libName').textContent=lbNice(b.name);$('#libPage').textContent='…';$('#libCanvas').style.visibility='hidden';
@@ -5061,17 +5061,23 @@ async function lqShareImg(q){
 /* يفتح الكتاب اللي اتقتبس منه على نفس الصفحة (كتاب من «كتبي» أو من «مكتبة أوبة») */
 function lqGoto(id){
   const q=LQ.list.find(x=>x.id===id);if(!q)return;
-  const bid=q.bookId||'',pg=Math.max(1,+q.page||1);
-  if(LB.books.some(b=>b.id===bid)){
-    LBM='books';location.hash='#library';
-    setTimeout(()=>{try{renderLibMode()}catch(e){};lbOpen(bid);
-      setTimeout(()=>{if(LB.pdf&&pg<=LB.pages){LB.page=pg;lbRender().catch(()=>{})}},700)},250);return}
-  if((BKC.cat.books||[]).some(b=>b.id===bid)){
-    location.hash='#library';
-    setTimeout(async()=>{try{await bkOpenBook(bid)}catch(e){return}
-      if(BKC.book){BKC.ch=Math.max(0,Math.min(BKC.book.chapters.length-1,pg-1));bkRender();const v=$('#bkView');if(v)v.scrollTop=0}
-    },250);return}
-  toast('الكتاب غير موجود على الجهاز — نزّله أولًا من المكتبة');
+  const pg=Math.max(1,+q.page||1),nm=lbNice(q.book||'');
+  /* (بعد ١٦٧) الكتاب بالـid، ولو مش لاقيه (نسخة احتياطية أو اقتباس قديم) بالاسم */
+  const pb=LB.books.find(b=>b.id===q.bookId)||(nm?LB.books.find(b=>lbNice(b.name)===nm):null);
+  if(pb){LBM='books';if(location.hash!=='#library')location.hash='#library';
+    try{renderLibMode()}catch(e){}
+    lbOpen(pb.id,pg);return}
+  const cb=BKC.cat.books||[];
+  const ab=cb.find(b=>b.id===q.bookId)||(q.book?cb.find(b=>b.title===q.book):null);
+  if(ab){if(location.hash!=='#library')location.hash='#library';
+    (async()=>{try{await bkOpenBook(ab.id)}catch(e){return}
+      const B=BKC.book;if(!B||B.id!==ab.id)return;
+      const ci=Math.max(0,Math.min(B.chapters.length-1,pg-1));
+      /* الفقرة اللي فيها الاقتباس جوّه الفصل، علشان نوصل لها ونظلّلها */
+      const s=sNorm(String(q.text||'').split('\n')[0]).slice(0,60);let ii=-1;
+      if(s.length>3){const r=bkFind({chapters:[B.chapters[ci]]},s,1);if(r.out.length)ii=r.out[0].it}
+      if(ii>=0)bkJumpTo(ci,ii);else{BKC.ch=ci;bkRender();const v=$('#bkView');if(v)v.scrollTop=0}})();return}
+  toast('الكتاب غير موجود على الجهاز — أضِفه أو نزّله أولًا من المكتبة');
 }
 $('#lqSearch').addEventListener('input',renderQuotes);
 $('#lqChips').addEventListener('click',e=>{const f=e.target.closest('[data-lqf]'),b=e.target.closest('[data-lqb]');
