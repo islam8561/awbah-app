@@ -2917,8 +2917,15 @@ function mosqDefs(){return[
   get:()=>PR.fdnd!==false?1:0,set:v=>{PR.fdnd=!!v},val:()=>PR.fdnd!==false?'يُسمَع':'لا يُسمَع',off:()=>PR.fdnd===false,
   opts:()=>[{v:1,l:'يُسمَع',d:'(الافتراضي)'},{v:0,l:'لا يُسمَع'}]}]}
 function remDefs(){return[
- {id:'sl',ico:'heart',t:'الصلاة على النبي ﷺ',x:'تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم، خمس مرات في اليوم: بعد كل صلاة من الصلوات الخمس بساعة. وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.',sx:'خمس مرات في اليوم، بعد كل صلاة بساعة.',
-  get:()=>slOn()?1:0,set:v=>{PR.slOn=!!v},val:()=>slOn()?'يعمل':'متوقف',off:()=>!slOn(),opts:()=>onOff()},
+ {id:'sl',ico:'heart',t:'الصلاة على النبي ﷺ',x:'تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم بعد الصلوات التي تختارها. وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.',sx:'بعد الصلوات التي تختارها.',
+  get:()=>({on:slOn()?1:0,m:slMin(),...Object.fromEntries(P5.map(p=>[p,slPs().includes(p)?1:0]))}),
+  set:v=>{PR.slOn=!!v.on;PR.slM=v.m;PR.slP=P5.filter(p=>v[p])},
+  valid:v=>v.on&&!P5.some(p=>v[p])?'اختر صلاة واحدة على الأقل، أو أوقف التذكير':'',
+  val:()=>{if(!slOn())return'متوقف';if(rpSal())return'متوقف ما دام الذكر المتكرر هو الصلاة على النبي ﷺ';const L=slPs();return'بعد '+(L.length===5?'الصلوات الخمس':L.map(p=>PN[p]).join(' و'))+' بـ'+slMinT(slMin())},
+  off:()=>!slOn()||rpSal(),
+  form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`<h4 class="ssdh">بعد أي صلاة</h4>${P5.map(p=>ssB(p,PN[p],'',v[p])).join('')}<h4 class="ssdh">بعد الصلاة بـ</h4>${[30,60,90].map(n=>ssR('m',n,slMinT(n),+v.m===n,n===60?'(الافتراضي)':'')).join('')}`:'')
+   +(rpSal()?`<p class="sub" style="margin:8px 0 0">${G('الذكر المتكرر عندك الآن هو «الصلاة على النبي ﷺ»، فلن يأتيك هذا التذكير ما دام يعمل، حتى لا يتكرر الذكر نفسه.','الذكر المتكرر عندكِ الآن هو «الصلاة على النبي ﷺ»، فلن يأتيكِ هذا التذكير ما دام يعمل، حتى لا يتكرر الذكر نفسه.')}</p>`:''),
+  ex:v=>{const p=P5.find(q=>v[q]);if(!v.on||!p)return'';try{const t=slTimes(today(),[p],+v.m).find(x=>x.p===p);return t?`اليوم بعد ${PN[p]}: الساعة ${t12(hm(t.d))}`:''}catch(e){return''}}},
  {id:'duha',ico:'sun',t:'تذكير صلاة الضحى',x:'تذكير قبل أذان الظهر بالمدة التي تختارها.',sx:'قبل أذان الظهر.',
   get:()=>duhaOn()?duhaOff():0,set:v=>{PR.duhaOn=v>0;if(v>0)PR.duhaOff=v},val:()=>duhaOn()?'قبل أذان الظهر بـ'+minW(duhaOff()):'متوقف',off:()=>!duhaOn(),
   opts:()=>[{v:0,l:'إيقاف'},...[30,45,60,90].map(m=>({v:m,l:'قبل أذان الظهر بـ'+minW(m),d:m===60?'(الافتراضي)':''}))]},
@@ -3125,12 +3132,18 @@ const duhaOff=()=>{const m=+PR.duhaOff;return m>=20&&m<=120?m:60};
 function alCh(a){if(!vrsOn())return'awbah-alarm';const g=alGo(a);if(g==='surah-18')return'awbah-r-kahf';
   if(a.id==='rm_qiyam'||/قيام الليل/.test(a.label||''))return'awbah-r-qiyam';if(DUHA_RE.test(alNorm(a.label)))return'awbah-r-duha';return'awbah-alarm'}
 /* the salawat times of a day (v128): an hour after each of the five prayers, never between an adhan and its iqama */
-function slTimes(k){const t=ptimes(k),out=[];   // (v128) خمس مرات: بعد كل صلاة من الخمس بساعة، ولا تكون بين أذان وإقامة
-  for(const p of P5){let x=t[p].getTime()+3600e3;
+/* (١٦٢) بقى مرن بطلب إسلام: الصلوات اللي يختارها (PR.slP، الافتراضي الخمسة) وبعدها بكام (PR.slM: ٣٠/٦٠/٩٠، الافتراضي ساعة).
+   ولو الذكر المتكرر شغال على «الصلاة على النبي» ما يجيش التذكير ده، عشان نفس الذكر ما يتكررش. */
+const slPs=()=>Array.isArray(PR.slP)?P5.filter(p=>PR.slP.includes(p)):P5.slice();
+const slMin=()=>[30,60,90].includes(+PR.slM)?+PR.slM:60;
+const slMinT=n=>n===60?'ساعة':n===90?'ساعة ونصف':minW(n);
+const rpSal=()=>{try{return!!(RP.on&&RP.id==='salat')}catch(e){return false}};
+function slTimes(k,L,mn){const t=ptimes(k),out=[],M=(mn||slMin())*60e3;L=L||slPs();   // ولا تكون بين أذان وإقامة
+  for(const p of L){let x=t[p].getTime()+M;
     for(let g=0;g<3;g++){let moved=false;
       for(const q of P5){const s0=t[q].getTime()-10*60e3,s1=t[q].getTime()+(iqMin(q)+10)*60e3;if(x>=s0&&x<s1){x=s1+5*60e3;moved=true}}
       if(!moved)break}
-    out.push(new Date(x))}
+    out.push({p,d:new Date(x)})}
   return out}
 async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='visible')return;try{await natClear();const N=[],now=Date.now();let id=1;
   const add=(at,title,body,ch,extra)=>{if(at.getTime()>now+5000){const nid=id++;N.push({id:nid,title:NUM(title),body:NUM(body),channelId:chN(ch),extra:extra||null,schedule:{at,allowWhileIdle:true}});return nid}return 0};
@@ -3141,7 +3154,7 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     KH.list.forEach(x=>{if(x.done||!x.t||k<x.st||!khRd(x,k))return;const[h,m]=x.t.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);
       const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'kh-'+x.id})});
-    if(slOn())slTimes(k).forEach(d=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
+    if(slOn()&&!rpSal())slTimes(k).forEach(({d})=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
     if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);add(d,'صلاة الضحى','حان وقت صلاة الضحى · '+t12(hm(d)),vrsOn()?'awbah-r-duha':'awbah-alarm',{go:'today'})}
     const t=ptimes(k);/* (v128) لا إشعار أذكار من هنا: AzkarService هو اللي بيصدر الإشعار الواحد بصوته */
 
