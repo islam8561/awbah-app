@@ -227,7 +227,13 @@ public class AdhanService extends Service {
             if (file.startsWith("custom/") && !file.contains("..")) {
                 // a muezzin the user added from his phone: we keep a copy in the app's own storage
                 java.io.File cf = new java.io.File(getFilesDir(), "adhan/" + file.substring(7) + ".mp3");
-                mp.setDataSource(cf.getAbsolutePath());
+                if (cf.exists() && cf.length() > 0) mp.setDataSource(cf.getAbsolutePath());
+                else {
+                    // (162) a voice chosen on another device, or deleted: the bundled default, never silence
+                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("custom/f") ? "fajr-makkah" : "abdulbasit") + ".mp3");
+                    mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                    f.close();
+                }
             } else {
                 AssetFileDescriptor f;
                 try {
