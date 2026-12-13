@@ -127,6 +127,10 @@ details>summary::-webkit-details-marker{display:none}
 .stgp{padding:6px 18px}.stgp>summary{font-size:20px;font-weight:700;gap:10px;min-height:56px}
 .stgp>summary::after{content:"";margin-inline-start:auto;width:10px;height:10px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 .stgp[open]>summary::after{transform:rotate(-135deg)}
+/* (بعد ١٦٢) الإعدادات سلسلة: قائمة أقسام، والقسم يفتح لوحده بسهم رجوع، والرجوع للقائمة */
+#v-settings:not(.sg1) .stgp:not([open])>summary::after{transform:rotate(135deg)}
+#v-settings.sg1 .stgp:not([open]),#v-settings.sg1 #abtCard,#v-settings.sg1 #rightsCard,#v-settings.sg1 .stsr,#v-settings.sg1 #syncCard,#v-settings.sg1 #stNone{display:none!important}
+#v-settings.sg1 .stgp{margin-top:0}#v-settings.sg1 .stgp[open]>summary::after{order:-1;margin:0 2px 0 6px;transform:rotate(-45deg)}
 .stgp .sgi{width:38px;height:38px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
 .sts{border-top:1px solid var(--line);padding:16px 0}.sts.stx{display:none}.stgp[open]{padding-bottom:4px}
 .abt .abh{display:flex;gap:12px;align-items:flex-start}.abt .abi{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
@@ -1904,8 +1908,15 @@ function stSearch(q){const n=stN(q).trim(),W=n.split(/\s+/).filter(Boolean).map(
       if(c.id==='wgCard'){c.classList.toggle('stx',!ok)}else c.hidden=!ok;if(ok)hit=1});
     if(n){g.hidden=!hit;g.open=!!hit}else{g.hidden=false;g.open=false}if(hit)any=1});
   ['#abtCard','#rightsCard'].forEach(id=>{const c=$(id);if(c)c.hidden=!!n});$('#stNone').hidden=!n||!!any}
-document.addEventListener('input',e=>{if(e.target.id==='stQ')stSearch(e.target.value)});
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-stg]');if(!a)return;setTimeout(()=>{const g=document.querySelector(`#v-settings .stgp[data-sg="${a.dataset.stg}"]`);if(g){g.open=true;g.scrollIntoView({block:'start'})}},250)});
+document.addEventListener('input',e=>{if(e.target.id==='stQ'){const v=$('#v-settings');if(v)v.classList.remove('sg1');stSearch(e.target.value)}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-stg]');if(!a)return;setTimeout(()=>{const g=document.querySelector(`#v-settings .stgp[data-sg="${a.dataset.stg}"]`);if(g)sgOpen(g)},250)});
+/* (بعد ١٦٢) الإعدادات سلسلة (طلب إسلام): الضغط على قسم يفتحه لوحده، وعنوانه بيبقى زرار رجوع، وزرار الرجوع ودخول الإعدادات من جديد بيرجّعوا للقائمة */
+function sgOpen(g){const v=$('#v-settings');if(!v||!g)return;const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}
+  v.querySelectorAll('.stgp').forEach(x=>{x.open=x===g});v.classList.add('sg1');scrollTo(0,0)}
+function sgBack(){const v=$('#v-settings');if(!v||!v.classList.contains('sg1'))return false;v.classList.remove('sg1');v.querySelectorAll('.stgp').forEach(x=>{x.open=false});scrollTo(0,0);return true}
+document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .stgp>summary');if(!sm)return;const q=$('#stQ');if(q&&q.value)return;
+  e.preventDefault();const g=sm.parentElement;if($('#v-settings').classList.contains('sg1')&&g.open)sgBack();else sgOpen(g)});
+addEventListener('hashchange',()=>{sgBack()});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
 if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'')}).catch(()=>{el.textContent='أوبة'});
 else el.textContent='أوبة — نسخة الويب'})();
@@ -2234,6 +2245,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
+    if(S.view==='settings'&&sgBack())return;
     for(const id of ['qKhBox','qTafBox','qToolBox']){const tb=$('#'+id);if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}}
     if(NAV.d>0){NAV.d--;NAV.back=true;history.back();return}
     const first=['today','quran','adhkar','sebha','alarms','subs','library'].find(x=>!(UI.hideTabs||[]).includes(x))||'today';
