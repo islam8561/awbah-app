@@ -27,6 +27,7 @@ import org.json.JSONObject;
  */
 public class DhikrService extends Service {
     static final String CH = "awbah-dhikr";
+    static final String CH_FS = "awbah-dhikr-fs";
     static final int ID = 7406;
     static DhikrService inst;
     MediaPlayer mp;
@@ -43,13 +44,15 @@ public class DhikrService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         inst = this;
         String title = intent == null ? null : intent.getStringExtra("t");
-        startFg(title == null || title.isEmpty() ? "ذكر" : title);
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(this);
+        String file = intent == null ? null : intent.getStringExtra("file");
+        boolean go = !(file == null || file.isEmpty() || !PrayerCore.dhikrOn(d) || skip(d, now));
+        // (162) the full-screen screen only for a dhikr that really plays now
+        startFg(title == null || title.isEmpty() ? "ذكر" : title, go && DhikrActivity.wanted(this, "dhikr") && DhikrActivity.allowed(this));
         // next turn first
         try { PrayerCore.dhikrFired(this, d, now); } catch (Exception ignored) { }
-        String file = intent == null ? null : intent.getStringExtra("file");
-        if (file == null || file.isEmpty() || !PrayerCore.dhikrOn(d) || skip(d, now)) { end(); return START_NOT_STICKY; }
+        if (!go) { end(); return START_NOT_STICKY; }
         try {
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
@@ -87,7 +90,8 @@ public class DhikrService extends Service {
         return false;
     }
 
-    private void startFg(String title) {
+    private void startFg(String title, boolean full) {
+        String chId = full ? CH_FS : CH;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = getSystemService(NotificationManager.class);
             if (m.getNotificationChannel(CH) == null) {
@@ -95,10 +99,18 @@ public class DhikrService extends Service {
                 ch.setSound(null, null); ch.enableVibration(false); ch.setShowBadge(false);
                 m.createNotificationChannel(ch);
             }
+            // (162) a full-screen screen needs a high-importance channel; it stays silent (the sound is the service's own)
+            if (full && m.getNotificationChannel(CH_FS) == null) {
+                NotificationChannel ch = new NotificationChannel(CH_FS, "الذكر المتكرر (شاشة كاملة)", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(null, null); ch.enableVibration(false); ch.setShowBadge(false);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                m.createNotificationChannel(ch);
+            }
         }
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, chId) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_awbah).setColor(0xFF0F3D2E).setContentTitle(title)
             .setContentText("ذكر صوتي متكرر").setShowWhen(false).setContentIntent(PrayerCore.openApp(this));
+        if (full) b.setFullScreenIntent(DhikrActivity.intent(this, 7419, title, "", "", "dhikr"), true);
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID, b.build());

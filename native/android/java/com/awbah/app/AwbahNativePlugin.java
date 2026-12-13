@@ -338,6 +338,33 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (162) may the app show a reminder over the lock screen? (Android 14+ lets the user withhold it) */
+    @PluginMethod
+    public void fsiState(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("allowed", DhikrActivity.allowed(getContext()));
+        r.put("sdk", android.os.Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }
+
+    /** (162) the system page where the user allows full-screen reminders (Android 14+), else the app's settings */
+    @PluginMethod
+    public void fsiSettings(PluginCall call) {
+        Context c = getContext();
+        try {
+            Intent i = android.os.Build.VERSION.SDK_INT >= 34
+                ? new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + c.getPackageName()))
+                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable e) {
+            try {
+                c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable ignored) { }
+        }
+        call.resolve();
+    }
+
     /** opens the phone's battery-optimisation list (no special permission needed); falls back to the app's own settings page */
     @PluginMethod
     public void batterySettings(PluginCall call) {

@@ -81,7 +81,7 @@ public class AzkarService extends Service {
         evening = intent != null && "m".equals(intent.getStringExtra("k"));
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
         at0 = at;
-        startFg(true);           // the reminder's own notification, from the first moment, with its stop button
+        fs = true; startFg(true); fs = false;   // the reminder's own notification, from the first moment, with its stop button
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(this);
         // the next reminder is armed first, so the chain never depends on this run
@@ -138,6 +138,7 @@ public class AzkarService extends Service {
     }
 
     /** the reminder's notification: title, the page it opens, and «إيقاف الصوت» while a sound is playing */
+    boolean fs = false;   // (162) set for the reminder's first notification only
     Notification build(boolean withStop) {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager m = getSystemService(NotificationManager.class);
@@ -168,6 +169,9 @@ public class AzkarService extends Service {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openIt)      // tapping the reminder opens the adhkar themselves
             .setDeleteIntent(stopIt);      // swiped away: the sound stops too
+        // (162) «الذكر في شاشة كاملة»: the same notification carries the full-screen screen (only when it first arrives)
+        if (withStop && fs && DhikrActivity.wanted(this, "azk") && DhikrActivity.allowed(this))
+            b.setFullScreenIntent(DhikrActivity.intent(this, 7418, t, "حان وقت " + t, evening ? "adhkar-masaa" : "adhkar-sabah", "azk"), true);
         if (withStop) b.addAction(new Notification.Action.Builder(
             Icon.createWithResource(this, android.R.drawable.ic_media_pause), "إيقاف الصوت", stopIt).build());
         return b.build();

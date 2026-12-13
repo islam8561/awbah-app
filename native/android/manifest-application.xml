@@ -19,6 +19,10 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/awbah_small_widget" />
         </receiver>
+        <!-- (162) «الذكر في شاشة كاملة»: the reminder notification's full-screen screen, over the lock screen -->
+        <activity android:name=".DhikrActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
+            android:excludeFromRecents="true" android:launchMode="singleInstance" android:taskAffinity=".dhikr"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
         <service android:name=".MediaService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".DhikrService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
