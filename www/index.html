@@ -58,6 +58,12 @@ button{cursor:pointer}
 .save{font-size:15px;opacity:.8;margin-inline-start:auto}
 .date{margin:14px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .date h2{font-size:26px}.hij{opacity:.8;font-size:15px}
+/* (بعد ١٦١) رأس أصغر: سهمين على الجنبين، والهجري تحت، و«اليوم» يظهر بس لو رحت ليوم تاني */
+#dateBar{gap:6px 8px}#dateBar #prev{order:0}#dateBar #dTitle{order:1;flex:1;min-width:0;text-align:center;font-size:22px}#dateBar #next{order:2}
+#dateBar #dHij{order:3;flex:1 1 100%;text-align:center;font-size:14px}#dateBar #tod{order:4;margin-inline:auto}#dateBar .nav{min-height:36px;padding:2px 10px}#tod[hidden]{display:none}
+.score[hidden]{display:none}.hero.nosc{grid-template-columns:minmax(0,1fr)}
+.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}
+.ptl .cd{color:var(--teal2);font-size:20px}.ptl .sc{color:var(--mute);font-size:22px}
 .nav{background:transparent;border:1px solid color-mix(in srgb,var(--onbrand) 35%,transparent);color:var(--onbrand);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-bottom:12px}
 .tabs a{flex:1 1 calc(25% - 6px);min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:color-mix(in srgb,var(--onbrand) 90%,transparent);text-decoration:none;padding:6px 4px;border-radius:12px;background:color-mix(in srgb,var(--onbrand) 10%,transparent);white-space:nowrap;font-weight:600;font-size:15px;line-height:1.3}
@@ -319,6 +325,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .sdur{font-weight:400;color:var(--mute);font-size:14px;margin-inline-start:4px;white-space:nowrap}.sso .btn svg{width:18px;height:18px}
 .ssdh{font-size:17px;margin:16px 0 4px}.sdl{cursor:default}
 .strow[hidden],.sso[hidden]{display:none}
+.sso .ssn{font-size:13px;font-weight:700;color:var(--teal2)}.sso.on .ssn::after{display:none}.sso.on .ssn{background:color-mix(in srgb,var(--teal2) 14%,transparent)}
 .ssw{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid #0002}
 .ssin{width:100%;margin:4px 0 10px}
 .ssiq{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 6px}
@@ -533,7 +540,7 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 .hza.on{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}
 .tabs{display:none}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:34;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
-.bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;border-radius:12px;padding:2px 0}
+.bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px;padding:2px 0}
 .bnav svg{width:24px;height:24px;padding:3px 10px;box-sizing:content-box;border-radius:99px}.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bnav .on{color:var(--teal2)}.bnav .on svg{background:color-mix(in srgb,var(--teal2) 16%,transparent)}
 body{padding-bottom:calc(66px + var(--sab));display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
@@ -847,14 +854,14 @@ body.onb1.onbsp{--band:#0f3d2e}
 <div class="alert" id="alert" role="status"></div>
 <main>
   <section class="view" id="v-today">
-    <div class="card ptbar" id="ptBar" style="margin-bottom:14px"></div>
+    <div class="card ptbar ptline" id="ptBar" style="margin-bottom:14px"></div>
     <div class="card ramc" id="ramCard" hidden></div>
-    <div class="card dmc" id="dmCard" hidden></div>
     <div class="card udc" id="udCard" hidden></div>
-    <div class="hero">
+    <div class="hero nosc">
       <div class="card arches" id="arches" aria-label="الفروض"></div>
-      <div class="card score"><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
+      <div class="card score" hidden><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
     </div>
+    <div class="card dmc mt" id="dmCard" hidden></div>
     <div class="card streak mt" id="streak"></div>
     <div class="strip" id="strip" aria-label="أيام الأسبوع"></div>
     <div class="grid" id="secs"></div>
@@ -1019,6 +1026,7 @@ body.onb1.onbsp{--band:#0f3d2e}
   </section>
 
   <section class="view" id="v-alarms">
+    <div class="card ptbar" id="ptFull" style="margin-bottom:14px"></div>
     <details class="card" id="mtBox"><summary><span data-gm="مواقيت الشهر" data-gf="مواقيت الشهر">مواقيت الشهر</span></summary>
       <div class="row mt" style="justify-content:space-between;gap:8px"><button type="button" class="btn ghost sm" data-mtnav="-1">‹ السابق</button><b id="mtTitle" style="font-size:17px"></b><button type="button" class="btn ghost sm" data-mtnav="1">التالي ›</button></div>
       <div class="mwrap" id="mtWrap"></div>
@@ -1580,7 +1588,7 @@ function renderWeek(){const el=$('#wkTbl');if(!el||!$('#wkBox').open)return;cons
   el.innerHTML=h+'</tbody></table>'}
 function renderDate(){
   const k=S.cur,d=pk(k);$('#dTitle').textContent=(k===today()?'اليوم، ':'')+fmtD.format(d);
-  $('#dHij').textContent=fmtH?fmtH.format(d):'';$('#next').disabled=k>=today();$('#next').style.opacity=k>=today()?.35:1;
+  $('#dHij').textContent=fmtH?fmtH.format(d):'';$('#next').disabled=k>=today();$('#next').style.opacity=k>=today()?.35:1;$('#tod').hidden=k===today();
 }
 function hint(i,k){const d=pk(k),wd=d.getDay(),h=hDay(k);
   if(i.id==='siyam'){if(wd===1)return'اليوم الاثنين';if(wd===4)return'اليوم الخميس';if(h>=13&&h<=15)return'من الأيام البيض'}
@@ -1593,7 +1601,7 @@ function renderToday(soft){
      each card has one dot per item of its list, filled when done. See archSel() for which card is open. */
   const pIt=p=>its.filter(i=>i.s==='p_'+p&&applies(i,k)&&!(ud&&UDI.has(i.id))),sel=ud?null:archSel(k,d);let pt=null;try{pt=ptimes(k)}catch(e){}const now=new Date();
   $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0,L=pIt(i.id),fu=!v&&k===today()&&pt&&pt[i.id]>now;
-    return`<button class="arch s${v}${i.id===sel?' sel':''}${fu?' fu':''}" data-arc="${i.id}" aria-expanded="${i.id===sel}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${lab[v]}</small>${L.length&&!ud?`<span class="dts" aria-hidden="true">${L.map(x=>`<i class="${frac(x,d.v[x.id])>=1?'f':''}"></i>`).join('')}</span>`:''}</button>`}).join('')
+    return`<button class="arch s${v}${i.id===sel?' sel':''}${fu?' fu':''}" data-arc="${i.id}" aria-expanded="${i.id===sel}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${!v&&pt&&pt[i.id]?t12(hm(pt[i.id])):lab[v]}</small>${L.length&&!ud?`<span class="dts" aria-hidden="true">${L.map(x=>`<i class="${frac(x,d.v[x.id])>=1?'f':''}"></i>`).join('')}</span>`:''}</button>`}).join('')
     +(sel?psecH(SECS.find(x=>x.p===sel),pIt(sel),d,k)+'':'');
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
@@ -2523,6 +2531,10 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
   form:v=>`<input type="text" class="ssin" id="ssNm" maxlength="24" autocomplete="off" value="${esc(v)}" placeholder="${esc(NM_DEF())}" aria-label="اسمك">`,
   read:v=>{const i=$('#ssNm');return i?i.value:v},set:v=>{const t=String(v||'').trim().slice(0,24);UI.nm=t;UI.nn=t?0:1;UI.nms='u'},
   save:uiS(nmPaint,natPrayer)},
+ {id:'bar',ico:'grid',t:'أزرار الشريط السفلي',x:'«المحاسبة» أول زرار و«المزيد» آخر زرار دائمًا. اختر ثلاثة أقسام لما بينهما بالترتيب الذي تريده، وما لا تختاره تجده في «المزيد».',sx:'اختر ثلاثة أقسام وترتيبها.',
+  get:()=>barKeys(),val:()=>barKeys().map(k=>BNN[k]).join('، '),
+  form:v=>`<p class="sub" style="margin:0 0 8px">اضغط على الأقسام بالترتيب: الأول يظهر بعد «المحاسبة» مباشرة.</p>${BARK.filter(k=>!(UI.hideTabs||[]).includes(k)).map(k=>{const i=v.indexOf(k);return`<div class="sso sq${i>=0?' on':''}" role="checkbox" aria-checked="${i>=0}" tabindex="0" data-ssbar="${k}"><span class="sor ssn">${i>=0?NUM(String(i+1)):''}</span><span class="si" style="width:34px;height:34px">${svgI(k)}</span><span class="srb"><b>${BNN[k]}</b></span></div>`}).join('')}`,
+  valid:v=>v.length===3?'':'اختر ثلاثة أقسام',set:v=>{UI.bar=v.slice(0,3)},save:uiS(renderBnav)},
  {id:'tabs',ico:'grid',t:'الأقسام الظاهرة',x:G('أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.','أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.'),sx:'إخفاء ما لا تحتاجه من الأقسام.',multi:1,
   get:()=>{const H=UI.hideTabs||[];return Object.fromEntries(vis().map(([k])=>[k,H.includes(k)?0:1]))},
   set:v=>{const H=new Set(UI.hideTabs||[]);Object.entries(v).forEach(([k,on])=>{if(on)H.delete(k);else H.add(k)});UI.hideTabs=[...H]},
@@ -2812,9 +2824,17 @@ const iqMin=p=>{const v=(PR.iq||{})[p];return v==null||!isFinite(+v)?PR0.iq[p]:M
 // between the adhan and the iqama: which prayer, and when the iqama is
 function curIqama(){const now=new Date(),k=today(),t=ptimes(k);for(const p of P5){const e=new Date(t[p].getTime()+iqMin(p)*60000);if(now>=t[p]&&now<e)return{p,k,end:e}}return null}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return NUM(Math.floor(s/60)+':'+pad(s%60))};
-setInterval(()=>{const el=document.getElementById('iqLeft');if(!el)return;const q=curIqama();if(!q){renderPrayer();return}el.textContent=mmss(q.end-new Date())},1000);
+setInterval(()=>{const L=[document.getElementById('iqLeft'),document.getElementById('iqLeft2')].filter(Boolean);if(!L.length)return;const q=curIqama();if(!q){renderPrayer();return}L.forEach(el=>el.textContent=mmss(q.end-new Date()))},1000);
 function nextPrayer(){const now=new Date();for(const k of [today(),addD(today(),1)]){const t=ptimes(k);for(const p of ['fajr','sunrise','dhuhr','asr','maghrib','isha'])if(t[p]>now)return{p,t:t[p],k}}}// (build 100) after Fajr the next time is الشروق
-function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%60;return h?`${h} ساعة${r?` و${r} دقيقة`:''}`:`${r} دقيقة`}
+function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%60,H=h===1?'ساعة':h===2?'ساعتين':h<=10?h+' ساعات':h+' ساعة',M=r===1?'دقيقة':r===2?'دقيقتين':r<=10?r+' دقائق':r+' دقيقة';return h?H+(r?' و'+M:''):M}
+/* (بعد ١٦١، تصميم «ج» بطلب إسلام) الصفحة الرئيسية فيها سطر واحد للصلاة الجاية، والجدول الكامل في أول قسم الصلاة (#ptFull).
+   ومواعيد الصلوات نفسها مكتوبة جوّه أقواس الصلوات في المحاسبة. */
+const hhmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return NUM(Math.floor(m/60)+':'+pad(m%60))};
+function ptLine(){const el=$('#ptBar');if(!el)return;let h='';try{const iq=curIqama(),n=nextPrayer();
+  if(iq)h=`إقامة صلاة ${pname(iq.p,iq.k)} بعد <b class="cd" id="iqLeft">${mmss(iq.end-new Date())}</b>`;
+  else if(n)h=`${n.p==='sunrise'?'الشروق':'أذان '+pname(n.p,n.k)} بعد <b class="cd">${hhmm(n.t-new Date())}</b> <span class="sub">· ${t12(hm(n.t))}</span>`}catch(e){}
+  el.innerHTML=h?`<a href="#alarms" class="ptl"><span>${h}</span><span class="sc" aria-hidden="true">‹</span></a>`:''}
+setInterval(()=>{if(S.view==='today'&&!document.getElementById('iqLeft'))ptLine()},30000);
 /* (بناء ١٦٢) الإعدادات على طريقة «سبعون مرة»: كل إعداد صف فيه أيقونة + اسمه + قيمته الحالية + شرح بمثال،
    والضغط عليه بيفتح نافذة صغيرة فيها اختيارات قليلة وزرار «حفظ وتفعيل». SRD = تعريفات الصفوف الظاهرة دلوقتي. */
 const SIC0=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -2955,6 +2975,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if
   const g=e.target.closest('[data-adlg]');if(g){const a=ADL.find(x=>x.id===g.dataset.adlg);if(a)adlDownload(a);return}
   const dd=e.target.closest('[data-adldel]');if(dd){const a=ADL.find(x=>x.id===dd.dataset.adldel);if(a&&confirm('حذف أذان '+a.n+' من الهاتف؟'))adlDelete(a);return}
   const t=e.target.closest('[data-sstg]');if(t){SS.tg=t.dataset.sstg;ssPaint();return}
+  const bb=e.target.closest('[data-ssbar]');if(bb){const k=bb.dataset.ssbar,L=[...SS.v];const i=L.indexOf(k);if(i>=0)L.splice(i,1);else if(L.length<3)L.push(k);else{sayMsg('اخترت ثلاثة: ألغِ واحدًا أولًا');return}SS.v=L;ssPaint();return}
   const sb=e.target.closest('[data-ssb]');if(sb){if(SS.d.read)SS.v=SS.d.read(SS.v);const k=sb.dataset.ssb;SS.v={...SS.v,[k]:SS.v[k]?0:1};ssPaint();return}
   const sr=e.target.closest('[data-ssr]');if(sr){if(SS.d.read)SS.v=SS.d.read(SS.v);const r0=sr.dataset.ssrv;SS.v={...SS.v,[sr.dataset.ssr]:isNaN(+r0)||r0===''?r0:+r0};ssPaint();return}
   const o=e.target.closest('[data-sso]');if(o){const d=SS.d,raw=o.dataset.sso,val=isNaN(+raw)?raw:+raw;
@@ -2965,7 +2986,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if
   if(e.target.closest('#ssOk')){const d=SS.d;if(d.read)SS.v=d.read(SS.v);if(d.valid){const m=d.valid(SS.v);if(m){sayMsg(m);return}}
     d.set(SS.v);ssClose();if(d.save)d.save();else{savePR();try{renderAzk()}catch(x){}}sayMsg('تم الحفظ والتفعيل');if(d.after)d.after();return}
   if(e.target.closest('#ssNo')||e.target.id==='ssOv')ssClose()});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.sso!=null||e.target.dataset.ssb!=null||e.target.dataset.ssr!=null)){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.sso!=null||e.target.dataset.ssb!=null||e.target.dataset.ssr!=null||e.target.dataset.ssbar!=null)){e.preventDefault();e.target.click()}});
 /* كارت «ما يلزم ليصلك الأذان في وقته»: إذن الإشعارات + البطارية غير مقيّدة، وكل سطر ناقص جنبه زرار يصلّحه */
 const BATH=`<div class="bcard" id="ptBat"><h4>ما يلزم ليصلك الأذان في وقته</h4><div id="ptBatL"><p class="sub" style="margin:0">جارٍ الفحص…</p></div></div>`;
 async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
@@ -2982,8 +3003,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-batf
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
-  const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`):'';
-  $('#ptBar').innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`):'';
+  const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  ptLine();
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
   const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
@@ -4933,8 +4955,13 @@ const ICO={today:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',more:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>'};
 const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.more}</svg>`;
 const BNN={today:'المحاسبة',quran:'المصحف',library:'المكتبة',listen:'الاستماع',adhkar:'الأذكار',alarms:'الصلاة',sebha:'السبحة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ'};
-function bnLists(){const H=UI.hideTabs||[],main=['today','quran','library','listen','adhkar','alarms','sebha'].filter(k=>!H.includes(k)),bar=main.slice(0,6);
-  const more=main.slice(6).map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات'],['hifz','الحفظ']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
+/* (بعد ١٦١، قرار إسلام ١٣ ديسمبر) الشريط: المحاسبة ثابتة أول زرار، و٣ أقسام يختارها المستخدم ويرتّبها (UI.bar)، و«المزيد» آخر زرار.
+   أي قسم مش في الشريط بيظهر في «المزيد»، فمفيش قسم بيضيع. */
+const BARK=['quran','library','listen','adhkar','alarms','sebha'],BAR0=['quran','adhkar','alarms'];
+const barKeys=()=>{const H=UI.hideTabs||[],ok=k=>BARK.includes(k)&&!H.includes(k);let L=(Array.isArray(UI.bar)?UI.bar:BAR0).filter(ok).slice(0,3);
+  for(const k of [...BAR0,...BARK]){if(L.length>=3)break;if(ok(k)&&!L.includes(k))L.push(k)}return L};
+function bnLists(){const H=UI.hideTabs||[],mid=barKeys(),bar=(H.includes('today')?[]:['today']).concat(mid),main=BARK.filter(k=>!H.includes(k)&&!mid.includes(k));
+  const more=main.map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات'],['hifz','الحفظ']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
 function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view);
   $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
   $('#moreG').innerHTML=more.map(([k,n])=>`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
