@@ -1268,7 +1268,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
   <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage"></span><button class="btn ghost" id="libNext">التالية</button></div>
   <!-- (بناء ١٤٣) اتشال زر التكبير/التصغير العايم — كان بيغطي كلمات. التكبير بالإصبعين بس. -->
-  <div class="selbar" id="libSelB" hidden><button type="button" data-sel="cp">نسخ</button><button type="button" data-sel="sv">حفظ الاقتباس</button><button type="button" data-sel="sh">مشاركة</button></div>
+  <div class="selbar" id="libSelB" hidden><button type="button" data-sel="cp">نسخ</button><button type="button" data-sel="sv">حفظ الاقتباس</button><button type="button" data-sel="sh">مشاركة</button><button type="button" data-sel="x">إلغاء</button></div>
   <div class="libov" id="libSkim" hidden><div class="lovcard">
     <div class="lovhd"><b>تنقّل سريع</b><button type="button" class="lovx" id="skimX">إغلاق</button></div>
     <div class="skimnow" id="skimNow">صفحة ١</div>
@@ -2254,7 +2254,8 @@ document.addEventListener('click',e=>{if(e.target.id==='prX'||e.target.id==='prS
 /* (بناء ١٤٣) نوافذ المكتبة والقارئ: الرجوع يقفلها واحدة واحدة، الأحدث الأول. كانت مش في القايمة
    القديمة، فضغطة الرجوع كانت بتقفل القارئ كله والنافذة تفضل مفتوحة. */
 function ovBackOne(){
-  const T=[['libFszOv',()=>{$('#libFszOv').hidden=true}],
+  const T=[['libSelB',()=>{try{lbSelClear()}catch(e){$('#libSelB').hidden=true}}],
+           ['bkSelB',()=>{try{bkSelHide()}catch(e){$('#bkSelB').hidden=true}}],['libFszOv',()=>{$('#libFszOv').hidden=true}],
            ['lqShOv',()=>{const b=$('#lqShX');if(b)b.click();else $('#lqShOv').hidden=true}],
            ['libSearch',()=>{const b=$('#libSearchX');if(b)b.click();else $('#libSearch').hidden=true}],
            ['libQk',()=>{const b=$('#libQkX');if(b)b.click();else $('#libQk').hidden=true}],
@@ -4312,15 +4313,19 @@ async function lbRender(anchor){
   cv.style.transform='';cv.style.transformOrigin='';
   cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
   cv.style.width=Math.round(cssW)+'px';cv.style.height=Math.round(cssH)+'px';
+  /* (بعد ١٦٥، بلاغ إسلام) نظبط موضع الصفحة فور تغيير مقاسها، قبل الرسم — كان بيتظبط بعد ما الرسم
+     وطبقة النص يخلصوا، فالصفحة الجديدة كانت بتظهر مزحولة ومقصوصة لحظة وبعدين تتنطّ لمكانها */
+  const lbPlace=()=>{const fx=anchor?anchor.fx:.5,fy=anchor?anchor.fy:0;
+   const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+   wrap.scrollLeft+=Math.round((r.left+fx*r.width)-(w.left+w.width/2));
+   wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))};
+  lbPlace();
   if(LB.task){try{LB.task.cancel()}catch(e){}}
   LB.task=p.render({canvasContext:cv.getContext('2d'),viewport:vp});
   try{await lbTO(LB.task.promise,30000,'')}catch(e){}cv.style.visibility='';
   try{await lbTO(lbTextLayer(p,sc),10000,'')}catch(e){}
   /* نرجّع نفس موضع الصفحة اللي كان في النص (بعد التكبير أو التصغير) بدل ما الصفحة تتنطّط */
-  {const fx=anchor?anchor.fx:.5,fy=anchor?anchor.fy:0;
-   const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
-   wrap.scrollLeft+=Math.round((r.left+fx*r.width)-(w.left+w.width/2));
-   wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))}
+  lbPlace();
   $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
@@ -4345,9 +4350,10 @@ function lbClose(){
   $('#libReader').hidden=true;document.body.classList.remove('libread');
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
-  const box=$('#libPageBox');if(box)box.classList.add(d>0?'sln':'slp');
-  const v=$('#libView');if(v){v.scrollTop=0;v.scrollLeft=0}
-  lbRender().catch(e=>lbStatus(lbErr(e))).then(()=>{if(box)box.classList.remove('sln','slp');const w=$('#libView');if(w){w.scrollTop=0;w.scrollLeft=0}})}
+  /* (بعد ١٦٥، قرار إسلام ١٣ ديسمبر) الصفحة الجديدة بتفتح بنفس التكبير ونفس الموضع اللي كان المستخدم
+     ظابطه (مش scrollLeft=0 اللي في RTL معناه طرف الصفحة، ولا رجوع لأول الصفحة)، ومن غير حركة زحف */
+  const an=lbAnchor();
+  lbRender(an).catch(e=>lbStatus(lbErr(e)))}
 /* التكبير والتصغير: بينكبر الرسم نفسه (مش بس الشاشة)، والموضع اللي في النص بيفضل ثابت */
 const LBZMIN=0.85,LBZMAX=4;
 function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZoomV');if(v)v.textContent=AR(Math.round(LB.z*100))+'٪';
@@ -4475,14 +4481,14 @@ $('#libSelB').addEventListener('click',e=>{
   const b=e.target.closest('[data-sel]');if(!b)return;
   const t=LQSEL;
   const act=b.dataset.sel;
-  lbSelHide();
+  lbSelHide();if(act==='x')return;
   if(!t||t.length<2)return;
   const src={book:$('#libName').textContent,bookId:LB.id,page:LB.page};
-  if(act==='cp'){copyQuote(t,src.book,src.page);toast('اتنسخ مع المصدر ✓');return}
+  if(act==='cp'){copyQuote(t,src.book,src.page);toast('نُسخ مع المصدر ✓');return}
   if(act==='sh'){lqShareOpen({text:t,book:src.book,bookId:src.bookId,page:src.page});return}
   lqAdd({text:t,book:src.book,bookId:src.bookId,page:src.page});
   try{renderNoteMode()}catch(err){}
-  toast('اتحفظ في «مفكرتي» ✓');
+  toast('حُفظ في «مفكرتي» ✓');
 });
 /* (١٣ ديسمبر) الاسم الطويل بيتقصّ بـ«…» في القايمة والقارئ، والضغط على الاسم فوق في القارئ بيعرض الاسم كامل وتفاصيل الكتاب */
 function lbInfoOpen(){const b=LB.books.find(x=>x.id===LB.id);if(!b)return;const q=(LQ.list||[]).filter(x=>x.bookId===b.id).length;
@@ -4954,7 +4960,9 @@ $('#bkPrev').onclick=()=>bkStep(-1);
 $('#bkNext').onclick=()=>bkStep(1);
 $('#bkFontM').onclick=()=>bkFont(-1);
 $('#bkFontP').onclick=()=>bkFont(1);
-$('#bkView').addEventListener('scroll',()=>{clearTimeout(bkYT);bkYT=setTimeout(bkSaveY,400)},{passive:true});
+$('#bkView').addEventListener('scroll',()=>{clearTimeout(bkYT);bkYT=setTimeout(bkSaveY,400);
+  /* (بعد ١٦٥) تحريك النص بيلغي اختيار الفقرة */
+  if(BKC.pick>=0&&!bkSelRaw()&&Math.abs($('#bkView').scrollTop-(BKC.pickY||0))>60)bkSelHide()},{passive:true});
 $('#bkTk').onclick=()=>{const v=$('#bkView'),top=v?v.scrollTop:0;try{localStorage.setItem(BKTKEY,bkTkOff()?'1':'0')}catch(e){}bkRender();if(v)v.scrollTop=top};
 $('#bkTocBtn').onclick=()=>{BKC.tocOn=!BKC.tocOn;$('#bkToc').hidden=!BKC.tocOn;if(BKC.tocOn)bkToc()};
 $('#bkToc').addEventListener('click',e=>{const b=e.target.closest('[data-bkch]');if(!b)return;
@@ -4993,10 +5001,10 @@ function bkSelBar(){
   if(!b.hidden&&bar)b.style.bottom=(bar.offsetHeight+(cr&&!cr.hidden?cr.offsetHeight:0)+10)+'px'}
 $('#bkView').addEventListener('click',e=>{
   if(bkSelRaw())return;
-  const p=e.target.closest('#bkView > p');if(!p)return;
-  const i=[...$('#bkView').children].indexOf(p)-1;if(i<0)return;
+  const p=e.target.closest('#bkView > p');if(!p){if(BKC.pick>=0)bkSelHide();return}
+  const i=[...$('#bkView').children].indexOf(p)-1;if(i<0){if(BKC.pick>=0)bkSelHide();return}
   if(BKC.pick===i){bkSelHide();return}
-  bkPickClear();BKC.pick=i;p.classList.add('bkpick');bkSelBar()});
+  bkPickClear();BKC.pick=i;BKC.pickY=$('#bkView').scrollTop;p.classList.add('bkpick');bkSelBar()});
 document.addEventListener('selectionchange',()=>{
   if($('#bookReader').hidden||!BKC.book)return;
   clearTimeout(bkSelT);bkSelT=setTimeout(bkSelBar,180)});
@@ -6464,6 +6472,8 @@ function lbSelPick(i){
     if(!d.moved){                                  // دوسة: أول سطر / آخر سطر
       const i=lineIdx(e);
       if(i<0)return;
+      /* (بعد ١٦٥، بلاغ إسلام) دوسة على سطر متحدّد بتلغي التحديد */
+      if(LBS.a>=0&&LQSEL&&i>=Math.min(LBS.a,LBS.b)&&i<=Math.max(LBS.a,LBS.b)&&(LBS._done||LBS.a===LBS.b)){lbSelClear();LBS._done=false;setTimeout(()=>{LBS.moved=false},60);return}
       if(LBS.a<0||(LBS.a>=0&&LBS._done&&LBS.b!==LBS.a)){LBS.a=i;LBS.b=i;LBS._done=false}
       else{LBS.b=i;LBS._done=true}
       lbSelPaint();LQSEL=lbSelText();lbSelBar();
@@ -6472,6 +6482,20 @@ function lbSelPick(i){
   };
   box.addEventListener('pointerup',finish);
   box.addEventListener('pointercancel',()=>{down=null});
+  /* (بعد ١٦٥) التحديد بيختفي بدوسة بره السطور أو بتحريك الصفحة، مش بـ«نسخ» بس */
+  const view=$('#libView');
+  if(view){
+    view.addEventListener('click',e=>{
+      if(LBS.a<0||LBC.on||e.target.closest('#libSelB'))return;
+      const cv=$('#libCanvas'),r=cv&&cv.getBoundingClientRect();if(!r)return;
+      const px=e.clientX-r.left,py=e.clientY-r.top;   // دوسة على سطر فعلًا؟ (lbLineAt بيقرّب لأقرب سطر)
+      if(!LBS.lines.some(l=>px>=l.box.x0-24&&px<=l.box.x1+24&&py>=l.box.y0-8&&py<=l.box.y1+8))lbSelClear()});
+    let sy=null;
+    view.addEventListener('scroll',()=>{
+      if(LBS.a<0||LBS.drag||down){sy=null;return}
+      const y=view.scrollTop+view.scrollLeft;if(sy===null){sy=y;return}
+      if(Math.abs(y-sy)>40){sy=null;lbSelClear()}},{passive:true});
+  }
 })();
 /* صفحة من غير طبقة نص: نقول للمستخدم يستخدم «اقتبس كصورة» بدل شيت نص فاضي */
 let lbNoTextAt=0;
