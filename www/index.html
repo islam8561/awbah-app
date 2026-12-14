@@ -987,7 +987,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <div class="chips" id="lqChips" style="margin-bottom:10px"></div>
       <input type="search" id="lqSearch" placeholder="ابحث في الاقتباسات…" style="width:100%;margin-bottom:12px">
       <div class="sublist" id="lqList"></div>
-      <button class="btn mt" id="lqNew" style="width:100%">+ اقتباس جديد</button>
+      <div class="row mt" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="lqNew" style="flex:1">+ اقتباس جديد</button><button class="btn ghost" id="lqExp" hidden>تصدير</button></div>
     </div>
     <div id="ntNotes">
     <details class="card" id="noteForm"><summary id="nfT">+ إضافة لمفكرتي</summary>
@@ -4810,6 +4810,7 @@ function renderQuotes(){
     if(!q)return true;
     return ((x.text||'')+' '+(x.book||'')+' '+(x.note||'')+' '+(x.tag||'')+' '+(x.kind||'')).includes(q)};
   const L=LQ.list.filter(match).sort((a,b)=>(b.t||0)-(a.t||0));
+  LQ.shown=L;const ex=$('#lqExp');if(ex){ex.hidden=!L.length;ex.textContent='تصدير ('+AR(L.length)+')'}
   $('#lqList').innerHTML=L.length?L.map(x=>`<div class="card note lqc"><div>
     <div class="lqh"><strong>${esc(x.book?lbNice(x.book):'اقتباس')}</strong>${lqIsSec(x)?(lqSecName(x)?`<span class="tag">${esc(lqSecName(x))}</span>`:''):x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
     ${x.img?`<img class="lqimg" data-lqimg="${esc(x.id)}" alt="اقتباس من صورة الصفحة"${x.inl?' src="'+x.inl+'"':''}>`:`<div class="lqtx">${esc(x.text)}</div>`}
@@ -4822,6 +4823,38 @@ function renderQuotes(){
     :`<div class="empty">${G('لا توجد اقتباسات هنا بعد. حدِّد نصًّا في أي كتاب، أو اضغط «+ اقتباس جديد».','لا توجد اقتباسات هنا بعد. حدِّدي نصًّا في أي كتاب، أو اضغطي «+ اقتباس جديد».')}</div>`;
   lbQImgs();
 }
+/* (بعد ١٦٨) تصدير الاقتباسات اللي ظاهرة دلوقتي (حسب التاب والبحث) كملف نصي، متجمّعة بالكتاب ومرتّبة بالصفحة */
+function lqExportText(L){
+  const by=new Map();
+  for(const x of L){const k=x.book?lbNice(x.book):'اقتباسات بلا كتاب';if(!by.has(k))by.set(k,[]);by.get(k).push(x)}
+  const out=['اقتباساتي — '+SHBR,fmtS.format(new Date())+' · عدد الاقتباسات: '+AR(L.length),''];
+  for(const [bk,arr] of by){
+    arr.sort((a,b)=>(+a.page||0)-(+b.page||0)||(a.t||0)-(b.t||0));
+    out.push('━━━ '+bk+' ━━━','');
+    for(const x of arr){
+      out.push(x.img?'[اقتباس صورة من الصفحة]':String(x.text||'').trim());
+      const pos=lqIsSec(x)?lqSecName(x):(+x.page?('صفحة '+AR(x.page)):'');
+      const meta=[pos,x.kind&&x.kind!=='اقتباس'?x.kind:'',x.tag||'',x.fav?'في المفضلة':''].filter(Boolean).join(' · ');
+      if(meta)out.push('— '+meta);
+      if(x.note)out.push('خاطرة: '+String(x.note).trim());
+      out.push('')}
+  }
+  return out.join('\n').trim()+'\n';
+}
+async function lqExport(){
+  const L=(LQ.shown||[]).slice();if(!L.length){toast('لا توجد اقتباسات للتصدير');return}
+  const txt=lqExportText(L),name='awbah-quotes-'+new Date().toISOString().slice(0,10)+'.txt';
+  try{
+    const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+    if(FS&&SHP()&&SHP().share){
+      const w=await FS.writeFile({path:name,data:btoa(unescape(encodeURIComponent(txt))),directory:'CACHE'});
+      await SHP().share({title:'اقتباساتي',files:[w.uri],dialogTitle:'احفظ الملف أو أرسله'});return}
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'}),f=new File([blob],name,{type:'text/plain'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'اقتباساتي'});return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  }catch(e){if(e&&/cancel|abort/i.test(String(e.message||e.name||'')))return;copyText(txt);toast('تعذّر حفظ الملف، فنُسخت الاقتباسات')}
+}
+$('#lqExp').addEventListener('click',lqExport);
 async function lbQImgs(){
   for(const el of document.querySelectorAll('[data-lqimg]')){
     if(el.dataset.got)continue;el.dataset.got='1';
