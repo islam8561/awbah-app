@@ -595,6 +595,9 @@ body.mqread .bnav{display:none}
 .bktoc{flex:1;overflow:auto;padding:6px 10px 96px;overscroll-behavior:contain}
 .bktoc button{display:block;width:100%;text-align:start;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px}
 .bktoc button.on{color:var(--gold);font-weight:700}
+.bktoc .bkbmh{font-weight:700;color:#b03a2e;padding:10px 8px 2px;font-size:15px}
+.bktoc button.bkbmr{display:flex;flex-direction:column;gap:2px;font-size:14px}.bktoc button.bkbmr small{opacity:.8;font-size:13px;line-height:1.6}
+.bkview p.bkbm{border-inline-start:3px solid #b03a2e;padding-inline-start:8px}
 .bkbar{display:flex;gap:6px;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
 #bkTk[aria-pressed="true"]{background:var(--soft);border-color:#0f3d2e;color:#0f3d2e}
 .bkbar .bkpos{flex:1;min-width:64px;text-align:center;font-size:13px;opacity:.8}
@@ -629,6 +632,10 @@ body.libread .bnav{display:none}
 .skimticks .tick{position:absolute;top:0;width:3px;height:10px;border-radius:2px;transform:translateX(-50%)}
 .skimticks .tick.ch{background:#b8912a}
 .skimticks .tick.us{background:#0f3d2e;height:6px;top:4px}
+.skimticks .tick.bm{background:#b03a2e;height:12px;top:-1px}
+.skimbm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:0 0 auto}.skimbm[hidden]{display:none}
+.skimbm b{font-size:13px;color:#b03a2e}.skimbm button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid #b03a2e55;background:var(--soft);color:inherit;cursor:pointer}
+.libtools .ltb.on.bmk{background:#b03a2e;border-color:#b03a2e;color:#fff}.libtools .ltb.on.bmk svg path{fill:currentColor}
 .skimrow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:nowrap;flex:0 0 auto}
 #libSkim .lovcard{max-height:74%;height:auto}
 .skimrow input[type=number]{width:92px;height:42px;font:inherit;font-size:16px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:inherit;text-align:center;box-sizing:border-box}
@@ -1260,6 +1267,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName" role="button" tabindex="0" title="تفاصيل الكتاب"></b><button class="btn ghost sm" id="libFszB" aria-label="تكبير الصفحة الافتراضي" title="تكبير الصفحة" style="min-width:52px;font-weight:700;font-family:Georgia,serif;font-size:20px;line-height:1;color:var(--ink)">T<small style="font-size:.65em">T</small></button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
   <div class="libtools" id="libTools">
     <button type="button" class="ltb" id="libBack" hidden aria-label="العودة إلى الموضع السابق"></button>
+    <button type="button" class="ltb" id="libBmB" aria-label="علامة على هذه الصفحة" aria-pressed="false"></button>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
     <button type="button" class="ltb" id="libQkB" aria-label="اقتباسات الكتاب"></button>
     <button type="button" class="ltb" id="libNightB" aria-label="وضع ليلي دافي"></button>
@@ -1275,7 +1283,8 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <div class="skimnow" id="skimNow">صفحة ١</div>
     <div class="skimtrack"><input type="range" id="skimRange" min="1" max="1" value="1" step="1"><div class="skimticks" id="skimTicks"></div></div>
     <div class="skimrow"><label>اذهب إلى صفحة <input type="number" id="skimPg" inputmode="numeric" min="1" value="1"></label><button type="button" class="btn sm" id="skimOk">انتقال</button></div>
-    <p class="sub skimhint">اسحب الشريط لأي صفحة. العلامات الذهبية = أبواب الكتاب، والعلامات الخضراء = اقتباساتك.</p>
+    <div class="skimbm" id="skimBm" hidden></div>
+    <p class="sub skimhint">اسحب الشريط لأي صفحة. العلامات الذهبية = أبواب الكتاب، والخضراء = اقتباساتك، والحمراء = علاماتك.</p>
   </div></div>
   <div class="libov" id="libFszOv" hidden><div class="lovcard">
     <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
@@ -1314,7 +1323,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="libreader" id="bookReader" hidden>
   <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkSearchB">بحث</button><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
   <div class="bkview" id="bkView"></div>
-  <div class="selbar" id="bkSelB" style="bottom:62px" hidden><button type="button" data-bksel="cp">نسخ</button><button type="button" data-bksel="sv">اقتباس</button><button type="button" data-bksel="sh">مشاركة</button><button type="button" data-bksel="x">إلغاء</button></div>
+  <div class="selbar" id="bkSelB" style="bottom:62px" hidden><button type="button" data-bksel="cp">نسخ</button><button type="button" data-bksel="sv">اقتباس</button><button type="button" data-bksel="bm" hidden>علامة</button><button type="button" data-bksel="sh">مشاركة</button><button type="button" data-bksel="x">إلغاء</button></div>
   <div class="bktoc" id="bkToc" hidden></div>
   <div class="libov" id="bkSearchOv" hidden><div class="lovcard">
     <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="bkSearchX">إغلاق</button></div>
@@ -4326,7 +4335,7 @@ async function lbRender(anchor){
   $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
-  try{lbCropApply();lbBackBtn()}catch(e){}
+  try{lbCropApply();lbBackBtn();lbBmBtn()}catch(e){}
   const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;lbSave()}}
 async function lbOpen(id,goPg){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
@@ -4833,7 +4842,7 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
    فمش محتاج تنزيل. أي كتاب تاني بيتنزّل مرة واحدة من صفحة المشروع (GitHub Pages) وبيتخزن نصًّا في
    قاعدة بيانات المتصفح (store 'b')، فبيشتغل بلا إنترنت. الموضع اللي وقف عنده بيتحفظ لكل كتاب. */
 const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/');
-const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer';
+const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer',BKBMKEY='libAwbahBm';
 /* إخفاء التشكيل (اختيار القارئ): نص الآيات نفسه ما بيتلمسش، والباقي بيتعرض من غير حركات */
 const bkTkOff=()=>{try{return localStorage.getItem(BKTKEY)==='0'}catch(e){return false}};
 const bkNoTk=t=>String(t||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
@@ -4919,6 +4928,17 @@ async function bkBuiltin(){
     chs.push({n:s,title:'سورة '+(QM.N[s]||(''+s)),items});k+=c}
   return {id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',chapters:chs};
 }
+/* (بعد ١٦٨) علامات «مكتبة أوبة»: {id:[{c:فصل,i:فقرة,at}]}، والتاريخ الكلي في libAwbahBmAt للمزامنة */
+const bkBm=()=>{try{return JSON.parse(localStorage.getItem(BKBMKEY)||'{}')||{}}catch(e){return{}}};
+function bkBmSave(m){try{localStorage.setItem(BKBMKEY,JSON.stringify(m));localStorage.setItem(BKBMKEY+'At',String(Date.now()))}catch(e){}try{libCloudPush(8000)}catch(e){}}
+function bkBmOf(){return (BKC.book&&bkBm()[BKC.book.id])||[]}
+function bkBmHas(c,i){return bkBmOf().some(x=>x.c===c&&x.i===i)}
+function bkBmToggle(){if(!BKC.book||BKC.pick<0)return;
+  const m=bkBm(),id=BKC.book.id,L=(m[id]||[]).slice(),c=BKC.ch,i=BKC.pick,k=L.findIndex(x=>x.c===c&&x.i===i);
+  if(k>=0){L.splice(k,1);toast('أُزيلت العلامة')}
+  else{L.push({c,i,at:Date.now()});L.sort((a,b)=>a.c-b.c||a.i-b.i);toast('أُضيفت علامة. تجد علاماتك في أول «الفهرس»')}
+  if(L.length)m[id]=L;else delete m[id];bkBmSave(m);
+  const p=$('#bkView').children[i+1];if(p)p.classList.toggle('bkbm',k<0);bkSelHide()}
 const bkPos=()=>{try{return JSON.parse(localStorage.getItem(BKPKEY)||'{}')||{}}catch(e){return{}}};
 const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos();p[BKC.book.id]=BKC.ch;try{localStorage.setItem(BKPKEY,JSON.stringify(p));localStorage.setItem('libAwbahLast',BKC.book.id)}catch(e){}};
 /* مكان القراءة جوّه الفصل (نسبة التمرير) لكل كتاب: {id:{c:فصل,y:نسبة}} */
@@ -4959,13 +4979,17 @@ function bkRender(){
       ((it.h&&it.h.length)?'<span class="bkfw"><span class="bklb">من فوائد الحديث:</span><br>'+it.h.map(x=>'• '+T(x)).join('<br>')+'</span>':'')+'</p>';
     if(it.f)return '<p><span class="bkay">'+esc(it.t)+'</span><span class="bktaf">'+T(it.f)+'</span></p>';
     return '<p>'+T(it.t)+(it.n?'<span class="bknum">'+AR(it.n)+'</span>':'')+'</p>'}).join('');
+  bkBmOf().forEach(x=>{if(x.c!==BKC.ch)return;const p=$('#bkView').children[x.i+1];if(p)p.classList.add('bkbm')});
   $('#bkPos').textContent=ch.title+' · '+AR(BKC.ch+1)+' / '+AR(b.chapters.length);
   if(BKC.tocOn)bkToc();
   bkSavePos();
 }
 function bkToc(){
   const b=BKC.book;if(!b)return;
-  $('#bkToc').innerHTML=b.chapters.map((c,i)=>`<button data-bkch="${i}" class="${i===BKC.ch?'on':''}">${esc(c.title)}</button>`).join('');
+  const bm=bkBmOf().filter(x=>b.chapters[x.c]&&b.chapters[x.c].items[x.i]);
+  const bh=bm.length?'<div class="bkbmh">علاماتك</div>'+bm.map(x=>{const it=b.chapters[x.c].items[x.i];
+    return `<button type="button" class="bkbmr" data-bkbm="${x.c}:${x.i}"><span>${esc(b.chapters[x.c].title||'')}</span><small>${esc(bkNoTk(String(it.t||'')).slice(0,90))}…</small></button>`}).join('')+'<div class="bkbmh" style="color:inherit">الفهرس</div>':'';
+  $('#bkToc').innerHTML=bh+b.chapters.map((c,i)=>`<button data-bkch="${i}" class="${i===BKC.ch?'on':''}">${esc(c.title)}</button>`).join('');
 }
 function bkClose(){BKC.book=null;const r=$('#bookReader');if(r)r.hidden=true;document.body.classList.remove('libread');
   const t=$('#bkToc');if(t)t.hidden=true;BKC.tocOn=false;if(S.view==='library')renderAwbah();}
@@ -4991,7 +5015,9 @@ $('#bkView').addEventListener('scroll',()=>{clearTimeout(bkYT);bkYT=setTimeout(b
   if(BKC.pick>=0&&!bkSelRaw()&&Math.abs($('#bkView').scrollTop-(BKC.pickY||0))>60)bkSelHide()},{passive:true});
 $('#bkTk').onclick=()=>{const v=$('#bkView'),top=v?v.scrollTop:0;try{localStorage.setItem(BKTKEY,bkTkOff()?'1':'0')}catch(e){}bkRender();if(v)v.scrollTop=top};
 $('#bkTocBtn').onclick=()=>{BKC.tocOn=!BKC.tocOn;$('#bkToc').hidden=!BKC.tocOn;if(BKC.tocOn)bkToc()};
-$('#bkToc').addEventListener('click',e=>{const b=e.target.closest('[data-bkch]');if(!b)return;
+$('#bkToc').addEventListener('click',e=>{const m=e.target.closest('[data-bkbm]');
+  if(m){const p=m.dataset.bkbm.split(':');BKC.tocOn=false;$('#bkToc').hidden=true;bkJumpTo(+p[0],+p[1]);return}
+  const b=e.target.closest('[data-bkch]');if(!b)return;
   BKC.ch=+b.dataset.bkch;BKC.tocOn=false;$('#bkToc').hidden=true;bkRender();$('#bkView').scrollTop=0});
 /* تحديد نص في كتاب → شريط تحديد، والاقتباس بيفتح بنص التحديد الحالي */
 let bkSelT=0;
@@ -5023,6 +5049,7 @@ function bkSelBar(){
   if($('#bookReader').hidden||!BKC.book||!$('#qsv').hidden){b.hidden=true;return}
   if(bkSelRaw()&&BKC.pick>=0)bkPickClear();
   b.hidden=!bkSelNow();
+  const bmb=b.querySelector('[data-bksel="bm"]');if(bmb){const pk=BKC.pick>=0&&!bkSelRaw();bmb.hidden=!pk;if(pk)bmb.textContent=bkBmHas(BKC.ch,BKC.pick)?'إزالة العلامة':'علامة'}
   const bar=document.querySelector('#bookReader .bkbar'),cr=$('#bkCr');
   if(!b.hidden&&bar)b.style.bottom=(bar.offsetHeight+(cr&&!cr.hidden?cr.offsetHeight:0)+10)+'px'}
 $('#bkView').addEventListener('click',e=>{
@@ -5038,6 +5065,7 @@ $('#bkSelB').addEventListener('click',e=>{
   const b=e.target.closest('[data-bksel]');if(!b)return;
   const k=b.dataset.bksel,t=bkSelNow();
   if(k==='x'){const s=window.getSelection();if(s)try{s.removeAllRanges()}catch(e){}bkSelHide();return}
+  if(k==='bm'){bkBmToggle();return}
   if(!t){bkSelHide();return}
   /* النسخ بياخد المصدر تحته زي باقي القارئ: «— اسم الكتاب، اسم الفصل (رقم الحديث)» */
   const full=t+'\n'+bkSrcLine();
@@ -5588,6 +5616,7 @@ const LBIco={
  search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
  quotes:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6H5.5A1.5 1.5 0 004 7.5V11h5V6zM9 11c0 4-2 6-5 7"/><path d="M19 6h-3.5A1.5 1.5 0 0014 7.5V11h5V6zM19 11c0 4-2 6-5 7"/></svg>',
  night:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>',
+ bm:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 011 1V21l-6-4-6 4V4.5a1 1 0 011-1z"/></svg>',
  crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
 /* ---------- (بناء ١٤٣) حجم خط القارئ: نفس درجات «حجم خط الواجهة» (١٠٠/١١٠/١٢٠/١٣٠٪) ---------- */
 /* (بناء ١٤٣) حرية كاملة: سلايدر من ٨٥٪ لـ١٦٠٪، والأربع درجات اختصارات سريعة تحته */
@@ -5617,6 +5646,19 @@ function lbBackGo(){const s=LB.back;if(!s||!LB.pdf)return;LB.back=null;lbBackBtn
   LB.page=Math.max(1,Math.min(LB.pages,s.page));
   if(s.z&&Math.abs((LB.z||1)-s.z)>0.02)lbZSet(s.z);
   lbRender().catch(e=>lbStatus(lbErr(e)));toast('العودة إلى صفحة '+AR(LB.page))}
+/* ---------- (بعد ١٦٨) العلامات: دوسة على «علامة» بتعلّم الصفحة الحالية، ودوسة تانية بتشيلها.
+   محفوظة في سجل الكتاب نفسه (b.bm = أرقام الصفحات، b.bmAt = آخر تعديل) فبتدخل في النسخة الاحتياطية والمزامنة ---------- */
+function lbBmList(){const b=(LB.books||[]).find(x=>x.id===LB.id);return (b&&Array.isArray(b.bm))?b.bm:[]}
+function lbBmBtn(){const e=$('#libBmB');if(!e)return;const on=!!LB.pdf&&lbBmList().indexOf(LB.page)>=0;
+  e.classList.add('bmk');e.classList.toggle('on',on);e.setAttribute('aria-pressed',on?'true':'false');
+  const t=e.querySelector('span');if(t)t.textContent=on?'معلَّمة':'علامة'}
+function lbBmToggle(){const b=(LB.books||[]).find(x=>x.id===LB.id);if(!b||!LB.pdf)return;
+  const L=lbBmList().slice(),i=L.indexOf(LB.page);
+  if(i>=0){L.splice(i,1);toast('أُزيلت العلامة من صفحة '+AR(LB.page))}
+  else{L.push(LB.page);L.sort((a,c)=>a-c);toast('أُضيفت علامة على صفحة '+AR(LB.page)+'. تجد علاماتك بالضغط على شريط التقدّم أسفل الصفحة')}
+  b.bm=L;b.bmAt=Date.now();lbSave();lbBmBtn()}
+function lbSkimBm(){const box=$('#skimBm');if(!box)return;const L=lbBmList().filter(p=>p>=1&&p<=LB.pages);
+  box.hidden=!L.length;box.innerHTML=L.length?'<b>علاماتك:</b>'+L.map(p=>`<button type="button" data-bmgo="${p}">صفحة ${AR(p)}</button>`).join(''):''}
 /* ---------- لوحة التنقل ---------- */
 async function lbTocLoad(){
   LB.toc=[];
@@ -5640,6 +5682,7 @@ function lbSkimTicks(){
   const marks=[];
   (LB.toc||[]).forEach(t=>marks.push({p:t.p,k:'ch',t:t.t}));
   (LQ.list||[]).forEach(q=>{if(q.bookId===LB.id&&+q.page)marks.push({p:+q.page,k:'us'})});
+  lbBmList().forEach(p=>marks.push({p:+p,k:'bm'}));
   box.innerHTML=marks.filter(m=>m.p>=1&&m.p<=LB.pages)
     .map(m=>`<i class="tick ${m.k}" style="inset-inline-start:${((m.p-1)/Math.max(1,LB.pages-1))*100}%"${m.t?' title="'+esc(m.t)+'"':''}></i>`).join('');
 }
@@ -5647,7 +5690,7 @@ function lbSkimOpen(){if(!LB.pdf)return;
   const r=$('#skimRange');r.min='1';r.max=String(LB.pages);r.value=String(LB.page);
   $('#skimNow').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#skimPg').value=String(LB.page);$('#skimPg').max=String(LB.pages);
-  lbSkimTicks();$('#libSkim').hidden=false;
+  lbSkimTicks();lbSkimBm();$('#libSkim').hidden=false;
   if(!LB.toc)lbTocLoad().then(()=>{if(!$('#libSkim').hidden)lbSkimTicks()}).catch(()=>{})}
 function lbSkimClose(){$('#libSkim').hidden=true}
 async function lbGotoPage(n,mark){
@@ -5840,6 +5883,8 @@ $('#libQkBody').addEventListener('click',e=>{const b=e.target.closest('[data-qkj
   const q=(LQ.list||[]).find(x=>x.id===b.dataset.qkjump);if(!q)return;
   $('#libQk').hidden=true;lbGotoPage(+q.page||1)});
 $('#libNightB').addEventListener('click',()=>lbNightSet(!LB.night));
+$('#libBmB').addEventListener('click',lbBmToggle);
+$('#skimBm').addEventListener('click',e=>{const b=e.target.closest('[data-bmgo]');if(b)lbGotoPage(+b.dataset.bmgo)});
 $('#libCropB').addEventListener('click',lbCropToggle);
 $('#libProg').addEventListener('click',lbSkimOpen);
 $('#skimX').addEventListener('click',lbSkimClose);
@@ -5933,8 +5978,8 @@ $('#bkSres').addEventListener('click',e=>{
   $('#bkSearchOv').hidden=true;bkJumpTo(ci,ii);
 });
 /* أيقونات شريط الأدوات */
-(function(){const m={libBack:'back',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
- const tx={libBack:'رجّعني',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
+(function(){const m={libBack:'back',libBmB:'bm',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
+ const tx={libBack:'رجّعني',libBmB:'علامة',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
  for(const id in m){const el=document.getElementById(id);if(el)el.innerHTML=LBIco[m[id]]+'<span>'+tx[id]+'</span>'}
  const nb=document.getElementById('libNightB');if(nb&&LB.night)nb.classList.add('on')})();
 
@@ -6266,11 +6311,12 @@ async function libBackupData(){
     qs.push(o);
   }
   const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,
-    crop:b.crop||null,cropOn:!!b.cropOn}));
+    crop:b.crop||null,cropOn:!!b.cropOn,bm:Array.isArray(b.bm)?b.bm:[],bmAt:+b.bmAt||0}));
   const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
   Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
+  const BB=bkBmByTitle();
   return {app:'awbah',kind:'library-backup',v:1,at:new Date().toISOString(),
-    quotes:qs,books:books,awbahPos:pos,night:(()=>{try{return localStorage.getItem('libNight')||'0'}catch(e){return '0'}})()};
+    quotes:qs,books:books,awbahPos:pos,awbahBm:BB.bm,awbahBmAt:BB.at,night:(()=>{try{return localStorage.getItem('libNight')||'0'}catch(e){return '0'}})()};
 }
 function libBackupCounts(){
   const q=(LQ.list||[]).length,b=(LB.books||[]).length;
@@ -6329,6 +6375,7 @@ async function libBackupImport(file){
       if(+nb.page>0)b.page=+nb.page;
       if(nb.crop)b.crop=nb.crop;
       b.cropOn=!!nb.cropOn;posHits++;
+      lbBmMerge(b,nb);
     }
     lbSave();
   }
@@ -6337,6 +6384,7 @@ async function libBackupImport(file){
     Object.keys(d.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=d.awbahPos[t]});
     try{localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
   }
+  try{bkBmMerge(d.awbahBm,d.awbahBmAt)}catch(e){}
   try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
   if(st)st.textContent='اتضمّن: '+AR(added)+' اقتباس جديد، '+AR(updated)+' اتحدّث، '+AR(imgs)+' صورة، و'+AR(posHits)+' موضع قراءة.';
   toast('تم استيراد النسخة ✓');
@@ -6350,14 +6398,32 @@ try{libBackupRender()}catch(e){}
    اللي بيتزامن: قائمة الكتب وموضع القراءة لكل كتاب، والاقتباسات (نصها ووسمها)، ومواضع «مكتبة أوبة».
    اللي ما بيتزامنش ويفضل على الجهاز: ملفات PDF نفسها (التطبيق بيقرأها من مكانها على الموبايل)، وصور الاقتباسات. */
 function libCloudData(){
-  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,crop:b.crop||null,cropOn:!!b.cropOn,z:+b.z||0}));
+  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,crop:b.crop||null,cropOn:!!b.cropOn,z:+b.z||0,bm:Array.isArray(b.bm)?b.bm:[],bmAt:+b.bmAt||0}));
   const quotes=(LQ.list||[]).map(q=>{const o={...q};delete o.inl;return o});
   const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
   Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
   let night='0';try{night=localStorage.getItem('libNight')||'0'}catch(e){}
-  return {books,quotes,awbahPos:pos,night,at:Date.now()};
+  const {bm:awbahBm,at:awbahBmAt}=bkBmByTitle();
+  return {books,quotes,awbahPos:pos,awbahBm,awbahBmAt,night,at:Date.now()};
 }
 /* تأجيل طويل لموضع القراءة: تقليب الصفحات ما يعملش كتابة سحابية كل صفحة */
+/* علامات «مكتبة أوبة» بالعنوان (زي awbahPos) عشان تشتغل على جهاز تاني، والدمج: الأحدث يكسب */
+function bkBmByTitle(){const out={},raw=bkBm(),cat=(BKC.cat&&BKC.cat.books)||[];
+  let miss=0;Object.keys(raw).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)out[bk.title]=raw[id];else miss++});
+  /* لو الكتالوج لسه ما اتحمّلش (أو كتاب مش فيه) التاريخ صفر، فالنسخة الناقصة دي ما تغلبش النسخة الكاملة على جهاز تاني */
+  let at=0;try{at=+localStorage.getItem(BKBMKEY+'At')||0}catch(e){}
+  return {bm:out,at:miss?0:at}}
+function bkBmMerge(m,at){if(!m||typeof m!=='object')return 0;
+  let mine=0;try{mine=+localStorage.getItem(BKBMKEY+'At')||0}catch(e){}
+  if((+at||0)<=mine)return 0;
+  const raw={},cat=(BKC.cat&&BKC.cat.books)||[];if(!cat.length)return 0;
+  Object.keys(m).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk&&Array.isArray(m[t]))raw[bk.id]=m[t]});
+  /* كتب مش في الكتالوج هنا بتفضل زي ما هي */
+  const old=bkBm();Object.keys(old).forEach(id=>{if(!cat.find(x=>x.id===id))raw[id]=old[id]});
+  try{localStorage.setItem(BKBMKEY,JSON.stringify(raw));localStorage.setItem(BKBMKEY+'At',String(+at))}catch(e){}
+  return 1}
+function lbBmMerge(b,nb){if(!Array.isArray(nb.bm)||(+nb.bmAt||0)<=(+b.bmAt||0))return 0;
+  b.bm=nb.bm.map(Number).filter(n=>n>0);b.bmAt=+nb.bmAt;return 1}
 function libCloudPush(delay){try{put('config/library',libCloudData(),delay||2000)}catch(e){}}
 function libCloudMerge(c){
   if(!c||typeof c!=='object')return 0;
@@ -6380,6 +6446,7 @@ function libCloudMerge(c){
       if(nb.crop)b.crop=nb.crop;
       b.cropOn=!!nb.cropOn;
       if(+nb.z>0)b.z=+nb.z;
+      if(lbBmMerge(b,nb))ch++;
     }
     if(ch)try{lbSave()}catch(e){}
   }
@@ -6388,6 +6455,8 @@ function libCloudMerge(c){
       Object.keys(c.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=c.awbahPos[t]});
       localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
   }
+  try{if(bkBmMerge(c.awbahBm,c.awbahBmAt)&&BKC.book&&!$('#bookReader').hidden)bkRender()}catch(e){}
+  try{lbBmBtn()}catch(e){}
   if(ch)try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
   return ch;
 }
