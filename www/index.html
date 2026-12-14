@@ -563,6 +563,14 @@ body.mqread .bnav{display:none}
 #libView{flex:1;min-height:0;overflow:auto;padding:10px;background:light-dark(#eee8dc,#0b1512);touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #libCanvas{display:block;border-radius:6px;background:#fff;box-shadow:0 2px 12px #0003;direction:ltr}
 #libPageBox{margin:0 auto}
+/* (بعد ١٦٨) وضع «تمرير»: الصفحات ورا بعض لتحت، وكل صفحة ليها خانة بمقاسها. الصفحة الحالية بس
+   هي اللي فيها #libPageBox (اللوحة + طبقة النص والتحديد)، والباقي صور خفيفة بتترسم وقت ما تقرب */
+.lbstrip{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto}
+.lbslot{position:relative;flex:none;background:#fff;border-radius:6px;box-shadow:0 2px 12px #0003;overflow:hidden}
+.lbslot>canvas.th{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lbslot>#libPageBox{position:absolute;top:0;left:0;margin:0}
+.lbslot>#libPageBox #libCanvas{box-shadow:none;border-radius:0}
+#libReader.flow #libCropB{display:none}
 .libzoom{position:absolute;left:10px;bottom:calc(70px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:6px;z-index:6;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:6px 4px;box-shadow:0 2px 10px #0002}
 .libzoom span{font-size:11px;opacity:.75;line-height:1}
 #libSelB{position:absolute;left:50%;bottom:auto;transform:translateX(-50%);z-index:9}
@@ -1267,6 +1275,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div class="librtop"><button class="btn ghost sm" id="lbClose">إغلاق</button><b id="libName" role="button" tabindex="0" title="تفاصيل الكتاب"></b><button class="btn ghost sm" id="libFszB" aria-label="تكبير الصفحة الافتراضي" title="تكبير الصفحة" style="min-width:52px;font-weight:700;font-family:Georgia,serif;font-size:20px;line-height:1;color:var(--ink)">T<small style="font-size:.65em">T</small></button><button class="btn ghost sm" id="libShot">اقتبس كصورة</button></div>
   <div class="libtools" id="libTools">
     <button type="button" class="ltb" id="libBack" hidden aria-label="العودة إلى الموضع السابق"></button>
+    <button type="button" class="ltb" id="libFlowB" aria-label="طريقة الانتقال بين الصفحات: سحب أو تمرير" aria-pressed="false"></button>
     <button type="button" class="ltb" id="libBmB" aria-label="علامة على هذه الصفحة" aria-pressed="false"></button>
     <button type="button" class="ltb" id="libSearchB" aria-label="بحث في الكتاب"></button>
     <button type="button" class="ltb" id="libQkB" aria-label="اقتباسات الكتاب"></button>
@@ -4236,7 +4245,7 @@ $('#shOv').addEventListener('click',e=>{const b=e.target.closest('[data-shk],[da
    وفي المتصفح (للمعاينة بس) بنخزّن نسخة في قاعدة بيانات المتصفح. pdf.js هو اللي بيرسم الصفحات،
    وآخر صفحة وقف عندها كل كتاب بتتحفظ على الجهاز ويرجع لها لما يفتحه تاني. */
 const LBMK='libBooks';
-const LB={books:[],pdf:null,pages:0,page:1,id:null,task:null,z:1,zLive:0};
+const LB={books:[],pdf:null,pages:0,page:1,id:null,task:null,z:1,zLive:0,flow:(()=>{try{return localStorage.getItem('libFlow')==='scroll'?'scroll':'swipe'}catch(e){return 'swipe'}})()};
 const lbNative=()=>{const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahNative'))return (C.Plugins&&C.Plugins.AwbahNative)||null;return null};
 const lbLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LBMK)||'[]');LB.books=Array.isArray(v)?v:[]}catch(e){LB.books=[]}};
 const lbSave=()=>{let ok=1;
@@ -4304,6 +4313,97 @@ let LBPJS=null;
 function lbPdf(){if(LBPJS)return LBPJS;
   if(!window.pdfjsLib)throw new Error('محرّك قراءة PDF لم يُحمَّل');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';LBPJS=window.pdfjsLib;return LBPJS}
+/* ================= (بعد ١٦٨، طلب إسلام) وضع «تمرير»: الصفحات ورا بعض لتحت بدل التقليب بالسحب =================
+   اختياري (LB.flow = 'swipe' | 'scroll'، محفوظ في localStorage.libFlow). كل صفحة ليها خانة .lbslot بمقاسها،
+   والصفحة اللي في نص الشاشة بس هي اللي فيها #libPageBox (اللوحة بدقة كاملة + طبقة النص والتحديد والتظليل)،
+   فكل كود التحديد والاقتباس والبحث فضل زي ما هو. باقي الصفحات القريبة صور خفيفة (th) والبعيدة بتتمسح. */
+const LBF={base:{},b0:null,w:0,tok:0,lock:0,t:0,busy:false};
+const lbFlowOn=()=>LB.flow==='scroll'&&!!LB.pdf;
+function lbFlowW(){const v=$('#libView');return Math.max(180,((v&&v.clientWidth)||window.innerWidth)-20)*Math.max(1,Math.min(4,LB.z||1))}
+function lbFlowSz(p){const b=LBF.base[p]||LBF.b0||{w:1,h:1.414},w=lbFlowW();return {w:Math.round(w),h:Math.round(w*b.h/b.w)}}
+async function lbFlowBuild(){
+  const v=$('#libView'),box=$('#libPageBox');if(!v||!box||!LB.pdf)return;
+  try{const p1=await LB.pdf.getPage(Math.max(1,Math.min(LB.pages,LB.page)));const b=p1.getViewport({scale:1});LBF.b0={w:b.width,h:b.height}}catch(e){LBF.b0={w:595,h:842}}
+  LBF.base={};LBF.tok++;LBF.w=0;
+  let st=$('#libStrip');if(!st){st=document.createElement('div');st.id='libStrip';st.className='lbstrip';v.appendChild(st)}
+  let h='';for(let i=1;i<=LB.pages;i++)h+='<div class="lbslot" data-p="'+i+'"></div>';
+  st.innerHTML=h;$('#libReader').classList.add('flow');
+  lbFlowLayout();
+}
+function lbFlowTear(){
+  const st=$('#libStrip'),v=$('#libView'),box=$('#libPageBox');
+  if(box&&v&&box.parentNode!==v)v.insertBefore(box,v.firstChild);
+  if(st)st.remove();LBF.tok++;LBF.base={};
+  const r=$('#libReader');if(r)r.classList.remove('flow')}
+const lbSlot=p=>document.querySelector('#libStrip .lbslot[data-p="'+p+'"]');
+/* مقاس كل الخانات (بعد تكبير أو تغيير عرض الشاشة)، والصفحة اللي في النص بتفضل في مكانها */
+function lbFlowLayout(anchor){
+  const v=$('#libView'),st=$('#libStrip');if(!v||!st)return;
+  const w=lbFlowW();
+  const cur=lbSlot(LB.page),probe=v.scrollTop+v.clientHeight*0.4;
+  const fy=cur&&cur.offsetHeight?(probe-cur.offsetTop)/cur.offsetHeight:0;
+  if(Math.abs(w-LBF.w)>0.5){LBF.w=w;
+    st.querySelectorAll('.lbslot').forEach(el=>{const z=lbFlowSz(+el.dataset.p);el.style.width=z.w+'px';el.style.height=z.h+'px'});
+    if(cur&&!(anchor&&anchor.jump)){LBF.lock=Date.now();v.scrollTop=Math.max(0,cur.offsetTop+fy*cur.offsetHeight-v.clientHeight*0.4)}}
+  else{const el=lbSlot(LB.page);if(el){const z=lbFlowSz(LB.page);if(Math.abs(el.offsetHeight-z.h)>1)lbFlowFix(el,z)}}
+}
+/* خانة اتعرف مقاسها الحقيقي: لو فوق الشاشة نعوّض فرق الطول عشان القراءة ما تتنطّطش */
+function lbFlowFix(el,z){const v=$('#libView');const d=z.h-el.offsetHeight,above=el.offsetTop+el.offsetHeight<=v.scrollTop+2;
+  el.style.width=z.w+'px';el.style.height=z.h+'px';if(above&&d){LBF.lock=Date.now();v.scrollTop+=d}}
+/* اللوحة الكاملة بتتنقل لخانة الصفحة الحالية، وبتسيب وراها صورة خفيفة من الصفحة القديمة */
+function lbFlowMove(anchor){
+  const box=$('#libPageBox'),cv=$('#libCanvas'),el=lbSlot(LB.page),v=$('#libView');if(!box||!el)return;
+  const old=box.parentNode;
+  if(old!==el){
+    if(old&&old.classList&&old.classList.contains('lbslot')&&cv&&cv.width&&cv.style.visibility!=='hidden'){
+      let th=old.querySelector('canvas.th');if(!th){th=document.createElement('canvas');th.className='th';old.insertBefore(th,old.firstChild)}
+      const k=Math.min(1,700/cv.width);th.width=Math.max(1,Math.round(cv.width*k));th.height=Math.max(1,Math.round(cv.height*k));
+      try{th.getContext('2d').drawImage(cv,0,0,th.width,th.height)}catch(e){}}
+    el.appendChild(box)}
+  if(anchor&&anchor.jump){LBF.lock=Date.now();v.scrollTop=Math.max(0,el.offsetTop-4)}
+}
+/* الصور الخفيفة للصفحات القريبة (صفحتين قبل وبعد اللي على الشاشة)، والبعيدة بتتمسح عشان الذاكرة */
+function lbFlowVis(){const v=$('#libView'),st=$('#libStrip');if(!v||!st)return null;
+  const top=v.scrollTop,bot=top+v.clientHeight,sl=st.children;let a=0,b=0,c=0;const mid=top+v.clientHeight*0.5;
+  for(let i=0;i<sl.length;i++){const el=sl[i],y0=el.offsetTop,y1=y0+el.offsetHeight;
+    if(y1>=top&&!a)a=i+1;if(y0<=bot)b=i+1;if(y0<=mid)c=i+1}
+  return {a:a||1,b:Math.max(a||1,b),c:c||1}}
+async function lbFlowPaint(){
+  if(!lbFlowOn())return;const r=lbFlowVis();if(!r)return;
+  const tok=LBF.tok,lo=Math.max(1,r.a-2),hi=Math.min(LB.pages,r.b+2);
+  document.querySelectorAll('#libStrip .lbslot').forEach(el=>{const p=+el.dataset.p;if(p<lo-3||p>hi+3){const t=el.querySelector('canvas.th');if(t)t.remove()}});
+  if(LBF.busy)return;LBF.busy=true;
+  try{for(let p=lo;p<=hi;p++){
+    if(tok!==LBF.tok||!lbFlowOn())break;
+    const el=lbSlot(p);if(!el||el.querySelector('canvas.th')||(p===LB.page&&$('#libPageBox').parentNode===el))continue;
+    const pg=await LB.pdf.getPage(p);if(tok!==LBF.tok)break;
+    const b=pg.getViewport({scale:1});if(!LBF.base[p]){LBF.base[p]={w:b.width,h:b.height};const z=lbFlowSz(p);if(Math.abs(el.offsetHeight-z.h)>1)lbFlowFix(el,z)}
+    const w=Math.min(700,el.offsetWidth*Math.min(1.5,window.devicePixelRatio||1)),vp=pg.getViewport({scale:w/b.width});
+    const th=document.createElement('canvas');th.className='th';th.width=Math.round(vp.width);th.height=Math.round(vp.height);
+    try{await pg.render({canvasContext:th.getContext('2d'),viewport:vp}).promise}catch(e){continue}
+    if(tok!==LBF.tok)break;if(!el.querySelector('canvas.th'))el.insertBefore(th,el.firstChild)}}
+  catch(e){}
+  LBF.busy=false;
+}
+/* التمرير: الصفحة اللي في نص الشاشة بتبقى الصفحة الحالية (العدّاد، الحفظ، العلامة، التحديد) */
+function lbFlowScroll(){
+  if(!lbFlowOn())return;clearTimeout(LBF.t);
+  LBF.t=setTimeout(()=>{
+    lbFlowPaint();
+    if(Date.now()-LBF.lock<450)return;
+    const r=lbFlowVis();if(!r||r.c===LB.page)return;
+    LB.page=r.c;lbRender({flow:1}).catch(e=>lbStatus(lbErr(e)))},140)}
+function lbFlowSet(m){
+  m=m==='scroll'?'scroll':'swipe';if(LB.flow===m)return;LB.flow=m;
+  try{localStorage.setItem('libFlow',m)}catch(e){}
+  lbFlowBtn();
+  if(!LB.pdf)return;
+  (async()=>{if(m==='scroll')await lbFlowBuild();else lbFlowTear();
+    await lbRender(m==='scroll'?{jump:1}:undefined);lbCropApply()})().catch(e=>lbStatus(lbErr(e)));
+  toast(m==='scroll'?'وضع التمرير: مرّر لأسفل للانتقال بين الصفحات':'وضع السحب: اسحب يمينًا أو يسارًا لتقليب الصفحات')}
+function lbFlowBtn(){const b=$('#libFlowB');if(!b)return;const on=LB.flow==='scroll';
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  const t=b.querySelector('span');if(t)t.textContent=on?'تمرير':'سحب'}
 /* (بناء ١٣٧) الصفحة بتترسم بدقة شاشة الهاتف نفسها، والتكبير مثبَّت على موضع الصفحة اللي في النص */
 async function lbRender(anchor){
   if(!LB.pdf)return;const cv=$('#libCanvas'),wrap=$('#libView');
@@ -4311,6 +4411,10 @@ async function lbRender(anchor){
   const p=await lbTO(LB.pdf.getPage(LB.page),20000,'تعذّر عرض الصفحة'),base=p.getViewport({scale:1});
   const W=Math.max(180,(wrap.clientWidth||window.innerWidth)-20),H=Math.max(180,(wrap.clientHeight||window.innerHeight)-20);
   let fit=W/base.width;if(base.height*fit>H)fit=H/base.height;
+  const FL=lbFlowOn();
+  if(FL){fit=W/base.width;LBF.base[LB.page]={w:base.width,h:base.height};
+    /* من التمرير ({flow}) أو التكبير ({fx,fy}) الموضع بيفضل؛ أي انتقال تاني (فتح، صفحة، بحث، علامة) بيروح لأول الصفحة */
+    const fa=(anchor&&(anchor.flow||(anchor.fx!=null&&!anchor.jump)))?anchor:{jump:1};lbFlowLayout(fa);lbFlowMove(fa)}
   const z=Math.max(1,Math.min(4,LB.z||1)),sc=fit*z,cssW=sc*base.width,cssH=sc*base.height;
   /* دقة الرسم = دقة الشاشة (بحد أقصى ٣)، وبسقف لحجم اللوحة حتى لا تنفجر الذاكرة على الصفحات الكبيرة */
   let dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
@@ -4325,13 +4429,13 @@ async function lbRender(anchor){
    const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
    wrap.scrollLeft+=Math.round((r.left+fx*r.width)-(w.left+w.width/2));
    wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))};
-  lbPlace();
+  if(!FL)lbPlace();else cv.style.visibility='hidden';
   if(LB.task){try{LB.task.cancel()}catch(e){}}
   LB.task=p.render({canvasContext:cv.getContext('2d'),viewport:vp});
   try{await lbTO(LB.task.promise,30000,'')}catch(e){}cv.style.visibility='';
   try{await lbTO(lbTextLayer(p,sc),10000,'')}catch(e){}
   /* نرجّع نفس موضع الصفحة اللي كان في النص (بعد التكبير أو التصغير) بدل ما الصفحة تتنطّط */
-  lbPlace();
+  if(!FL)lbPlace();else{cv.style.visibility='';lbFlowPaint()}
   $('#libPage').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
@@ -4347,18 +4451,21 @@ async function lbOpen(id,goPg){
   LB.z=bz;LB.zLive=0;lbZSet(bz);lbSelHide();LB.back=null;LB.toc=null;lbBackBtn();
   $('#libPrev').disabled=true;$('#libNext').disabled=true;
   try{const pdf=await lbDoc(b);if(LB.id!==id){try{pdf.destroy()}catch(_){}return}
-    LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);await lbRender();
+    LB.pdf=pdf;LB.pages=pdf.numPages;LB.page=Math.min(LB.page,LB.pages);
+    if(lbFlowOn())await lbFlowBuild();else lbFlowTear();
+    await lbRender();
     lbTocLoad().catch(()=>{})}
   catch(e){if(LB.id===id)lbStatus(lbErr(e))}
 }
 function lbClose(){
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;LB.back=null;LB.toc=null;
   $('#libReader').hidden=true;document.body.classList.remove('libread');
+  lbFlowTear();
   $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
   /* (بعد ١٦٥، قرار إسلام ١٣ ديسمبر) الصفحة الجديدة بتفتح بنفس التكبير ونفس الموضع اللي كان المستخدم
      ظابطه (مش scrollLeft=0 اللي في RTL معناه طرف الصفحة، ولا رجوع لأول الصفحة)، ومن غير حركة زحف */
-  const an=lbAnchor();
+  const an=lbFlowOn()?{jump:1}:lbAnchor();
   lbRender(an).catch(e=>lbStatus(lbErr(e)))}
 /* التكبير والتصغير: بينكبر الرسم نفسه (مش بس الشاشة)، والموضع اللي في النص بيفضل ثابت */
 const LBZMIN=0.85,LBZMAX=4;
@@ -4403,7 +4510,7 @@ function lbZoomBy(f){if(!LB.pdf)return;const a=lbAnchor();lbZSet((LB.z||1)*f);lb
   v.addEventListener('touchend',e=>{
     if(!t2||(e.touches&&e.touches.length>0))return;
     const t=t2;t2=null;
-    if(t.turn&&LB.pdf&&!LBC.on){const dx=t.x-t.x0;lbStep(dx<0?1:-1)}
+    if(t.turn&&LB.pdf&&!LBC.on&&!lbFlowOn()){const dx=t.x-t.x0;lbStep(dx<0?1:-1)}
   },{passive:true});
   v.addEventListener('pointerdown',e=>{
     if(LBC.on)return;
@@ -4462,7 +4569,7 @@ function lbZoomBy(f){if(!LB.pdf)return;const a=lbAnchor();lbZSet((LB.z||1)*f);lb
     if(dt>700||Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.3)return;
     /* (بناء ١٣٩) وإنت مكبّر: الإصبع الواحد بيحرّك الصفحة بحرية في المحورين (بمومنتوم المتصفح)،
        ومفيش تقليب إلا بإصبعين — عشان كده بنخرج هنا لو التكبير أكبر من ١٠٠٪ */
-    if((LB.z||1)>1.02)return;
+    if((LB.z||1)>1.02||lbFlowOn())return;   // وضع «تمرير»: الصفحات بتتقلب بالتمرير لتحت، مش بالسحب
     lbStep(dx<0?1:-1)};
   v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);
   v.addEventListener('pointerleave',e=>{if(pts.size&&e.pointerType==='mouse')end(e)});
@@ -5649,6 +5756,7 @@ const LBIco={
  search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
  quotes:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6H5.5A1.5 1.5 0 004 7.5V11h5V6zM9 11c0 4-2 6-5 7"/><path d="M19 6h-3.5A1.5 1.5 0 0014 7.5V11h5V6zM19 11c0 4-2 6-5 7"/></svg>',
  night:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>',
+ flow:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="8" rx="1.5"/><rect x="6" y="13" width="12" height="8" rx="1.5"/></svg>',
  bm:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 3.5h10a1 1 0 011 1V21l-6-4-6 4V4.5a1 1 0 011-1z"/></svg>',
  crop:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v13a2 2 0 002 2h13"/><path d="M3 6h13a2 2 0 012 2v13"/></svg>'};
 /* ---------- (بناء ١٤٣) حجم خط القارئ: نفس درجات «حجم خط الواجهة» (١٠٠/١١٠/١٢٠/١٣٠٪) ---------- */
@@ -5752,7 +5860,7 @@ function lbCropDetect(){
 function lbCropApply(){
   const box=$('#libPageBox'),cv=$('#libCanvas');if(!box||!cv)return;
   const bk=LB.books.find(x=>x.id===LB.id);
-  const c=bk&&bk.cropOn?bk.crop:null;
+  const c=bk&&bk.cropOn&&!lbFlowOn()?bk.crop:null;
   if(!c){box.style.transform='';box.style.transformOrigin='';box.classList.remove('cropped');return}
   const W=cv.clientWidth||1,H=cv.clientHeight||1;
   const k=Math.min(2.2,1/Math.max(.45,1-(c.l||0)-(c.r||0)));
@@ -5917,6 +6025,10 @@ $('#libQkBody').addEventListener('click',e=>{const b=e.target.closest('[data-qkj
   $('#libQk').hidden=true;lbGotoPage(+q.page||1)});
 $('#libNightB').addEventListener('click',()=>lbNightSet(!LB.night));
 $('#libBmB').addEventListener('click',lbBmToggle);
+$('#libFlowB').addEventListener('click',()=>lbFlowSet(LB.flow==='scroll'?'swipe':'scroll'));
+$('#libView').addEventListener('scroll',lbFlowScroll,{passive:true});
+addEventListener('resize',()=>{if(lbFlowOn()){LBF.w=0;lbFlowLayout();lbRender({flow:1}).catch(()=>{})}});
+setTimeout(lbFlowBtn,0);
 $('#skimBm').addEventListener('click',e=>{const b=e.target.closest('[data-bmgo]');if(b)lbGotoPage(+b.dataset.bmgo)});
 $('#libCropB').addEventListener('click',lbCropToggle);
 $('#libProg').addEventListener('click',lbSkimOpen);
@@ -6011,8 +6123,8 @@ $('#bkSres').addEventListener('click',e=>{
   $('#bkSearchOv').hidden=true;bkJumpTo(ci,ii);
 });
 /* أيقونات شريط الأدوات */
-(function(){const m={libBack:'back',libBmB:'bm',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
- const tx={libBack:'رجّعني',libBmB:'علامة',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
+(function(){const m={libBack:'back',libFlowB:'flow',libBmB:'bm',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};
+ const tx={libBack:'رجّعني',libFlowB:'سحب',libBmB:'علامة',libSearchB:'بحث',libQkB:'اقتباسات',libNightB:'ليلي',libCropB:'قص'};
  for(const id in m){const el=document.getElementById(id);if(el)el.innerHTML=LBIco[m[id]]+'<span>'+tx[id]+'</span>'}
  const nb=document.getElementById('libNightB');if(nb&&LB.night)nb.classList.add('on')})();
 
