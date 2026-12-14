@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (بعد ١٦٨) R8 + shrinkResources: الأصوات وأيقونة الإشعار بيتنادوا بالاسم من JS (LocalNotifications بيدوّر بـgetIdentifier)،
+     فلازم يفضلوا حتى لو مفيش كود Java بيشاور عليهم. الملف ده نفسه ما بيدخلش في الـAPK. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/*,@drawable/ic_stat_*,@drawable/splash,@drawable/w*,@mipmap/*,@layout/*,@xml/*" />

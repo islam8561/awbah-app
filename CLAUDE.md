@@ -40,6 +40,8 @@
   3. ارفع `awbah.apk` و`awbah.aab` كـassets.
   4. ابعت اللينك ورقم النسخة.
 - `docs/version.json` بيتحدّث عند الإصدار الرسمي على `main` (`apk.latest`، وبعدين `play.latest` بعد ما جوجل تقبل النسخة).
+- **R8 (من بعد ١٦٨، على `claude/gracious-pascal-p3rh50` لحد ما يتجرّب):** الـworkflow بيقلب `minifyEnabled true` + `shrinkResources true` + `proguard-android-optimize.txt` في `android/app/build.gradle` (وبيقف لو شكل القالب اتغيّر)، وبيضيف `native/android/proguard-rules.pro` على قواعد التطبيق. `native/android/res/raw/keep.xml` بيمنع شيل الأصوات (`@raw/*`) وأيقونة الإشعار ورسومات الودجت لأن JS بيناديهم بالاسم. **أي صوت أو أيقونة جديدة بتتنادى بالاسم لازم تتغطّى في keep.xml.** لو R8 اشتكى من «Missing class» ضيف `-dontwarn` من `missing_rules.txt`.
+- **بناء محلي من غير GitHub (للتجربة بس، مش للنشر):** Android SDK بيتنزّل من `dl.google.com` (cmdline-tools ← `platforms;android-36` و`build-tools;36.0.0`)، وMaven Central بيرجّع 429 من هنا، فاستخدم init script بيحوّل `repo.maven.apache.org` لـ`maven-central.storage-download.googleapis.com/maven2/`. خطوات الـworkflow نفسها بتتطلّع من الـYAML (`Native code…` و`Configure Android project`) وتتشغّل بـ`RUNNER_TEMP`، وبعدين `npx cap sync android` و`./gradlew --init-script … assembleRelease`. مفيش KVM هنا فمفيش محاكي.
 - **كل بناء بيتبني مش لازم ينشر.** رقم النسخة اللي بيتكلم عنها إسلام هو رقم البناء اللي اتعمله release، والباقي بيتلغى.
 
 ## الهوية البصرية (القيم من الكود نفسه)

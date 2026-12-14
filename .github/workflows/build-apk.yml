@@ -91,6 +91,18 @@ jobs:
           # every build gets a higher version number (required by Google Play)
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $A/build.gradle
           grep -n "versionCode\|versionName" $A/build.gradle
+          # (after 168) R8: shrink and optimize the Java/Kotlin code and drop unused library resources.
+          # Our own rules (keep the app's classes, the raw sounds and the notification icon) are in native/android/.
+          python3 - <<'PY'
+          g='android/app/build.gradle'
+          s=open(g,encoding='utf8').read()
+          old="minifyEnabled false\n            proguardFiles getDefaultProguardFile('proguard-android.txt')"
+          assert old in s, 'release block changed in the Capacitor template — check R8 settings'
+          s=s.replace(old,"minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')",1)
+          open(g,'w',encoding='utf8').write(s)
+          open('android/app/proguard-rules.pro','a',encoding='utf8').write('\n'+open('native/android/proguard-rules.pro',encoding='utf8').read())
+          PY
+          grep -n "minifyEnabled\|shrinkResources" $A/build.gradle
       - name: Sync web files
         run: npx cap sync android
       - name: Build (signed release APK + AAB for Google Play)
