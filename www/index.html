@@ -4469,7 +4469,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 /* (بناء ١٣٩) بار صغير جنب التحديد: نسخ / حفظ الاقتباس / مشاركة — الحفظ بنقرة واحدة من غير شيت */
 function lqAdd(o){
   const q={id:'q'+Date.now().toString(36),t:Date.now(),book:o.book||'كتاب',bookId:o.bookId||'',page:+o.page||0,
-    unit:o.unit||'',tag:o.tag||'',note:o.note||'',text:o.img?'':normAr(o.text||''),img:!!o.img,
+    unit:o.unit||'',sec:o.sec||'',tag:o.tag||'',note:o.note||'',text:o.img?'':normAr(o.text||''),img:!!o.img,
     kind:o.kind||lqKindGuess(o.text),fav:!!o.fav};
   if(q.img){try{lbIdb('readwrite',s=>s.put(o.img,'q'+q.id))}catch(e){q.inl=o.img}}
   LQ.list.unshift(q);lbQSave();return q;
@@ -4654,10 +4654,21 @@ function arPdfFix(t){
   t=t.replace(/ +([.!؟])(?=\s|$)/g,'$1');
   t=t.replace(/\u0640+/g,'').replace(/[\u00C0-\u024F](?=[\u0621-\u064A])|(?<=[\u0621-\u064A])[\u00C0-\u024F]/g,'');   // التطويل، وحرف لاتيني لازق في كلمة عربي («ăحقا»)   // «» .» → «».»
   return t.replace(/ {2,}/g,' ').trim()}
-function lqSrcLine(book,page,unit){const b=String(book||'').trim(),u=unit||'صفحة',g=+page||0;
+/* (١٤ ديسمبر) اقتباسات «مكتبة أوبة»: الرقم المحفوظ في page رقم الفصل مش صفحة، فبنعرض اسم الفصل («سورة الفاتحة») مش «ص ١».
+   الاقتباسات الجديدة بتحفظ الاسم في sec، والقديمة بنجيب اسمها من الكتاب المفتوح أو من أسماء السور، وإلا من غير رقم خالص */
+function lqIsSec(q){return !!(q&&(q.sec||q.unit==='الموضع'))}
+function lqSecName(q){if(!q)return'';if(q.sec)return String(q.sec);
+  if(q.unit!=='الموضع')return'';
+  const g=+q.page||0,b=BKC.book&&BKC.book.id===q.bookId?BKC.book:null,ch=b&&b.chapters&&b.chapters[g-1];
+  if(ch&&ch.title)return ch.title;
+  if(q.bookId==='moyassar'&&QM.N[g])return 'سورة '+QM.N[g];
+  return''}
+function lqSrcLine(book,page,unit,sec){const b=String(book||'').trim(),u=unit||'صفحة',g=+page||0;
+  if(sec)return '— '+(b||'كتاب')+'، '+sec;
+  if(u==='الموضع')return '— '+(b||'كتاب');
   return '— '+(b||'كتاب')+(g?('، '+u+' '+AR(g)):'')}
-function copyQuote(t,book,page,unit){const body=String(t||'').trim();
-  return copyText(body+(body?'\n':'')+lqSrcLine(book,page,unit))}
+function copyQuote(t,book,page,unit,sec){const body=String(t||'').trim();
+  return copyText(body+(body?'\n':'')+lqSrcLine(book,page,unit,sec))}
 function copyText(t){t=String(t||'');
   const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.top='-1000px';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);return ok}catch(e){return false}};
   if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>{fb()});
@@ -4733,7 +4744,7 @@ function lbQuoteOpen(d){d=d||{};
   /* لو الشيت اتحاول يفتح من غير نص، ناخد التحديد الحالي بنفسه */
   if(!d.img&&!d.text){const sv=window.getSelection?String(window.getSelection()||''):'';const st=normAr(sv);if(st.length>=2)d.text=st}
   LQ.draft=d;LQ.skip=normAr(d.text||'');$('#qsv').hidden=false;lbSelHide();
-  $('#qsvSrc').textContent=(d.book||'كتاب')+' — '+(d.unit||'صفحة')+' '+AR(d.page||1);
+  $('#qsvSrc').textContent=(d.book||'كتاب')+' — '+(d.sec||((d.unit||'صفحة')+' '+AR(d.page||1)));
   const ta=$('#qsvText'),pv=$('#qsvPrev'),tl=$('#qsvTextL');
   if(d.img){ta.style.display='none';if(tl)tl.style.display='none';pv.hidden=false;pv.innerHTML='<img src="'+d.img+'" alt="الجزء المحدد من الصفحة">'}
   else{ta.style.display='';if(tl)tl.style.display='';pv.hidden=true;pv.innerHTML='';ta.value=d.text||''}
@@ -4756,7 +4767,7 @@ async function lbQuoteSave(){
   const q={id:'q'+Date.now().toString(36),t:Date.now(),book:($('#qsvBook').value||d.book||'كتاب').trim(),bookId:d.bookId||'',
     page:(parseInt(numParse($('#qsvPage').value))||+d.page||0),
     tag:$('#qsvTag').value.trim().slice(0,40),note:$('#qsvNote').value.trim().slice(0,500),
-    kind:LQKS,text:d.img?'':normAr(txt),img:!!d.img};
+    unit:d.unit||'',sec:d.sec||'',kind:LQKS,text:d.img?'':normAr(txt),img:!!d.img};
   if(q.img){try{await lbIdb('readwrite',s=>s.put(d.img,'q'+q.id))}catch(e){q.inl=d.img}}
   LQ.list.unshift(q);lbQSave();lbQuoteClose();renderNoteMode();
   toast('اتحفظ الاقتباس في «مفكرتي» ✓');
@@ -4791,7 +4802,7 @@ function renderQuotes(){
     return ((x.text||'')+' '+(x.book||'')+' '+(x.note||'')+' '+(x.tag||'')+' '+(x.kind||'')).includes(q)};
   const L=LQ.list.filter(match).sort((a,b)=>(b.t||0)-(a.t||0));
   $('#lqList').innerHTML=L.length?L.map(x=>`<div class="card note lqc"><div>
-    <div class="lqh"><strong>${esc(x.book?lbNice(x.book):'اقتباس')}</strong>${x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
+    <div class="lqh"><strong>${esc(x.book?lbNice(x.book):'اقتباس')}</strong>${lqIsSec(x)?(lqSecName(x)?`<span class="tag">${esc(lqSecName(x))}</span>`:''):x.page?`<span class="tag">صفحة ${AR(x.page)}</span>`:''}${x.num?`<span class="tag">حديث ${AR(x.num)}</span>`:''}<span class="tag k">${esc(x.kind||'اقتباس')}</span>${x.tag?`<span class="tag">${esc(x.tag)}</span>`:''}</div>
     ${x.img?`<img class="lqimg" data-lqimg="${esc(x.id)}" alt="اقتباس من صورة الصفحة"${x.inl?' src="'+x.inl+'"':''}>`:`<div class="lqtx">${esc(x.text)}</div>`}
     ${x.note?`<div class="sub">${esc(x.note)}</div>`:''}<div class="sub">${fmtS.format(new Date(x.t))}</div></div>
     <div class="lqa"><button class="lqb${x.fav?' on':''}" data-lqfv="${esc(x.id)}" aria-pressed="${x.fav?'true':'false'}">${x.fav?'في المفضلة ✓':'إضافة إلى المفضلة'}</button>
@@ -5036,7 +5047,7 @@ $('#bkSelB').addEventListener('click',e=>{
     else if(navigator.share)navigator.share({text:full}).catch(()=>{});
     else{copyText(full);toast('نُسخ النص مع مصدره')}return}
   bkSelHide();
-  lbQuoteOpen({text:t,book:BKC.book.title,bookId:BKC.book.id,page:BKC.ch+1,unit:'الموضع'})});
+  lbQuoteOpen({text:t,book:BKC.book.title,bookId:BKC.book.id,page:BKC.ch+1,unit:'الموضع',sec:(BKC.book.chapters[BKC.ch]||{}).title||''})});
 bkLoad();bkHaveAll().then(()=>{if(bkHasBooks()){bkCat(false);renderAwbah()}});
 /* (بناء ١٣٩) الاقتباس هو الميزة الأساسية: بطاقة صورة جاهزة للمشاركة، وزرار يفتح صفحة الكتاب */
 function lqShare(id){
@@ -5090,7 +5101,7 @@ $('#lqList').addEventListener('click',async e=>{
   if(sh){lqShare(sh.dataset.lqsh);return}
   if(go){lqGoto(go.dataset.lqgo);return}
   if(fv){const x=LQ.list.find(y=>y.id===fv.dataset.lqfv);if(!x)return;x.fav=!x.fav;lbQSave();renderQuotes();return}
-  if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyQuote(x.text,x.book,x.page,x.unit);
+  if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyQuote(x.text,x.book,x.page,x.unit,lqSecName(x));
     c.textContent='تم النسخ ✓';setTimeout(()=>{c.textContent='نسخ'},1500)}
   else if(d){const id=d.dataset.lqdl;if(!confirm('حذف هذا الاقتباس؟'))return;
     LQ.list=LQ.list.filter(y=>y.id!==id);lbQSave();
@@ -6067,7 +6078,8 @@ async function lqCardBook(q,o){
   }
   if(!lines.length){t.font=fs+'px "Amiri"';lines=lqWrap(t,o.text,maxW)}
   const bn=lqBookName(o.book);
-  const src=(bn?('— '+bn):'')+(o.page?((bn?'، ':'— ')+'ص '+AR(o.page)):'');
+  const pos=o.sec?String(o.sec):(o.page?('ص '+AR(o.page)):'');
+  const src=(bn?('— '+bn):'')+(pos?((bn?'، ':'— ')+pos):'');
   /* (بناء ١٤٢) الارتفاع من المحتوى، والكتلة بتتوسّط رأسيًا بدل ما تفضل مكبوبة فوق */
   /* (بناء ١٥٦) مفتاح «الشعار»: لو مقفول بيتشال اللوجو، وسطر «بواسطة تطبيق أوبة» بيفضل دايمًا */
   const hasLogo=(o.logo!==false)&&!!logo;
@@ -6150,8 +6162,11 @@ async function lqBuildCard(q,o){
 /* الشيت */
 function lqShareOpen(q){
   if(!q||(!q.text&&!q.img))return;
-  LQSH.q=q;LQSH.tpl=q.img?'crop':'book';LQSH.book=String(q.book||'').trim();LQSH.page=+q.page||0;
+  LQSH.q=q;LQSH.tpl=q.img?'crop':'book';LQSH.book=String(q.book||'').trim();
+  /* (١٤ ديسمبر) اقتباس «مكتبة أوبة»: مفيش صفحة، والسطر بيكتب اسم الفصل، فخانة الصفحة بتستخبى */
+  LQSH.isSec=lqIsSec(q);LQSH.sec=LQSH.isSec?lqSecName(q):'';LQSH.page=LQSH.isSec?0:(+q.page||0);
   $('#lqShBook').value=LQSH.book;$('#lqShPage').value=LQSH.page?String(LQSH.page):'';
+  {const pl=$('#lqShPage').closest('label');if(pl)pl.style.display=LQSH.isSec?'none':''}
   const ov=$('#lqShOv');if(!ov)return;
   const sw=$('#lqShLogo');if(sw)sw.setAttribute('aria-checked',LQSH.logo?'true':'false');
   lqShTpl();ov.hidden=false;lqShPreview();
@@ -6167,7 +6182,7 @@ async function lqShPreview(){
   const n=++LQSH.n;
   box.innerHTML='<p class="sub" style="padding:18px;text-align:center">بنجهّز المعاينة…</p>';
   try{
-    const cv=await lqBuildCard(LQSH.q,{tpl:LQSH.tpl,book:LQSH.book,page:LQSH.page,text:LQSH.q.text,logo:LQSH.logo});
+    const cv=await lqBuildCard(LQSH.q,{tpl:LQSH.tpl,book:LQSH.book,page:LQSH.page,sec:LQSH.sec,text:LQSH.q.text,logo:LQSH.logo});
     if(n!==LQSH.n)return;
     if(!cv){box.innerHTML='<p class="sub" style="padding:18px;text-align:center">هذا القالب يحتاج صفحة الكتاب على الجهاز.</p>';LQSH.cv=null;return}
     LQSH.cv=cv;
