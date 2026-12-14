@@ -5720,6 +5720,44 @@ function sNorm(t){t=String(t==null?'':t);
    ونرتّبه من اليمين لليسار (RTL) قبل التطبيع، وإلا البحث مش بيلاقي الكلمة */
 /* (بناء ١٤٢) وصل عناصر السطر مع الحفاظ على المسافات: بنقيس الفرق الأفقي بين نهاية عنصر
    وبداية اللي بعده — لو أكبر من حوالي خُمس ارتفاع الحرف يبقى بينهم مسافة، وإلا (حروف الكلمة نفسها) بنلزقهم */
+/* (١٤ ديسمبر) الحركات والتنوين والشدّة بتيجي من pdf.js عنصر لوحدها عرضه صفر، ومكانها الأفقي على طرف حرفها
+   وارتفاعها فوق السطر أو تحته. فكانت بتتحسب مسافة بين كلمتين («سط را»، «إ ن الل ه») وأحيانًا سطر لوحدها.
+   وبعض الخطوط بتكتبها بالشكل المعزول (ﹲ ﱡ) واللي NFKC بيحوّله «مسافة + حركة».
+   الحل: قبل تقسيم السطور بنلزق كل حركة في حرفها وبنشيلها من الحساب. ملفات Chrome بتكتب الحركة قبل حرفها
+   مباشرة، فالأولوية للعنصر اللي بعدها لو قريب منها، وبعدين اللي قبلها، وبعدين الأقرب في المكان. */
+const LBDIAC=/^[\s\u0000ً-ٰٟﱞ-ﱣﹰ-ﹿ]+$/;
+function lbMkStr(t){return String(t||'').replace(/[ﱞ-ﱣﹰ-ﹿ]/g,c=>{try{return c.normalize('NFKC')}catch(e){return c}}).replace(/[\s\u0000]+/g,'')}
+function lbIsMk(it){const t=it&&it.str;if(!t||!LBDIAC.test(t))return false;
+  return /\S/.test(t)||!(it.width>0.01)}            // حركة، أو مسافة عرضها صفر (pdf.js بيحطها جنب الحركات)
+/* (١٤ ديسمبر) السطر = أقرب سطر موجود على بُعد ٤٥٪ من ارتفاع الحرف (٣ نقط على الأقل، والمسافات ارتفاعها صفر فبناخد ١٠). التقريب لأقرب ٦ كان بيقسم السطر لو حرف نازل أو طالع شوية
+   («الرحْمَٰ» في سطر و«نِ» في سطر لوحدها) */
+function lbRowY(rows,y,h){let b=null,bd=Math.max(3,Math.abs(h||10)*0.45)+0.01;for(const k of rows.keys()){const d=Math.abs(k-y);if(d<bd){bd=d;b=k}}return b==null?y:b}
+function lbMergeMarks(items,flip){
+  const L=items||[];if(!L.some(lbIsMk))return L;
+  if(flip==null)flip=typeof LB!=='undefined'&&LB&&LB.flip;
+  const out=[],pos=[];                                    // pos[k] = مكان العنصر k في out
+  L.forEach((it,k)=>{if(!it||it.str==null||it.str===''||lbIsMk(it)){pos[k]=-1;return}
+    pos[k]=out.length;out.push(Object.assign({},it))});
+  const span=o=>{const x0=(o.transform&&o.transform[4])||0;return [x0,x0+(o.width||0)]};
+  const dist=(o,mx)=>{const r=span(o);return mx<r[0]?r[0]-mx:mx>r[1]?mx-r[1]:0};
+  L.forEach((m,k)=>{
+    if(pos[k]!==-1||!lbIsMk(m))return;
+    const ms=lbMkStr(m.str);if(!ms)return;
+    const mx=(m.transform&&m.transform[4])||0,my=(m.transform&&m.transform[5])||0,h=Math.abs(m.height||10)||10,tol=h*0.6;
+    const ok=o=>!!o&&/\S/.test(o.str)&&Math.abs(((o.transform&&o.transform[5])||0)-my)<h*1.2;
+    let nx=null,pv=null;
+    /* بنعدّي المسافات: Chrome بيكتب مسافة الكلمة بين الحركة الأخيرة وحرفها */
+    for(let q=k+1;q<L.length;q++)if(pos[q]>=0&&/\S/.test(out[pos[q]].str)){nx=out[pos[q]];break}
+    for(let q=k-1;q>=0;q--)if(pos[q]>=0&&/\S/.test(out[pos[q]].str)){pv=out[pos[q]];break}
+    let tg=null;
+    if(ok(nx)&&dist(nx,mx)<=tol)tg=nx;
+    else if(ok(pv)&&dist(pv,mx)<=tol)tg=pv;
+    else{let bd=h;out.forEach(o=>{if(!ok(o))return;const d=dist(o,mx);if(d<bd){bd=d;tg=o}})}
+    if(!tg)return;
+    /* لو الصفحة بصريّة السطر هيتعكس حرف حرف بعدين، فالحركة تتحط قبل حرفها عشان تفضل بعده */
+    tg.str=flip?ms+tg.str:tg.str+ms});
+  return out;
+}
 function lbJoinItems(its,sc){
   sc=sc||1;let out='';
   for(let k=0;k<its.length;k++){
@@ -5738,9 +5776,9 @@ function lbJoinItems(its,sc){
 }
 function lbItemsText(items){
   const rows=new Map();
-  (items||[]).forEach(it=>{
+  lbMergeMarks(items).forEach(it=>{
     const t=it&&it.str;if(t==null||t==='')return;
-    const y=Math.round(((it.transform&&it.transform[5])||0)/6)*6;
+    const y=lbRowY(rows,(it.transform&&it.transform[5])||0,it.height);
     if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
   const out=[];
   [...rows.keys()].sort((a,b)=>a-b).forEach(k=>{
@@ -5979,8 +6017,8 @@ async function lqColors(bookId,pageNo){
 /* سطور الصفحة بترتيب القراءة مع حدودها على الصفحة */
 function lqLines(items,vp){
   const rows=new Map();
-  (items||[]).forEach(it=>{const t=it.str;if(t==null||t==='')return;
-    const y=Math.round(it.transform[5]/6)*6;if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
+  lbMergeMarks(items).forEach(it=>{const t=it.str;if(t==null||t==='')return;
+    const y=lbRowY(rows,it.transform[5],it.height);if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
   return [...rows.entries()].sort((a,b)=>b[0]-a[0]).map(([y,list])=>{
     const its=list.slice().sort((p,q)=>q.transform[4]-p.transform[4]);
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -6366,14 +6404,25 @@ function lbArScore(t){
 /* ترتيب منطقي للسطر: لو السطر مخزّن بالترتيب البصري (حروف مقلوبة) بنعكسه */
 function lbClean(t){
   let s=String(t||'');
+  s=s.replace(/[\uFC5E-\uFC63\uFE70-\uFE7F]/g,c=>lbMkStr(c));   // (١٤ ديسمبر) الحركة المعزولة من غير المسافة اللي NFKC بيزوّدها
   try{s=s.normalize('NFKC')}catch(e){}
   return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u200B-\u200F\u202A-\u202E\uFEFF]/g,'');
 }
 /* (بناء ١٣٩) قرار الترتيب مرة واحدة للصفحة: طبقة نص عربي مخزّنة بالترتيب البصري بتبان كلماتها مقلوبة،
    فبنقارن كلمات شائعة في الصفحة زي ما هي ومعكوسة، ونعكس الصفحة كلها لو المعكوس أوضح */
+/* سطور الصفحة نص واحد بترتيب العناصر من اليمين، من غير قلب (للحكم على الترتيب) */
+function lbLineText(items){
+  const rows=new Map();
+  lbMergeMarks(items,false).forEach(it=>{const t=it&&it.str;if(t==null||t==='')return;
+    const y=lbRowY(rows,(it.transform&&it.transform[5])||0,it.height);
+    if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
+  return [...rows.keys()].sort((a,b)=>b-a).map(k=>lbJoinItems(rows.get(k).slice().sort((p,q)=>((q.transform&&q.transform[4])||0)-((p.transform&&p.transform[4])||0)),1)).join('\n');
+}
 function lbPageFlip(){
   /* (بعد ١٦٧) التطويل والتشكيل بيلخبطوا العدّ (صفحة «فـــــي» المقلوبة كانت بتعدي من غير قلب) */
-  const all=lbClean((LB.items||[]).map(i=>(i&&i.str)||'').join(' ')).replace(/[\u0640\u064B-\u0652\u0670]/g,'');
+  /* (١٤ ديسمبر) بنقرا السطور بنفس طريقة التحديد (lbLineText). زمان كانت العناصر بتتلزق بمسافة بين كل واحد،
+     وملفات Chrome كل حرف فيها عنصر لوحده، فالصفحة كانت بتطلع «ك ت ب» وتتحكم إنها غير موثوقة والتحديد يتقفل */
+  const all=lbClean(lbLineText(LB.items)).replace(/[\u0640\u064B-\u0652\u0670]/g,'');
   if(!/[\u0600-\u06FF]/.test(all))return {flip:false,bad:false};
   const a=lbArScore(all),b=lbArScore(all.split('').reverse().join(''));
   /* أقوى إشارة للترتيب البصري: «ال» التعريف بتبقى في آخر الكلمة بدل أولها */
@@ -6393,9 +6442,9 @@ function lbFixOrder(t){
 function lbLineModel(){
   if(!LB.items||!LB.items.length||!LB.vp)return [];
   const rows=new Map();
-  LB.items.forEach(it=>{
+  lbMergeMarks(LB.items).forEach(it=>{
     const t=it&&it.str;if(t==null||t==='')return;
-    const y=Math.round(((it.transform&&it.transform[5])||0)/6)*6;
+    const y=lbRowY(rows,(it.transform&&it.transform[5])||0,it.height);
     if(!rows.has(y))rows.set(y,[]);rows.get(y).push(it)});
   const sc=LB.vp.scale||1;
   const out=[];
