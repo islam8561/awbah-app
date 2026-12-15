@@ -77,9 +77,9 @@
    "title": "الأربعون النووية",
    "author": "النووي",
    "file": "nawawi.json",
-   "size": 45766,
-   "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "size": 45839,
+   "license": "ملك عام (المتن)",
+   "credit": "متن الأربعين النووية للإمام النووي، النص من إصدار ara-nawawi في hadith-api",
    "cat": "الأربعينات"
   },
   {
