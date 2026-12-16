@@ -272,6 +272,9 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .zparts button b{display:block;font-family:inherit;font-size:20px;color:var(--teal2)}.zparts button.done{opacity:.5}.zparts button.done b{color:var(--mute)}
 .zread{display:inline-flex;margin:8px 4px 0 0}
 .saveRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.hvc{display:flex;gap:12px;align-items:center}.hvc>div{flex:1;min-width:0}.hvc .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px}
+.hvl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.hvl:last-of-type{border-bottom:0}.hvl b{text-align:end}.hvl small{display:block;color:var(--mute);font-size:.85em}
+.hvbar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:6px}.hvbar i{display:block;height:100%;background:var(--teal)}
 .prsheet{position:fixed;inset:0;z-index:45;background:#0006;display:flex;align-items:flex-end}.prsheet[hidden]{display:none}
 .prsheet .card{width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + var(--sab));max-height:90vh;overflow:auto;overscroll-behavior:contain}
 .qys{max-height:88vh;overflow:auto}
@@ -899,6 +902,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <div class="card score" hidden><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
     </div>
     <div class="card dmc mt" id="dmCard" hidden></div>
+    <div class="card hvc mt" id="hvCard" hidden></div>
     <div class="card streak mt" id="streak"></div>
     <div class="strip" id="strip" aria-label="أيام الأسبوع"></div>
     <div class="grid" id="secs"></div>
@@ -1255,6 +1259,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbDark">شاشة داكنة</button><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span><span class="sbvh"> أو بزرّي الصوت</span></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
+<div class="prsheet" id="hvSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px">حصاد الأسبوع</h3><button class="btn ghost sm" id="hvX">إغلاق</button></div><div id="hvBody"></div></div></div>
 <div class="prsheet" id="kfSheet" hidden><div class="card" id="kfCard"><div class="row"><h3 style="flex:1;font-size:22px">سورة الكهف</h3><button class="btn ghost sm" id="kfX">إغلاق</button></div><div id="kfBody"></div></div></div>
 <div class="prsheet" id="frSheet" hidden><div class="card" id="frCard"><div class="row"><h3 style="flex:1;font-size:22px">سنن الجمعة</h3><button class="btn ghost sm" id="frX">إغلاق</button></div><div id="frBody"></div></div></div>
 <div class="prsheet" id="prSheet" hidden><div class="card"><div class="row"><h3 id="prT" style="flex:1;font-size:22px"></h3><button class="btn ghost sm" id="prX">إغلاق</button></div><div id="prO"></div></div></div>
@@ -1630,7 +1635,7 @@ function renderWeek(){const el=$('#wkTbl');if(!el||!$('#wkBox').open)return;cons
   const cell=(i,k)=>{if(k>T||!applies(i,k))return'<i class="f"></i>';const v=day(k).v[i.id];if(i.k==='tri')return`<i class="${+v===2?'g':+v===3?'q':+v?'y':''}">${+v?CK():''}</i>`;const f=frac(i,v);return`<i class="${f>=1?'y':f>0?'h':''}">${f>=1?CK():''}</i>`};
   h+=`<tr class="sh"><td colspan="8">الفروض</td></tr>`+FARD.map(i=>`<tr><td>${esc(i.l)}</td>${K.map(k=>`<td>${cell(i,k)}</td>`).join('')}</tr>`).join('');
   SECS.filter(s=>s.id!=='fard').forEach(s=>{const L=its.filter(i=>i.s===s.id);if(!L.length)return;h+=`<tr class="sh"><td colspan="8">${s.n}</td></tr>`+L.map(i=>`<tr><td title="${esc(i.l)}">${esc(i.l)}</td>${K.map(k=>`<td>${cell(i,k)}</td>`).join('')}</tr>`).join('')});
-  el.innerHTML=h+'</tbody></table>'}
+  el.innerHTML=h+'</tbody></table>'+(UI.hv!==0?`<button class="btn ghost sm mt" data-hvopen="${ws}">حصاد هذا الأسبوع</button>`:'')}
 function renderDate(){
   const k=S.cur,d=pk(k);$('#dTitle').textContent=(k===today()?'اليوم، ':'')+fmtD.format(d);
   $('#dHij').textContent=fmtH?fmtH.format(d):'';$('#next').disabled=k>=today();$('#next').style.opacity=k>=today()?.35:1;$('#tod').hidden=k===today();
@@ -1661,7 +1666,7 @@ function renderToday(soft){
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='qiyam'&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
-  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderUdCard();if(!soft)renderCfg();
+  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();renderUdCard();if(!soft)renderCfg();
 }
 /* built when the sheet opens: AR() is defined further down the file */
 const friSunan=()=>[
@@ -1725,6 +1730,41 @@ const saveCfg=()=>{put('config/items',JSON.parse(JSON.stringify(S.cfg)),300);ren
 
 /* ---------- Ramadan list ---------- */
 function ramItems(d){return(d<=RAM.length?[{id:'r'+d,...RAM[d-1]}]:[]).concat((RM.custom||[]).filter(c=>+c.d===d).map(c=>({id:c.id,t:c.t,cu:1})))}
+/* (١٦ ديسمبر) «حصاد الأسبوع»: ملخص الأسبوع (من السبت للجمعة) من سجلات «يومي» نفسها، من غير نت ومن غير بيانات جديدة.
+   الكارت بيظهر في المحاسبة يوم الجمعة (للأسبوع الحالي) والسبت (للأسبوع اللي فات)، و«×» بيخفيه للأسبوع ده (localStorage.hvSeen)،
+   والإعداد UI.hv=0 بيخفيه خالص. وفيه زرار في «عرض الأسبوع كاملًا» بيفتحه أي يوم. */
+function hvWeek(){const T=today(),wd=pk(T).getDay();return wd===6?addD(wkStart(T),-7):wkStart(T)}
+function hvData(ws){const T=today(),K=[0,1,2,3,4,5,6].map(n=>addD(ws,n)).filter(k=>k<=T);
+  const o={ws,K,n:K.length,pr:0,jm:0,qd:0,all5:0,sab:0,mas:0,qiyam:0,witr:0,wird:0,tb:0,rt:0,best:null,avg:0};
+  const sum=id=>K.reduce((a,k)=>a+(+day(k).v[id]||0),0),cnt=id=>K.filter(k=>day(k).v[id]).length;
+  K.forEach(k=>{const v=day(k).v,dn=FARD.filter(i=>+v[i.id]).length;o.pr+=dn;o.jm+=FARD.filter(i=>+v[i.id]===2).length;o.qd+=FARD.filter(i=>+v[i.id]===3).length;if(dn===5)o.all5++;
+    const tb=day(k).tb||{};o.tb+=Object.values(tb).reduce((a,x)=>a+(+x||0),0);
+    const sc=score(k);o.avg+=sc;if(!o.best||sc>o.best.sc)o.best={k,sc}});
+  o.avg=o.n?Math.round(o.avg/o.n):0;o.sab=cnt('a_sabah');o.mas=cnt('a_masaa');o.qiyam=sum('qiyam');o.witr=cnt('witr');o.wird=sum('wird');
+  try{const d=rtLoad().d;o.rt=K.reduce((a,k)=>a+(+d[k]||0),0)}catch(e){}
+  return o}
+function hvRange(o){const a=pk(o.ws),b=pk(addD(o.ws,6));return 'من السبت '+AR(a.getDate())+' إلى الجمعة '+fmtS.format(b)}
+function renderHv(){const el=$('#hvCard');if(!el)return;const T=today(),wd=pk(T).getDay(),ws=hvWeek();
+  if(UI.hv===0||S.cur!==T||(wd!==5&&wd!==6)||localStorage.getItem('hvSeen')===ws){el.hidden=true;return}
+  const o=hvData(ws);if(!o.pr&&!o.tb&&!o.wird&&!o.rt){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<div data-hvopen="${ws}" role="button" tabindex="0" style="cursor:pointer"><strong>حصاد ${wd===6?'الأسبوع الماضي':'هذا الأسبوع'}</strong><div class="sub">${G('صلّيت','صلّيتِ')} ${AR(o.pr)} من ${AR(o.n*5)} صلاة${o.wird?' · '+G('قرأت','قرأتِ')+' '+AR(o.wird)+' صفحة':''} — ${G('اضغط','اضغطي')} للتفاصيل</div></div><button class="x" data-hvx="${ws}" aria-label="إخفاء">×</button>`;}
+function hvOpen(ws){const o=hvData(ws||hvWeek()),pv=hvData(addD(o.ws,-7)),f=UI.addr==='f';
+  const ln=(t,v,sub)=>`<div class="hvl"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b></div>`;
+  const pct=o.n?Math.round(o.pr/(o.n*5)*100):0;let h=`<p class="sub" style="margin:4px 0 10px">${hvRange(o)}</p>`;
+  h+=`<div class="hvl" style="display:block"><div style="display:flex;justify-content:space-between"><span>الصلوات الخمس</span><b>${AR(o.pr)} من ${AR(o.n*5)}</b></div><div class="hvbar"><i style="width:${pct}%"></i></div>`+
+     `<small style="color:var(--mute)">${[o.jm&&'في جماعة: '+AR(o.jm),o.qd&&'قضاء: '+AR(o.qd),'أيام صُلّيت فيها الخمس: '+AR(o.all5)].filter(Boolean).join(' · ')}</small></div>`;
+  h+=ln('أذكار الصباح',AR(o.sab)+' من '+AR(o.n)+' أيام')+ln('أذكار المساء',AR(o.mas)+' من '+AR(o.n)+' أيام');
+  if(o.wird)h+=ln('ورد القرآن',AR(o.wird)+' صفحة');
+  if(o.qiyam||o.witr)h+=ln('قيام الليل',(o.qiyam?AR(o.qiyam)+' ركعة':'')+(o.qiyam&&o.witr?' · ':'')+(o.witr?'الوتر '+AR(o.witr)+' ليالٍ':''));
+  if(o.tb)h+=ln('التسبيح',AR(o.tb)+' مرة');
+  if(o.rt>=60)h+=ln('القراءة في المكتبة',rtFmt(o.rt));
+  if(o.best&&o.best.sc>0)h+=ln('أفضل أيامك',WDN[pk(o.best.k).getDay()],'إنجاز '+AR(o.best.sc)+'٪');
+  if(pv.n&&(pv.pr||pv.avg)){const d=o.avg-pv.avg;h+=ln('مقارنة بالأسبوع الماضي',d>0?'أفضل بـ'+AR(d)+'٪':d<0?'أقل بـ'+AR(-d)+'٪':'مثله',`متوسط الإنجاز ${AR(o.avg)}٪ (والماضي ${AR(pv.avg)}٪)`)}
+  h+=`<p class="sub" style="margin:14px 0 0;text-align:center">${o.all5>=o.n&&o.n?(f?'ما شاء الله، حافظتِ على الصلوات كل أيام الأسبوع.':'ما شاء الله، حافظت على الصلوات كل أيام الأسبوع.'):(f?'كل خطوة تُحسب لكِ، والأسبوع القادم فرصة جديدة.':'كل خطوة تُحسب لك، والأسبوع القادم فرصة جديدة.')}</p>`;
+  $('#hvBody').innerHTML=h;$('#hvSheet').hidden=false}
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='hvX'||t.id==='hvSheet'){$('#hvSheet').hidden=true;return}
+  const x=t.closest&&t.closest('[data-hvx]');if(x){localStorage.setItem('hvSeen',x.dataset.hvx);renderHv();return}
+  const o=t.closest&&t.closest('[data-hvopen]');if(o)hvOpen(o.dataset.hvopen)});
 function renderRamCard(){const el=$('#ramCard');if(!el)return;const w=ramWin(),H=UI.hideTabs||[];if(!w||H.includes('ramadan')||H.includes('mine')){el.hidden=true;return}el.hidden=false;
   if(w.pre){el.innerHTML=`<h3>🌙 بقي ${dayW(w.left)} على رمضان</h3><p class="sub" style="margin:4px 0 0">${G('جهّز نيّتك — أعددنا لك سنّة أو تحدّيًا يسيرًا لكل يوم.','جهّزي نيّتك — أعددنا لكِ سنّة أو تحدّيًا يسيرًا لكل يوم.')} <a href="#ramadan">اعرض القائمة</a></p>`;return}
   const L=ramItems(w.day),dn=ramDone(w.y,w.day);
@@ -2301,7 +2341,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet'],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     /* لو القسم اتفتح من زرار في صفحة تانية (إعدادات الصلاة من تبويب الصلاة)، الرجوع يرجّعك للصفحة دي */
@@ -2614,7 +2654,9 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
   set:v=>{const H=new Set(UI.hideTabs||[]);Object.entries(v).forEach(([k,on])=>{if(on)H.delete(k);else H.add(k)});UI.hideTabs=[...H]},
   valid:v=>Object.values(v).some(Boolean)?'':'اترك قسمًا واحدًا على الأقل',
   val:()=>{const H=UI.hideTabs||[],h=vis().filter(([k])=>H.includes(k));return h.length?'مخفي: '+h.map(x=>x[1]).join('، '):'كل الأقسام ظاهرة'},
-  opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()}]}
+  opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()},
+ {id:'hv',ico:'list',t:'حصاد الأسبوع',x:'ملخص أسبوعك من السبت إلى الجمعة: الصلوات والأذكار والورد والتسبيح والقراءة. يظهر في «المحاسبة» يومي الجمعة والسبت، ويُفتح أي يوم من «عرض الأسبوع كاملًا».',sx:'ملخص الأسبوع يوم الجمعة والسبت.',
+  get:()=>UI.hv!==0?1:0,set:v=>{UI.hv=v?1:0},val:()=>UI.hv!==0?'يظهر':'مخفي',off:()=>UI.hv===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderHv();renderWeek()}catch(e){}})}]}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ssNm'){e.preventDefault();$('#ssOk').click()}});
 function renderSettings(){const F=(id,defs)=>{const el=$(id);if(el)el.innerHTML=srowsHtml(defs)};
   F('#stNotR',stNotDefs());F('#stLookR',stLookDefs());F('#stFontR',stFontDefs().filter(d=>d.id!=='zf'&&d.id!=='zs'));F('#stAzR',[...stAzDefs(),...stFontDefs().filter(d=>d.id==='zf'||d.id==='zs')]);F('#stNumR',stNumDefs());F('#stGenR',stGenDefs());
@@ -3179,7 +3221,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
