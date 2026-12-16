@@ -4005,20 +4005,20 @@ $('#bkLoad').onclick=async()=>{let o;try{o=JSON.parse($('#bkIn').value)}catch(e)
 const LSB='https://cdn.mp3quran.net/audio/',LCN='awbah-listen';
 // [key, sheikh, kind, folder on mp3quran's CDN, id of mp3quran's per-ayah timing (for «الحفظ والتكرار»), surahs it has (when not all 114)] — Hafs an Asim
 const RCT=[['husary_r1','محمود خليل الحصري','مرتّل','mahmoud-husary/r1/',118],['husary_r2','محمود خليل الحصري','مجوّد','mahmoud-husary/r2/',119],
- ['minshawi_r1','محمد صديق المنشاوي','مرتّل','muhammad-minshawi/r1/',112],['minshawi_r2','محمد صديق المنشاوي','مجوّد','muhammad-minshawi/r2/'],['minshawi_r3','محمد صديق المنشاوي','المصحف المعلّم (مع ترديد الأطفال)','muhammad-minshawi/r3/'],['minshawi_r4','محمد صديق المنشاوي','المرتّل — تسجيل نادر عام 1967 (110 سورة)','muhammad-minshawi/r4/',0,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,25,26,27,28,29,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]],
- ['refaat_r1','محمد رفعت','تسجيلات إذاعية نادرة (31 سورة)','muhammad-refaat/r1/',0,[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]],
+ ['minshawi_r1','محمد صديق المنشاوي','مرتّل','muhammad-minshawi/r1/',112],['minshawi_r2','محمد صديق المنشاوي','مجوّد','muhammad-minshawi/r2/',113],['minshawi_r3','محمد صديق المنشاوي','المصحف المعلّم (مع ترديد الأطفال)','muhammad-minshawi/r3/',114],['minshawi_r4','محمد صديق المنشاوي','المرتّل — تسجيل نادر عام 1967 (110 سورة)','muhammad-minshawi/r4/',10924,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,21,22,25,26,27,28,29,30,31,32,33,34,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]],
+ ['refaat_r1','محمد رفعت','تسجيلات إذاعية نادرة (31 سورة)','muhammad-refaat/r1/',241,[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]],
  ['abdulbasit_r3','عبدالباسط عبدالصمد','مرتّل','abdulbasit-abdulsamad/r3/',53],['abdulbasit_r1','عبدالباسط عبدالصمد','مجوّد','abdulbasit-abdulsamad/r1/',51],
- ['tablawi_r1','محمد محمود الطبلاوي','مرتّل','muhammad-tablawi/r1/',106],['tablawi_r2','محمد محمود الطبلاوي','مجوّد','muhammad-tablawi/r2/'],
+ ['tablawi_r1','محمد محمود الطبلاوي','مرتّل','muhammad-tablawi/r1/',106],['tablawi_r2','محمد محمود الطبلاوي','مجوّد','muhammad-tablawi/r2/',10912],
  ['banna_r1','محمود علي البنا','مرتّل','mahmoud-banna/r1/',121],['banna_r2','محمود علي البنا','مجوّد','mahmoud-banna/r2/',122],
  ['ismail_r1','مصطفى إسماعيل','مرتّل','mustafa-ismail/r1/',125],['ismail_r2','مصطفى إسماعيل','مجوّد','mustafa-ismail/r2/',288],
- ['naina_r1','أحمد نعينع','مرتّل','ahmad-naina/r1/',9],['jibreel_r1','محمد جبريل','مرتّل','muhammad-jibreel/r1/',111],['sobhi_r1','إسلام صبحي','مرتّل','islam-sobhi/r1/'],
+ ['naina_r1','أحمد نعينع','مرتّل','ahmad-naina/r1/',9],['jibreel_r1','محمد جبريل','مرتّل','muhammad-jibreel/r1/',111],['sobhi_r1','إسلام صبحي','مرتّل','islam-sobhi/r1/',253],
  ['afasy_r1','مشاري العفاسي','مرتّل','mishary-alafasy/r1/',123],['maher_r1','ماهر المعيقلي','مرتّل','maher-muaiqly/r1/',102],['sudais_r1','عبدالرحمن السديس','مرتّل','abdulrahman-sudais/r1/',54],
  ['shuraim_r1','سعود الشريم','مرتّل','saud-shuraim/r1/',31],['dosari_r1','ياسر الدوسري','مرتّل','yasser-dosari/r1/',92],['ghamdi_r1','سعد الغامدي','مرتّل','saad-ghamdi/r1/',30],
  ['ajmi_r1','أحمد بن علي العجمي','مرتّل','ahmad-ajmi/r1/',5],['qatami_r1','ناصر القطامي','مرتّل','nasser-qatami/r1/',86],['ayyub_r1','محمد أيوب','مرتّل','muhammad-ayyub/r1/',109],
  ['jaber_r1','علي جابر','مرتّل','ali-jaber/r1/',76],['abbad_r1','فارس عباد','مرتّل','fares-abbad/r1/',81],['basfar_r1','عبدالله بصفر','مرتّل','abdullah-basfar/r1/',60],
  ['juhani_r1','عبدالله عواد الجهني','مرتّل','abdullah-juhani/r1/',62],['baleela_r1','بندر بليلة','مرتّل','bandar-baleela/r1/',217],['jalil_r1','خالد الجليل','مرتّل','khalid-jalil/r1/',20],
  ['abkar_r1','إدريس أبكر','مرتّل','idrees-abkar/r1/',12],['muhaisni_r1','محمد المحيسني','مرتّل','muhammad-muhaisni/r1/',108],
- ['balushi_r1','هزاع البلوشي','مرتّل (91 سورة)','hazza-balushi/r1/',0,[1,6,8,12,13,14,15,17,18,19,20,21,22,25,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,61,63,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]],
+ ['balushi_r1','هزاع البلوشي','مرتّل (91 سورة)','hazza-balushi/r1/',231,[1,6,8,12,13,14,15,17,18,19,20,21,22,25,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,61,63,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]],
  ['othman_badr_r1','محمد عثمان بدر','مرتّل','https://media.way2quran.com/mohammed-othman-badr/hafs-an-asim/',0,0,'Way2Quran']];
 // audio tafsir: «الخلاصة من تفسير الطبري» (mp3quran.net) — file names: surah[-from-to]
 const TFB='https://server17.mp3quran.net/tafseer/tabri/';
@@ -4158,14 +4158,17 @@ async function lsDl(it){if(it.m==='k'){const FS=lfsFS();if(!FS){LP.msg='الحف
 /* «الحفظ والتكرار»: play a range of ayat from the surah recording, each ayah N times and the whole range M times.
    Ayah start/end times come from mp3quran.net's timing API (kept on the phone after the first time) */
 const RCTH=()=>RCT.filter(r=>r[4]);
+// سور مالهاش توقيت آيات على mp3quran عند القارئ ده (اتفحصت ١٦ ديسمبر ٢٠٢٦) — بتستخبى من قايمة سور «الحفظ والتكرار»
+const HZX={minshawi_r3:[3],minshawi_r4:[22,34],refaat_r1:[10,11,12,17,18,19,20,48,56,69,77,78,81],tablawi_r2:[60],sobhi_r1:[37,39,40,45,65]};
+const hzSoar=rc=>(rc[5]||Array.from({length:114},(_,k)=>k+1)).filter(s=>!(HZX[rc[0]]||[]).includes(s));
 async function hzTiming(id,s){const k='tm:'+id+':'+s;try{const v=JSON.parse(localStorage.getItem(k));if(v)return v}catch(e){}
   const r=await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${id}`);if(!r.ok)throw 0;
   const v=(await r.json()).map(x=>[x.ayah,x.start_time,x.end_time]);if(!v.some(x=>x[0]>0))throw 'none';try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}return v}
 const hzCnt=s=>QM.SL[s][1];
-function hzFix(){const h=LS.h;if(!RCTH().some(r=>r[0]===h.r))h.r=RCTH().some(r=>r[0]===LS.r)?LS.r:'husary_r1';h.s=Math.min(114,Math.max(1,h.s|0));const n=hzCnt(h.s);h.a=Math.min(n,Math.max(1,h.a|0));h.b=Math.min(n,Math.max(h.a,h.b|0))}
+function hzFix(){const h=LS.h;if(!RCTH().some(r=>r[0]===h.r))h.r=RCTH().some(r=>r[0]===LS.r)?LS.r:'husary_r1';h.s=Math.min(114,Math.max(1,h.s|0));{const L=hzSoar(lsRc(h.r));if(!L.includes(h.s)){h.s=L.find(x=>x>=h.s)||L[0];h.a=1;h.b=Math.min(7,hzCnt(h.s))}}const n=hzCnt(h.s);h.a=Math.min(n,Math.max(1,h.a|0));h.b=Math.min(n,Math.max(h.a,h.b|0))}
 function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m==='h';
   $('#lsHead').innerHTML=`<label class="f">القارئ<select id="hzR">${RCTH().map(r=>`<option value="${r[0]}"${r[0]===h.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
-   <label class="f mt">السورة<select id="hzS">${QM.N.slice(1,115).map((x,i)=>`<option value="${i+1}"${i+1===h.s?' selected':''}>${AR(i+1)}. ${x}</option>`).join('')}</select></label>
+   <label class="f mt">السورة<select id="hzS">${hzSoar(lsRc(h.r)).map(i=>`<option value="${i}"${i===h.s?' selected':''}>${AR(i)}. ${QM.N[i]}</option>`).join('')}</select></label>
    <div class="hzab mt"><label class="f">من الآية<input type="number" id="hzA" min="1" max="${n}" value="${h.a}" inputmode="numeric"></label><label class="f">إلى الآية<input type="number" id="hzB" min="1" max="${n}" value="${h.b}" inputmode="numeric"></label></div>
    <div class="sub mt">تكرار كل آية</div><div class="chips">${[1,2,3,5,10,20].map(x=>`<button class="chip${h.ra===x?' on':''}" data-hza="${x}">${AR(x)}</button>`).join('')}</div>
    <div class="sub mt">تكرار المقطع كله</div><div class="chips">${[1,2,3,5,10,0].map(x=>`<button class="chip${h.rr===x?' on':''}" data-hzr="${x}">${x?AR(x):'بلا توقف'}</button>`).join('')}</div>
