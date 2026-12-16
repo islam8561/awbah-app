@@ -5,5 +5,45 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // «ورد الجماعة»: anyone can read the counters (no names are stored);
+    // a counter goes up by exactly one person, once, together with that person's own marker doc
+    match /wird/{w} {
+      function nw(f) { return request.resource.data.get(f, 0); }
+      function od(f) { return resource == null ? 0 : resource.data.get(f, 0); }
+      function by() { return /databases/$(database)/documents/wird/$(w)/by/$(request.auth.uid); }
+      function tq() { return /databases/$(database)/documents/wird/$(w)/tq/$(request.auth.uid); }
+      function done() {
+        return !exists(by()) && existsAfter(by())
+          && nw('n') == od('n') + 1
+          && nw('amt') == od('amt') + getAfter(by()).data.a
+          && nw('enc') == od('enc');
+      }
+      function enc() {
+        return !exists(tq()) && existsAfter(tq())
+          && nw('enc') == od('enc') + 1
+          && nw('n') == od('n') && nw('amt') == od('amt');
+      }
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && w.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]{1,12}$')
+        && request.resource.data.keys().hasOnly(['n', 'amt', 'enc'])
+        && (done() || enc());
+
+      match /by/{u} {
+        allow read: if request.auth != null && request.auth.uid == u;
+        allow create: if request.auth != null && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['at', 'a'])
+          && request.resource.data.at == request.time
+          && request.resource.data.a is int
+          && request.resource.data.a >= 0 && request.resource.data.a <= 100000;
+      }
+      match /tq/{u} {
+        allow read: if request.auth != null && request.auth.uid == u;
+        allow create: if request.auth != null && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time;
+      }
+    }
   }
 }

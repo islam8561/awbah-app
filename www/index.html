@@ -272,6 +272,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .zparts button b{display:block;font-family:inherit;font-size:20px;color:var(--teal2)}.zparts button.done{opacity:.5}.zparts button.done b{color:var(--mute)}
 .zread{display:inline-flex;margin:8px 4px 0 0}
 .saveRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.wjcard[hidden]{display:none}.wjcard h3{font-size:20px;margin:0}.wjh{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 2px}.wjh small{color:var(--gold,#b8912a);font-weight:700}.wjh .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px}
+.wjc{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.wjok{margin:10px 0 0;font-weight:700;color:var(--teal2)}.wjnote{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;margin:4px 0 8px}
+.wjam{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wjt{border:1px solid var(--line,#ddd);background:var(--card);color:var(--ink);border-radius:10px;min-height:42px;font:inherit;font-weight:700}.wjt.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.wjcur{font-size:13px;color:var(--mute);margin:6px 0 0;text-align:center}.wjcur select{font:inherit;max-width:100%}.lnk{background:none;border:0;color:var(--teal2);font:inherit;text-decoration:underline;padding:4px;min-height:32px}
+.wjbt{display:flex;gap:8px;margin-top:10px}.wjbt .btn{flex:1}.wjst{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e2e1da)}
+.wjft{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.wjft .sub{font-size:13px}
 .hvc{display:flex;gap:12px;align-items:center}.hvc[hidden]{display:none}.hvc>div{flex:1;min-width:0}.hvc .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px}
 .hvl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.hvl:last-of-type{border-bottom:0}.hvl b{text-align:end}.hvl small{display:block;color:var(--mute);font-size:.85em}
 .hvbar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:6px}.hvbar i{display:block;height:100%;background:var(--teal)}
@@ -910,6 +916,7 @@ body.onb1.onbsp{--band:#0f3d2e}
     </div>
     <div class="card dmc mt" id="dmCard" hidden></div>
     <div class="card hvc mt" id="hvCard" hidden></div>
+    <div class="card wjcard mt" id="wjCard" hidden></div>
     <div class="card streak mt" id="streak"></div>
     <div class="strip" id="strip" aria-label="أيام الأسبوع"></div>
     <div class="grid" id="secs"></div>
@@ -1674,7 +1681,7 @@ function renderToday(soft){
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='awrad'?wdAdd():''}${(s.of||[s.id]).includes('qiyam')&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
-  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();renderUdCard();if(!soft)renderCfg();
+  renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();try{renderWj()}catch(e){}renderUdCard();if(!soft)renderCfg();
 }
 /* (بعد ١٧١، طلب إسلام: «خانات كتيرة ولغبطة») على الشاشة بس: قيام الليل + القرآن والصيام + الذكر = «أوراد اليوم»،
    والواجبات + أعمال الخير = «أعمال اليوم». كل بند فاضل في قسمه (التخصيص والمزامنة والإضافة زي ما هم) */
@@ -2736,7 +2743,9 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
   val:()=>{const H=UI.hideTabs||[],h=vis().filter(([k])=>H.includes(k));return h.length?'مخفي: '+h.map(x=>x[1]).join('، '):'كل الأقسام ظاهرة'},
   opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()},
  {id:'hv',ico:'list',t:'حصاد الأسبوع',x:'ملخص أسبوعك من السبت إلى الجمعة: الصلوات والأذكار والورد والتسبيح والقراءة. يظهر في «المحاسبة» يومي الجمعة والسبت، ويُفتح أي يوم من «عرض الأسبوع كاملًا».',sx:'ملخص الأسبوع يوم الجمعة والسبت.',
-  get:()=>UI.hv!==0?1:0,set:v=>{UI.hv=v?1:0},val:()=>UI.hv!==0?'يظهر':'مخفي',off:()=>UI.hv===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderHv();renderWeek()}catch(e){}})}]}
+  get:()=>UI.hv!==0?1:0,set:v=>{UI.hv=v?1:0},val:()=>UI.hv!==0?'يظهر':'مخفي',off:()=>UI.hv===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderHv();renderWeek()}catch(e){}})},
+ {id:'wj',ico:'list',t:'ورد الجماعة',x:'ورد واحد لكل المسلمين في أيام معيّنة (الصلاة على النبي ﷺ يوم الجمعة، سورة البقرة يوم الأحد، الصدقة يوم الثلاثاء)، يظهر في «المحاسبة». يظهر عدد من أتمّه فقط، ولا يظهر اسم أحد.',sx:'ورد مشترك بلا أسماء.',
+  get:()=>UI.wj!==0?1:0,set:v=>{UI.wj=v?1:0},val:()=>UI.wj!==0?'يظهر':'مخفي',off:()=>UI.wj===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderWj()}catch(e){}})}]}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ssNm'){e.preventDefault();$('#ssOk').click()}});
 function renderSettings(){const F=(id,defs)=>{const el=$(id);if(el)el.innerHTML=srowsHtml(defs)};
   F('#stNotR',stNotDefs());F('#stLookR',stLookDefs());F('#stFontR',stFontDefs().filter(d=>d.id!=='zf'&&d.id!=='zs'));F('#stAzR',[...stAzDefs(),...stFontDefs().filter(d=>d.id==='zf'||d.id==='zs')]);F('#stNumR',stNumDefs());F('#stGenR',stGenDefs());
@@ -4014,6 +4023,93 @@ function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){e
     <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
     <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">سيُحذف حسابك وجميع بياناتك من السحابة نهائيًّا، وتبقى نسخة منها على هذا الهاتف فقط.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details><p style="margin:10px 0 0">${pv}</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true))});
+/* ---------- «ورد الجماعة» (بعد ١٧١، طلب إسلام على فكرة الشيخ أمجد سمير) ----------
+   ورد واحد لليوم (الجمعة الصلاة على النبي ٥٠٠٠، الأحد البقرة، الثلاثاء الصدقة — أو اللي إسلام يكتبه في docs/wird.json)،
+   كل واحد يعمله بنفسه ويضغط «أتممتُ الورد»، وبيظهر العدد بس من غير ولا اسم.
+   السحابة: wird/<id> = {n عدد اللي أتمّوه, amt إجمالي الصدقة بسنتات الدولار, enc عدد «اللهم تقبّل»}،
+   و wird/<id>/by/<uid> و wird/<id>/tq/<uid> عشان نفس الشخص ما يتحسبش مرتين (القواعد في firestore.rules).
+   من غير حساب جوجل بندخل «مجهول» (signInAnonymously)، ولو مفيش نت أو Firebase بيتحفظ على الجهاز ويتبعت بعدين. */
+const WJBASE=(window.__WIRD_BASE||'https://islam8561.github.io/awbah-app/');
+const WJW={5:{k:'count',ki:'salat',t:'ورد الصلاة على النبي ﷺ',x:'«اللهم صل وسلم على نبينا محمد»',n:5000,until:'maghrib'},
+ 0:{k:'done',t:'ورد قراءة سورة البقرة',x:'اقرأ سورة البقرة كاملة في يومك',xf:'اقرئي سورة البقرة كاملة في يومك',sura:2},
+ 2:{k:'sadaqa',t:'ورد الصدقة',x:'تصدّق بما تيسّر لك لأي محتاج أو جهة خيرية تثق بها',xf:'تصدّقي بما تيسّر لكِ لأي محتاج أو جهة خيرية تثقين بها'}};
+/* العملات: [الكود، الاسم، كام وحدة = دولار] — تقريبي، وإسلام يقدر يعدّله من wird.json (fx) */
+const WJCUR=[['EGP','جنيه مصري',50],['SAR','ريال سعودي',3.75],['AED','درهم إماراتي',3.67],['KWD','دينار كويتي',0.31],['QAR','ريال قطري',3.64],['BHD','دينار بحريني',0.376],['OMR','ريال عماني',0.385],['JOD','دينار أردني',0.709],['IQD','دينار عراقي',1310],['LYD','دينار ليبي',5.5],['TND','دينار تونسي',3],['DZD','دينار جزائري',135],['MAD','درهم مغربي',9.5],['SDG','جنيه سوداني',600],['TRY','ليرة تركية',42],['PKR','روبية باكستانية',280],['MYR','رينغيت ماليزي',4.3],['IDR','روبية إندونيسية',16500],['EUR','يورو',0.88],['GBP','جنيه إسترليني',0.76],['USD','دولار أمريكي',1]];
+const WJCC={eg:'EGP',sa:'SAR',ae:'AED',kw:'KWD',qa:'QAR',bh:'BHD',om:'OMR',jo:'JOD',iq:'IQD',ly:'LYD',tn:'TND',dz:'DZD',ma:'MAD',sd:'SDG',tr:'TRY',pk:'PKR',my:'MYR',id:'IDR',de:'EUR',fr:'EUR',be:'EUR',nl:'EUR',it:'EUR',es:'EUR',at:'EUR',ie:'EUR',gb:'GBP'};
+const WJ={cat:null,doc:null,sub:null,subId:'',busy:false,amt:0,cur:false,err:''};
+let WJME={};try{WJME=JSON.parse(localStorage.getItem('wjMe')||'{}')||{}}catch(e){WJME={}}
+const wjMeSave=()=>{try{const K=Object.keys(WJME).sort();K.slice(0,Math.max(0,K.length-30)).forEach(x=>delete WJME[x]);localStorage.setItem('wjMe',JSON.stringify(WJME))}catch(e){}};
+try{WJ.cat=JSON.parse(localStorage.getItem('wjCat')||'null')}catch(e){}
+function wjFx(c){const f=WJ.cat&&WJ.cat.fx&&+WJ.cat.fx[c];if(f>0)return f;const r=WJCUR.find(x=>x[0]===c);return r?r[2]:1}
+const wjCurNow=()=>{const c=UI.wcur||WJCC[tzCC()]||'USD';return WJCUR.some(x=>x[0]===c)?c:'USD'};
+const wjCurName=c=>(WJCUR.find(x=>x[0]===c)||[0,c])[1];
+/* مبالغ مقرّبة لـ١-٢-٥ من [نص دولار … ١٠٠ دولار] بعملة المستخدم */
+function wjTiers(c){const v=0.5*wjFx(c);let e=Math.floor(Math.log10(v)),i=0,best=1e9;
+  [1,2,5,10].forEach((m,j)=>{const d=Math.abs(Math.log(m*Math.pow(10,e)/v));if(d<best){best=d;i=j}});if(i===3){i=0;e++}
+  const o=[];for(let n=0;n<8;n++){o.push(+([1,2,5][i]*Math.pow(10,e)).toPrecision(2));if(++i===3){i=0;e++}}return o}
+function wjToday(k){k=k||today();const L=(WJ.cat&&Array.isArray(WJ.cat.list))?WJ.cat.list:[];const e=L.find(x=>x&&x.d===k);
+  let w=e||null;if(!w){if(WJ.cat&&WJ.cat.weekly===false)return null;const wk=(WJ.cat&&WJ.cat.weekly&&typeof WJ.cat.weekly==='object')?WJ.cat.weekly:WJW;w=wk[pk(k).getDay()]||null}
+  if(!w||w.off||!['count','done','sadaqa'].includes(w.k))return null;
+  const id=(typeof w.id==='string'&&/^[a-z0-9]{1,12}$/.test(w.id))?k+'-'+w.id:k+'-'+(w.ki||w.k);
+  return{...w,id,d:k}}
+function wjEnded(w){if(!w.until)return false;try{const t=ptimes(w.d)[w.until];return t&&new Date()>=t}catch(e){return false}}
+async function wjCatLoad(){if(WJ.cat&&WJ.cat.at&&Date.now()-WJ.cat.at<6*3600e3)return;
+  try{const r=await fetch(WJBASE+'wird.json',{cache:'no-cache'});if(r.status===404){WJ.cat={at:Date.now()};}else{if(!r.ok)return;const j=await r.json();WJ.cat={...j,at:Date.now()}}
+    localStorage.setItem('wjCat',JSON.stringify(WJ.cat));renderWj()}catch(e){}}
+async function wjFs(){if(!window.FB_CFG||!navigator.onLine)return null;try{const fs=await fbLoad();let u=await authReady();
+  if(!u)u=(await firebase.auth().signInAnonymously()).user;return u?{fs,u}:null}catch(e){return null}}
+function wjWatch(w){if(!w||WJ.subId===w.id)return;WJ.subId=w.id;if(WJ.sub){try{WJ.sub()}catch(e){}WJ.sub=null}WJ.doc=null;
+  wjFs().then(c=>{if(!c||WJ.subId!==w.id)return;WJ.sub=c.fs.doc('wird/'+w.id).onSnapshot(s=>{WJ.doc=s.exists?s.data():{n:0,amt:0,enc:0};renderWj()},()=>{})}).catch(()=>{})}
+/* بنبعت اللي اتسجّل على الجهاز ولسه ما اتبعتش (أتممت / اللهم تقبّل) */
+async function wjSend(){if(WJ.busy)return;const old=addD(today(),-1),P=Object.keys(WJME).filter(id=>{const m=WJME[id];return id.slice(0,10)>=old&&((m.at&&!m.s)||(m.tq&&!m.ts))});if(!P.length)return;
+  WJ.busy=true;try{const c=await wjFs();if(!c)return;const inc=firebase.firestore.FieldValue.increment,ts=firebase.firestore.FieldValue.serverTimestamp;
+    for(const id of P){const m=WJME[id],ref=c.fs.doc('wird/'+id);
+      for(const [f,sf,sub,data,upd] of [['at','s','by',{at:ts(),a:m.a|0},{n:inc(1),amt:inc(m.a|0)}],['tq','ts','tq',{at:ts()},{enc:inc(1)}]]){
+        if(!m[f]||m[sf])continue;const me=ref.collection(sub).doc(c.u.uid);
+        try{const x=await me.get();if(!x.exists){const b=c.fs.batch();b.set(me,data);b.set(ref,upd,{merge:true});await b.commit()}m[sf]=1;wjMeSave()}
+        catch(e){/* لو القواعد رفضت أو مفيش نت بيفضل مستني، ونحاول تاني مع الفتحة الجاية لحد ما اليوم يعدّي (old فوق) */}}}
+  }finally{WJ.busy=false;renderWj()}}
+function wjMine(w){if(w.k!=='count')return 0;const it=TBLINK[w.ki];return it?(+day(w.d).v[it]||0):0}
+function wjCardH(w){const m=WJME[w.id]||{},end=wjEnded(w),f=UI.addr==='f',D=WJ.doc,cur=wjCurNow();
+  let h=`<div class="wjh"><small>ورد الجماعة اليوم</small><button class="x" data-wjx="${esc(w.id)}" aria-label="إخفاء لليوم">×</button></div><h3>${esc(w.t||'')}</h3>`;
+  if(w.x)h+=`<p class="sub" style="margin:2px 0 8px">${esc(f&&w.xf?w.xf:w.x)}</p>`;
+  if(w.k==='count'&&w.n){const n=wjMine(w);h+=`<div class="wjc"><span><b>${tnf(w.n)} مرة</b>${w.until==='maghrib'?' · حتى أذان المغرب':''}</span>${TBLINK[w.ki]?`<span class="sub">${G('سبّحت','سبّحتِ')} ${tnf(n)}</span>`:''}</div>`+
+    (TBLINK[w.ki]?`<div class="sbpr" style="margin:6px 0 4px"><i style="width:${Math.min(100,Math.round(n/w.n*100))}%"></i></div>`:'')}
+  if(end){h+=`<p class="wjok">انتهى هذا الورد${m.at?' — '+G('تقبّل الله منك','تقبّل الله منكِ'):''}</p>`}
+  else if(m.at){h+=`<p class="wjok">${G('أتممتَ الورد، تقبّل الله منك ✓','أتممتِ الورد، تقبّل الله منكِ ✓')}</p>`}
+  else{
+    if(w.k==='sadaqa'){h+=`<div class="wjnote">التطبيق لا يجمع أموالًا ولا يقبل تبرعات. ${G('أعطِ صدقتك بنفسك، ثم اختر','أعطي صدقتكِ بنفسكِ، ثم اختاري')} المبلغ التقريبي هنا.</div>
+      <div class="wjam">${wjTiers(cur).map(v=>`<button type="button" class="wjt${+WJ.amt===v?' on':''}" data-wjam="${v}">${tnf(v)}</button>`).join('')}</div>
+      <div class="wjcur">${WJ.cur?`<select id="wjCurSel" aria-label="العملة">${WJCUR.map(x=>`<option value="${x[0]}"${x[0]===cur?' selected':''}>${x[1]}</option>`).join('')}</select>`:`العملة: ${esc(wjCurName(cur))} · <button type="button" class="lnk" data-wjcur="1">تغيير</button>`}</div>`}
+    h+=`<div class="wjbt">`+(w.k==='count'&&TBLINK[w.ki]?`<button type="button" class="btn ghost" data-sbgo="${esc(w.ki)}">سبّح</button>`:'')+(w.k==='done'&&w.sura?`<button type="button" class="btn ghost" data-wjsura="${+w.sura}">${G('اقرأ','اقرئي')}</button>`:'')+
+      `<button type="button" class="btn" data-wjdone="${esc(w.id)}"${w.k==='sadaqa'&&!WJ.amt?' disabled':''}>أتممتُ الورد</button></div>`;
+    if(w.k==='sadaqa'&&!WJ.amt)h+=`<p class="sub" style="margin:4px 0 0;text-align:center">${G('اختر المبلغ أولًا','اختاري المبلغ أولًا')}</p>`}
+  /* العدد بس، من غير ولا اسم */
+  const n=D?(+D.n||0):0,amt=D?(+D.amt||0):0,enc=D?(+D.enc||0):0;
+  if(D&&n){h+=`<div class="wjst"><span>${w.k==='sadaqa'?'عدد المتصدّقين':'عدد من أتمّه'}: ${tnf(n)}${w.k==='sadaqa'&&amt?' · بنحو '+tnf(Math.round(amt/100*wjFx(cur)))+' '+esc(wjCurName(cur)):''}</span>`+
+    `<button type="button" class="btn ghost sm" data-wjtq="${esc(w.id)}"${m.tq?' disabled':''}>${m.tq?G('دعوتَ لهم بالقبول ✓','دعوتِ لهم بالقبول ✓'):'اللهم تقبّل منهم'}${enc?' · '+tnf(enc):''}</button></div>`}
+  else if(m.at&&!m.s)h+=`<p class="sub" style="margin:8px 0 0">يُرسَل عند الاتصال بالإنترنت.</p>`;
+  h+=`<div class="wjft"><span class="sub">لا يظهر اسم أحد، والعدد فقط.</span><button type="button" class="lnk" data-wjsh="${esc(w.id)}">شارك الورد</button></div>`;
+  return h}
+function renderWj(){const el=$('#wjCard');if(!el)return;const T=today(),w=(UI.wj!==0&&S.cur===T)?wjToday(T):null;
+  if(!w||localStorage.getItem('wjHid')===w.id){el.hidden=true;return}
+  wjWatch(w);el.hidden=false;el.innerHTML=wjCardH(w)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wjdone],[data-wjam],[data-wjcur],[data-wjtq],[data-wjx],[data-wjsh],[data-wjsura]');if(!b)return;const w=wjToday();
+  if(b.dataset.wjam){WJ.amt=+b.dataset.wjam;renderWj();return}
+  if(b.dataset.wjcur){WJ.cur=true;renderWj();return}
+  if(b.dataset.wjx){try{localStorage.setItem('wjHid',b.dataset.wjx)}catch(x){}renderWj();return}
+  if(b.dataset.wjsura){const pg=gpage(QM.SL[+b.dataset.wjsura][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(x){}location.hash='#quran';return}
+  if(!w)return;
+  if(b.dataset.wjsh){const t=`${w.t}${w.n?' — '+tnf(w.n)+' مرة':''}\n${w.x||''}\n\nشاركنا الورد اليوم في تطبيق «${SHBR}» — ولا يظهر اسم أحد.\nhttps://play.google.com/store/apps/details?id=com.awbah.app`;
+    if(SHP()&&SHP().share)SHP().share({text:t,dialogTitle:'شارك الورد'}).catch(()=>{});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('تم نسخ النص')}catch(x){}}return}
+  if(b.dataset.wjdone===w.id&&!wjEnded(w)){if(w.k==='sadaqa'&&!WJ.amt)return;const cur=wjCurNow();
+    /* الصدقة بتتخزّن بسنتات الدولار، وأقصاها ١٠٠٠ دولار للشخص */
+    const a=w.k==='sadaqa'?Math.max(1,Math.min(100000,Math.round(WJ.amt/wjFx(cur)*100))):0;
+    WJME[w.id]={...(WJME[w.id]||{}),at:Date.now(),a};wjMeSave();WJ.amt=0;toast(G('تقبّل الله منك','تقبّل الله منكِ'));renderWj();wjSend();return}
+  if(b.dataset.wjtq===w.id){const m=WJME[w.id]||{};if(m.tq)return;WJME[w.id]={...m,tq:Date.now()};wjMeSave();renderWj();wjSend()}});
+document.addEventListener('change',e=>{if(e.target.id!=='wjCurSel')return;UI.wcur=e.target.value;WJ.cur=false;WJ.amt=0;saveUI();renderWj()});
+setTimeout(()=>{wjCatLoad();wjSend();renderWj()},5000);addEventListener('online',()=>setTimeout(()=>{wjCatLoad();wjSend();WJ.subId='';renderWj()},3000));
+try{renderWj()}catch(e){}
 /* ---------- vault ---------- */
 const V={key:null,cfg:null,t:0,shown:{},msg:''};
 const b64=u=>{let x='';new Uint8Array(u).forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
