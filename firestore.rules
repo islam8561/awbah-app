@@ -6,37 +6,55 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // «ورد الجماعة»: anyone can read the counters (no names are stored);
-    // a counter goes up by exactly one person, once, together with that person's own marker doc
-    match /wird/{w} {
-      function nw(f) { return request.resource.data.get(f, 0); }
-      function od(f) { return resource == null ? 0 : resource.data.get(f, 0); }
-      function by() { return /databases/$(database)/documents/wird/$(w)/by/$(request.auth.uid); }
-      function tq() { return /databases/$(database)/documents/wird/$(w)/tq/$(request.auth.uid); }
+    // «ورد مع أصحابك»: anyone with the code can read a group's counters (no names are stored);
+    // each counter moves only together with the person's own member doc, once per person
+    match /grp/{g} {
+      function nw(f) { return request.resource.data[f]; }
+      function od(f) { return resource.data[f]; }
+      function only(L) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(L); }
+      function mp() { return /databases/$(database)/documents/grp/$(g)/m/$(request.auth.uid); }
+      function tp() { return /databases/$(database)/documents/grp/$(g)/tq/$(request.auth.uid); }
+      function join() { return only(['m']) && nw('m') == od('m') + 1 && !exists(mp()) && existsAfter(mp()); }
       function done() {
-        return !exists(by()) && existsAfter(by())
-          && nw('n') == od('n') + 1
-          && nw('amt') == od('amt') + getAfter(by()).data.a
-          && nw('enc') == od('enc');
+        return only(['d', 'amt']) && nw('d') == od('d') + 1 && exists(mp())
+          && get(mp()).data.d == 0 && getAfter(mp()).data.d == 1
+          && nw('amt') == od('amt') + getAfter(mp()).data.a;
       }
-      function enc() {
-        return !exists(tq()) && existsAfter(tq())
-          && nw('enc') == od('enc') + 1
-          && nw('n') == od('n') && nw('amt') == od('amt');
+      function cnt() {
+        return only(['c']) && exists(mp())
+          && nw('c') - od('c') == getAfter(mp()).data.c - get(mp()).data.c;
       }
+      function enc() { return only(['enc']) && nw('enc') == od('enc') + 1 && !exists(tp()) && existsAfter(tp()); }
       allow read: if true;
-      allow create, update: if request.auth != null
-        && w.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9]{1,12}$')
-        && request.resource.data.keys().hasOnly(['n', 'amt', 'enc'])
-        && (done() || enc());
+      allow create: if request.auth != null && g.matches('^[A-HJ-KM-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
+        && request.resource.data.keys().hasAll(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
+        && nw('t') is string && nw('t').size() > 0 && nw('t').size() <= 60
+        && nw('k') in ['done', 'count', 'sadaqa']
+        && nw('n') is int && nw('n') >= 0 && nw('n') <= 1000000
+        && nw('end') is string && (nw('end') == '' || nw('end').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && nw('at') == request.time && nw('by') == request.auth.uid
+        && nw('m') == 1 && nw('d') == 0 && nw('c') == 0 && nw('amt') == 0 && nw('enc') == 0
+        && existsAfter(mp());
+      allow update: if request.auth != null && (join() || done() || cnt() || enc());
 
-      match /by/{u} {
+      match /m/{u} {
+        function gp() { return /databases/$(database)/documents/grp/$(g); }
         allow read: if request.auth != null && request.auth.uid == u;
         allow create: if request.auth != null && request.auth.uid == u
-          && request.resource.data.keys().hasOnly(['at', 'a'])
+          && request.resource.data.keys().hasOnly(['at', 'd', 'c', 'a'])
+          && request.resource.data.keys().hasAll(['at', 'd', 'c', 'a'])
           && request.resource.data.at == request.time
-          && request.resource.data.a is int
-          && request.resource.data.a >= 0 && request.resource.data.a <= 100000;
+          && request.resource.data.d == 0 && request.resource.data.c == 0 && request.resource.data.a == 0
+          && existsAfter(gp())
+          && getAfter(gp()).data.m == (exists(gp()) ? get(gp()).data.m + 1 : 1);
+        allow update: if request.auth != null && request.auth.uid == u && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d', 'a'])
+            && resource.data.d == 0 && request.resource.data.d == 1
+            && request.resource.data.a is int && request.resource.data.a >= 0 && request.resource.data.a <= 100000)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['c'])
+            && request.resource.data.c is int
+            && request.resource.data.c - resource.data.c >= 1 && request.resource.data.c - resource.data.c <= 10000));
       }
       match /tq/{u} {
         allow read: if request.auth != null && request.auth.uid == u;
