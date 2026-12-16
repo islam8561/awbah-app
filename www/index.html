@@ -4417,25 +4417,33 @@ async function lbRender(anchor){
   const FL=lbFlowOn();
   if(FL){fit=W/base.width;LBF.base[LB.page]={w:base.width,h:base.height};
     /* من التمرير ({flow}) أو التكبير ({fx,fy}) الموضع بيفضل؛ أي انتقال تاني (فتح، صفحة، بحث، علامة) بيروح لأول الصفحة */
-    const fa=(anchor&&(anchor.flow||(anchor.fx!=null&&!anchor.jump)))?anchor:{jump:1};lbFlowLayout(fa);lbFlowMove(fa)}
+    const fa=(anchor&&(anchor.flow||(anchor.fx!=null&&!anchor.jump)))?anchor:{jump:1};lbFlowLayout(fa);lbFlowMove(fa);cv.style.visibility='hidden'}  // في التمرير الصورة الخفيفة اللي تحت بتبان لحد ما الرسم يخلص
   const z=Math.max(1,Math.min(4,LB.z||1)),sc=fit*z,cssW=sc*base.width,cssH=sc*base.height;
   /* دقة الرسم = دقة الشاشة (بحد أقصى ٣)، وبسقف لحجم اللوحة حتى لا تنفجر الذاكرة على الصفحات الكبيرة */
   let dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
   while(dpr>1&&(cssW*dpr*cssH*dpr>16e6||cssW*dpr>8192||cssH*dpr>8192))dpr-=0.25;
   const vp=p.getViewport({scale:sc*dpr});
+  /* (١٦ ديسمبر) من غير وميض أبيض: الصفحة بتترسم على لوحة مخفية الأول، والصفحة القديمة فاضلة
+     ظاهرة لحد ما الجديدة تخلص؛ بعدها المقاس والموضع والرسم بيتغيّروا مرة واحدة في نفس اللحظة
+     (تغيير cv.width كان بيفضّي اللوحة فتبان بيضا طول مدة الرسم) */
+  const tok=LB.rtok=(LB.rtok||0)+1,off=document.createElement('canvas');
+  off.width=Math.round(vp.width);off.height=Math.round(vp.height);
+  if(LB.task){try{LB.task.cancel()}catch(e){}}
+  LB.task=p.render({canvasContext:off.getContext('2d'),viewport:vp});
+  let ok=true;try{await lbTO(LB.task.promise,30000,'')}catch(e){ok=!(e&&e.name==='RenderingCancelledException')}
+  if(tok!==LB.rtok){off.width=0;return}
   cv.style.transform='';cv.style.transformOrigin='';
-  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  cv.width=off.width;cv.height=off.height;
   cv.style.width=Math.round(cssW)+'px';cv.style.height=Math.round(cssH)+'px';
+  if(ok)try{cv.getContext('2d').drawImage(off,0,0)}catch(e){}off.width=0;
   /* (بعد ١٦٥، بلاغ إسلام) نظبط موضع الصفحة فور تغيير مقاسها، قبل الرسم — كان بيتظبط بعد ما الرسم
      وطبقة النص يخلصوا، فالصفحة الجديدة كانت بتظهر مزحولة ومقصوصة لحظة وبعدين تتنطّ لمكانها */
   const lbPlace=()=>{const fx=anchor?anchor.fx:.5,fy=anchor?anchor.fy:0;
    const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
    wrap.scrollLeft+=Math.round((r.left+fx*r.width)-(w.left+w.width/2));
    wrap.scrollTop+=Math.round((r.top+fy*r.height)-(w.top+w.height/2))};
-  if(!FL)lbPlace();else cv.style.visibility='hidden';
-  if(LB.task){try{LB.task.cancel()}catch(e){}}
-  LB.task=p.render({canvasContext:cv.getContext('2d'),viewport:vp});
-  try{await lbTO(LB.task.promise,30000,'')}catch(e){}cv.style.visibility='';
+  if(!FL)lbPlace();
+  cv.style.visibility='';
   try{await lbTO(lbTextLayer(p,sc),10000,'')}catch(e){}
   /* نرجّع نفس موضع الصفحة اللي كان في النص (بعد التكبير أو التصغير) بدل ما الصفحة تتنطّط */
   if(!FL)lbPlace();else{cv.style.visibility='';lbFlowPaint()}
@@ -4607,10 +4615,28 @@ $('#libSelB').addEventListener('click',e=>{
   toast('حُفظ في «مفكرتي» ✓');
 });
 /* (١٣ ديسمبر) الاسم الطويل بيتقصّ بـ«…» في القايمة والقارئ، والضغط على الاسم فوق في القارئ بيعرض الاسم كامل وتفاصيل الكتاب */
+/* (١٦ ديسمبر) وقت القراءة: كل ١٥ ثانية لو قارئ PDF أو «مكتبة أوبة» مفتوح والتطبيق ظاهر، وفيه لمس/تمرير
+   في آخر ٣ دقايق (عشان الموبايل المسيوب ما يتحسبش). التخزين محلي بس: libRT = {b:{"p:<id>"|"a:<id>":ثواني}, d:{"YYYY-MM-DD":ثواني}}
+   والأيام بتتمسح بعد ٤٠ يوم. «حصاد الأسبوع» بيقرا d. */
+const RT={t:0,last:0};
+function rtLoad(){try{const v=JSON.parse(localStorage.getItem('libRT'));if(v&&v.b&&v.d)return v}catch(e){}return{b:{},d:{}}}
+function rtCur(){const lr=$('#libReader'),br=$('#bookReader');
+  if(lr&&!lr.hidden&&LB.id)return'p:'+LB.id;if(br&&!br.hidden&&BKC.book)return'a:'+BKC.book.id;return''}
+function rtTick(){const k=rtCur();if(!k||document.visibilityState!=='visible'||Date.now()-RT.last>180000)return;
+  const v=rtLoad(),dk=key(new Date());v.b[k]=(v.b[k]||0)+15;v.d[dk]=(v.d[dk]||0)+15;
+  const old=key(new Date(Date.now()-40*864e5));Object.keys(v.d).forEach(x=>{if(x<old)delete v.d[x]});
+  try{localStorage.setItem('libRT',JSON.stringify(v))}catch(e){}}
+['pointerdown','keydown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{RT.last=Date.now()},{capture:true,passive:true}));
+document.addEventListener('scroll',()=>{RT.last=Date.now()},{capture:true,passive:true});
+setInterval(rtTick,15000);
+const rtOf=k=>(rtLoad().b[k]||0);
+/* «٢ س ١٥ د» / «١٥ د» / «أقل من دقيقة» */
+function rtFmt(sec){sec=+sec||0;if(sec<60)return sec?'أقل من دقيقة':'';const m=Math.round(sec/60),h=Math.floor(m/60),r=m%60;
+  return h?AR(h)+' س'+(r?' '+AR(r)+' د':''):AR(m)+' د'}
 function lbInfoOpen(){const b=LB.books.find(x=>x.id===LB.id);if(!b)return;const q=(LQ.list||[]).filter(x=>x.bookId===b.id).length;
   const ln=(k,v)=>v?`<div class="lbil"><span>${k}</span><b>${v}</b></div>`:'';
   $('#lbInfoT').textContent=lbNice(b.name);
-  $('#lbInfoB').innerHTML=ln('الحجم',lbSz(b.size))+ln('عدد الصفحات',LB.pages?AR(LB.pages):'')+ln('الموضع الحالي',LB.page?'صفحة '+AR(LB.page):'')+ln('الاقتباسات',AR(q))+ln('أُضيف في',b.added&&fmtS?fmtS.format(new Date(b.added)):'');
+  $('#lbInfoB').innerHTML=ln('الحجم',lbSz(b.size))+ln('عدد الصفحات',LB.pages?AR(LB.pages):'')+ln('الموضع الحالي',LB.page?'صفحة '+AR(LB.page):'')+ln('الاقتباسات',AR(q))+ln('وقت القراءة',rtFmt(rtOf('p:'+b.id)))+ln('أُضيف في',b.added&&fmtS?fmtS.format(new Date(b.added)):'');
   $('#lbInfo').hidden=false}
 document.addEventListener('click',e=>{if(e.target.closest('#libName'))lbInfoOpen();else if(e.target.closest('#lbInfoX')||e.target.id==='lbInfo')$('#lbInfo').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='libName')lbInfoOpen()});
@@ -4654,7 +4680,7 @@ function lbNice(n){n=String(n||'');const s=n.replace(/\.pdf$/i,'').replace(/_+/g
 function renderLibrary(){renderLibMode();
   const L=LB.books;
   $('#libList').innerHTML=L.length?L.map(b=>{const sz=lbSz(b.size),pg=+b.page||0;
-    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(lbNice(b.name))}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}</div></div>
+    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(lbNice(b.name))}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}${rtOf('p:'+b.id)>=60?' · قرأت '+rtFmt(rtOf('p:'+b.id)):''}</div></div>
     <div class="acts"><button class="btn sm" data-libopen="${esc(b.id)}">فتح</button><button class="btn ghost sm" data-libren="${esc(b.id)}" aria-label="تعديل اسم الكتاب" title="تعديل اسم الكتاب" style="min-width:64px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn ghost sm" data-libdel="${esc(b.id)}">حذف</button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
@@ -5033,7 +5059,7 @@ function renderAwbah(){
   let cont='';
   try{const lid=localStorage.getItem('libAwbahLast'),lb=lid&&all.find(b=>b.id===lid);
     if(lb&&!BKC.fc&&(lb.builtin||(BKC.have&&BKC.have.has(lb.id)))){
-      cont=`<div class="card note bkcont"><div><strong>تابع القراءة</strong><div class="sub">${esc(lb.title)}</div></div><div class="acts"><button class="btn sm" data-bkopen="${esc(lb.id)}">متابعة</button></div></div>`}}catch(e){}
+      cont=`<div class="card note bkcont"><div><strong>تابع القراءة</strong><div class="sub">${esc(lb.title)}${rtOf('a:'+lb.id)>=60?' · قرأت '+rtFmt(rtOf('a:'+lb.id)):''}</div></div><div class="acts"><button class="btn sm" data-bkopen="${esc(lb.id)}">متابعة</button></div></div>`}}catch(e){}
   L.innerHTML=cont+(BKC.fc?[BKC.fc]:cats).map(c=>{const bs=all.filter(b=>bkCatOf(b)===c);if(!bs.length)return '';
     return (BKC.fc||cats.length<2?'':`<div class="bkghd">${esc(c)}</div>`)+bs.map(card).join('')}).join('');
 }
