@@ -62,7 +62,7 @@ button{cursor:pointer}
 #dateBar{gap:6px 8px}#dateBar #prev{order:0}#dateBar #dTitle{order:1;flex:1;min-width:0;text-align:center;font-size:22px}#dateBar #next{order:2}
 #dateBar #dHij{order:3;flex:1 1 100%;text-align:center;font-size:14px}#dateBar #tod{order:4;margin-inline:auto}#dateBar .nav{min-height:36px;padding:2px 10px}#tod[hidden]{display:none}
 .score[hidden]{display:none}.hero.nosc{grid-template-columns:minmax(0,1fr)}
-.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}.sbit .lb{flex:1;min-width:0}.sbpr{display:block;height:5px;border-radius:9px;background:var(--soft);margin-top:7px;overflow:hidden}.sbpr i{display:block;height:100%;background:var(--teal2);border-radius:9px}.sbn{font-size:14px;color:var(--mute);white-space:nowrap}.sbit .btn{min-width:70px}.pel{display:block;font-size:14px;color:var(--mute);margin-top:3px}.pel b{color:var(--ink)}
+.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}.sbit .lb{flex:1;min-width:0}.wdf input[name=l]{width:100%}.wdf select{flex:1;min-width:0}.wdf [hidden]{display:none}.sbpr{display:block;height:5px;border-radius:9px;background:var(--soft);margin-top:7px;overflow:hidden}.sbpr i{display:block;height:100%;background:var(--teal2);border-radius:9px}.sbn{font-size:14px;color:var(--mute);white-space:nowrap}.sbit .btn{min-width:70px}.pel{display:block;font-size:14px;color:var(--mute);margin-top:3px}.pel b{color:var(--ink)}
 .ptl .cd{color:var(--teal2);font-size:20px}.ptl .sc{color:var(--mute);font-size:22px}
 .nav{background:transparent;border:1px solid color-mix(in srgb,var(--onbrand) 35%,transparent);color:var(--onbrand);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-bottom:12px}
@@ -1671,13 +1671,21 @@ function renderToday(soft){
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
     if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
     if(s.p&&!ud)return'';
-    return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${(s.of||[s.id]).includes('qiyam')&&!ud?qyBlock(k):''}</div>`}).join('');
+    return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='awrad'?wdAdd():''}${(s.of||[s.id]).includes('qiyam')&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
   renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();renderUdCard();if(!soft)renderCfg();
 }
 /* (بعد ١٧١، طلب إسلام: «خانات كتيرة ولغبطة») على الشاشة بس: قيام الليل + القرآن والصيام + الذكر = «أوراد اليوم»،
    والواجبات + أعمال الخير = «أعمال اليوم». كل بند فاضل في قسمه (التخصيص والمزامنة والإضافة زي ما هم) */
+/* (بعد ١٧١، طلب إسلام) «+ إضافة ورد» جوّه «أوراد اليوم»: ورد خاص (سورة البقرة، ١٠٠ تسبيحة…) بيتحفظ بند خاص في قسم القرآن
+   (S.cfg.custom زي «تخصيص البنود»، فبيتزامن)، وعليه × للحذف */
+const AWS=['quran','adhkar','qiyam'];
+function wdAdd(){if(!OPEN.has('wdadd'))return`<button type="button" class="btn ghost sm mt" data-q="wdadd" style="width:100%">+ إضافة ورد</button>`;
+  return`<form class="wdf mt"><input type="text" name="l" maxlength="60" required placeholder="${G('مثال: سورة البقرة','مثال: سورة البقرة')}" aria-label="اسم الورد">
+   <div class="row" style="gap:8px;margin-top:8px"><select name="k" aria-label="نوع الورد"><option value="check">مرة في اليوم</option><option value="count">بعدد</option></select>
+   <input type="text" name="t" inputmode="numeric" maxlength="5" placeholder="العدد" aria-label="العدد المطلوب" style="width:90px" hidden>
+   <button class="btn sm">إضافة</button><button type="button" class="btn ghost sm" data-q="wdadd">إلغاء</button></div></form>`}
 const SECMG=[{id:'awrad',n:'أوراد اليوم',of:['quran','adhkar','qiyam']},{id:'amal',n:'أعمال اليوم',of:['wajib','khayr'],q:'فيها أعمال واجبة (عليها علامة «واجب»): تركها إثم، فالمحافظة عليها مقدّمة على النوافل؛ وأعمال خير يسيرة أجرها عظيم — ضع علامة عليها إن فعلتها اليوم.'}];
 function secView(){const out=[],done=new Set();
   SECS.filter(s=>s.id!=='fard').forEach(s=>{const g=SECMG.find(m=>m.of.includes(s.id));if(!g){out.push(s);return}if(done.has(g.id))return;done.add(g.id);
@@ -1756,12 +1764,12 @@ const ARS={};
 function archSel(k,d){if(ARS[k])return ARS[k];const ids=FARD.map(i=>i.id);
   if(k===today()){let t=null;try{t=ptimes(k)}catch(e){}const now=new Date(),due=ids.filter(p=>t&&t[p]&&t[p]<=now);return due.find(p=>!d.v[p])||due[due.length-1]||ids[0]}
   return ids.find(p=>!d.v[p])||ids[ids.length-1]}
-function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(i.rf?`<button class="rd rdb" data-frdo="${i.rf}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=i.s==='tasks'?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
+function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(i.rf?`<button class="rd rdb" data-frdo="${i.rf}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=(i.s==='tasks'||(i.c&&AWS.includes(i.s)))?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
   /* (بعد ١٧١، طلب إسلام) الاستغفار والصلاة على النبي ﷺ: بدل المربع الصغير و«+» زرار «سبّح» بيفتح السبحة على الشاشة كلها
      على نفس الذكر، والعدد بيرجع هنا لوحده (TBLINK) */
   {const sb=Object.keys(TBLINK).find(x=>TBLINK[x]===i.id);if(i.k==='count'&&sb){const t=tgt(i),n=+v||0;
     return`<div class="it sbit"><span class="lb">${esc(i.l)}${hl}<span class="sbpr"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></span></span><span class="sbn">${AR(n)} / ${AR(t)}</span>${k===today()?`<button class="btn sm" data-sbgo="${sb}">سبّح</button>`:''}</div>${inf}`}}
-  if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
+  if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span>${del}<span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
   return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span>${del}<button class="chk" role="checkbox" aria-checked="${!!v}" data-chk="${esc(i.id)}" aria-label="${esc(i.l)}"></button></div>${inf}`}
 function renderStrip(){const T=today();
   // the week (Saturday → Friday) stays put when you tap a day; it moves with the arrows, or when the selected day leaves it
@@ -4138,6 +4146,10 @@ $('#dayNote').addEventListener('input',()=>{$('#noteSt').textContent='جارِ �
 $('#noteSave').addEventListener('click',()=>{noteSave(0);$('#dayNote').blur()});
 $('#addItem').addEventListener('submit',e=>{e.preventDefault();const f=e.target,l=f.elements.label.value.trim();if(!l)return;
   S.cfg.custom=(S.cfg.custom||[]).concat({id:'c'+Date.now().toString(36),s:f.elements.sec.value,l,k:f.elements.type.value,t:Math.max(1,+f.elements.t.value||1),c:1});f.reset();saveCfg()});
+document.addEventListener('submit',e=>{const f=e.target;if(!f.classList||!f.classList.contains('wdf'))return;e.preventDefault();const l=f.elements.l.value.trim();if(!l)return;
+  const k=f.elements.k.value==='count'?'count':'check',t=k==='count'?Math.max(1,parseInt(numParse(f.elements.t.value))||100):1;
+  S.cfg.custom=(S.cfg.custom||[]).concat({id:'c'+Date.now().toString(36),s:'quran',l,k,t,c:1});OPEN.delete('wdadd');saveCfg();toast('أُضيف الورد، ويظهر كل يوم في «أوراد اليوم»')});
+document.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('.wdf');if(!f||e.target.name!=='k')return;const t=f.elements.t;t.hidden=e.target.value!=='count';if(!t.hidden)t.focus()});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList||!f.classList.contains('tkf'))return;e.preventDefault();const l=f.elements.l.value.trim();if(!l)return;
   S.cfg.custom=(S.cfg.custom||[]).concat({id:'c'+Date.now().toString(36),s:'tasks',l,k:'check',t:1,c:1});f.elements.l.value='';saveCfg()});
 $('#wkBox').addEventListener('toggle',renderWeek);
