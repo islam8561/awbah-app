@@ -1747,7 +1747,13 @@ function hvData(ws){const T=today(),K=[0,1,2,3,4,5,6].map(n=>addD(ws,n)).filter(
   K.forEach(k=>{const v=day(k).v,dn=FARD.filter(i=>+v[i.id]).length;o.pr+=dn;o.jm+=FARD.filter(i=>+v[i.id]===2).length;o.qd+=FARD.filter(i=>+v[i.id]===3).length;if(dn===5)o.all5++;
     const tb=day(k).tb||{};o.tb+=Object.values(tb).reduce((a,x)=>a+(+x||0),0);
     const sc=score(k);o.avg+=sc;if(!o.best||sc>o.best.sc)o.best={k,sc}});
-  o.avg=o.n?Math.round(o.avg/o.n):0;o.sab=cnt('a_sabah');o.mas=cnt('a_masaa');o.qiyam=sum('qiyam');o.witr=cnt('witr');o.wird=sum('wird');
+  /* (بعد ١٧١، صورة إسلام الساعة ٨ الصبح) النهارده لسه ما خلصش: الصلوات المحسوبة منه اللي دخل وقتها (أو اتسجّلت) بس،
+     والمساء لو العصر لسه ما أذّنش ما يتحسبش، والمتوسط والمقارنة من غير النهارده (إلا لو هو أول يوم في الأسبوع) */
+  const isT=K.includes(T),now=new Date();let tDue=5,tMas=1;
+  if(isT){const t=ptimes(T),v=day(T).v;tDue=P5.filter(p=>t[p]<=now||+v[p]).length;tMas=(t.asr<=now||v.a_masaa)?1:0}
+  o.due=(o.n-(isT?1:0))*5+(isT?tDue:0);o.masN=o.n-(isT&&!tMas?1:0);o.dn=o.n-(isT&&tDue<5?1:0);
+  if(isT&&o.n>1){o.avg-=score(T);o.avg=Math.round(o.avg/(o.n-1))}else o.avg=o.n?Math.round(o.avg/o.n):0;
+  o.sab=cnt('a_sabah');o.mas=cnt('a_masaa');o.qiyam=sum('qiyam');o.witr=cnt('witr');o.wird=sum('wird');
   try{const d=rtLoad().d;o.rt=K.reduce((a,k)=>a+(+d[k]||0),0)}catch(e){}
   return o}
 function hvRange(o){const a=pk(o.ws),b=pk(addD(o.ws,6));
@@ -1757,20 +1763,20 @@ function hvRange(o){const a=pk(o.ws),b=pk(addD(o.ws,6));
 function renderHv(){const el=$('#hvCard');if(!el)return;const T=today(),wd=pk(T).getDay(),ws=hvWeek();
   if(UI.hv===0||S.cur!==T||(wd!==5&&wd!==6)||localStorage.getItem('hvSeen')===ws){el.hidden=true;return}
   const o=hvData(ws);if(!o.pr&&!o.tb&&!o.wird&&!o.rt){el.hidden=true;return}
-  el.hidden=false;el.innerHTML=`<div data-hvopen="${ws}" role="button" tabindex="0" style="cursor:pointer"><strong>حصاد ${wd===6?'الأسبوع الماضي':'هذا الأسبوع'}</strong><div class="sub">${G('صلّيت','صلّيتِ')} ${AR(o.pr)} من ${AR(o.n*5)} صلاة${o.wird?' · '+G('قرأت','قرأتِ')+' '+AR(o.wird)+' صفحة':''} — ${G('اضغط','اضغطي')} للتفاصيل</div></div><button class="x" data-hvx="${ws}" aria-label="إخفاء">×</button>`;}
+  el.hidden=false;el.innerHTML=`<div data-hvopen="${ws}" role="button" tabindex="0" style="cursor:pointer"><strong>حصاد ${wd===6?'الأسبوع الماضي':'هذا الأسبوع'}</strong><div class="sub">${G('صلّيت','صلّيتِ')} ${AR(o.pr)} من ${AR(o.due)} صلاة${o.wird?' · '+G('قرأت','قرأتِ')+' '+AR(o.wird)+' صفحة':''} — ${G('اضغط','اضغطي')} للتفاصيل</div></div><button class="x" data-hvx="${ws}" aria-label="إخفاء">×</button>`;}
 function hvOpen(ws){const o=hvData(ws||hvWeek()),pv=hvData(addD(o.ws,-7)),f=UI.addr==='f';
   const ln=(t,v,sub)=>`<div class="hvl"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b></div>`;
-  const pct=o.n?Math.round(o.pr/(o.n*5)*100):0;let h=`<p class="sub" style="margin:4px 0 10px">${hvRange(o)}</p>`;
-  h+=`<div class="hvl" style="display:block"><div style="display:flex;justify-content:space-between"><span>الصلوات الخمس</span><b>${AR(o.pr)} من ${AR(o.n*5)}</b></div><div class="hvbar"><i style="width:${pct}%"></i></div>`+
+  const pct=o.due?Math.min(100,Math.round(o.pr/o.due*100)):0;let h=`<p class="sub" style="margin:4px 0 10px">${hvRange(o)}</p>`;
+  h+=`<div class="hvl" style="display:block"><div style="display:flex;justify-content:space-between"><span>الصلوات الخمس</span><b>${AR(o.pr)} من ${AR(o.due)}</b></div><div class="hvbar"><i style="width:${pct}%"></i></div>`+
      `<small style="color:var(--mute)">${[o.jm&&'في جماعة: '+AR(o.jm),o.qd&&'قضاء: '+AR(o.qd),'أيام صُلّيت فيها الخمس: '+AR(o.all5)].filter(Boolean).join(' · ')}</small></div>`;
-  h+=ln('أذكار الصباح',AR(o.sab)+' من '+AR(o.n)+' أيام')+ln('أذكار المساء',AR(o.mas)+' من '+AR(o.n)+' أيام');
+  h+=ln('أذكار الصباح',AR(o.sab)+' من '+AR(o.n)+' أيام')+ln('أذكار المساء',AR(o.mas)+' من '+AR(o.masN)+' أيام');
   if(o.wird)h+=ln('ورد القرآن',AR(o.wird)+' صفحة');
   if(o.qiyam||o.witr)h+=ln('قيام الليل',(o.qiyam?AR(o.qiyam)+' ركعة':'')+(o.qiyam&&o.witr?' · ':'')+(o.witr?'الوتر '+AR(o.witr)+' ليالٍ':''));
   if(o.tb)h+=ln('التسبيح',AR(o.tb)+' مرة');
   if(o.rt>=60)h+=ln('القراءة في المكتبة',rtFmt(o.rt));
   if(o.best&&o.best.sc>0)h+=ln('أفضل أيامك',WDN[pk(o.best.k).getDay()],'إنجاز '+AR(o.best.sc)+'٪');
   if(pv.n&&(pv.pr||pv.avg)){const d=o.avg-pv.avg;h+=ln('مقارنة بالأسبوع الماضي',d>0?'أفضل بـ'+AR(d)+'٪':d<0?'أقل بـ'+AR(-d)+'٪':'مثله',`متوسط الإنجاز ${AR(o.avg)}٪ (والماضي ${AR(pv.avg)}٪)`)}
-  h+=`<p class="sub" style="margin:14px 0 0;text-align:center">${o.all5>=o.n&&o.n?(f?'ما شاء الله، حافظتِ على الصلوات كل أيام الأسبوع.':'ما شاء الله، حافظت على الصلوات كل أيام الأسبوع.'):(f?'كل خطوة تُحسب لكِ، والأسبوع القادم فرصة جديدة.':'كل خطوة تُحسب لك، والأسبوع القادم فرصة جديدة.')}</p>`;
+  h+=`<p class="sub" style="margin:14px 0 0;text-align:center">${o.all5>=o.dn&&o.dn?(f?'ما شاء الله، حافظتِ على الصلوات كل أيام الأسبوع.':'ما شاء الله، حافظت على الصلوات كل أيام الأسبوع.'):(f?'كل خطوة تُحسب لكِ، والأسبوع القادم فرصة جديدة.':'كل خطوة تُحسب لك، والأسبوع القادم فرصة جديدة.')}</p>`;
   $('#hvBody').innerHTML=h;$('#hvSheet').hidden=false}
 document.addEventListener('click',e=>{const t=e.target;if(t.id==='hvX'||t.id==='hvSheet'){$('#hvSheet').hidden=true;return}
   const x=t.closest&&t.closest('[data-hvx]');if(x){localStorage.setItem('hvSeen',x.dataset.hvx);renderHv();return}
