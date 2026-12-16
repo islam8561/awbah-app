@@ -32,6 +32,36 @@ public class AwbahNativePlugin extends Plugin {
         p.notifyListeners("media", o);
     }
 
+    /** a volume button was pressed while the full-screen tasbeeh counts with them (MainActivity.volCount) */
+    static void emitKey(String k) {
+        AwbahNativePlugin p = INST;
+        if (p == null) return;
+        JSObject o = new JSObject();
+        o.put("k", k);
+        p.notifyListeners("volkey", o);
+    }
+
+    /** (16 Dec) the full-screen tasbeeh: on = count with the volume buttons */
+    @PluginMethod
+    public void volKeys(PluginCall call) {
+        MainActivity.volCount = Boolean.TRUE.equals(call.getBoolean("on", false));
+        call.resolve();
+    }
+
+    /** (16 Dec) «شاشة داكنة» in the tasbeeh: lowest brightness for this window only; off gives the phone's own back */
+    @PluginMethod
+    public void dim(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.WindowManager.LayoutParams lp = getActivity().getWindow().getAttributes();
+                lp.screenBrightness = on ? 0.01f : android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                getActivity().getWindow().setAttributes(lp);
+            } catch (Exception ignored) { }
+        });
+        call.resolve();
+    }
+
     /** (build 98) «إسكات ٣٠ دقيقة» from inside the app: min = 0 cancels it */
     @PluginMethod
     public void mute(PluginCall call) {

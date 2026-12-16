@@ -260,6 +260,9 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .sebha .hint2{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));opacity:.6;font-size:15px}
 .sebha.pulse .big{animation:pz .25s}@keyframes pz{50%{transform:scale(1.06)}}
 .sebha.done{background:var(--gold);color:#1d1606}
+/* (١٦ ديسمبر) «شاشة داكنة»: أسود، والعدد باهت عشان ما يشدّش العين، والاهتزاز هو اللي بيقول */
+.sebha.dark,.sebha.dark.done{background:#000;color:#3a3a3a}.sebha.dark::after{display:none}.sebha.dark .st button{color:#777;border-color:#333;background:#0a0a0a}.sebha.dark p,.sebha.dark .meta{opacity:.5}.sebha.dark .big{font-size:clamp(60px,18vw,120px)}
+.sebha .sbvh[hidden]{display:none}
 /* the phone's status bar: the page scrolls under it, so keep a solid band there */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--band);z-index:90;pointer-events:none}
 .zk p.zq{font-family:"Hafs","Amiri Quran",serif;line-height:2.2;font-size:calc(var(--zs,22px) + 2px)}
@@ -1249,8 +1252,8 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   </section>
 
 </main>
-<div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
-  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span></div></div>
+<div class="sebha" id="sebha" hidden><div class="st"><button id="sbClose">إنهاء</button><span class="row" style="gap:8px"><button id="sbDark">شاشة داكنة</button><button id="sbSay">استمع</button><button id="sbZero">تصفير</button></span></div>
+  <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="meta">المجموع منذ بدأت: <b class="tlAll"></b></div><div class="hint2"><span data-gm="اضغط في أي مكان للعد" data-gf="اضغطي في أي مكان للعد">اضغط في أي مكان للعد</span><span class="sbvh"> أو بزرّي الصوت</span></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="kfSheet" hidden><div class="card" id="kfCard"><div class="row"><h3 style="flex:1;font-size:22px">سورة الكهف</h3><button class="btn ghost sm" id="kfX">إغلاق</button></div><div id="kfBody"></div></div></div>
 <div class="prsheet" id="frSheet" hidden><div class="card" id="frCard"><div class="row"><h3 style="flex:1;font-size:22px">سنن الجمعة</h3><button class="btn ghost sm" id="frX">إغلاق</button></div><div id="frBody"></div></div></div>
@@ -2588,7 +2591,9 @@ function stAzDefs(){return[
  {id:'fx',ico:'tap',t:'عند الضغط على الذكر',x:'ما يحدث كلما ضغطت على الذكر لتعدّه. اختر ما يناسبك، واحدًا أو أكثر.',sx:'وميض أو اهتزاز أو صوت تكّة.',multi:1,
   get:()=>({fxf:UI.fxf!==0?1:0,fxv:UI.fxv!==0?1:0,fxt:UI.fxt===1?1:0}),set:v=>{UI.fxf=v.fxf?1:0;UI.fxv=v.fxv?1:0;UI.fxt=v.fxt?1:0},
   val:()=>{const L=[UI.fxf!==0&&'وميض',UI.fxv!==0&&'اهتزاز',UI.fxt===1&&'صوت تكّة'].filter(Boolean);return L.length?L.join(' و'):'لا شيء'},
-  opts:()=>[{v:'fxf',l:'وميض خفيف'},{v:'fxv',l:'اهتزاز'},{v:'fxt',l:'صوت تكّة'}],save:uiS()}]}
+  opts:()=>[{v:'fxf',l:'وميض خفيف'},{v:'fxv',l:'اهتزاز'},{v:'fxt',l:'صوت تكّة'}],save:uiS()},
+ {id:'sbvol',ico:'tap',t:'العدّ بأزرار الصوت',x:'في السبحة على كامل الشاشة، كل ضغطة على زر رفع الصوت أو خفضه تُعدّ تسبيحة، فتسبّح والهاتف في جيبك. ولا يتغيّر مستوى الصوت.',sx:'زرّا الصوت يعدّان في السبحة الكاملة.',
+  hide:()=>{const P=AN();return!(P&&P.volKeys)},get:()=>UI.sbvol!==0?1:0,set:v=>{UI.sbvol=v?1:0},val:()=>UI.sbvol!==0?'مفعّل':'متوقف',off:()=>UI.sbvol===0,opts:()=>[{v:1,l:'مفعّل',d:'(الافتراضي)'},{v:0,l:'متوقف'}],save:uiS(()=>{sbSync.v=null;sbSync()})}]}
 function stNumDefs(){let na;const ex=v=>{const s='1234 · 7:45 ص';return v==='lat'?s:v==='ar'?s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):'كما في لغة هاتفك'};return[
  {id:'num',ico:'num',t:'شكل الأرقام',x:'أينما ظهر رقم: المواقيت والتواريخ والعدّادات والإشعارات والودجت.',sx:'عربية أو إنجليزية أو حسب لغة الهاتف.',latn:1,
   get:()=>UI.num||'ar',set:v=>{UI.num=v},val:()=>lbl(NUMS,UI.num,'ar'),opts:()=>NUMS.map(([v,l])=>({v,l,d:v==='ar'?'(الافتراضي)':''})),ex,save:uiS(natPrayer,natSched)},
@@ -2638,7 +2643,7 @@ function dyApply(){const on=UI.dy!==0||UI.dm!==0,w=(UI.dyw==='time')?'time':'ope
   saveUI();renderDm();try{natSched()}catch(e){}}
 $('#stReset').onclick=()=>{
   /* (بناء ١٥٢) بترجّع إعدادات الشكل والخط والأذكار بس — الاسم والأقسام والصياغة وبيانات المستخدم ما تتلمسش */
-  const K=['theme','look','mode','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','kon','wgm','wgsc','zfd','brand1','font3'];
+  const K=['theme','look','mode','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3'];
   K.forEach(k=>{if(k in UI0)UI[k]=UI0[k];else delete UI[k]});
   saveUI();try{reAddr()}catch(e){}try{renderToday(true)}catch(e){}try{natPrayer()}catch(e){}try{kpSync()}catch(e){}};
 
@@ -2675,8 +2680,8 @@ function sbAdd(id,dl,set){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d
 function sbInc(){tlAdd('sb',SB.sel);sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCnt(SB.sel)===tbGoal(SB.sel))cheer('g:'+SB.sel,'هدفك من «'+GLN[SB.sel]+'»','done');
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
   SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
-  tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
-  ov.classList.remove('pulse');void ov.offsetWidth;ov.classList.add('pulse');
+  if(SB.dark)sbBuzz(fin);else{tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
+  ov.classList.remove('pulse');void ov.offsetWidth;ov.classList.add('pulse')}
   if(fin){ov.classList.add('done');$('#sbCount').textContent=CK();setTimeout(()=>{ov.classList.remove('done');renderSebha()},700);$('#sbMeta').textContent=was?G('ما شاء الله — أكملتَ هدف اليوم','ما شاء الله — أكملتِ هدف اليوم'):`تمت دورة ${SB.round}`}else renderSebha()}
 $('#sbGo').onclick=()=>{SB.count=0;SB.round=0;renderSebha();const ov=$('#sebha');ov.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 /* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings */
@@ -2686,8 +2691,19 @@ let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visib
 window.addEventListener('hashchange',()=>setTimeout(kpSync,0));document.addEventListener('visibilitychange',()=>{KP=null;kpSync()});
 try{new MutationObserver(()=>kpSync()).observe($('#sebha'),{attributes:true,attributeFilter:['hidden']})}catch(e){}
 setTimeout(kpSync,1500);
-function sbClose(){$('#sebha').hidden=true;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}renderToday(true);renderSebha()}
+function sbClose(){SB.dark=false;$('#sebha').classList.remove('dark');$('#sbDark').textContent='شاشة داكنة';$('#sebha').hidden=true;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}renderToday(true);renderSebha()}
 $('#sebha').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();sbInc()});
+/* (١٦ ديسمبر) التسبيح من غير ما تبص: «شاشة داكنة» (أسود + أقل إضاءة للشاشة دي بس) والاهتزاز شغال فيها دايمًا،
+   طويل في آخر كل دورة. وأزرار الصوت بتعدّ طول ما السبحة الكاملة مفتوحة (UI.sbvol، شغال افتراضيًا) */
+function sbBuzz(fin){try{const H=HP();if(H){fin?H.vibrate({duration:450}):H.impact({style:'MEDIUM'});return}if(navigator.vibrate)navigator.vibrate(fin?450:25)}catch(e){}}
+function sbSync(){const on=!$('#sebha').hidden&&document.visibilityState==='visible',P=AN();
+  const vol=on&&UI.sbvol!==0;const vh=$('#sebha .sbvh');if(vh)vh.hidden=!(P&&P.volKeys&&UI.sbvol!==0);
+  if(P&&P.volKeys&&vol!==sbSync.v){sbSync.v=vol;try{P.volKeys({on:vol})}catch(e){}}
+  const dm=on&&!!SB.dark;if(P&&P.dim&&dm!==sbSync.d){sbSync.d=dm;try{P.dim({on:dm})}catch(e){}}}
+try{new MutationObserver(sbSync).observe($('#sebha'),{attributes:true,attributeFilter:['hidden','class']})}catch(e){}
+document.addEventListener('visibilitychange',()=>{sbSync.v=sbSync.d=null;sbSync()});
+$('#sbDark').onclick=()=>{SB.dark=!SB.dark;$('#sebha').classList.toggle('dark',SB.dark);$('#sbDark').textContent=SB.dark?'شاشة عادية':'شاشة داكنة';sbSync()};
+setTimeout(()=>{const P=AN();if(P&&P.addListener)try{P.addListener('volkey',()=>{if(!$('#sebha').hidden)sbInc()})}catch(e){}sbSync()},0);  // AN متعرّفة تحت (let)، فبعد ما السكربت يخلص
 $('#sbClose').onclick=sbClose;$('#sbZero').onclick=()=>{SB.count=0;SB.round=0;renderSebha()};
 $('#sbSay').onclick=()=>{const it=tbAll().find(x=>x.id===SB.sel);voice(it)};
 document.addEventListener('keydown',e=>{if($('#sebha').hidden)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();sbInc()}else if(e.key==='Escape'){e.preventDefault();sbClose()}});

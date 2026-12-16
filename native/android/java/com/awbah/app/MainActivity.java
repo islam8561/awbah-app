@@ -47,7 +47,23 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {}
     }
 
+    // (16 Dec) the full-screen tasbeeh counts with the volume buttons: only while the page turns it on
+    // (AwbahNativePlugin.volKeys), and both the press and the release are eaten so the volume stays as it is.
+    static volatile boolean volCount = false;
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (volCount && (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
+                AwbahNativePlugin.emitKey(k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? "up" : "down");
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     // while the app is on screen the page plays the adhan itself; when it goes away the app plays it (AdhanService)
     @Override public void onResume() { super.onResume(); PrayerCore.setForeground(true); }
     @Override public void onPause() { PrayerCore.setForeground(false); super.onPause(); }
+    // leaving the app (or closing it) never keeps the volume buttons caught
+    @Override public void onStop() { volCount = false; super.onStop(); }
 }
