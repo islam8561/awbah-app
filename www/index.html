@@ -272,7 +272,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .zparts button b{display:block;font-family:inherit;font-size:20px;color:var(--teal2)}.zparts button.done{opacity:.5}.zparts button.done b{color:var(--mute)}
 .zread{display:inline-flex;margin:8px 4px 0 0}
 .saveRow{display:flex;align-items:center;gap:10px;margin-top:10px}
-.hvc{display:flex;gap:12px;align-items:center}.hvc>div{flex:1;min-width:0}.hvc .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px}
+.hvc{display:flex;gap:12px;align-items:center}.hvc[hidden]{display:none}.hvc>div{flex:1;min-width:0}.hvc .x{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px}
 .hvl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.hvl:last-of-type{border-bottom:0}.hvl b{text-align:end}.hvl small{display:block;color:var(--mute);font-size:.85em}
 .hvbar{height:8px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin-top:6px}.hvbar i{display:block;height:100%;background:var(--teal)}
 .prsheet{position:fixed;inset:0;z-index:45;background:#0006;display:flex;align-items:flex-end}.prsheet[hidden]{display:none}
@@ -373,7 +373,7 @@ html.dylock,html.dylock body{overflow:hidden}
 .dyfb summary{font-weight:700;cursor:pointer}.dyfb ul{margin:8px 0 0;padding-inline-start:20px;line-height:1.9}
 .alov .card{max-width:420px;width:100%;text-align:center;padding:28px}
 .stopsay{position:fixed;bottom:16px;inset-inline-start:16px;z-index:70}.stopsay[hidden]{display:none}
-.daysel{display:flex;gap:4px;flex-wrap:wrap}.daysel label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+.daysel{display:flex;gap:4px;flex-wrap:wrap}.daysel[hidden]{display:none}.daysel label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
 .sw{display:flex;gap:10px;flex-wrap:wrap}.sw button{width:64px;height:64px;border-radius:16px;border:3px solid transparent;display:grid;place-items:end center;padding:6px;font-size:14px;color:#fff}
 .sw button.on{border-color:var(--ink)}
 .fch{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card)}.fch.on{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2) inset}
@@ -1750,7 +1750,10 @@ function hvData(ws){const T=today(),K=[0,1,2,3,4,5,6].map(n=>addD(ws,n)).filter(
   o.avg=o.n?Math.round(o.avg/o.n):0;o.sab=cnt('a_sabah');o.mas=cnt('a_masaa');o.qiyam=sum('qiyam');o.witr=cnt('witr');o.wird=sum('wird');
   try{const d=rtLoad().d;o.rt=K.reduce((a,k)=>a+(+d[k]||0),0)}catch(e){}
   return o}
-function hvRange(o){const a=pk(o.ws),b=pk(addD(o.ws,6));return 'من السبت '+AR(a.getDate())+' إلى الجمعة '+fmtS.format(b)}
+function hvRange(o){const a=pk(o.ws),b=pk(addD(o.ws,6));
+  /* لو الأسبوع بين شهرين بنكتب الشهر مع البداية كمان («من السبت ٢٨ ديسمبر إلى الجمعة ٣ يناير ٢٠٢٧») */
+  let s=AR(a.getDate());if(a.getMonth()!==b.getMonth())try{s=new Intl.DateTimeFormat(fmtS.resolvedOptions().locale,{day:'numeric',month:'long'}).format(a)}catch(e){}
+  return 'من السبت '+s+' إلى الجمعة '+fmtS.format(b)}
 function renderHv(){const el=$('#hvCard');if(!el)return;const T=today(),wd=pk(T).getDay(),ws=hvWeek();
   if(UI.hv===0||S.cur!==T||(wd!==5&&wd!==6)||localStorage.getItem('hvSeen')===ws){el.hidden=true;return}
   const o=hvData(ws);if(!o.pr&&!o.tb&&!o.wird&&!o.rt){el.hidden=true;return}
