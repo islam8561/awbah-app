@@ -4414,13 +4414,13 @@ async function lbFlowBuild(){
   let st=$('#libStrip');if(!st){st=document.createElement('div');st.id='libStrip';st.className='lbstrip';v.appendChild(st)}
   let h='';for(let i=1;i<=LB.pages;i++)h+='<div class="lbslot" data-p="'+i+'"></div>';
   st.innerHTML=h;$('#libReader').classList.add('flow');
-  lbFlowLayout();
+  lbFlowLayout();try{lbZSet(LB.z)}catch(e){}   // touch-action بتاع وضع التمرير
 }
 function lbFlowTear(){
   const st=$('#libStrip'),v=$('#libView'),box=$('#libPageBox');
   if(box&&v&&box.parentNode!==v)v.insertBefore(box,v.firstChild);
   if(st)st.remove();LBF.tok++;LBF.base={};
-  const r=$('#libReader');if(r)r.classList.remove('flow')}
+  const r=$('#libReader');if(r)r.classList.remove('flow');try{lbZSet(LB.z)}catch(e){}}
 const lbSlot=p=>document.querySelector('#libStrip .lbslot[data-p="'+p+'"]');
 /* مقاس كل الخانات (بعد تكبير أو تغيير عرض الشاشة)، والصفحة اللي في النص بتفضل في مكانها */
 function lbFlowLayout(anchor){
@@ -4478,7 +4478,7 @@ function lbFlowScroll(){
     lbFlowPaint();
     if(Date.now()-LBF.lock<450)return;
     const r=lbFlowVis();if(!r||r.c===LB.page)return;
-    LB.page=r.c;lbRender({flow:1}).catch(e=>lbStatus(lbErr(e)))},140)}
+    LB.page=r.c;lbRender({flow:1}).catch(e=>lbStatus(lbErr(e)))},280)}   // (١٧٠) الرسم بعد ما التمرير يهدى، مش في نصّه
 function lbFlowSet(m){
   m=m==='scroll'?'scroll':'swipe';if(LB.flow===m)return;LB.flow=m;
   try{localStorage.setItem('libFlow',m)}catch(e){}
@@ -4503,7 +4503,7 @@ async function lbRender(anchor){
     const fa=(anchor&&(anchor.flow||(anchor.fx!=null&&!anchor.jump)))?anchor:{jump:1};lbFlowLayout(fa);lbFlowMove(fa);cv.style.visibility='hidden'}  // في التمرير الصورة الخفيفة اللي تحت بتبان لحد ما الرسم يخلص
   const z=Math.max(1,Math.min(4,LB.z||1)),sc=fit*z,cssW=sc*base.width,cssH=sc*base.height;
   /* دقة الرسم = دقة الشاشة (بحد أقصى ٣)، وبسقف لحجم اللوحة حتى لا تنفجر الذاكرة على الصفحات الكبيرة */
-  let dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+  let dpr=Math.min(FL?2:3,Math.max(1,window.devicePixelRatio||1));   // (١٧٠) في «تمرير» دقة أقل شوية عشان الرسم ما يتقّلش التمرير
   while(dpr>1&&(cssW*dpr*cssH*dpr>16e6||cssW*dpr>8192||cssH*dpr>8192))dpr-=0.25;
   const vp=p.getViewport({scale:sc*dpr});
   /* (١٦ ديسمبر) من غير وميض أبيض: الصفحة بتترسم على لوحة مخفية الأول، والصفحة القديمة فاضلة
@@ -4567,7 +4567,7 @@ function lbZSet(z){LB.z=Math.max(LBZMIN,Math.min(LBZMAX,+z||1));const v=$('#libZ
   /* (بناء ١٤٢) السبب الحقيقي إن التقليب بإصبع واحد كان واقف: مع touch-action يسمح بالتمرير الأفقي
      المتصفح بيسحب الإيماءة ويبعت pointercancel بعد أول حركة، فالكود ما بيشوفش السحبة. عند ١٠٠٪
      بنسمح بالتمرير الرأسي بس (الأفقي بيوصل لمعالج التقليب)، وإنت مكبّر بنسمح بالاتجاهين للتحريك. */
-  const box=$('#libView');if(box)box.style.touchAction=(LB.z>1.02)?'none':'pan-y'}
+  const box=$('#libView');if(box)box.style.touchAction=lbFlowOn()?'pan-x pan-y':(LB.z>1.02)?'none':'pan-y'}
 function lbAnchor(){const wrap=$('#libView'),cv=$('#libCanvas');if(!wrap||!cv)return{fx:.5,fy:.5};
   const r=cv.getBoundingClientRect(),w=wrap.getBoundingClientRect();
   return{fx:Math.max(0,Math.min(1,(w.left+w.width/2-r.left)/(r.width||1))),
@@ -4624,7 +4624,8 @@ function lbZoomBy(f){if(!LB.pdf)return;const a=lbAnchor();lbZSet((LB.z||1)*f);lb
     if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});lastPt={x:e.clientX,y:e.clientY};
     /* (بناء ١٤٣) وإنت مكبّر بنحرّك الصفحة بإيدينا: مع touch-action:none المتصفح مش بيتمرّر،
        وده اللي خلّى الإيماءة توصل كاملة بدل ما يتلغى بـpointercancel. */
-    if(pan0&&pts.size===1&&!pinch&&!LBC.on&&(LB.z||1)>1.02){
+    if(pan0&&pts.size===1&&!pinch&&!LBC.on&&(LB.z||1)>1.02&&!lbFlowOn()){   // (١٧٠) في «تمرير» التمرير بتاع المتصفح نفسه (بمومنتوم)، حتى وإنت مكبّر — التحريك بإيدينا كان تقيل وبطيء
+
       const ddx=e.clientX-pan0.x,ddy=e.clientY-pan0.y;
       if(Math.hypot(ddx,ddy)>6){pan0.moved=true;v.scrollLeft=pan0.sl-ddx;v.scrollTop=pan0.st-ddy;
         if(e.cancelable){try{e.preventDefault()}catch(_){}}}
