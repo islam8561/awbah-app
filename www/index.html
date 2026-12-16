@@ -62,7 +62,7 @@ button{cursor:pointer}
 #dateBar{gap:6px 8px}#dateBar #prev{order:0}#dateBar #dTitle{order:1;flex:1;min-width:0;text-align:center;font-size:22px}#dateBar #next{order:2}
 #dateBar #dHij{order:3;flex:1 1 100%;text-align:center;font-size:14px}#dateBar #tod{order:4;margin-inline:auto}#dateBar .nav{min-height:36px;padding:2px 10px}#tod[hidden]{display:none}
 .score[hidden]{display:none}.hero.nosc{grid-template-columns:minmax(0,1fr)}
-.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}.pel{display:block;font-size:14px;color:var(--mute);margin-top:3px}.pel b{color:var(--ink)}
+.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}.sbit .lb{flex:1;min-width:0}.sbpr{display:block;height:5px;border-radius:9px;background:var(--soft);margin-top:7px;overflow:hidden}.sbpr i{display:block;height:100%;background:var(--teal2);border-radius:9px}.sbn{font-size:14px;color:var(--mute);white-space:nowrap}.sbit .btn{min-width:70px}.pel{display:block;font-size:14px;color:var(--mute);margin-top:3px}.pel b{color:var(--ink)}
 .ptl .cd{color:var(--teal2);font-size:20px}.ptl .sc{color:var(--mute);font-size:22px}
 .nav{background:transparent;border:1px solid color-mix(in srgb,var(--onbrand) 35%,transparent);color:var(--onbrand);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-bottom:12px}
@@ -1665,16 +1665,23 @@ function renderToday(soft){
   $('#fardHint').textContent=G('اضغط على الصلاة لتسجّلها وترى أعمالها','اضغطي على الصلاة لتسجّليها وتري أعمالها');
   $('#fardSum').textContent=`الفروض ${done} من 5`+(jm?` · ${jm} جماعة`:'');
   const tkA=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tkf'),tkV=tkA?tkA.elements.l.value:null;
-  $('#secs').innerHTML=SECS.filter(s=>s.id!=='fard').map(s=>{
-    const list=its.filter(i=>i.s===s.id&&applies(i,k)&&!(ud&&UDI.has(i.id)));if(!list.length&&s.id!=='tasks')return'';
+  $('#secs').innerHTML=secView().map(s=>{
+    const list=(s.of||[s.id]).flatMap(sid=>its.filter(i=>i.s===sid&&applies(i,k)&&!(ud&&UDI.has(i.id))));if(!list.length&&s.id!=='tasks')return'';
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
     if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
     if(s.p&&!ud)return'';
-    return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='qiyam'&&!ud?qyBlock(k):''}</div>`}).join('');
+    return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${(s.of||[s.id]).includes('qiyam')&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
   renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();renderUdCard();if(!soft)renderCfg();
 }
+/* (بعد ١٧١، طلب إسلام: «خانات كتيرة ولغبطة») على الشاشة بس: قيام الليل + القرآن والصيام + الذكر = «أوراد اليوم»،
+   والواجبات + أعمال الخير = «أعمال اليوم». كل بند فاضل في قسمه (التخصيص والمزامنة والإضافة زي ما هم) */
+const SECMG=[{id:'awrad',n:'أوراد اليوم',of:['quran','adhkar','qiyam']},{id:'amal',n:'أعمال اليوم',of:['wajib','khayr'],q:'فيها أعمال واجبة (عليها علامة «واجب»): تركها إثم، فالمحافظة عليها مقدّمة على النوافل؛ وأعمال خير يسيرة أجرها عظيم — ضع علامة عليها إن فعلتها اليوم.'}];
+function secView(){const out=[],done=new Set();
+  SECS.filter(s=>s.id!=='fard').forEach(s=>{const g=SECMG.find(m=>m.of.includes(s.id));if(!g){out.push(s);return}if(done.has(g.id))return;done.add(g.id);
+    out.push({...g})});
+  return out}
 /* built when the sheet opens: AR() is defined further down the file */
 const friSunan=()=>[
  ['الاغتسال والسواك والتطيّب','الغُسل يوم الجمعة واجب على كل محتلم، وأن يستنّ، وأن يمسّ طيبًا إن وجد',`رواه البخاري (${AR(880)})`],
@@ -1720,6 +1727,10 @@ function archSel(k,d){if(ARS[k])return ARS[k];const ids=FARD.map(i=>i.id);
   if(k===today()){let t=null;try{t=ptimes(k)}catch(e){}const now=new Date(),due=ids.filter(p=>t&&t[p]&&t[p]<=now);return due.find(p=>!d.v[p])||due[due.length-1]||ids[0]}
   return ids.find(p=>!d.v[p])||ids[ids.length-1]}
 function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(i.rf?`<button class="rd rdb" data-frdo="${i.rf}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=i.s==='tasks'?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
+  /* (بعد ١٧١، طلب إسلام) الاستغفار والصلاة على النبي ﷺ: بدل المربع الصغير و«+» زرار «سبّح» بيفتح السبحة على الشاشة كلها
+     على نفس الذكر، والعدد بيرجع هنا لوحده (TBLINK) */
+  {const sb=Object.keys(TBLINK).find(x=>TBLINK[x]===i.id);if(i.k==='count'&&sb){const t=tgt(i),n=+v||0;
+    return`<div class="it sbit"><span class="lb">${esc(i.l)}${hl}<span class="sbpr"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></span></span><span class="sbn">${AR(n)} / ${AR(t)}</span><button class="btn sm" data-sbgo="${sb}">سبّح</button></div>${inf}`}}
   if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
   return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span>${del}<button class="chk" role="checkbox" aria-checked="${!!v}" data-chk="${esc(i.id)}" aria-label="${esc(i.l)}"></button></div>${inf}`}
 function renderStrip(){const T=today();
@@ -2756,7 +2767,9 @@ function sbInc(){tlAdd('sb',SB.sel);sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCn
   if(SB.dark)sbBuzz(fin);else{tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
   ov.classList.remove('pulse');void ov.offsetWidth;ov.classList.add('pulse')}
   if(fin){ov.classList.add('done');$('#sbCount').textContent=CK();setTimeout(()=>{ov.classList.remove('done');renderSebha()},700);$('#sbMeta').textContent=was?G('ما شاء الله — أكملتَ هدف اليوم','ما شاء الله — أكملتِ هدف اليوم'):`تمت دورة ${SB.round}`}else renderSebha()}
-$('#sbGo').onclick=()=>{SB.count=0;SB.round=0;renderSebha();const ov=$('#sebha');ov.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+function sbStart(){SB.count=0;SB.round=0;renderSebha();const ov=$('#sebha');ov.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#sbGo').onclick=sbStart;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbgo]');if(!b)return;e.preventDefault();SB.sel=b.dataset.sbgo;sbStart()});
 /* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings */
 let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visibilityState==='visible'&&((S.view==='quran')||(sb&&!sb.hidden));
   if(on===KP)return;KP=on;const P=AN();if(P&&P.keepOn){try{P.keepOn({on})}catch(e){}}
@@ -3000,10 +3013,10 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 /* (بعد ١٦١، تصميم «ج» بطلب إسلام) الصفحة الرئيسية فيها سطر واحد للصلاة الجاية، والجدول الكامل في أول قسم الصلاة (#ptFull).
    ومواعيد الصلوات نفسها مكتوبة جوّه أقواس الصلوات في المحاسبة. */
 const hhmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return NUM(Math.floor(m/60)+':'+pad(m%60))};
-/* (بعد ١٧٠، طلب إسلام) «الوقت المنقضي»: آخر أذان فات ولسه وقته شغال (الفجر لحد الشروق، والباقي لحد الأذان اللي بعده،
+/* (بعد ١٧٠، طلب إسلام) «الوقت المنقضي»: آخر أذان فات ولسه وقته شغال (كل صلاة لحد الأذان اللي بعدها، والفجر لحد الظهر،
    والعشاء لحد فجر اليوم اللي بعده). بيظهر تحت سطر الصلاة في المحاسبة وفي أول تبويب الصلاة، ويتقفل من الإعدادات (UI.pel=0). */
 function lastAdhan(){const now=new Date(),k=today(),t=ptimes(k);
-  for(let i=P5.length-1;i>=0;i--){const p=P5[i];if(t[p]<=now){const end=p==='fajr'?t.sunrise:i<P5.length-1?t[P5[i+1]]:ptimes(addD(k,1)).fajr;return now<end?{p,k,t:t[p]}:null}}
+  for(let i=P5.length-1;i>=0;i--){const p=P5[i];if(t[p]<=now){const end=i<P5.length-1?t[P5[i+1]]:ptimes(addD(k,1)).fajr;/* (طلب إسلام) لحد الأذان اللي بعده في كل الصلوات، والفجر لحد الظهر */return now<end?{p,k,t:t[p]}:null}}
   const y=addD(k,-1),ty=ptimes(y);return now<t.fajr&&ty.isha<=now?{p:'isha',k:y,t:ty.isha}:null}
 const pelOn=()=>UI.pel!==0;
 const elHm=ms=>{const m=Math.max(0,Math.floor(ms/60000));return NUM(Math.floor(m/60)+':'+pad(m%60))};
@@ -3093,7 +3106,7 @@ function ptTimeDefs(){const mN=k=>(METHODS[k]||[])[0]||'';return[
  {id:'asr',ico:'sun',t:'وقت صلاة العصر',x:'المذهب الذي يُحسب به وقت العصر.',sx:'الجمهور أو الحنفي.',
   get:()=>PR.hanafi?1:0,set:v=>{PR.hanafi=!!v},val:()=>PR.hanafi?'الحنفي':'الجمهور',
   opts:()=>[{v:0,l:'الجمهور',d:'الشافعي والمالكي والحنبلي (الافتراضي)'},{v:1,l:'الحنفي'}]},
- {id:'pel',ico:'clock',t:'الوقت المنقضي بعد الأذان',x:'سطر صغير تحت الصلاة القادمة يبيّن كم مضى على أذان الصلاة الحاضرة، حتى يدخل وقت الصلاة التالية (والفجر حتى الشروق). مثال: «مضى على أذان الظهر ١:٥٠».',sx:'كم مضى على أذان الصلاة الحاضرة.',
+ {id:'pel',ico:'clock',t:'الوقت المنقضي بعد الأذان',x:'سطر صغير تحت الصلاة القادمة يبيّن كم مضى على أذان الصلاة الحاضرة، حتى يؤذَّن للصلاة التالية. مثال: «مضى على أذان الظهر ١:٥٠».',sx:'كم مضى على أذان الصلاة الحاضرة.',
   get:()=>pelOn()?1:0,set:v=>{UI.pel=v?1:0},val:()=>pelOn()?'يظهر':'مخفي',off:()=>!pelOn(),opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderPrayer()}catch(e){}})}]}
 function ongDef(){return{id:'ong',ico:'pin',t:'الإشعار الدائم',x:'إشعار صامت ظاهر دائمًا في شريط الإشعارات، فيه الصلاة القادمة والوقت المتبقي عليها، وعدّاد الإقامة بعد الأذان. بلا صوت ولا اهتزاز.'+(AN()?G(' إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.',' إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):' يعمل في تطبيق أندرويد فقط.'),
   sx:'الصلاة القادمة والوقت المتبقي عليها.',get:()=>PR.ong?1:0,set:v=>{PR.ong=!!v},val:()=>PR.ong?'يعمل':'متوقف',off:()=>!PR.ong,
