@@ -62,7 +62,7 @@ button{cursor:pointer}
 #dateBar{gap:6px 8px}#dateBar #prev{order:0}#dateBar #dTitle{order:1;flex:1;min-width:0;text-align:center;font-size:22px}#dateBar #next{order:2}
 #dateBar #dHij{order:3;flex:1 1 100%;text-align:center;font-size:14px}#dateBar #tod{order:4;margin-inline:auto}#dateBar .nav{min-height:36px;padding:2px 10px}#tod[hidden]{display:none}
 .score[hidden]{display:none}.hero.nosc{grid-template-columns:minmax(0,1fr)}
-.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}
+.ptline{padding:0!important}.ptl{display:flex;align-items:center;gap:10px;padding:13px 16px;color:inherit;text-decoration:none;font-size:17px}.ptl>span:first-child{flex:1;min-width:0}.pel{display:block;font-size:14px;color:var(--mute);margin-top:3px}.pel b{color:var(--ink)}
 .ptl .cd{color:var(--teal2);font-size:20px}.ptl .sc{color:var(--mute);font-size:22px}
 .nav{background:transparent;border:1px solid color-mix(in srgb,var(--onbrand) 35%,transparent);color:var(--onbrand);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-bottom:12px}
@@ -2982,9 +2982,17 @@ function left(ms){const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=
 /* (بعد ١٦١، تصميم «ج» بطلب إسلام) الصفحة الرئيسية فيها سطر واحد للصلاة الجاية، والجدول الكامل في أول قسم الصلاة (#ptFull).
    ومواعيد الصلوات نفسها مكتوبة جوّه أقواس الصلوات في المحاسبة. */
 const hhmm=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return NUM(Math.floor(m/60)+':'+pad(m%60))};
+/* (بعد ١٧٠، طلب إسلام) «الوقت المنقضي»: آخر أذان فات ولسه وقته شغال (الفجر لحد الشروق، والباقي لحد الأذان اللي بعده،
+   والعشاء لحد فجر اليوم اللي بعده). بيظهر تحت سطر الصلاة في المحاسبة وفي أول تبويب الصلاة، ويتقفل من الإعدادات (UI.pel=0). */
+function lastAdhan(){const now=new Date(),k=today(),t=ptimes(k);
+  for(let i=P5.length-1;i>=0;i--){const p=P5[i];if(t[p]<=now){const end=p==='fajr'?t.sunrise:i<P5.length-1?t[P5[i+1]]:ptimes(addD(k,1)).fajr;return now<end?{p,k,t:t[p]}:null}}
+  const y=addD(k,-1),ty=ptimes(y);return now<t.fajr&&ty.isha<=now?{p:'isha',k:y,t:ty.isha}:null}
+const pelOn=()=>UI.pel!==0;
+const elHm=ms=>{const m=Math.max(0,Math.floor(ms/60000));return NUM(Math.floor(m/60)+':'+pad(m%60))};
 function ptLine(){const el=$('#ptBar');if(!el)return;let h='';try{const iq=curIqama(),n=nextPrayer();
   if(iq)h=`إقامة صلاة ${pname(iq.p,iq.k)} بعد <b class="cd" id="iqLeft">${mmss(iq.end-new Date())}</b>`;
-  else if(n)h=`${n.p==='sunrise'?'الشروق':'أذان '+pname(n.p,n.k)} بعد <b class="cd">${hhmm(n.t-new Date())}</b> <span class="sub">· ${t12(hm(n.t))}</span>`}catch(e){}
+  else if(n){h=`${n.p==='sunrise'?'الشروق':'أذان '+pname(n.p,n.k)} بعد <b class="cd">${hhmm(n.t-new Date())}</b> <span class="sub">· ${t12(hm(n.t))}</span>`;
+    const la=pelOn()&&lastAdhan();if(la)h+=`<small class="pel">مضى على أذان ${pname(la.p,la.k)} <b>${elHm(new Date()-la.t)}</b></small>`}}catch(e){}
   el.innerHTML=h?`<a href="#alarms" class="ptl"><span>${h}</span><span class="sc" aria-hidden="true">‹</span></a>`:''}
 setInterval(()=>{if(S.view==='today'&&!document.getElementById('iqLeft'))ptLine()},30000);
 /* (بناء ١٦٢) الإعدادات على طريقة «سبعون مرة»: كل إعداد صف فيه أيقونة + اسمه + قيمته الحالية + شرح بمثال،
@@ -3066,7 +3074,9 @@ function ptTimeDefs(){const mN=k=>(METHODS[k]||[])[0]||'';return[
   opts:()=>[{v:'auto',l:'تلقائي بحسب البلد',d:mN(autoM())+' (الافتراضي)'},...Object.keys(METHODS).map(k=>({v:k,l:mN(k)}))]},
  {id:'asr',ico:'sun',t:'وقت صلاة العصر',x:'المذهب الذي يُحسب به وقت العصر.',sx:'الجمهور أو الحنفي.',
   get:()=>PR.hanafi?1:0,set:v=>{PR.hanafi=!!v},val:()=>PR.hanafi?'الحنفي':'الجمهور',
-  opts:()=>[{v:0,l:'الجمهور',d:'الشافعي والمالكي والحنبلي (الافتراضي)'},{v:1,l:'الحنفي'}]}]}
+  opts:()=>[{v:0,l:'الجمهور',d:'الشافعي والمالكي والحنبلي (الافتراضي)'},{v:1,l:'الحنفي'}]},
+ {id:'pel',ico:'clock',t:'الوقت المنقضي بعد الأذان',x:'سطر صغير تحت الصلاة القادمة يبيّن كم مضى على أذان الصلاة الحاضرة، حتى يدخل وقت الصلاة التالية (والفجر حتى الشروق). مثال: «مضى على أذان الظهر ١:٥٠».',sx:'كم مضى على أذان الصلاة الحاضرة.',
+  get:()=>pelOn()?1:0,set:v=>{UI.pel=v?1:0},val:()=>pelOn()?'يظهر':'مخفي',off:()=>!pelOn(),opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderPrayer()}catch(e){}})}]}
 function ongDef(){return{id:'ong',ico:'pin',t:'الإشعار الدائم',x:'إشعار صامت ظاهر دائمًا في شريط الإشعارات، فيه الصلاة القادمة والوقت المتبقي عليها، وعدّاد الإقامة بعد الأذان. بلا صوت ولا اهتزاز.'+(AN()?G(' إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.',' إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):' يعمل في تطبيق أندرويد فقط.'),
   sx:'الصلاة القادمة والوقت المتبقي عليها.',get:()=>PR.ong?1:0,set:v=>{PR.ong=!!v},val:()=>PR.ong?'يعمل':'متوقف',off:()=>!PR.ong,
   opts:()=>onOff('يظهر في شريط الإشعارات دائمًا.','',null),save:()=>{savePR();try{renderSettings()}catch(e){}}}}
@@ -3155,7 +3165,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-batf
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
-  const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`):'';
+  const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`)+((()=>{const la=!iq&&pelOn()&&lastAdhan();return la?`<small class="pel">مضى على أذان ${pname(la.p,la.k)} ${left(new Date()-la.t)}</small>`:''})()):'';
   const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   ptLine();
   const box=$('#ptSet');if(!box)return;
