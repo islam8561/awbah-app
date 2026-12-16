@@ -230,7 +230,7 @@ public class AdhanService extends Service {
                 if (cf.exists() && cf.length() > 0) mp.setDataSource(cf.getAbsolutePath());
                 else {
                     // (162) a voice chosen on another device, or deleted: the bundled default, never silence
-                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("custom/f") ? "fajr-makkah" : "abdulbasit") + ".mp3");
+                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("custom/f") ? "fajr-makkah" : "qatami") + ".mp3");
                     mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                     f.close();
                 }
@@ -240,7 +240,7 @@ public class AdhanService extends Service {
                     f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
                 } catch (Exception miss) {
                     // a voice that no longer ships with the app (a removed recording): fall back to a bundled default, never silence
-                    f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("fajr-") ? "fajr-makkah" : "abdulbasit") + ".mp3");
+                    f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("fajr-") ? "fajr-makkah" : "qatami") + ".mp3");
                 }
                 mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 f.close();

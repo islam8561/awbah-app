@@ -181,10 +181,10 @@ public final class PrayerCore {
             long t = e.optLong("t");
             if (t <= now + 1000 || e.optInt("v", 1) == 0) continue;
             boolean fajr = "fajr".equals(e.optString("k", ""));
-            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "qatami");
             String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
             if (vo != null && !vo.isEmpty()) voice = vo;
-            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
             Intent x = new Intent(c, AdhanService.class)
                 .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
             PendingIntent px = Build.VERSION.SDK_INT >= 26
@@ -214,10 +214,10 @@ public final class PrayerCore {
             // used to die when the screen locked or the app went to the background, so the adhan was cut in half.
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
-            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "abdulbasit");
+            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "qatami");
             String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
             if (vo != null && !vo.isEmpty()) voice = vo;
-            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
             AdhanService.play(c, voice, e.optString("n", ""), fajr);
             return;
         }
@@ -353,8 +353,8 @@ public final class PrayerCore {
             }
         }
         String voice = fajr ? (d == null ? "fajr-makkah" : d.optString("fvoice", "fajr-makkah"))
-                            : (d == null ? "abdulbasit" : d.optString("voice", "abdulbasit"));
-        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "abdulbasit";
+                            : (d == null ? "qatami" : d.optString("voice", "qatami"));
+        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
         String title = fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان";
         long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

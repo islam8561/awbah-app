@@ -2868,13 +2868,17 @@ const ccOpts=sel=>COUNTRIES.map(c=>`<option value="${c[0]}"${c[0]===sel?' select
 const cityOpts=(cc,sel,other)=>{const c=ccOf(cc)||COUNTRIES[0];return c[3].map(x=>`<option${x[0]===sel?' selected':''}>${x[0]}</option>`).join('')+(other?`<option value="__"${sel==null||c[3].some(x=>x[0]===sel)?'':' selected'}>مكان آخر (إحداثيات)</option>`:'')};
 const PN={fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
 /* (١٣ ديسمبر) جنب كل مؤذن مدة الأذان بس، من غير «قصير/طويل» (طلب إسلام). العنصر التالت = المدة بالثواني */
-const ADHANS=[['abdulbasit','عبد الباسط عبد الصمد',245],['abdulbasit2','عبد الباسط عبد الصمد',189],['qatami','ناصر القطامي',136],['husary','محمود خليل الحصري',128],['refaat','محمد رفعت',204],['makkah','الحرم المكي',246]];
+const ADHANS=[['qatami','ناصر القطامي',136],['abdulbasit','عبد الباسط عبد الصمد',245],['husary','محمود خليل الحصري',128],['refaat','محمد رفعت',204],['makkah','الحرم المكي',246]];
 /* أصوات للتنزيل (مش جوّه التطبيق عشان المساحة): بتتنزّل من صفحة المشروع لـ DATA/adhan/<key بعد custom/>.mp3،
    فبيشغّلها AdhanService بنفس مسار «مؤذن من هاتفك». المصادر: islamweb.net و tvquran.com (الاسم من بيانات الملف نفسه). */
 const ADL=[{id:'afasy',n:'مشاري العفاسي',s:241,b:1924701},{id:'arkani',n:'إبراهيم الأركاني',s:241,b:1924910},{id:'almalki',n:'حمدان المالكي',s:267,b:4267780},
  {id:'hamathani',n:'ماجد الهمذاني',s:226,b:1808299},{id:'suhaib',n:'صهيب هاني',s:183,b:732446},
  {id:'deghreri',n:'حمد دغريري',s:154,b:1232605},{id:'saadoun',n:'غازي السعدون',s:141,b:1127697},{id:'nuaina',n:'أحمد نعينع',s:210,b:420300},
- {id:'fajr-shaiba',n:'مالك شيبة الحمد',s:250,b:2002650,f:1},{id:'fajr-zahrani',n:'منصور الزهراني',s:191,b:1526176,f:1}];
+ {id:'fajr-shaiba',n:'مالك شيبة الحمد',s:250,b:2002650,f:1},{id:'fajr-zahrani',n:'منصور الزهراني',s:191,b:1526176,f:1},
+ /* (بعد ١٧٠) أكبر ٣ أصوات كانت جوّه التطبيق (٧٫٢ م.ب) بقت للتنزيل؛ اللي كان مختارها بيتحوّل لمفتاحها الجديد (ADMV) وبتتنزّل له لوحدها (adlAuto) */
+ {id:'abdulbasit2',n:'عبد الباسط عبد الصمد (أذان آخر)',s:189,b:4536824},
+ {id:'fajr-afasy',n:'مشاري العفاسي',s:187,b:1567897,f:1},{id:'fajr-trabulsi',n:'أحمد الطرابلسي',s:229,b:1103175,f:1}];
+const ADMV={abdulbasit2:'custom/d-abdulbasit2','fajr-afasy':'custom/f-afasy','fajr-trabulsi':'custom/f-trabulsi'};
 const ADBASE=(window.__ADHAN_BASE||'https://islam8561.github.io/awbah-app/adhan/');
 const adlKey=a=>'custom/'+(a.f?'f-'+a.id.replace(/^fajr-/,''):'d-'+a.id);
 const adlOf=k=>ADL.find(a=>adlKey(a)===k);
@@ -2882,25 +2886,31 @@ let ADLD={};try{ADLD=JSON.parse(localStorage.getItem('adhDl')||'{}')||{}}catch(e
 const adlSave=()=>{try{localStorage.setItem('adhDl',JSON.stringify(ADLD))}catch(e){}};
 const durT=s=>NUM(Math.floor(s/60)+':'+pad(s%60));
 const ADLP={};   // key -> نسبة التنزيل الجاري
-async function adlDownload(a){const k=adlKey(a);if(ADLP[k]!=null)return;const C=window.Capacitor,FS=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem;
+async function adlDownload(a,quiet){const k=adlKey(a);if(ADLP[k]!=null)return;const C=window.Capacitor,FS=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem;
   const url=ADBASE+a.id+'.mp3';ADLP[k]=0;ssPaint();let h=null;
   try{if(FS&&FS.downloadFile){
       try{h=await FS.addListener('progress',e=>{if(!e||e.url!==url||!e.contentLength)return;const p=Math.floor(e.bytes/e.contentLength*100);if(p===ADLP[k])return;ADLP[k]=p;const b=document.querySelector(`[data-adlg="${a.id}"]`);if(b)b.textContent=AR(p)+'٪'})}catch(x){}
       try{await FS.mkdir({path:'adhan',directory:'DATA',recursive:true})}catch(x){}
       const r=await FS.downloadFile({url,path:'adhan/'+k.slice(7)+'.mp3',directory:'DATA',progress:true,recursive:true});if(!r||!r.path)throw 0}
     else{const r=await fetch(url,{method:'HEAD'});if(!r.ok)throw 0}   // المتصفح (معاينة بس): بيشغّل من الرابط
-    ADLD[k]=1;adlSave();sayMsg('تم تنزيل أذان '+a.n)}
-  catch(e){sayMsg('تعذّر التنزيل، تأكّد من الاتصال بالإنترنت وحاول مرة أخرى')}
+    ADLD[k]=1;adlSave();if(!quiet)sayMsg('تم تنزيل أذان '+a.n)}
+  catch(e){if(!quiet)sayMsg('تعذّر التنزيل، تأكّد من الاتصال بالإنترنت وحاول مرة أخرى')}
   finally{delete ADLP[k];try{h&&h.remove&&h.remove()}catch(x){}ssPaint()}}
+/* صوت مختار ومش متنزّل (اتنقل من جوّه التطبيق، أو جاي من جهاز تاني بالمزامنة): بيتنزّل في الخلفية من غير رسائل.
+   لحد ما يخلص AdhanService بيشغّل الصوت الافتراضي، ولو فشل بيتجرّب تاني في الفتحة الجاية */
+function adlAuto(){const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||navigator.onLine===false)return;
+  const ks=new Set([PR.voice,PR.fvoice,...Object.values(PR.pv||{})]);
+  ks.forEach(k=>{const a=adlOf(k);if(a&&!ADLD[k])adlDownload(a,1).then(()=>{if(ADLD[k])try{natPrayer()}catch(e){}})})}
+setTimeout(adlAuto,8000);addEventListener('online',()=>setTimeout(adlAuto,3000));
 async function adlDelete(a){const k=adlKey(a);const P=AN();if(P&&P.adhanRemove){try{await P.adhanRemove({id:k})}catch(e){}}
-  delete ADLD[k];adlSave();let ch=false;if(PR.voice===k){PR.voice='abdulbasit';ch=true}if(PR.fvoice===k){PR.fvoice='fajr-makkah';ch=true}
+  delete ADLD[k];adlSave();let ch=false;if(PR.voice===k){PR.voice='qatami';ch=true}if(PR.fvoice===k){PR.fvoice='fajr-makkah';ch=true}
   if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===k){delete PR.pv[q];ch=true}});
-  if(SS.d&&SS.v){if(SS.v===k)SS.v='fajr-makkah';if(SS.v.voice===k)SS.v.voice='abdulbasit';if(SS.v.pv)Object.keys(SS.v.pv).forEach(q=>{if(SS.v.pv[q]===k)delete SS.v.pv[q]})}
+  if(SS.d&&SS.v){if(SS.v===k)SS.v='fajr-makkah';if(SS.v.voice===k)SS.v.voice='qatami';if(SS.v.pv)Object.keys(SS.v.pv).forEach(q=>{if(SS.v.pv[q]===k)delete SS.v.pv[q]})}
   if(ch)savePR();ssPaint();sayMsg('تم حذف الصوت من الهاتف')}
 /* muezzins the user adds from his phone: PR.custom = [{id:'custom/c…', name}]; the audio copy lives in the app storage */
 const custOpts=sel=>(PR.custom||[]).map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.name)} (مؤذنك)</option>`).join('');
-const FADHANS=[['fajr-makkah','الحرم المكي',223],['fajr-madinah','المسجد النبوي',279],['fajr-afasy','مشاري العفاسي',187],['fajr-trabulsi','أحمد الطرابلسي',229]];
-const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'abdulbasit',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true,imsak:10};
+const FADHANS=[['fajr-makkah','الحرم المكي',223],['fajr-madinah','المسجد النبوي',279]];
+const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'qatami',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true,imsak:10};
 const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';natAdhanRelease();document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;
@@ -2918,7 +2928,7 @@ async function playCustomAdhan(key,btn){
     const el=new Audio(u);ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';
     el.onended=()=>{if(ADP.el===el)stopAdhan();setTimeout(()=>URL.revokeObjectURL(u),1000)};
     el.play().catch(()=>{});
-  }catch(e){playAdhan(key.indexOf('custom/f')===0?'fajr-makkah':'abdulbasit',btn)}
+  }catch(e){playAdhan(key.indexOf('custom/f')===0?'fajr-makkah':'qatami',btn)}
 }
 /* ---------- one adhan only, and a call ends it for good ---------- */
 /* the phone's own service (AdhanService) and this page can both decide to play the adhan. Two voices used to
@@ -2956,8 +2966,10 @@ async function prayerAdhan(p,k,t){
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 /* a voice that no longer ships with the app falls back to a bundled default instead of silence */
 /* (build 94) «المسجد النبوي» stays only in the Fajr list (fajr-madinah): anyone who had the general one (madinah) moves to abdulbasit */
-function prNorm(){let ch=false;const okV=(k,f)=>(f?FADHANS:ADHANS).some(v=>v[0]===k)||!!adlOf(k)||(PR.custom||[]).some(c=>c.id===k);
- if(!okV(PR.voice)){PR.voice='abdulbasit';ch=true}if(!okV(PR.fvoice,1)){PR.fvoice='fajr-makkah';ch=true}return ch}
+function prNorm(){let ch=false;
+ const mv=k=>{const n=ADMV[k];if(n)ch=true;return n||k};PR.voice=mv(PR.voice);PR.fvoice=mv(PR.fvoice);if(PR.pv)Object.keys(PR.pv).forEach(q=>{PR.pv[q]=mv(PR.pv[q])});
+ const okV=(k,f)=>(f?FADHANS:ADHANS).some(v=>v[0]===k)||!!adlOf(k)||(PR.custom||[]).some(c=>c.id===k);
+ if(!okV(PR.voice)){PR.voice='qatami';ch=true}if(!okV(PR.fvoice,1)){PR.fvoice='fajr-makkah';ch=true}return ch}
 prNorm();
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{natPrayer()}catch(e){}};
@@ -3028,7 +3040,7 @@ const SIC={
 const minW=m=>NUM(String(m))+' '+(m>=3&&m<=10?'دقائق':'دقيقة');
 const P5N=['fajr','dhuhr','asr','maghrib','isha'];
 const vName=k=>{const a=[...ADHANS,...FADHANS].find(x=>x[0]===k);if(a)return a[1]+(a[2]?' ('+durT(a[2])+')':'');const al=adlOf(k);if(al)return al.n+' ('+durT(al.s)+')';const c=(PR.custom||[]).find(x=>x.id===k);return c?c.name:'—'};
-const vOf=p=>p==='fajr'?(PR.fvoice||'fajr-makkah'):((PR.pv&&PR.pv[p])||PR.voice||'abdulbasit');
+const vOf=p=>p==='fajr'?(PR.fvoice||'fajr-makkah'):((PR.pv&&PR.pv[p])||PR.voice||'qatami');
 let SRD={};
 function srowsHtml(defs){return`<div class="srows">${defs.filter(d=>!(d.hide&&d.hide())).map(d=>{SRD[d.id]=d;const v=d.val();
   return`<button type="button" class="strow${d.off&&d.off()?' off':''}" data-srow="${d.id}"><span class="si">${SIC[d.ico]}</span><span class="srb"><b>${d.t}</b><span class="sv">${esc(v)}</span><span class="sx">${d.sx||d.x}</span></span><span class="sc">‹</span></button>`}).join('')}</div>`}
@@ -3040,8 +3052,8 @@ function prDefs(){const k=today();return[
   get:()=>({...PR.list}),set:v=>{PR.list={...PR.list,...v}},val:()=>{const on=P5N.filter(p=>PR.list[p]);return on.length===5?'الصلوات الخمس':on.length?on.map(p=>PN[p]).join('، '):'لا شيء'},
   opts:()=>P5N.map(p=>({v:p,l:PN[p]}))},
  {id:'voice',ico:'sound',t:'صوت الأذان',x:'اختر المؤذن لكل الصلوات، أو اختر صلاة من الأعلى لتجعل لها صوتًا مختلفًا. اضغط ▶ لتسمع الصوت قبل أن تختار.',
-  sx:'المؤذن لكل صلاة، مع الاستماع قبل الاختيار.',tabs:1,get:()=>({voice:PR.voice||'abdulbasit',pv:{...(PR.pv||{})}}),
-  set:v=>{PR.voice=v.voice;PR.pv=v.pv},val:()=>{const d=P5N.slice(1).filter(p=>PR.pv&&PR.pv[p]&&PR.pv[p]!==PR.voice);return vName(PR.voice||'abdulbasit')+(d.length?' · و'+d.map(p=>PN[p]+': '+vName(PR.pv[p])).join('، '):'')},
+  sx:'المؤذن لكل صلاة، مع الاستماع قبل الاختيار.',tabs:1,get:()=>({voice:PR.voice||'qatami',pv:{...(PR.pv||{})}}),
+  set:v=>{PR.voice=v.voice;PR.pv=v.pv},val:()=>{const d=P5N.slice(1).filter(p=>PR.pv&&PR.pv[p]&&PR.pv[p]!==PR.voice);return vName(PR.voice||'qatami')+(d.length?' · و'+d.map(p=>PN[p]+': '+vName(PR.pv[p])).join('، '):'')},
   opts:()=>[...ADHANS.map(([v,l,t])=>({v,l,t})),...ADL.filter(a=>!a.f&&ADLD[adlKey(a)]).map(a=>({v:adlKey(a),l:a.n,t:a.s,del:a.id})),...(PR.custom||[]).filter(c=>c.id.indexOf('custom/f')!==0).map(c=>({v:c.id,l:c.name,d:'مؤذن من هاتفك'}))],play:1,add:1,dl:0},
  {id:'fvoice',ico:'moon',t:'صوت أذان الفجر',x:'لأذان الفجر صوت خاص فيه «الصلاة خير من النوم». اضغط ▶ لتسمع قبل أن تختار.',sx:'صوت خاص فيه «الصلاة خير من النوم».',
   get:()=>PR.fvoice||'fajr-makkah',set:v=>{PR.fvoice=v},val:()=>vName(PR.fvoice||'fajr-makkah'),
@@ -3380,7 +3392,7 @@ function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p)}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
-    adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'abdulbasit',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
+    adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'qatami',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),
     wg:{m:UI.wgm||'auto',sc:UI.wgsc===0?0:1},fxv:UI.fxv!==0,tb:{d:today(),l:GL.map(id=>({id,t:GLN[id],n:tbCnt(id),g:tbGoal(id)}))}}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
@@ -4058,7 +4070,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){if(ds.adk)playAdhan(ds.adk,b);else playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
   else if(b.id==='adAdd'){(async()=>{const P=AN();if(!P||!P.pickAdhan)return;try{const r=await P.pickAdhan();if(r&&r.id){PR.custom=(PR.custom||[]).filter(c=>c.id!==r.id).concat([{id:r.id,name:r.name||'مؤذني'}]);savePR()}}catch(e){}})()}
-  else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='abdulbasit';if(PR.fvoice===id)PR.fvoice='fajr-makkah';if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===id)delete PR.pv[q]});const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
+  else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='qatami';if(PR.fvoice===id)PR.fvoice='fajr-makkah';if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===id)delete PR.pv[q]});const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
   else if(ds.nf){S.nf=ds.nf;renderNotes()}
   else if(ds.tog){const n=S.notes.find(x=>x.id===ds.tog);if(!n)return;n.st=n.st==='seen'?'todo':'seen';put('notes/'+n.id,{...n},0);renderNotes()}
   else if(ds.edn){const n=S.notes.find(x=>x.id===ds.edn);if(!n)return;S.editNote=n.id;renderKinds();
@@ -5854,7 +5866,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr,hadNm=(UI.nm||'').trim(),hadSrc=UI.nms;UI={...UI0,...s.data()};if(!UI.nms)UI.nms=hadSrc||(UI.nm?((UI.nm||'').trim()===hadNm?'u':'g'):'');if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));alDedupe();renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
-  db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();natPrayer();rmTry()},err);
+  db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();setTimeout(adlAuto,2500);try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();natPrayer();rmTry()},err);
   db.doc('config/tasks').onSnapshot(s=>{if(dirty('config/tasks'))return;const c=s.exists?s.data():{};TK.days=c.days||{};TK.hb=c.hb||[];TK.pf=c.pf||{};TK.ld=1;const a=document.activeElement;if(S.view==='tasks'&&!(a&&a.closest&&a.closest('#tkRoot')))renderTasks()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));if(c.kh)RM.kh=c.kh;if(c.qi)RM.qi=c.qi;try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
