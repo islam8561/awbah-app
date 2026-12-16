@@ -1665,8 +1665,9 @@ function renderToday(soft){
   $('#fardHint').textContent=G('اضغط على الصلاة لتسجّلها وترى أعمالها','اضغطي على الصلاة لتسجّليها وتري أعمالها');
   $('#fardSum').textContent=`الفروض ${done} من 5`+(jm?` · ${jm} جماعة`:'');
   const tkA=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tkf'),tkV=tkA?tkA.elements.l.value:null;
-  $('#secs').innerHTML=secView().map(s=>{
-    const list=(s.of||[s.id]).flatMap(sid=>its.filter(i=>i.s===sid&&applies(i,k)&&!(ud&&UDI.has(i.id))));if(!list.length&&s.id!=='tasks')return'';
+  const sd=sunDay(k),sunF=(sd.f.length&&!ud)||sd.noFast;   // الصيام ظاهر في «سنن اليوم» فما يتكررش، وفي رمضان والعيد والتشريق مفيش «صيام نافلة»
+  $('#secs').innerHTML=sunCard(k,d,ud,its.some(i=>i.id==='siyam'))+secView().map(s=>{
+    const list=(s.of||[s.id]).flatMap(sid=>its.filter(i=>i.s===sid&&applies(i,k)&&!(ud&&UDI.has(i.id))&&!(sunF&&i.id==='siyam')));if(!list.length&&s.id!=='tasks')return'';
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
     if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
     if(s.p&&!ud)return'';
@@ -1682,6 +1683,35 @@ function secView(){const out=[],done=new Set();
   SECS.filter(s=>s.id!=='fard').forEach(s=>{const g=SECMG.find(m=>m.of.includes(s.id));if(!g){out.push(s);return}if(done.has(g.id))return;done.add(g.id);
     out.push({...g})});
   return out}
+/* (بعد ١٧١، طلب إسلام) «سنن اليوم»: التطبيق بيعرف النهارده إيه (الأسبوع + الهجري) ويطلع سنّته، والصيام مربوط بنفس بند siyam.
+   النصوص بالحرف من ملفات المكتبة (fawazahmed0/hadith-api)، وأرقام مسلم ترقيم فؤاد عبد الباقي من نفس المصدر (arabicnumber). ممنوع تتكتب من الذاكرة.
+   مفيش صيام في رمضان ولا يوم العيد ولا أيام التشريق. AR متعرّفة تحت، فالنص بيتبني وقت الرسم. */
+const SUNH={
+ mon:['وسُئل ﷺ عن صوم يوم الاثنين فقال: «ذَاكَ يَوْمٌ وُلِدْتُ فِيهِ وَيَوْمٌ بُعِثْتُ أَوْ أُنْزِلَ عَلَىَّ فِيهِ»','مسلم',1162],
+ monthu:['«تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ»','الترمذي',747],
+ bid:['«يَا أَبَا ذَرٍّ إِذَا صُمْتَ مِنَ الشَّهْرِ ثَلاَثَةَ أَيَّامٍ فَصُمْ ثَلاَثَ عَشْرَةَ وَأَرْبَعَ عَشْرَةَ وَخَمْسَ عَشْرَةَ»','الترمذي',761],
+ arafa:['«صِيَامُ يَوْمِ عَرَفَةَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ وَالسَّنَةَ الَّتِي بَعْدَهُ»','مسلم',1162],
+ ashura:['«صِيَامُ يَوْمِ عَاشُورَاءَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ»','مسلم',1162],
+ tasua:['«لَئِنْ بَقِيتُ إِلَى قَابِلٍ لأَصُومَنَّ التَّاسِعَ»','مسلم',1134],
+ shawwal:['«مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ»','مسلم',1164],
+ ashr:['«مَا الْعَمَلُ فِي أَيَّامِ الْعَشْرِ أَفْضَلَ مِنَ الْعَمَلِ فِي هَذِهِ»','البخاري',969]};
+function sunDay(k){const m=hMonth(k),dd=hDay(k),wd=pk(k).getDay(),f=[],h=[];if(!m||!dd)return{f,h,ashr:false,noFast:false};
+  const noFast=m===9||(m===10&&dd===1)||(m===12&&dd>=10&&dd<=13);
+  if(!noFast){
+    if(m===12&&dd===9){f.push('يوم عرفة');h.push('arafa')}
+    if(m===1&&dd===10){f.push('يوم عاشوراء');h.push('ashura')}
+    if(m===1&&dd===9){f.push('تاسوعاء');h.push('tasua')}
+    if(m===10&&dd>=2){f.push('الست من شوال');h.push('shawwal')}
+    if(dd>=13&&dd<=15){f.push('الأيام البيض');h.push('bid')}
+    if(wd===1){f.push('الاثنين');h.push('mon','monthu')}
+    if(wd===4){f.push('الخميس');h.push('monthu')}}
+  const ashr=m===12&&dd<=9;if(ashr)h.unshift('ashr');
+  return{f,h:[...new Set(h)],ashr,noFast}}
+function sunCard(k,d,ud,sh){const o=sunDay(k),fast=o.f.length&&!ud&&sh!==false;/* sh=false: المستخدم مخبّي «صيام نافلة» من «تخصيص البنود» */if(!fast&&!o.ashr)return'';
+  const v=!!d.v.siyam,info=OPEN.has('sun_day')?`<div class="info">${o.h.map(x=>{const z=SUNH[x];return`<p style="margin:0 0 8px">${esc(z[0])}<br><small class="sub">رواه ${z[1]} (${AR(z[2])})</small></p>`}).join('')}</div>`:'';
+  return`<div class="card sec sund"><h3><span>سنن اليوم<button class="qb" data-q="sun_day" aria-expanded="${OPEN.has('sun_day')}" aria-label="توضيح">؟</button></span>${fast?`<small>${AR(v?1:0)} / ${AR(1)}</small>`:''}</h3>${info}`
+   +(o.ashr?`<div class="it"><span class="lb">${G('أكثِر','أكثِري')} من العمل الصالح والذكر في العشر من ذي الحجة</span></div>`:'')
+   +(fast?`<div class="it"><span class="lb">صيام اليوم<small class="sub" style="display:block">${o.f.join(' · ')}</small></span><button class="chk" role="checkbox" aria-checked="${v}" data-chk="siyam" aria-label="صيام اليوم"></button></div>`:'')+`</div>`}
 /* built when the sheet opens: AR() is defined further down the file */
 const friSunan=()=>[
  ['الاغتسال والسواك والتطيّب','الغُسل يوم الجمعة واجب على كل محتلم، وأن يستنّ، وأن يمسّ طيبًا إن وجد',`رواه البخاري (${AR(880)})`],
@@ -1730,7 +1760,7 @@ function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b===
   /* (بعد ١٧١، طلب إسلام) الاستغفار والصلاة على النبي ﷺ: بدل المربع الصغير و«+» زرار «سبّح» بيفتح السبحة على الشاشة كلها
      على نفس الذكر، والعدد بيرجع هنا لوحده (TBLINK) */
   {const sb=Object.keys(TBLINK).find(x=>TBLINK[x]===i.id);if(i.k==='count'&&sb){const t=tgt(i),n=+v||0;
-    return`<div class="it sbit"><span class="lb">${esc(i.l)}${hl}<span class="sbpr"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></span></span><span class="sbn">${AR(n)} / ${AR(t)}</span><button class="btn sm" data-sbgo="${sb}">سبّح</button></div>${inf}`}}
+    return`<div class="it sbit"><span class="lb">${esc(i.l)}${hl}<span class="sbpr"><i style="width:${Math.min(100,Math.round(n/t*100))}%"></i></span></span><span class="sbn">${AR(n)} / ${AR(t)}</span>${k===today()?`<button class="btn sm" data-sbgo="${sb}">سبّح</button>`:''}</div>${inf}`}}
   if(i.k==='count'){const t=tgt(i);return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span><span class="cnt"><button data-inc="${esc(i.id)}" data-n="-1" aria-label="إنقاص">−</button><input inputmode="numeric" data-num="${esc(i.id)}" value="${+v||0}" aria-label="${esc(i.l)}"><button data-inc="${esc(i.id)}" data-n="1" aria-label="زيادة">+</button>${t>=30?`<button data-inc="${esc(i.id)}" data-n="10">+10</button>`:''}<span class="t">/ ${t}</span></span></div>${inf}`}
   return`<div class="it"><span class="lb">${esc(i.l)}${hl}</span>${del}<button class="chk" role="checkbox" aria-checked="${!!v}" data-chk="${esc(i.id)}" aria-label="${esc(i.l)}"></button></div>${inf}`}
 function renderStrip(){const T=today();
