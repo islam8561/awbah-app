@@ -710,6 +710,12 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 :root[data-look=paper] .card{box-shadow:0 1px 2px #0000000d,0 6px 18px #00000008}
 :root[data-look=paper] .btn{border-radius:14px}
 /* sky look */
+:root[data-season] .top{position:relative}:root[data-season] .top>.row,:root[data-season] .top>.date,:root[data-season] .top>.tabs{position:relative;z-index:1}
+:root[data-season] .top::after{content:"";position:absolute;top:var(--sat,0);inset-inline-end:max(5vw,16px);width:140px;height:96px;background:no-repeat center/contain;pointer-events:none;opacity:.55;z-index:0}
+:root[data-season=ram] .top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 96'%3E%3Cpath d='M24 0V14' stroke='%23e8c66a' stroke-width='1.2'/%3E%3Cpath d='M18 14h12l3 5-2 16h-14l-2-16z' fill='%23e8c66a' opacity='.9'/%3E%3Cpath d='M21 35h6l-1 4h-4z' fill='%23e8c66a'/%3E%3Ccircle cx='24' cy='27.0' r='2.2' fill='%23fff6' /%3E%3Cpath d='M62 0V30' stroke='%23e8c66a' stroke-width='1.2'/%3E%3Cpath d='M56 30h12l3 5-2 20h-14l-2-20z' fill='%23e8c66a' opacity='.9'/%3E%3Cpath d='M59 55h6l-1 4h-4z' fill='%23e8c66a'/%3E%3Ccircle cx='62' cy='45.0' r='2.2' fill='%23fff6' /%3E%3Cpath d='M104 0V8' stroke='%23e8c66a' stroke-width='1.2'/%3E%3Cpath d='M98 8h12l3 5-2 14h-14l-2-14z' fill='%23e8c66a' opacity='.9'/%3E%3Cpath d='M101 27h6l-1 4h-4z' fill='%23e8c66a'/%3E%3Ccircle cx='104' cy='20.0' r='2.2' fill='%23fff6' /%3E%3Cpath d='M120 52a13 13 0 1 0 12 20a10 10 0 1 1-12-20z' fill='%23e8c66a'/%3E%3Cpath d='M84 70l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z' fill='%23e8c66a'/%3E%3C/svg%3E")}
+:root[data-season=dhul] .top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 96'%3E%3Cpath d='M40 22a16 16 0 1 0 15 24a12.5 12.5 0 1 1-15-24z' fill='%23e8c66a'/%3E%3Cpath d='M90 17l2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1z' fill='%23e8c66a'/%3E%3Cpath d='M118 45l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z' fill='%23e8c66a'/%3E%3Cpath d='M70 60l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z' fill='%23e8c66a'/%3E%3Cpath d='M20 70l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z' fill='%23e8c66a'/%3E%3C/svg%3E")}
+:root[data-season=eid] .top::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 96'%3E%3Cpath d='M18 11l2.1 4.8999999999999995 4.8999999999999995 2.1-4.8999999999999995 2.1-2.1 4.8999999999999995-2.1-4.8999999999999995-4.8999999999999995-2.1 4.8999999999999995-2.1z' fill='%23e8c66a'/%3E%3Cpath d='M52 30l3.0 7.0 7.0 3.0-7.0 3.0-3.0 7.0-3.0-7.0-7.0-3.0 7.0-3.0z' fill='%23e8c66a'/%3E%3Cpath d='M96 10l1.7999999999999998 4.199999999999999 4.199999999999999 1.7999999999999998-4.199999999999999 1.7999999999999998-1.7999999999999998 4.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998 4.199999999999999-1.7999999999999998z' fill='%23e8c66a'/%3E%3Cpath d='M122 43l2.6999999999999997 6.3 6.3 2.6999999999999997-6.3 2.6999999999999997-2.6999999999999997 6.3-2.6999999999999997-6.3-6.3-2.6999999999999997 6.3-2.6999999999999997z' fill='%23e8c66a'/%3E%3Cpath d='M80 69l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z' fill='%23e8c66a'/%3E%3Cpath d='M30 67l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z' fill='%23e8c66a'/%3E%3Ccircle cx='70' cy='30' r='2' fill='%23e8c66a'/%3E%3Ccircle cx='110' cy='82' r='2' fill='%23e8c66a'/%3E%3Ccircle cx='8' cy='48' r='1.6' fill='%23e8c66a'/%3E%3C/svg%3E");opacity:.7}
+.ssn{display:inline-block;margin:2px 0 6px;padding:3px 12px;border-radius:999px;font-size:14px;color:#f3dc9a;background:#0000002e;border:1px solid #e8c66a66;position:relative;z-index:1}.ssn[hidden]{display:none}
 .sky{display:none}
 :root[data-look=sky] .top{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sk1),var(--sk2) 58%,var(--sk3));color:#fff;transition:background 3s}
 :root[data-look=sky] body::before{background:var(--sk1)}
@@ -883,6 +889,7 @@ body.onb1.onbsp{--band:#0f3d2e}
 <header class="top">
   <div class="sky" aria-hidden="true"><i class="stars"></i><i class="moon"></i><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><svg class="hill" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V26C50 12 110 10 170 20S300 34 400 14V40Z"/></svg></div>
   <div class="row"><h1 class="brand" id="vTitle">أوبة</h1><span class="nmhdr" id="nmHdr" hidden></span><span class="save" id="save">جارِ التحميل…</span></div>
+  <div class="ssn" id="ssnBar" hidden></div>
   <div class="date" id="dateBar">
     <button class="nav" id="prev" aria-label="اليوم السابق">→</button>
     <h2 id="dTitle"></h2><span class="hij" id="dHij"></span>
@@ -2441,10 +2448,23 @@ function skyUpdate(){const r=document.documentElement,k=skyNow();
   if(UI.look==='sky'){r.dataset.sky=k.ph;r.style.setProperty('--sx',(1-k.x).toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
   if(UI.mode==='time')r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light';try{barSync()}catch(e){}}
 setInterval(skyUpdate,60000);
+/* (١٦ ديسمبر) ثيمات المواسم: زخرفة خفيفة في رأس الصفحة + سطر صغير، من غير ما يتغيّر لون المستخدم.
+   رمضان (الشهر ٩) · العشر الأوائل من ذي الحجة (١–٩، والتاسع «يوم عرفة») · عيد الفطر (١–٣ شوال) · عيد الأضحى (١٠–١٣ ذي الحجة).
+   بالتاريخ الهجري اللي التطبيق بيستخدمه (أم القرى، hMonth/hDay). UI.ssn=0 بيقفلها. */
+function seasonNow(){const T=today(),m=hMonth(T),d=hDay(T);
+  if(m===9)return{id:'ram',t:'رمضان كريم · اليوم '+AR(d)+' من رمضان'};
+  if(m===10&&d<=3)return{id:'eid',t:'عيد مبارك · تقبّل الله منا ومنكم'};
+  if(m===12&&d<=9)return{id:'dhul',t:d===9?'يوم عرفة':'العشر الأوائل من ذي الحجة · اليوم '+AR(d)};
+  if(m===12&&d<=13)return{id:'eid',t:d===10?'عيد مبارك · تقبّل الله منا ومنكم':'عيد مبارك · أيام التشريق'};
+  return null}
+function seasonApply(){const r=document.documentElement,s=UI.ssn===0?null:(window.__SEASON!==undefined?window.__SEASON:seasonNow()),b=$('#ssnBar');
+  if(s)r.dataset.season=s.id;else delete r.dataset.season;
+  if(b){b.hidden=!s;b.textContent=s?s.t:''}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{seasonApply()}catch(e){}});
 function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.theme)||THEMES[0];
   if(UI.look==='rose'||UI.look==='paper'){r.dataset.look=UI.look;r.style.removeProperty('--teal');r.style.removeProperty('--teal2')}else{delete r.dataset.look;r.style.setProperty('--teal',t.b);r.style.setProperty('--teal2',`light-dark(${t.l},${t.d})`)}
   if(UI.look==='sky')r.dataset.look='sky';
-  if(UI.mode==='auto')delete r.dataset.mode;else if(UI.mode!=='time')r.dataset.mode=UI.mode;skyUpdate();
+  if(UI.mode==='auto')delete r.dataset.mode;else if(UI.mode!=='time')r.dataset.mode=UI.mode;skyUpdate();try{seasonApply()}catch(e){}
   r.style.setProperty('--bf',`"${UI.font}"`);r.style.setProperty('--zf',`"${UI.zf}"`);r.style.setProperty('--zs',UI.zs+'px');r.style.setProperty('--qs',(UI.qs||28)+'px');r.style.setProperty('--qt',(UI.qt||18)+'px');
   NUMSH=(UI.num==='lat'||UI.num==='sys')?UI.num:'ar';try{numFmts()}catch(e){}
   document.body.style.zoom=scVal()/100;try{applyAddr()}catch(e){}
@@ -2607,6 +2627,8 @@ const lbl=(L,k,d)=>((L.find(x=>x[0]===k)||L.find(x=>x[0]===d)||L[0])[1]);
 function stLookDefs(){return[
  {id:'look',ico:'palette',t:'المظهر',x:'الطابع العام لألوان التطبيق وخلفيته.',sx:'الطابع العام لألوان التطبيق.',
   get:()=>UI.look||'awbah',set:v=>{UI.look=v;if(v==='sky'&&UI.mode==='auto')UI.mode='time'},val:()=>lbl(LOOKS,UI.look,'awbah'),opts:()=>LOOKS.map(([v,l])=>({v,l})),save:uiS(reAddr)},
+ {id:'ssn',ico:'moon',t:'زينة المواسم',x:'زخرفة خفيفة وسطر تهنئة أعلى التطبيق في رمضان، والعشر الأوائل من ذي الحجة، والعيدين، تظهر وحدها في وقتها.',sx:'رمضان والعشر والعيدان.',
+  get:()=>UI.ssn!==0?1:0,set:v=>{UI.ssn=v?1:0},val:()=>UI.ssn!==0?'تظهر في وقتها':'متوقفة',off:()=>UI.ssn===0,opts:()=>[{v:1,l:'تظهر في وقتها',d:'(الافتراضي)'},{v:0,l:'متوقفة'}],save:uiS()},
  {id:'theme',ico:'palette',t:'اللون',x:'اللون الأساسي للأزرار والعناوين.',sx:'لون الأزرار والعناوين.',hide:()=>UI.look==='rose'||UI.look==='paper',
   get:()=>UI.theme,set:v=>{UI.theme=v},val:()=>(THEMES.find(t=>t.id===UI.theme)||THEMES[0]).n,opts:()=>THEMES.map(t=>({v:t.id,l:t.n,sw:t.b})),save:uiS()},
  {id:'mode',ico:'moon',t:'الوضع',x:'فاتح أو داكن، أو يتبع إعداد الهاتف، أو يتغيّر وحده مع الليل والنهار.',sx:'فاتح أو داكن أو تلقائي.',
@@ -2685,7 +2707,7 @@ function dyApply(){const on=UI.dy!==0||UI.dm!==0,w=(UI.dyw==='time')?'time':'ope
   saveUI();renderDm();try{natSched()}catch(e){}}
 $('#stReset').onclick=()=>{
   /* (بناء ١٥٢) بترجّع إعدادات الشكل والخط والأذكار بس — الاسم والأقسام والصياغة وبيانات المستخدم ما تتلمسش */
-  const K=['theme','look','mode','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3'];
+  const K=['theme','look','mode','ssn','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3'];
   K.forEach(k=>{if(k in UI0)UI[k]=UI0[k];else delete UI[k]});
   saveUI();try{reAddr()}catch(e){}try{renderToday(true)}catch(e){}try{natPrayer()}catch(e){}try{kpSync()}catch(e){}};
 
