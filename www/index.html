@@ -476,6 +476,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .iqg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.iqg input{width:100%;min-width:0;text-align:center}@media(max-width:600px){.iqg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
 .pt{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:var(--soft)}.pt small{color:var(--mute);font-size:15px}.pt b{font-weight:700;font-size:17px;white-space:nowrap}
+.pt .ptl{display:block;font-size:12px;line-height:1.25;color:var(--mute);text-align:center;margin-top:3px;max-width:100%}.pt .ptl b{display:block;font-size:13px;font-weight:400;white-space:nowrap;direction:ltr}.pt.on .ptl{color:inherit;opacity:.85}
 .imk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:7px 10px;border-radius:12px;background:var(--soft);font-size:16px}
 .imk b{color:var(--teal2);font-variant-numeric:tabular-nums;font-size:17px}
 .imk input{width:58px;padding:3px 4px;text-align:center;font-size:16px}
@@ -2093,8 +2094,8 @@ else el.textContent='أوبة — نسخة الويب'})();
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
 const HP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
 function buzz(strong){try{const H=HP();if(H){strong?H.notification({type:'SUCCESS'}):H.impact({style:'LIGHT'});return}if(navigator.vibrate)navigator.vibrate(strong?[60,50,60]:15)}catch(e){}}
-function tick(strong){const a=audio();if(!a)return;try{const t=a.currentTime+.005;(strong?[880,1320]:[1700]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(strong?.25:.18,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+(strong?.25:.035));o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+(strong?.26:.04))})}catch(e){}}
-function tapFx(el,strong){if(el&&UI.fxf!==0){el.classList.remove('tapfx');void el.offsetWidth;el.classList.add('tapfx')}if(UI.fxv!==0)buzz(strong);if(UI.fxt===1)tick(strong)}
+/* (بعد ١٧٢) كان اسمها tick زي دالة المنبّهات اللي تحت، فالتانية كانت بتغلب والطقّة ما بتطلعش */function tickSnd(strong){const a=audio();if(!a)return;try{const t=a.currentTime+.005;(strong?[880,1320]:[1700]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(strong?.25:.18,s+.004);g.gain.exponentialRampToValueAtTime(.001,s+(strong?.25:.035));o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+(strong?.26:.04))})}catch(e){}}
+function tapFx(el,strong){if(el&&UI.fxf!==0){el.classList.remove('tapfx');void el.offsetWidth;el.classList.add('tapfx')}if(UI.fxv!==0)buzz(strong);if(UI.fxt===1)tickSnd(strong)}
 /* ---------- adhkar ---------- */
 const A={cat:new Date().getHours()<15?'sabah':'masaa',left:null};
 const aKey=()=>'adh:'+today()+':'+A.cat+(A.cat==='salah'?':'+aPr():'');
@@ -3249,8 +3250,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-batf
        لو النافذة ظهرت والمستخدم رفض دلوقتي، ما نفتحش حاجة. */
     if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else batOpen()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
-function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
-  const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');
+/* (بعد ١٧٢، طلب إسلام) تحت كل صلاة في جدول المواقيت: «مضى …» من وقتها لو فات النهارده، و«بعد …» لو لسه — ساعات:دقائق:ثواني، وبيتحدّث كل ثانية والتبويب ظاهر */
+let PTLK='';/* يوم الجدول المعروض: بعد نص الليل الجدول يتعاد عشان «مضى/بعد» تبقى على مواقيت اليوم الجديد */
+function ptlTxt(ms){const d=ms-Date.now(),s=Math.floor(Math.abs(d)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(d>0?'بعد ':'مضى ')+NUM(h+':'+pad(m)+':'+pad(s%60))}
+/* بعد العشاء الصلاة الجاية (الفجر) بتاعة بكرة: سطرها «بعد …» لوقتها هي مش «مضى ١٩ ساعة» على فجر النهارده */
+const ptlAt=(p,t,n)=>n&&n.p===p&&n.k!==today()&&n.t>Date.now()?n.t.getTime():t[p].getTime();
+const ptlSet=(e,v)=>{if(e.dataset.v===v)return;e.dataset.v=v;const i=v.indexOf(' ');e.innerHTML=v.slice(0,i)+' <b>'+v.slice(i+1)+'</b>'};
+setInterval(()=>{const P=document.getElementById('ptFull');if(document.hidden||!P||!P.offsetParent)return;if(PTLK&&PTLK!==today()){renderPrayer();return}P.querySelectorAll('.ptl[data-pt]').forEach(e=>ptlSet(e,ptlTxt(+e.dataset.pt)))},1000);
+function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();PTLK=k;
+  const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b><span class="ptl" data-pt="${ptlAt(p,t,n)}">${(v=>v.replace(' ',' <b>')+'</b>')(ptlTxt(ptlAt(p,t,n)))}</span></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`)+((()=>{const la=!iq&&pelOn()&&lastAdhan();return la?`<small class="pel">مضى على أذان ${pname(la.p,la.k)} ${left(new Date()-la.t)}</small>`:''})()):'';
   const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   ptLine();
@@ -4692,7 +4700,7 @@ function lbFlowMove(anchor){
   if(old!==el){
     if(old&&old.classList&&old.classList.contains('lbslot')&&cv&&cv.width&&cv.style.visibility!=='hidden'){
       let th=old.querySelector('canvas.th');if(!th){th=document.createElement('canvas');th.className='th';old.insertBefore(th,old.firstChild)}
-      const k=Math.min(1,700/cv.width);th.width=Math.max(1,Math.round(cv.width*k));th.height=Math.max(1,Math.round(cv.height*k));
+      const k=Math.min(1,(navigator.deviceMemory&&navigator.deviceMemory<=2?900:1200)/cv.width);th.width=Math.max(1,Math.round(cv.width*k));th.height=Math.max(1,Math.round(cv.height*k));
       try{th.getContext('2d').drawImage(cv,0,0,th.width,th.height)}catch(e){}}
     el.appendChild(box)}
   if(anchor&&anchor.jump){LBF.lock=Date.now();v.scrollTop=Math.max(0,el.offsetTop-4)}
@@ -4706,25 +4714,31 @@ function lbFlowVis(){const v=$('#libView'),st=$('#libStrip');if(!v||!st)return n
 async function lbFlowPaint(){
   if(!lbFlowOn())return;const r=lbFlowVis();if(!r)return;
   const tok=LBF.tok,lo=Math.max(1,r.a-2),hi=Math.min(LB.pages,r.b+2);
-  document.querySelectorAll('#libStrip .lbslot').forEach(el=>{const p=+el.dataset.p;if(p<lo-3||p>hi+3){const t=el.querySelector('canvas.th');if(t)t.remove()}});
-  if(LBF.busy)return;LBF.busy=true;
-  try{for(let p=lo;p<=hi;p++){
+  document.querySelectorAll('#libStrip .lbslot').forEach(el=>{const p=+el.dataset.p;if(p<lo-1||p>hi+1){const t=el.querySelector('canvas.th');if(t)t.remove()}});   /* (بعد ١٧٢) المدى أضيق لأن الصور بقت أوضح (أتقل) */
+  if(LBF.busy){LBF.again=1;return}LBF.busy=true;LBF.again=0;
+  /* (بعد ١٧٢، بلاغ إسلام: النص مغبّش لحد ما تقف) الصفحات اللي على الشاشة الأول وبدقة أعلى، وبعدها الجيران بدقة متوسطة.
+     الصورة اللي دقتها أقل من المطلوب بتترسم تاني لما الصفحة تيجي على الشاشة */
+  const dpr=window.devicePixelRatio||1,cap=navigator.deviceMemory&&navigator.deviceMemory<=2?900:1200,order=[r.c];for(let p=r.a;p<=r.b;p++)if(p!==r.c)order.push(p);for(let p=lo;p<=hi;p++)if(!order.includes(p))order.push(p);
+  try{for(const p of order){
     if(tok!==LBF.tok||!lbFlowOn())break;
-    const el=lbSlot(p);if(!el||el.querySelector('canvas.th')||(p===LB.page&&$('#libPageBox').parentNode===el))continue;
+    const el=lbSlot(p);if(!el||(p===LB.page&&$('#libPageBox').parentNode===el))continue;
+    const vis=p>=r.a&&p<=r.b,want=Math.round(vis?Math.min(cap,el.offsetWidth*Math.min(2,dpr)):Math.min(cap*0.6,el.offsetWidth*Math.min(1.25,dpr)));   /* الموبايل اللي ذاكرته ٢ جيجا أو أقل: دقة أقل */
+    const old=el.querySelector('canvas.th');if(old&&old.width>=want*0.9)continue;
     const pg=await LB.pdf.getPage(p);if(tok!==LBF.tok)break;
     const b=pg.getViewport({scale:1});if(!LBF.base[p]){LBF.base[p]={w:b.width,h:b.height};const z=lbFlowSz(p);if(Math.abs(el.offsetHeight-z.h)>1)lbFlowFix(el,z)}
-    const w=Math.min(700,el.offsetWidth*Math.min(1.5,window.devicePixelRatio||1)),vp=pg.getViewport({scale:w/b.width});
+    const vp=pg.getViewport({scale:want/b.width});
     const th=document.createElement('canvas');th.className='th';th.width=Math.round(vp.width);th.height=Math.round(vp.height);
     try{await pg.render({canvasContext:th.getContext('2d'),viewport:vp}).promise}catch(e){continue}
-    if(tok!==LBF.tok)break;if(!el.querySelector('canvas.th'))el.insertBefore(th,el.firstChild)}}
+    if(tok!==LBF.tok)break;const o2=el.querySelector('canvas.th');if(o2)o2.remove();el.insertBefore(th,el.firstChild)}}
   catch(e){}
   LBF.busy=false;
+  if(LBF.again&&tok===LBF.tok){LBF.again=0;setTimeout(lbFlowPaint,0)}   /* طلب جه واحنا شغالين (اتمرّر لصفحة تانية): نكمّل عليه */
 }
 /* التمرير: الصفحة اللي في نص الشاشة بتبقى الصفحة الحالية (العدّاد، الحفظ، العلامة، التحديد) */
 function lbFlowScroll(){
-  if(!lbFlowOn())return;clearTimeout(LBF.t);
+  if(!lbFlowOn())return;clearTimeout(LBF.t);clearTimeout(LBF.tp);
+  LBF.tp=setTimeout(lbFlowPaint,140);   /* الصور تبدأ أسرع من الرسم الكامل */
   LBF.t=setTimeout(()=>{
-    lbFlowPaint();
     if(Date.now()-LBF.lock<450)return;
     const r=lbFlowVis();if(!r||r.c===LB.page)return;
     LB.page=r.c;lbRender({flow:1}).catch(e=>lbStatus(lbErr(e)))},280)}   // (١٧٠) الرسم بعد ما التمرير يهدى، مش في نصّه
@@ -5020,7 +5034,9 @@ $('#libAddBtn').onclick=lbAdd;
 $('#lbClose').onclick=lbClose;
 $('#libFszB').onclick=()=>{
   const b=(LB.books||[]).find(x=>x.id===LB.id);
-  if(b&&b.z){try{localStorage.rdf=String(Math.round(b.z*100))}catch(e){}}
+  /* (بعد ١٧٢، بلاغ إسلام) الشيت بيعرض التكبير الحالي (لو اتغيّر بالإصبعين)، مش الدرجة المحفوظة للكتاب بس */
+  const z=(LB.pdf&&LB.z)||(b&&b.z);
+  if(z){try{localStorage.rdf=String(Math.round(z*100))}catch(e){}}
   lbFszApply();$('#libFszOv').hidden=false};
 $('#libFszX').onclick=()=>{$('#libFszOv').hidden=true};
 $('#libPrev').onclick=()=>lbStep(-1);
