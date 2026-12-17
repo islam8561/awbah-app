@@ -178,11 +178,15 @@ public class AzkarService extends Service {
     }
 
     private void startFg(boolean withStop) {
+        Notification n = null;
         try {
-            Notification n = build(withStop);
+            n = build(withStop);
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID, n);
-        } catch (Exception ignored) { }
+        } catch (Exception e) {
+            // (بعد ١٧١) لو أندرويد رفض الخدمة الأمامية، التذكير نفسه يظهر برضه (هو الإشعار، وفيه زرار الإيقاف)
+            try { if (n != null) getSystemService(NotificationManager.class).notify(ID, n); } catch (Exception ignored) { }
+        }
     }
 
     /**

@@ -395,6 +395,26 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** (بعد ١٧١) صفحة إشعارات أوبة في إعدادات الهاتف: لو المستخدم رفض الإذن قبل كده، أندرويد ما بيعرضش الطلب تاني
+     *  (requestPermissions بترجع «مرفوض» على طول — كود @capacitor/local-notifications: requestPermissionForAlias)،
+     *  فالطريق الوحيد إنه يفعّلها بنفسه من هنا. Settings.ACTION_APP_NOTIFICATION_SETTINGS من Android 8 (API 26). */
+    @PluginMethod
+    public void notifSettings(PluginCall call) {
+        Context c = getContext();
+        try {
+            Intent i = android.os.Build.VERSION.SDK_INT >= 26
+                ? new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName())
+                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable e) {
+            try {
+                c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Throwable ignored) { }
+        }
+        call.resolve();
+    }
+
     /** opens the phone's battery-optimisation list (no special permission needed); falls back to the app's own settings page */
     @PluginMethod
     public void batterySettings(PluginCall call) {

@@ -3244,7 +3244,10 @@ async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
    +`<p class="sub" style="margin:6px 0 0">في بعض الهواتف (شاومي، أوبو، هواوي…) فعّل أيضًا «التشغيل التلقائي» لأوبة. <a href="#" data-batfix="g" style="color:var(--teal2)">الخطوات</a></p>`;
   const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-batfix]');if(!b)return;e.preventDefault();const a=b.dataset.batfix;
-  if(a==='n'){try{await LN.requestPermissions()}catch(x){}batFill()}else if(a==='b')batOpenSettings();else batOpen()});
+  if(a==='n'){let g=false;const t0=Date.now();try{g=(await LN.requestPermissions()).display==='granted'}catch(x){}
+    /* (بعد ١٧١) لو اترفض قبل كده أندرويد ما بيعرضش الطلب تاني (الرد بيرجع على طول من غير نافذة)، فنفتح صفحة إشعارات أوبة في الإعدادات.
+       لو النافذة ظهرت والمستخدم رفض دلوقتي، ما نفتحش حاجة. */
+    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else batOpen()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b></span>`).join('');

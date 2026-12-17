@@ -301,7 +301,11 @@ public class AdhanService extends Service {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(ID, n);
         } catch (Exception e) {
-            // the service could not become a foreground service: keep playing anyway, it is our own audio
+            // the service could not become a foreground service: keep playing anyway, it is our own audio.
+            // (بعد ١٧١) بس الإشعار لازم يظهر برضه، عشان زرار «إيقاف الأذان» — أندرويد ١٥ بيرفض startForeground لنوع
+            // mediaPlayback لو الخدمة اتشغّلت من BOOT_COMPLETED (الموبايل اتفتح في دقايق الأذان).
+            // المرجع: AOSP ActiveServices.setServiceForegroundInnerLocked / FGS_BOOT_COMPLETED_RESTRICTIONS
+            try { getSystemService(NotificationManager.class).notify(ID, n); } catch (Exception ignored) { }
         }
     }
 
