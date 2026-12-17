@@ -3945,14 +3945,37 @@ $('#qsf').addEventListener('submit',e=>{e.preventDefault();if(!Q.data){qLoad();r
   $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+'أول '+NUM(60)+' '+G('نتيجة فقط — اكتب كلمة أدق.','نتيجة فقط — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('لا توجد نتائج. جرّب كلمة أخرى أو فعّل «ابحث في التفسير أيضًا».','لا توجد نتائج. جرّبي كلمة أخرى أو فعّلي «ابحثي في التفسير أيضًا».')+'</p>'});
 
 /* ---------- local storage DB (used outside Claude, e.g. the Android app) ---------- */
+/* (بعد ١٧١) نسخة تانية من سجلات المحاسبة في IndexedDB: لو localStorage امتلأ أو اتمسح، البيانات ما تضيعش من غير ما المستخدم يعرف.
+   المرجع: Clean Code «Don't ignore caught errors» — الحفظ كان بيفشل ساكت ويقول «محفوظ ✓».
+   'daftari-db-at' = وقت آخر كتابة نجحت في localStorage، و{at,store} في IndexedDB = آخر حفظ؛ لو IndexedDB أحدث، localStorage فاته حاجة فنرجّع منها. */
+const DBK=(()=>{let P=null;const op=()=>P||(P=new Promise((res,rej)=>{const r=indexedDB.open('awbah-data',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('k')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>{P=null;rej(r.error)}}));
+  const tx=(mode,fn)=>op().then(db=>new Promise((res,rej)=>{const t=db.transaction('k',mode);const q=fn(t.objectStore('k'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
+/* البيانات الحالية: من الذاكرة لو المخزن اشتغل (ممكن تكون أحدث من localStorage لو الكتابة فشلت)، وإلا من localStorage */
+const dbNow=()=>{try{if(S.db&&S.db.L)return JSON.parse(JSON.stringify(S.db.L._raw()))}catch(e){}try{return JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){return{}}};
+const dbLsWrite=st=>{localStorage.setItem('daftari-db',JSON.stringify(st));try{localStorage.setItem('daftari-db-at',String(Date.now()))}catch(e){}};
 function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-  const L=new Set();const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}L.forEach(f=>{try{f()}catch(e){}})};
+  let lsAt=0;try{lsAt=+localStorage.getItem(KEY+'-at')||0}catch(e){}
+  const L=new Set(),touched=new Set();let lastAt=0,mT=0,warned=0;
+  const warn=t=>{if(warned)return;warned=1;try{toast(t,9000)}catch(e){}};
+  const mirror=()=>{clearTimeout(mT);mT=0;const at=lastAt;if(!at||!window.indexedDB)return;
+    DBK.put(KEY,{at,store}).catch(()=>{if(warned===1)warn2()})};
+  const warn2=()=>{warned=2;try{toast('تعذّر حفظ بياناتك على الجهاز — المساحة ممتلئة. احذف بعض الملفات أو الكتب ثم أعد المحاولة.',12000)}catch(e){}};
+  const persist=p=>{if(p)[].concat(p).forEach(x=>touched.add(x));lastAt=Date.now();let ok=1;
+    try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){ok=0}
+    if(ok)try{localStorage.setItem(KEY+'-at',String(lastAt))}catch(e){}
+    else warn('مساحة التخزين على الجهاز امتلأت — بياناتك محفوظة في نسخة بديلة داخل التطبيق، لكن احذف بعض الملفات لتحرير المساحة.');
+    clearTimeout(mT);mT=setTimeout(mirror,ok?1500:150);L.forEach(f=>{try{f()}catch(e){}})};
+  try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&mT)mirror()})}catch(e){}
+  /* الاسترجاع: مرة واحدة عند الفتح. اللي اتغيّر من ساعة الفتح (touched): المحذوف يفضل محذوف، وغيره الأحدث بـ_t يكسب */
+  if(window.indexedDB)DBK.get(KEY).then(r=>{if(!r||!r.store||typeof r.store!=='object'||!(+r.at>lsAt))return;
+    const cur=store;store={...r.store};touched.forEach(p=>{if(!(p in cur)){delete store[p];return}const x=cur[p],y=store[p];if(!y||((x&&x._t)||0)>=((y&&y._t)||0))store[p]=x});persist()}).catch(()=>{});
   const snap=(path,data)=>({id:path.split('/').pop(),exists:data!==undefined,data:()=>data,metadata:{fromCache:false,hasPendingWrites:false}});
   const docRef=path=>({id:path.split('/').pop(),path,
     get:async()=>snap(path,store[path]),
-    set:async d=>{store[path]=JSON.parse(JSON.stringify(d));persist()},
-    update:async d=>{store[path]={...(store[path]||{}),...JSON.parse(JSON.stringify(d))};persist()},
-    delete:async()=>{delete store[path];persist()},
+    set:async d=>{store[path]=JSON.parse(JSON.stringify(d));persist(path)},
+    update:async d=>{store[path]={...(store[path]||{}),...JSON.parse(JSON.stringify(d))};persist(path)},
+    delete:async()=>{delete store[path];persist(path)},
     onSnapshot:(next)=>{const f=()=>next(snap(path,store[path]));L.add(f);setTimeout(f,0);return()=>L.delete(f)}});
   const query=(col,ob,lim)=>{const list=()=>{let d=Object.keys(store).filter(k=>k.startsWith(col+'/')&&k.split('/').length===col.split('/').length+1).map(k=>snap(k,store[k]));
       if(ob){const[f,dir]=ob;d.sort((a,b)=>{const x=a.data()[f],y=b.data()[f];return(x<y?-1:x>y?1:0)*(dir==='desc'?-1:1)})}else d.sort((a,b)=>a.id<b.id?-1:1);if(lim)d=d.slice(0,lim);return d};
@@ -3960,7 +3983,7 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
       get:async()=>{const d=list();return{docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false}}},
       onSnapshot:(next)=>{const f=()=>{const d=list();next({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};L.add(f);setTimeout(f,0);return()=>L.delete(f)},
       doc:id=>docRef(col+'/'+(id||Math.random().toString(36).slice(2))),add:async d=>{const r=docRef(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r}};return q};
-  return{doc:docRef,collection:c=>query(c),_raw:()=>store,_put:E=>{E.forEach(([p,d])=>{store[p]=d});persist()}}}
+  return{doc:docRef,collection:c=>query(c),_raw:()=>store,_put:E=>{E.forEach(([p,d])=>{store[p]=d});persist(E.map(e=>e[0]))}}}
 
 
 /* ---------- local-first: the phone always holds the records and works with no internet;
@@ -4002,19 +4025,19 @@ async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجي
     else{u=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user}
     SY.msg='جارِ رفع بياناتك…';renderSync();
     // first time on this phone: send what's on the device without overwriting what's already in the account
-    const base='users/'+u.uid+'/';let L={};try{L=JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){}
+    const base='users/'+u.uid+'/';let L=dbNow();
     // the account wins: what's already saved in it comes down to this phone (fresh-install defaults never overwrite it);
     // only what the account doesn't have yet goes up
     const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(x.exists)L[p]=x.data();else await r.set(d)}))}
     for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{L[c+'/'+d.id]=d.data()})}
-    localStorage.setItem('daftari-db',JSON.stringify(L));
+    dbLsWrite(L);
     // deletions made before this account was attached belong to this phone only
     TOMB={};tombSave();localStorage.setItem('lf1','1');
     localStorage.setItem('syncUid',u.uid);location.reload()}
   catch(e){SY.busy=false;SY.msg=/cancel/i.test(String(e&&(e.message||e)))?'':'تعذّر تسجيل الدخول، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
-async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';let st={};try{st=JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){}
+async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';let st=dbNow();
   for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{const p=c+'/'+d.id,r=d.data(),l=st[p];if(!l||(r._t||0)>=(l._t||0))st[p]=r})}
-  localStorage.setItem('daftari-db',JSON.stringify(st));return st}
+  dbLsWrite(st);return st}
 async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جارِ حذف حسابك…':'جارِ تسجيل الخروج…';renderSync();
   try{const st=await cloudToLocal();
     if(wipe){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';const K=Object.keys(st);for(let i=0;i<K.length;i+=40)await Promise.all(K.slice(i,i+40).map(k=>fs.doc(base+k).delete()));
