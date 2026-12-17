@@ -407,8 +407,11 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mqs.mvt .mpg{height:var(--ph);display:flex;flex-direction:column;justify-content:flex-start;border-bottom:1px solid light-dark(#e6d9b6,#2a3a33)}
 .mpi{width:100%;padding:0 var(--pad);font-size:var(--fs);line-height:var(--lh);direction:rtl;font-feature-settings:normal;text-rendering:optimizeLegibility}
 .ml{display:flex;justify-content:space-between;align-items:center;height:var(--lh);white-space:nowrap;overflow:visible}
-.ml span{display:inline-block;border-radius:6px}
-.ml span.mqon{background:light-dark(#f1df9f,#4a3f17)} .shov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px 12px calc(14px + var(--sab))}.shov[hidden]{display:none}
+.ml span{display:inline-block;position:relative}
+/* التلوين ورا كل كلام الصفحة: الحرف في خط المصحف بيطلع بره مربّعه، فلو اللون على المربّع نفسه بيغطي طرف الكلمة اللي جنبه ورقم الآية (بلاغ إسلام، الأنعام ٨٠–٨١) */
+.mpi{isolation:isolate}.ml span.mqon::before,.ml span.mqkh::before,.ml span.mqstop::before{content:'';position:absolute;inset:0;border-radius:6px;z-index:-1;pointer-events:none}
+.ml span.mqon::before{background:light-dark(#f1df9f,#4a3f17)}
+.ml span.mjl::before{left:calc(-1*var(--gl,0px));border-top-left-radius:0;border-bottom-left-radius:0}.ml span.mjr::before{border-top-right-radius:0;border-bottom-right-radius:0} .shov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px 12px calc(14px + var(--sab))}.shov[hidden]{display:none}
 .shcard{width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:0;border-radius:20px;box-shadow:0 10px 40px #0005}
 .shhd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--teal2);color:var(--onaccent);position:sticky;top:0;z-index:1}.shhd b{font-size:20px}
 .shhd button{background:none;border:0;color:inherit;font-size:30px;line-height:1;width:44px;height:44px;margin-inline-end:-10px;cursor:pointer}
@@ -427,7 +430,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .shcl{display:flex;gap:12px}.shcl button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.shcl button.on{outline:3px solid var(--teal2);outline-offset:2px}
 .shsz{display:flex;gap:6px}.shsz button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:6px 12px;border-radius:10px;cursor:pointer}.shsz button.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
 .shded{display:block;margin:12px 0 0;border:0;background:none;font:inherit;font-size:16px;color:var(--teal2);cursor:pointer;padding:4px 0}.shded[hidden]{display:none}
-.shgo{width:100%;min-height:52px;font-size:19px;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)} .ml span.mqkh{background:light-dark(#f6e3b4,#4a3a14);box-shadow:inset 0 -2px 0 light-dark(#c9962e,#d8b25a)} .khwd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .khwr{display:flex;flex-direction:column;gap:2px;background:light-dark(#fbf5e6,#1d2a25);border-radius:10px;padding:8px 10px;min-width:0} .khwr small{color:var(--teal2);font-weight:700} .khwr b{font-size:15px} .khws{font-family:var(--qf,inherit);font-size:15px;color:light-dark(#6b5a32,#d8c89a);overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .ml span.mqstop{background:light-dark(#e3f0d6,#1f3a26);box-shadow:inset 0 -2px 0 light-dark(#8fb070,#7a9d55)} .qystop{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;display:flex;gap:6px;justify-content:center;pointer-events:none} .qystop button{pointer-events:auto;border:1px solid light-dark(#5b7f3a,#9dbf6b);background:light-dark(#f3f8ec,#1b2f22);color:light-dark(#2d4a1e,#d9ecc4);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;box-shadow:0 2px 10px #0002} .qystop .qysx{padding:8px 12px}
+.shgo{width:100%;min-height:52px;font-size:19px;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)} .ml span.mqkh::before{background:light-dark(#f6e3b4,#4a3a14);box-shadow:inset 0 -2px 0 light-dark(#c9962e,#d8b25a)} .khwd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .khwr{display:flex;flex-direction:column;gap:2px;background:light-dark(#fbf5e6,#1d2a25);border-radius:10px;padding:8px 10px;min-width:0} .khwr small{color:var(--teal2);font-weight:700} .khwr b{font-size:15px} .khws{font-family:var(--qf,inherit);font-size:15px;color:light-dark(#6b5a32,#d8c89a);overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .ml span.mqstop::before{background:light-dark(#e3f0d6,#1f3a26);box-shadow:inset 0 -2px 0 light-dark(#8fb070,#7a9d55)} .qystop{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;display:flex;gap:6px;justify-content:center;pointer-events:none} .qystop button{pointer-events:auto;border:1px solid light-dark(#5b7f3a,#9dbf6b);background:light-dark(#f3f8ec,#1b2f22);color:light-dark(#2d4a1e,#d9ecc4);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;box-shadow:0 2px 10px #0002} .qystop .qysx{padding:8px 12px}
 .mlh{justify-content:center;font-family:q4bs,serif;font-size:calc(var(--hs)*.8);color:light-dark(#1b1b1b,#ece6d6);margin:calc(var(--lh)*.08) 0;height:calc(var(--lh)*.84);border:3px double light-dark(#b08d3a,#c9a95a);border-radius:calc(var(--lh)*.42);background:light-dark(#f6ecd0,#1c2a24)}
 .mlb{justify-content:center;font-family:q41,serif}
 #mq.mvt .mqf{display:none}
@@ -3708,8 +3711,14 @@ window.addEventListener('hashchange',()=>setTimeout(qyStopBar,0));
 function mMark(root){(root||$('#mqs')||document).querySelectorAll('.mqkh').forEach(e=>e.classList.remove('mqkh'));
   {let w=null;try{w=khWird(khA())}catch(e){}if(w)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${w.e}"]`).forEach(e=>e.classList.add('mqkh'))}
   (root||$('#mqs')||document).querySelectorAll('.mqstop').forEach(e=>e.classList.remove('mqstop'));if(QYS)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${QYS}"]`).forEach(e=>e.classList.add('mqstop'));
-  (root||$('#mqs')||document).querySelectorAll('.mqon').forEach(e=>e.classList.remove('mqon'));if(!Q.hi)return;
-  (root||$('#mqs')||document).querySelectorAll(`span[data-g="${Q.hi}"]`).forEach(e=>e.classList.add('mqon'))}
+  (root||$('#mqs')||document).querySelectorAll('.mqon').forEach(e=>e.classList.remove('mqon'));
+  if(Q.hi)(root||$('#mqs')||document).querySelectorAll(`span[data-g="${Q.hi}"]`).forEach(e=>e.classList.add('mqon'));mJoin(root)}
+/* الكلمات الملوّنة جنب بعض في نفس السطر بتبقى شريط واحد: كل كلمة بتمدّ لونها لحد الكلمة اللي بعدها (من غير ما تتحرك ولا تكبر) */
+function mJoin(root){const R=root||$('#mqs');if(!R)return;
+  R.querySelectorAll('.mjl').forEach(e=>{e.classList.remove('mjl','mjr');e.style.removeProperty('--gl')});R.querySelectorAll('.mjr').forEach(e=>e.classList.remove('mjr'));
+  for(const c of ['mqon','mqkh','mqstop'])R.querySelectorAll('.ml span.'+c).forEach(e=>{const L=e.parentNode.nextElementSibling,n=e.nextElementSibling||(L&&L.classList.contains('ml')?L.firstElementChild:null);if(!n||!n.classList.contains(c))return;
+    const a=e.getBoundingClientRect(),b=n.getBoundingClientRect();if(Math.abs(a.top-b.top)>2)return;const g=a.left-b.right;if(g>a.height)return;
+    e.style.setProperty('--gl',(Math.max(0,g)+1).toFixed(2)+'px');e.classList.add('mjl');n.classList.add('mjr')})}
 function qMarkAya(){mMark()}
 async function mMount(){if(!$('#mqs'))$('#qPage').innerHTML='<div class="mqs" id="mqs"></div>';
   await mLoad();if(!M.data){$('#qPage').innerHTML='<p class="sub mqmsg">'+G('تعذّر تحميل المصحف. أغلق التطبيق وافتحه مرة أخرى.','تعذّر تحميل المصحف. أغلقي التطبيق وافتحيه مرة أخرى.')+'</p>';return false}
@@ -3933,7 +3942,7 @@ let QN=null;
 $('#qsf').addEventListener('submit',e=>{e.preventDefault();if(!Q.data){qLoad();return}const q=norm($('#qsq').value.trim());if(q.length<2)return;
   QN=QN||{t:(Q.data.e||Q.data.t).map(norm),f:Q.data.f.map(norm)};const inT=$('#qsT').checked,R=[];
   for(let i=0;i<6236&&R.length<60;i++){if(QN.t[i].includes(q)||(inT&&QN.f[i].includes(q)))R.push(i+1)}
-  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+G('أول 60 نتيجة فقط — اكتب كلمة أدق.','أول 60 نتيجة فقط — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('لا توجد نتائج. جرّب كلمة أخرى أو فعّل «ابحث في التفسير أيضًا».','لا توجد نتائج. جرّبي كلمة أخرى أو فعّلي «ابحثي في التفسير أيضًا».')+'</p>'});
+  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+'أول '+NUM(60)+' '+G('نتيجة فقط — اكتب كلمة أدق.','نتيجة فقط — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('لا توجد نتائج. جرّب كلمة أخرى أو فعّل «ابحث في التفسير أيضًا».','لا توجد نتائج. جرّبي كلمة أخرى أو فعّلي «ابحثي في التفسير أيضًا».')+'</p>'});
 
 /* ---------- local storage DB (used outside Claude, e.g. the Android app) ---------- */
 function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
