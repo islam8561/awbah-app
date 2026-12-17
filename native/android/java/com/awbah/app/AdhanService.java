@@ -83,13 +83,15 @@ public class AdhanService extends Service {
         test = intent != null && intent.getBooleanExtra("test", false);
         sched = intent == null ? 0 : intent.getLongExtra("sched", 0);
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
-        if (f == null || f.isEmpty()) { stop("startfail"); return START_NOT_STICKY; }
+        // (بعد ١٧١) الخدمة دي بتتشغّل بـstartForegroundService، وأندرويد بيقفل التطبيق كله لو وقفت قبل startForeground
+        // (ActiveServices.bringDownServiceLocked → SERVICE_FOREGROUND_CRASH_MSG)، فكل خروج بدري بيظهر الإشعار الأول وبعدين يقفله.
+        if (f == null || f.isEmpty()) { startFg(build()); stop("startfail"); return START_NOT_STICKY; }
         if (at > 0 && !test) {
             // (build 138) one adhan per prayer time, whoever asks first (the page or the alarm) — and that one is
             // always this service: the page no longer plays the adhan itself, it only shows the screen.
             android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
             if (playing) return START_NOT_STICKY;                                        // already sounding: never cut it
-            if (System.currentTimeMillis() > at + 240000L) return START_NOT_STICKY;      // too late to be the adhan
+            if (System.currentTimeMillis() > at + 240000L) { quietExit(); return START_NOT_STICKY; }   // too late to be the adhan
             sp.edit().putLong("adhanAt", at).apply();
         }
         DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
@@ -101,7 +103,7 @@ public class AdhanService extends Service {
         startWall = System.currentTimeMillis();
         // a call already running: the sound would be muted until the call ends and then come back. The user
         // asked for a call to end the adhan for good, so it does not start at all.
-        if (inCall(this)) { stop("call"); return START_NOT_STICKY; }
+        if (inCall(this)) { startFg(build()); stop("call"); return START_NOT_STICKY; }
         // both watchers go on before the sound: the very first key press counts, and we know
         // whether the screen was already locked before we started
         // silent, vibrate-only or Do Not Disturb: no sound at all, the adhan does not start (the reason goes to the log)
@@ -113,7 +115,7 @@ public class AdhanService extends Service {
         if (PrayerCore.silentMode(this) && !fajrDnd) { startFg(build()); stop("silent"); return START_NOT_STICKY; }
         watchVolume();
         watchScreen();
-        if (!start(file)) { stop("startfail"); return START_NOT_STICKY; }
+        if (!start(file)) { startFg(build()); stop("startfail"); return START_NOT_STICKY; }
         startFg(build());
         writeLog("");            // «بدأ الآن» — replaced with the reason when it stops
         return START_NOT_STICKY;
@@ -301,6 +303,14 @@ public class AdhanService extends Service {
         } catch (Exception e) {
             // the service could not become a foreground service: keep playing anyway, it is our own audio
         }
+    }
+
+    /** (بعد ١٧١) خروج من غير ما نلمس الصوت ولا سطر «آخر أذان»: بس الإشعار اللي أندرويد مستنيه، وبعدين يتقفل */
+    void quietExit() {
+        startFg(build());
+        try { stopForeground(true); } catch (Exception ignored) { }
+        try { getSystemService(NotificationManager.class).cancel(ID); } catch (Exception ignored) { }
+        stopSelf();
     }
 
     /** one small line in the settings: which voice, was it the test, when it started, when and why it stopped */

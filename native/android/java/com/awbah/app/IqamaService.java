@@ -43,7 +43,8 @@ public class IqamaService extends Service {
         name = intent == null ? "" : intent.getStringExtra("name");
         at = intent == null ? 0 : intent.getLongExtra("at", 0);
         long now = System.currentTimeMillis();
-        if (at > 0 && now > at + 5 * 60000L) { stopSelf(); return START_NOT_STICKY; }   // too late to be of any use
+        // (بعد ١٧١) اتشغّلت بـstartForegroundService: لازم startForeground قبل أي وقوف، وإلا أندرويد بيقفل التطبيق
+        if (at > 0 && now > at + 5 * 60000L) { startFg(); end(); return START_NOT_STICKY; }   // too late to be of any use
         startFg();
         // the page is on screen: it shows the iqama itself, so this side stays quiet
         if (PrayerCore.foreground) { end(); return START_NOT_STICKY; }

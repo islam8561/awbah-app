@@ -64,8 +64,10 @@ jobs:
           sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true\n    androidxCredentialsVersion = '"'"'1.3.0'"'"'/' android/variables.gradle
           [ -f firebase/google-services.json ] && cp firebase/google-services.json $A/google-services.json || echo "no google-services.json yet"
           # notifications: exact alarms + boot + post
+          # (بعد ١٧١) SCHEDULE_EXACT_ALARM لحد أندرويد ١٢ بس: من ١٣ USE_EXACT_ALARM (native/addperm.js) بيغني عنه،
+          # ومرجع أندرويد نفسه (core/res/AndroidManifest.xml) بيقول واحد بس منهم يتطلب على الجهاز، بالـmaxSdkVersion ده بالظبط
           M=$A/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>#' $M
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>#' $M
           mkdir -p $A/src/main/res/raw
           mkdir -p $A/src/main/res/drawable && cp assets/ic_stat_awbah.png $A/src/main/res/drawable/ic_stat_awbah.png
           cp www/audio/adhan/abdulbasit.mp3 $A/src/main/res/raw/adhan.mp3

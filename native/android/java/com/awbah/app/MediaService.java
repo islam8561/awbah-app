@@ -60,6 +60,8 @@ public class MediaService extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         inst = this;
         String a = intent == null ? null : intent.getAction();
+        // (بعد ١٧١) push() بيشغّلها بـstartForegroundService؛ لو halt() سبقت، لازم startForeground قبل الوقوف وإلا أندرويد بيقفل التطبيق
+        if (a == null && title.isEmpty() && !started) { try { startFg(build()); } catch (Exception ignored) { } shutdown(); return START_NOT_STICKY; }
         if (a == null) { refresh(); return START_NOT_STICKY; }
         if (title.isEmpty()) { shutdown(); return START_NOT_STICKY; }   // stale button after the app was killed
         switch (a) {
