@@ -2822,7 +2822,7 @@ $('#stReset').onclick=()=>{
 const TB=[{id:'subhan',t:'سبحان الله'},{id:'hamd',t:'الحمد لله'},{id:'akbar',t:'الله أكبر'},{id:'tahlil',t:'لا إله إلا الله'},{id:'istg',t:'أستغفر الله وأتوب إليه',a:'s96'},{id:'salat',t:'اللهم صل وسلم على نبينا محمد',a:98},{id:'sbhd',t:'سبحان الله وبحمده',a:'s91'},{id:'hawq',t:'لا حول ولا قوة إلا بالله'},{id:'sbh',t:'سبحان الله وبحمده، سبحان الله العظيم'}];
 const TBLINK={istg:'istighfar',salat:'salawat'};
 const tbAll=()=>TB.concat(CU.tasbih.map(x=>({...x,cu:1})));
-const SB={sel:'subhan',target:33,count:0,round:0};
+const SB={sel:'subhan',target:33,count:0,round:0,gm:null};
 /* daily goals: the five main adhkar. Istighfar and salawat share their goal and count with «يومي» */
 const GL=['subhan','hamd','akbar','istg','salat'],GL0={subhan:100,hamd:100,akbar:100,istg:100,salat:1000};
 const GLN={subhan:'سبحان الله',hamd:'الحمد لله',akbar:'الله أكبر',istg:'أستغفر الله',salat:'الصلاة على النبي ﷺ'};
@@ -2838,7 +2838,9 @@ function renderSebha(){const tb=(day(today()).tb)||{};
   $('#sbT').innerHTML=[33,100,1000,0].map(n=>`<button class="chip${SB.target===n?' on':''}" data-sbt="${n}">${n||'بدون عدد'}</button>`).join('');
   const it=tbAll().find(x=>x.id===SB.sel)||TB[0];$('#sbText').textContent=it.t;$('#sbSay').hidden=!it.a;$('#sbCount').textContent=SB.count;
   const gl=GL.includes(SB.sel)?` · اليوم ${tbCnt(SB.sel)} من ${tbGoal(SB.sel)}${tbCnt(SB.sel)>=tbGoal(SB.sel)?' ✓':''}`:` · اليوم ${tb[SB.sel]||0}`;
-  $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl
+  /* (بعد ١٧٤، بلاغ إسلام) لو السبحة اتفتحت من «سبّح» في سطر هدف (المحاسبة/الأوراد) العدّ بيبقى على هدف اليوم نفسه مش دورات ٣٣ */
+  if(SB.gm===SB.sel){const n=tbCnt(SB.sel),g=tbGoal(SB.sel);$('#sbCount').textContent=n;$('#sbMeta').textContent=`هدف اليوم ${g} · `+(n>=g?'اكتمل ✓':`الباقي ${g-n}`)}
+  else $('#sbMeta').textContent=(SB.target?`الدورة ${SB.target}`:'بدون عدد محدد')+(SB.round?` · ${SB.round} دورة`:'')+gl
   document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all));
   const mine=+((TL.by||{})[SB.sel]||0),nw=n=>n===1?'مرة واحدة':n===2?'مرتان':n<=10?n+' مرات':tnf(n)+' مرة';
   $('#sbTot').innerHTML=`<div class="tlb"><span>${G('مجموع أذكارك منذ بدأت','مجموع أذكارك منذ بدأتِ')}</span><b class="tlAll">${tnf(TL.all)}</b></div><div class="sub" style="margin-top:4px">منها على السبحة: ${tnf(TL.sb||0)} · في الأذكار: ${tnf(TL.az||0)}</div>${mine?`<div class="sub" style="margin-top:2px">«${esc(it.t)}» وحده: ${nw(mine)}</div>`:''}`}
@@ -2850,13 +2852,14 @@ function sbAdd(id,dl,set){const k=today(),d=JSON.parse(JSON.stringify(day(k)));d
   d.tb[id]=nv;const lk=TBLINK[id];if(lk)d.v[lk]=nv;S.days[k]=d;put('days/'+k,d,1500)}
 function sbInc(){tlAdd('sb',SB.sel);sbAdd(SB.sel,1);if(GL.includes(SB.sel)&&tbCnt(SB.sel)===tbGoal(SB.sel))cheer('g:'+SB.sel,'هدفك من «'+GLN[SB.sel]+'»','done');
   const was=GL.includes(SB.sel)&&tbCnt(SB.sel)-1<tbGoal(SB.sel)&&tbCnt(SB.sel)>=tbGoal(SB.sel);
-  SB.count++;const ov=$('#sebha');let fin=was;if(SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
+  SB.count++;const ov=$('#sebha');let fin=was;if(SB.gm!==SB.sel&&SB.target&&SB.count>=SB.target){SB.round++;SB.count=0;fin=true}
   if(SB.dark)sbBuzz(fin);else{tapFx(null,fin);if(UI.fxf!==0){ov.classList.remove('flash');void ov.offsetWidth;ov.classList.add('flash')}
   ov.classList.remove('pulse');void ov.offsetWidth;ov.classList.add('pulse')}
   if(fin){ov.classList.add('done');$('#sbCount').textContent=CK();setTimeout(()=>{ov.classList.remove('done');renderSebha()},700);$('#sbMeta').textContent=was?G('ما شاء الله — أكملتَ هدف اليوم','ما شاء الله — أكملتِ هدف اليوم'):`تمت دورة ${SB.round}`}else renderSebha()}
+function sbFree(){SB.gm=null}
 function sbStart(){SB.count=0;SB.round=0;renderSebha();const ov=$('#sebha');ov.hidden=false;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
-$('#sbGo').onclick=sbStart;
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbgo]');if(!b)return;e.preventDefault();SB.sel=b.dataset.sbgo;sbStart()});
+$('#sbGo').onclick=()=>{sbFree();sbStart()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbgo]');if(!b)return;e.preventDefault();SB.sel=b.dataset.sbgo;SB.gm=GL.includes(SB.sel)?SB.sel:null;sbStart()});
 /* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings */
 let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visibilityState==='visible'&&((S.view==='quran')||(sb&&!sb.hidden));
   if(on===KP)return;KP=on;const P=AN();if(P&&P.keepOn){try{P.keepOn({on})}catch(e){}}
@@ -2864,7 +2867,7 @@ let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visib
 window.addEventListener('hashchange',()=>setTimeout(kpSync,0));document.addEventListener('visibilitychange',()=>{KP=null;kpSync()});
 try{new MutationObserver(()=>kpSync()).observe($('#sebha'),{attributes:true,attributeFilter:['hidden']})}catch(e){}
 setTimeout(kpSync,1500);
-function sbClose(){SB.dark=false;$('#sebha').classList.remove('dark');$('#sbDark').textContent='شاشة داكنة';$('#sebha').hidden=true;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}renderToday(true);renderSebha()}
+function sbClose(){SB.dark=false;sbFree();$('#sebha').classList.remove('dark');$('#sbDark').textContent='شاشة داكنة';$('#sebha').hidden=true;try{document.fullscreenElement&&document.exitFullscreen().catch(()=>{})}catch(e){}renderToday(true);renderSebha()}
 $('#sebha').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();sbInc()});
 /* (١٦ ديسمبر) التسبيح من غير ما تبص: «شاشة داكنة» (أسود + أقل إضاءة للشاشة دي بس) والاهتزاز شغال فيها دايمًا،
    طويل في آخر كل دورة. وأزرار الصوت بتعدّ طول ما السبحة الكاملة مفتوحة (UI.sbvol، شغال افتراضيًا) */
@@ -2880,7 +2883,7 @@ setTimeout(()=>{const P=AN();if(P&&P.addListener)try{P.addListener('volkey',()=>
 $('#sbClose').onclick=sbClose;$('#sbZero').onclick=()=>{SB.count=0;SB.round=0;renderSebha()};
 $('#sbSay').onclick=()=>{const it=tbAll().find(x=>x.id===SB.sel);voice(it)};
 document.addEventListener('keydown',e=>{if($('#sebha').hidden)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();sbInc()}else if(e.key==='Escape'){e.preventDefault();sbClose()}});
-$('#sbTc').addEventListener('change',e=>{const n=parseInt(e.target.value);if(n>0){SB.target=n;renderSebha()}});
+$('#sbTc').addEventListener('change',e=>{const n=parseInt(e.target.value);if(n>0){sbFree();SB.target=n;renderSebha()}});
 $('#sbf').addEventListener('submit',e=>{e.preventDefault();const t=e.target.elements.t.value.trim();if(!t)return;const id='t'+Date.now().toString(36);CU.tasbih.push({id,t});SB.sel=id;e.target.reset();saveCU();renderSebha();renderRp()});
 
 /* ---------- alarms ---------- */
@@ -4348,10 +4351,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.mtnav){const d=+ds.mtnav;let m=MC.m+d,y=MC.y;if(m<0){m=11;y--}if(m>11){m=0;y++}MC.m=m;MC.y=y;mtRender()}
   else if(ds.hcnav){const d=+ds.hcnav;let s=hcStart(HCAL.k||today());if(d<0){HCAL.k=hcStart(addD(s,-1))}else{let k=addD(s,1);while(hDay(k)!==1&&k<addD(s,40))k=addD(k,1);HCAL.k=k}hcRender()}
   else if(ds.azrm){askSure(b,()=>{CU.adhkar=CU.adhkar.filter(x=>x.id!==ds.azrm);A.left=null;saveCU();renderAdhkar()})}
-  else if(ds.sb){SB.sel=ds.sb;SB.count=0;SB.round=0;renderSebha()}
+  else if(ds.sb){sbFree();SB.sel=ds.sb;SB.count=0;SB.round=0;renderSebha()}
   else if(ds.sbg){const id=ds.sbg,was=tbCnt(id)<tbGoal(id);sbAdd(id,1);const fin=was&&tbCnt(id)>=tbGoal(id);if(fin)cheer('g:'+id,'هدفك من «'+GLN[id]+'»','done');else if(tbCnt(id)===1)cheer('g:'+id,'«'+GLN[id]+'»','mark');renderSebha();const nb=document.querySelector(`[data-sbg="${id}"]`);tapFx(nb,fin);try{renderToday(true)}catch(e){}}
   else if(ds.sbgm){sbAdd(ds.sbgm,-1);renderSebha();try{renderToday(true)}catch(e){}}
-  else if(ds.sbt!=null&&ds.sbt!==undefined&&b.hasAttribute('data-sbt')){SB.target=+ds.sbt;renderSebha()}
+  else if(ds.sbt!=null&&ds.sbt!==undefined&&b.hasAttribute('data-sbt')){sbFree();SB.target=+ds.sbt;renderSebha()}
   else if(ds.sbrm){askSure(b,()=>{CU.tasbih=CU.tasbih.filter(x=>x.id!==ds.sbrm);if(SB.sel===ds.sbrm)SB.sel='subhan';saveCU();renderSebha();renderRp()})}
   else if(ds.pre){const i=+ds.pre;editAl=null;$('#alFT').textContent='+ منبه جديد';alFill(i<0?{rep:'daily'}:PRE[i])}
   else if(ds.alon){const a=S.alarms.find(x=>x.id===ds.alon);if(!a)return;const n={...a,on:a.on===false};S.alarms=S.alarms.map(x=>x.id===a.id?n:x);put('alarms/'+a.id,n,0);renderAlarms()}
