@@ -119,6 +119,7 @@ label.f{display:block;font-size:15px;color:var(--mute)}label.f>*{margin-top:4px}
 .btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--teal2);color:var(--onaccent);font-weight:600}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:var(--coral)}
+.sure{width:auto!important;min-width:max-content!important;padding:0 10px!important;white-space:nowrap!important;font:inherit;font-size:14px!important;line-height:1!important;background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important;flex:none}
 .btn.sm{min-height:38px;padding:0 12px;font-size:15px}.stp{display:flex;align-items:center;gap:10px;margin-top:6px}.stp .btn{min-width:66px;font-size:22px;font-weight:700}
 details>summary{cursor:pointer;list-style:none;font-weight:600;min-height:44px;display:flex;align-items:center}
 details>summary::-webkit-details-marker{display:none}
@@ -4271,7 +4272,12 @@ $('#azf').addEventListener('submit',e=>{e.preventDefault();const E=e.target.elem
 
 /* ---------- events ---------- */
 let confirmBtn=null;
-function askSure(b,fn){if(confirmBtn===b){confirmBtn=null;fn();return}if(confirmBtn){confirmBtn.textContent=confirmBtn.dataset.o;confirmBtn.classList.remove('warn')}confirmBtn=b;b.dataset.o=b.textContent;b.textContent='هل أنت متأكد؟ اضغط مرة أخرى';b.classList.add('warn')}
+/* (بعد ١٧٣، بلاغ إسلام) الزرار الصغير (× أو ✎) كان بيتملي بجملة «هل أنت متأكد؟ اضغط مرة أخرى» فالكلام يطلع بره الزرار فوق المهمة.
+   دلوقتي الزرار الصغير بيكتب «تأكيد؟» ويتوسّع على قده (كلاس sure)، والكبير زي ما هو، والسؤال بيتلغي لوحده بعد ٤ ثواني */
+function askUndo(){const b=confirmBtn;if(!b)return;confirmBtn=null;clearTimeout(askSure.t);if(b.isConnected){b.innerHTML=b.dataset.o||'';b.classList.remove('warn','sure')}}
+function askSure(b,fn){if(confirmBtn===b){askUndo();fn();return}askUndo();
+  confirmBtn=b;b.dataset.o=b.innerHTML;const sm=b.offsetWidth<100;b.textContent=sm?'تأكيد؟':'هل أنت متأكد؟ اضغط مرة أخرى';b.classList.add('warn');if(sm)b.classList.add('sure');
+  askSure.t=setTimeout(askUndo,4000)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(a){A.cat=a.dataset.rd;A.left=null;renderAdhkar();return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.tri){prOpen(ds.tri)}
   else if(ds.prv!=null&&ds.prv!==undefined&&b.closest('#prSheet')){if(PRS.arc)ARS[S.cur]=PRS.id;PRS.arc=0;$('#prSheet').hidden=true;const nv=+ds.prv;setV(PRS.id,nv===(+day(S.cur).v[PRS.id]||0)?0:nv);renderToday(true)}
@@ -5908,6 +5914,8 @@ document.addEventListener('click',e=>{const r=e.target.closest('#tkRoot');if(!r)
   else if(D.tkrs){askSure(b,()=>{const d=tkDay(k);d.t.forEach(v=>v.d=0);d.g.forEach(v=>v.d=0);d.pd=[0,0,0,0,0];d.w=0;d.cel=0;tkSave();renderTasks()})}});
 document.addEventListener('submit',e=>{const f=e.target.closest('#tkRoot form');if(!f)return;e.preventDefault();const k=today(),d=tkDay(k),v=(f.querySelector('input').value||'').trim();
   if(f.dataset.tkef){const [kd,id]=f.dataset.tkef.split(':'),L=kd==='t'?d.t:d.g,x=L.find(q=>q.i===id);if(x&&v)x.x=v;TK.ed=null;tkSave();renderTasks();return}
+  /* (بعد ١٧٣) السطر اللي بيعرّف t اتشال بالغلط مع خانة الاسم القديمة (١٢ ديسمبر)، فكل «+» في صفحة المهام كان بيقع بخطأ وما يضيفش حاجة */
+  const t=f.dataset.tkf;
   if(!v)return;if(t==='t')d.t.push({i:tkId(),x:v,d:0});else if(t==='g')d.g.push({i:tkId(),x:v,d:0});else if(t==='h')TK.hb.push({id:tkId(),n:v,done:{}});
   tkSave();renderTasks()});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#tkRoot'))return;const d=tkDay(today());

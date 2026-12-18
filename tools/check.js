@@ -18,6 +18,21 @@ const server = http.createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
 
+// نص طالع بره زرار (زي «هل أنت متأكد؟» جوّه زرار × صغير — بلاغ إسلام بعد ١٧٣): بنقيس محتوى الزرار نفسه (النص والعناصر)
+// بـRange، مش scrollHeight، عشان السهم اللي تحت القوس المختار (::after) مقصود يطلع بره ومش غلط
+const BTNFIT = () => {
+  const out = [];
+  document.querySelectorAll('button').forEach(b => {
+    if (!b.offsetParent || b.closest('[hidden]') || !b.textContent.trim()) return;
+    const cs = getComputedStyle(b); if (cs.overflow !== 'visible' || cs.visibility === 'hidden') return;
+    const r = b.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const g = document.createRange(); g.selectNodeContents(b); const c = g.getBoundingClientRect();
+    if (c.top < r.top - 10 || c.bottom > r.bottom + 10 || c.left < r.left - 10 || c.right > r.right + 10)  // ١٠px: خط Amiri سطره أطول من الحروف بشوية، والغلط الحقيقي بيطلع بعشرات البكسلات
+      out.push('«' + b.textContent.trim().replace(/\s+/g, ' ').slice(0, 30) + '»');
+  });
+  return [...new Set(out)].slice(0, 6);
+};
+
 const STUB = () => {
   const ok = () => Promise.resolve({});
   const plug = new Proxy({}, { get: (_, k) => k === 'addListener' ? () => Promise.resolve({ remove() {} })
@@ -57,6 +72,8 @@ const STUB = () => {
       await page.waitForTimeout(350);
       const sw = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       if (sw[0] > sw[1] + 1) problems.push(`[${w}px ${zoom}%] شاشة ${v}: تمدد أفقي ${sw[0]} > ${sw[1]}`);
+      const bf = await page.evaluate(BTNFIT);
+      if (bf.length) problems.push(`[${w}px ${zoom}%] شاشة ${v}: كلام طالع بره الزرار: ${bf.join('، ')}`);
       // ٢) قاعدة الأرقام: أي رقم إنجليزي ظاهر للمستخدم (برّه ltr / data-latn / الخانات) = تحذير
       const lat = await page.evaluate(() => {
         const out = [], root = document.querySelector('.view.on'); if (!root) return out;
@@ -99,6 +116,26 @@ const STUB = () => {
     console.log('✓ أسماء طويلة — المكتبة و«اقتباساتي»');
     await ctx.close();
   }
+  // ٤) زرار الحذف الصغير لما يسأل «تأكيد؟»: نضيف مهمة في المحاسبة وندوس × مرة واحدة، والسؤال لازم يفضل جوّه الزرار
+  for (const w of [320, 390]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, locale: 'ar' });
+    await ctx.addInitScript(STUB); await ctx.addInitScript(() => localStorage.setItem('onb1', '1'));
+    const page = await ctx.newPage();
+    await page.goto(base + '#today', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    const ok = await page.evaluate(() => { const f = document.querySelector('#secs .tkf'); if (!f) return false; f.elements.l.value = 'مهمة تجربة'; f.requestSubmit(); return true; });
+    await page.waitForTimeout(500);
+    const x = await page.$('#secs [data-rmi]');
+    if (!ok || !x) problems.push(`[${w}px] «مهامي» في المحاسبة: إضافة مهمة ما اشتغلتش`);
+    else {
+      await x.click(); await page.waitForTimeout(200);
+      const bf = await page.evaluate(BTNFIT);
+      if (bf.length) problems.push(`[${w}px] سؤال التأكيد طالع بره الزرار: ${bf.join('، ')}`);
+      await x.click(); await page.waitForTimeout(400);
+      if (await page.$('#secs [data-rmi]')) problems.push(`[${w}px] «مهامي»: الحذف بعد التأكيد ما اشتغلش`);
+    }
+    await ctx.close();
+  }
+  console.log('✓ زرار الحذف وسؤال التأكيد');
   await browser.close(); server.close();
   if (warns.length) console.log('\n⚠ تحذيرات (مش بتوقف الفحص):\n' + warns.join('\n'));
   if (problems.length) { console.log('\n✗ مشاكل:\n' + problems.join('\n')); process.exit(1); }
