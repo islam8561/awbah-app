@@ -457,6 +457,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .khbm{display:inline-block;width:14px;height:18px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-2px;flex:none}.khcl .khbm{width:18px;height:24px}
 .khnm{width:100%;font-size:19px;text-align:center;min-height:48px;border-radius:12px}.khl{margin:14px 0 6px;font-weight:700;color:var(--mute)}
 .khseg{grid-template-columns:1fr 1fr 1fr}.khft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.khft label{border:1px solid var(--line);border-radius:12px;padding:4px 8px;background:var(--card);display:flex;flex-direction:column}.khft small{color:var(--mute)}.khft select{border:0;background:none;font:inherit;font-size:17px;color:var(--ink);padding:0;min-height:30px}.khft[hidden]{display:none}
+.khpre{margin:4px 0 10px;gap:6px}.khpp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.khpp .khst b{min-width:auto}.khok{color:var(--teal2);font-weight:600}
 .khr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:17px}.khst{display:inline-flex;align-items:center;gap:8px}.khst b{min-width:4.5em;text-align:center}.khst .btn{min-width:44px;font-size:20px}
 .mqrib{position:absolute;top:26px;left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mqrib .khbm{width:16px;height:26px}
 /* div بس: نفس الاسم mqkh بيتحط على كلمات آخر آية في الورد جوّه المصحف (بعد ١٧٢ كانت القاعدة دي بتغطّي لونها) */div.mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--soft)}div.mqkh[hidden]{display:none}.khc.on{border:2px solid var(--teal2)}
@@ -992,6 +993,8 @@ body.onb1.onbsp{--band:#0f3d2e}
      <div class="shbd">
       <div class="khcl" id="khCl"></div>
       <input type="text" id="khN" maxlength="40" class="khnm" aria-label="اسم الختمة">
+      <div class="khl">اختيار سريع</div>
+      <div class="chips khpre" id="khPre"></div>
       <div class="khl">نطاق الختمة</div>
       <div class="shseg khseg" id="khU"><button type="button" data-khu="j">بالأجزاء</button><button type="button" data-khu="p">بالصفحات</button><button type="button" data-khu="s">بالسور</button></div>
       <label class="shck" id="khShL"><input type="checkbox" id="khSh"> تحزيب الصحابة (سبعة أوراد في سبعة أيام)</label>
@@ -3885,10 +3888,19 @@ function khRender(){const L=$('#qKhList');if(!Q.data)qLoad().then(()=>{if(Q.data
     return`<div class="card khc${on?' on':''}"><div class="row" style="justify-content:space-between"><b style="font-size:19px">${khBm(k.c)} ${esc(k.n)}${on?' <span class="sub">(تقرؤها الآن)</span>':''}</b><span class="sub">${AR(pc)}٪</span></div>
       <div class="bar mt"><i style="width:${pc}%;background:${KHC[k.c]||''}"></i></div>
       <p class="sub" style="margin:8px 0 0">${k.done?`✓ خُتمت في ${fmtS.format(pk(k.done))}، تقبّل الله`:`صفحة ${AR(k.p)}${khF(k)>1||khB(k)<604?` (من ${AR(khF(k))} إلى ${AR(khB(k))})`:' من ٦٠٤'} · ${esc(QM.N[gs(g)])} · الجزء ${AR(gjuz(g))}${k.t?` · تذكير ${t12(k.t)}`:''}`}</p>
-      ${k.done?'':`<p style="margin:4px 0 0;font-weight:600;color:var(--teal2)">${khPlan(k)}</p>${khWirdHTML(k)}`}
+      ${k.done?'':`<p style="margin:4px 0 0;font-weight:600;color:var(--teal2)">${khPlan(k)}</p>${khWirdHTML(k)}${khPaperHTML(k)}`}
       <div class="row mt" style="gap:8px;flex-wrap:wrap">${k.done?`<button class="btn sm" data-khre="${k.id}">ابدأها من جديد</button>`:`<button class="btn sm" data-khgo="${k.id}">${on?'تابع القراءة':'اقرأ في هذه الختمة'}</button>${k.p>=khB(k)?`<button class="btn sm" data-khdone="${k.id}">أتممتُ الختمة ✓</button>`:''}`}
         <button class="btn ghost sm" data-khed="${k.id}">تعديل</button><button class="btn ghost sm" data-khdel="${k.id}">حذف</button></div></div>`}).join('')
     :`<p class="sub">${G('لا توجد ختمات بعد. أنشئ أول ختمة من الزر بالأسفل.','لا توجد ختمات بعد. أنشئي أول ختمة من الزر بالأسفل.')}</p>`}
+/* (بعد ١٧٣، اقتراح مستخدمة) لمن يقرأ من مصحف ورقي: «قرأتُ ورد اليوم» بتنقل موضع الختمة لبعد آخر الورد، و− / + صفحة واحدة.
+   الصفحات اللي اتقرت بتتسجّل في «وِرد القرآن» بتاع النهارده (d.pg) زي زرار «قرأت هذه الصفحة» في المصحف. */
+const khWok=(k,w)=>k.wok===today()||(w&&k.p>gpage(w.e));
+function khPaperHTML(k){const w=khWird(k);
+  return`<div class="khpp">${w?(khWok(k,w)?`<span class="khok">${CK()} ${G('قرأتَ ورد اليوم، تقبّل الله منك','قرأتِ ورد اليوم، تقبّل الله منكِ')}</span>`:`<button class="btn sm" data-khwok="${k.id}">قرأتُ ورد اليوم ✓</button>`):''}
+    <span class="khst"><span class="sub">${G('وصلتَ إلى','وصلتِ إلى')}</span><button class="btn ghost sm" data-khpg="${k.id}" data-n="-1" aria-label="صفحة أقل"${k.p<=khF(k)?' disabled':''}>−</button><b>صفحة ${AR(k.p)}</b><button class="btn ghost sm" data-khpg="${k.id}" data-n="1" aria-label="صفحة أكثر"${k.p>=khB(k)?' disabled':''}>+</button></span></div>`}
+function khPgLog(a,b,add){if(b<a)return;const t=today(),d=JSON.parse(JSON.stringify(day(t)));d.pg=d.pg||[];let ch=0;
+  for(let p=a;p<=b;p++){const i=d.pg.indexOf(p);if(add&&i<0){d.pg.push(p);ch=1}else if(!add&&i>=0){d.pg.splice(i,1);ch=1}}
+  if(!ch)return;const was=+d.v.wird||0;d.v.wird=d.pg.length;S.days[t]=d;put('days/'+t,d,600);if(add&&!was)cheer('wird','وِرد القرآن','mark');try{renderToday(true)}catch(e){}}
 // reading forward page by page moves the open khatma with you; a jump from the index does not
 function khFollow(q){const k=khA();if(!k||q<=k.p||q>k.p+2||q>khB(k))return;k.p=q;k.last=today();khSave();if(q===khB(k))toast(G('بلغتَ آخر صفحة في «'+k.n+'»، اضغط «أتممتُ الختمة» من ختماتي','بلغتِ آخر صفحة في «'+k.n+'»، اضغطي «أتممتُ الختمة» من ختماتي'),5000)}
 function khOpen(id){const k=KH.list.find(x=>x.id===id&&!x.done);if(!k)return false;KH.a=k.id;khSave();$('#qKhBox').hidden=true;qGo(k.p);return true}
@@ -3904,7 +3916,12 @@ function khOpts(u,sel){const n=khMax(u);let h='';for(let i=1;i<=n;i++)h+=`<optio
 function khTotal(){return khUnits(KF.u,KF.fu,KF.bu)}
 function khFixA(){const t=khTotal(),s=khSess(KF.days,today(),KF.d);KF.a=Math.max(1,Math.ceil(t/Math.max(1,s)))}
 function khFixD(){const t=khTotal();let d=1;while(d<2000&&khSess(KF.days,today(),d)*KF.a<t)d++;KF.d=d}
-function khDlg(full){const f=KF;$('#khH').textContent=f.id?'تعديل الختمة':'إنشاء ختمة';$('#khGo').textContent=f.id?'حفظ':'إنشاء';
+/* (بعد ١٧٣، اقتراح مستخدمة) اختيارات جاهزة فوق النافذة: بدوسة واحدة النطاق والمدة والاسم، والباقي زي ما هو لمن يحب يعدّل.
+   السورة الواحدة بالصفحات (مش «بالسور») عشان الورد اليومي يبقى صفحات مش السورة كلها مرة واحدة. */
+const KHPRE=[{t:'المصحف كاملًا',u:'j',fu:1,bu:30,d:30},{t:'سورة البقرة',u:'p',s:[2,2],d:30},{t:'البقرة وآل عمران',u:'p',s:[2,3],d:30},{t:'سورة الكهف',u:'p',s:[18,18],d:7},{t:'جزء عمّ',u:'j',fu:30,bu:30,d:7}];
+const khPreR=x=>x.s?[sP0(x.s[0]),sP1(x.s[1])]:[x.fu,x.bu];
+function khPreHTML(){const f=KF;return KHPRE.map((x,i)=>{const r=khPreR(x),on=!f.sh&&f.u===x.u&&f.fu===r[0]&&f.bu===r[1];return`<button type="button" class="chip${on?' on':''}" data-khpre="${i}">${x.t}</button>`}).join('')}
+function khDlg(full){const f=KF;$('#khPre').innerHTML=khPreHTML();$('#khH').textContent=f.id?'تعديل الختمة':'إنشاء ختمة';$('#khGo').textContent=f.id?'حفظ':'إنشاء';
   $('#khCl').innerHTML=KHC.map((c,i)=>`<button type="button" class="${f.c===i?'on':''}" data-khc="${i}" aria-label="لون ${AR(i+1)}">${khBm(i)}</button>`).join('');
   document.querySelectorAll('#khU [data-khu]').forEach(b=>{b.classList.toggle('on',b.dataset.khu===f.u);b.disabled=f.sh});
   $('#khShL').hidden=f.u!=='j';$('#khSh').checked=!!f.sh;
@@ -3921,9 +3938,11 @@ function khNew(){KF={id:'',n:'ختمتي - '+khHij(),c:4,u:'j',fu:1,bu:30,d:30,d
 function khEdit(k){KF={id:k.id,n:k.n,c:k.c==null?4:k.c,u:k.u||'p',fu:k.fu||khF(k),bu:k.bu||khB(k),d:k.d||30,days:k.days||null,a:1,sh:!!k.sh,rm:!!k.t,t:k.t||'05:30'};
   if(KF.u==='p'&&!k.u){KF.fu=khF(k);KF.bu=khB(k)}khFixA();$('#khN').value=KF.n;khDlg();$('#khOv').hidden=false}
 function khClose(){$('#khOv').hidden=true;KF=null}
-document.addEventListener('click',e=>{if(!KF)return;const b=e.target.closest('[data-khc],[data-khu],[data-khd],[data-kha],#khDaysB,#khX,#khGo');if(!b||b.disabled)return;const ds=b.dataset;
+document.addEventListener('click',e=>{if(!KF)return;const b=e.target.closest('[data-khc],[data-khpre],[data-khu],[data-khd],[data-kha],#khDaysB,#khX,#khGo');if(!b||b.disabled)return;const ds=b.dataset;
   if(b.id==='khX'){khClose();return}
   if(ds.khc!=null){KF.c=+ds.khc;khDlg(false);return}
+  if(ds.khpre!=null){const x=KHPRE[+ds.khpre];if(!x)return;const r=khPreR(x);KF.sh=false;KF.u=x.u;KF.fu=r[0];KF.bu=r[1];KF.d=x.d;KF.days=null;khFixA();khFixD();
+    if(!KF.id&&!KF.nt){KF.n=x.t==='المصحف كاملًا'?'ختمتي - '+khHij():'ختمة '+x.t;$('#khN').value=KF.n}khDlg();return}
   if(ds.khu){KF.u=ds.khu;KF.sh=false;KF.fu=1;KF.bu=khMax(KF.u);khFixA();khDlg();return}
   if(ds.khd){KF.d=Math.max(1,Math.min(1000,KF.d+(+ds.khd)));khFixA();khDlg(false);return}
   if(ds.kha){KF.a=Math.max(1,Math.min(khTotal(),KF.a+(+ds.kha)));khFixD();khDlg(false);return}
@@ -3938,10 +3957,14 @@ document.addEventListener('change',e=>{if(!KF)return;const t=e.target;
   if(t.id==='khFr'||t.id==='khTo'){KF.fu=+$('#khFr').value;KF.bu=+$('#khTo').value;if(KF.bu<KF.fu){if(t.id==='khFr')KF.bu=KF.fu;else KF.fu=KF.bu}khFixA();khDlg(false);return}
   if(t.dataset&&t.dataset.khwd!=null){const d=[...document.querySelectorAll('#khDays [data-khwd]')].filter(x=>x.checked).map(x=>+x.dataset.khwd);if(!d.length){t.checked=true;return}KF.days=d.length===7?null:d;khFixA();khDlg(false);$('#khDays').hidden=false;return}
   if(t.id==='khRm'){KF.rm=t.checked}});
-document.addEventListener('input',e=>{if(KF&&e.target.id==='khN')KF.n=e.target.value});
+document.addEventListener('input',e=>{if(KF&&e.target.id==='khN'){KF.n=e.target.value;KF.nt=1}});
 document.addEventListener('click',e=>{if(!e.target.closest('#qKhBtn'))return;khRender();$('#qKhBox').hidden=false;qTools(false)});$('#qKhX').onclick=()=>{$('#qKhBox').hidden=true};
 $('#qKhNew').onclick=khNew;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-khgo],[data-khre],[data-khdone],[data-khed],[data-khdel],#qKhHere');if(!b)return;const ds=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-khgo],[data-khre],[data-khdone],[data-khed],[data-khdel],[data-khpg],[data-khwok],#qKhHere');if(!b||b.disabled)return;const ds=b.dataset;
+  if(ds.khpg||ds.khwok){const k=KH.list.find(x=>x.id===(ds.khpg||ds.khwok)&&!x.done);if(!k)return;const p0=k.p;
+    if(ds.khpg){const n=+ds.n;k.p=Math.min(khB(k),Math.max(khF(k),k.p+n));if(k.p===p0)return;if(n>0)khPgLog(p0,k.p-1,true);else{delete k.wok;khPgLog(k.p,k.p,false)}}
+    else{const w=khWird(k);if(!w)return;const ge=gpage(w.e),np=Math.min(khB(k),w.e===khLastG(ge)?ge+1:ge);k.p=Math.max(k.p,np);k.wok=today();khPgLog(Math.max(khF(k),gpage(w.a)),ge,true);buzz(true);toast(G('تقبّل الله منك','تقبّل الله منكِ'))}
+    k.last=today();khSave();if(k.p>=khB(k)&&p0<khB(k))toast(G('بلغتَ آخر صفحة في «'+k.n+'»، اضغط «أتممتُ الختمة»','بلغتِ آخر صفحة في «'+k.n+'»، اضغطي «أتممتُ الختمة»'),5000);return}
   if(b.id==='qKhHere'){const k=khA();if(k){delete k.wd;k.p=Math.min(khB(k),Math.max(khF(k),Q.page));khSave();toast('حُفظ موضع «'+k.n+'» في صفحة '+AR(k.p))}return}
   const id=ds.khgo||ds.khre||ds.khdone||ds.khed||ds.khdel,k=KH.list.find(x=>x.id===id);if(!k)return;
   if(ds.khgo)khOpen(k.id);
