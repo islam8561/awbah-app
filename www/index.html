@@ -1320,6 +1320,8 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <div id="geoPick" hidden style="text-align:right"><label class="f">الدولة<select id="geoCC"></select></label><label class="f mt">المدينة<select id="geoCity"></select></label><button class="btn mt" id="geoSave" style="width:100%">حفظ</button><button class="btn ghost mt" id="geoAuto" style="width:100%">📍 حدّد موقعي تلقائيًا</button></div>
   <button class="btn ghost sm mt" id="geoLater">لاحقًا</button></div></div>
 <div class="alov" id="dyOv" hidden><div class="card dyc"><div class="dyh"><div style="flex:1"><div class="sub" id="dySub" style="margin:0">آية وتفسيرها</div><h2 id="dyT" style="font-size:24px;margin:0">آية اليوم</h2></div><button class="btn ghost sm" id="dyX" aria-label="إغلاق">✕</button></div><div class="dyb" id="dyB"></div><div class="dyf"><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn ghost" id="dyNext" style="flex:1">↻ تذكير آخر</button><button class="btn" id="dyOk" style="flex:1">حسنًا</button></div><button class="btn ghost sm" id="dyOff" style="margin-top:8px;border:0">لا تظهر مرة أخرى</button><p class="sub" style="margin:2px 0 0;font-size:13px">يمكنك تفعيلها أو إيقافها في أي وقت من الإعدادات</p></div></div></div>
+<div class="alov" id="wfOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0">وِرد اليوم أولًا</h2><p class="sub" id="wfS" style="margin:2px 0 8px"></p><div id="wfB"></div><button class="btn mt" id="wfGo" style="width:100%">اقرأ الآن</button><button class="btn ghost mt" id="wfDone" style="width:100%">قرأتُه من مصحف ورقي ✓</button><button class="btn ghost sm" id="wfL" style="margin-top:8px;border:0;width:100%">لاحقًا</button><p class="sub" style="margin:2px 0 0;font-size:13px">يمكنك إيقاف هذا التذكير من الإعدادات ← الأذكار والتذكيرات</p></div></div>
+<div class="alov" id="nlOv" hidden><div class="card" style="text-align:right;max-height:86vh;overflow:auto"><h2 style="font-size:24px;margin:0">تلاوة الليل</h2><p class="sub" id="nlH" style="margin:2px 0 10px">اختر ما تسمعه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.</p><div class="chips" id="nlP"></div><div class="row mt" style="gap:8px;flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0;margin:0">من سورة<select id="nlA"></select></label><label class="f" style="flex:1;min-width:0;margin:0">إلى سورة<select id="nlB"></select></label></div><p class="sub mt" id="nlR" style="margin-bottom:0"></p><p class="sub" id="nlM" style="margin:4px 0 0;color:var(--coral)"></p><button class="btn mt" id="nlGo" style="width:100%">ابدأ</button><button class="btn ghost sm" id="nlX" style="margin-top:8px;border:0;width:100%">إلغاء</button></div></div>
 <div class="alov" id="wnOv" hidden><div class="card" style="text-align:right;max-height:86vh;overflow:auto"><h2 style="font-size:24px;margin:0 0 4px">ما الجديد في أوبة</h2><p class="sub" id="wnV" style="margin:0 0 10px"></p><ul id="wnL" style="margin:0;padding-inline-start:20px;line-height:1.9"></ul><p class="sub mt" style="margin-bottom:0">كل ميزة جديدة مفعّلة لك، ويمكنك إيقاف ما لا تريده من الإعدادات.</p><button class="btn mt" id="wnOk" style="width:100%">حسنًا</button></div></div>
 <div class="alov" id="upOv" hidden><div class="card" style="text-align:center"><h2 style="font-size:24px;margin:0 0 8px">يوجد تحديث جديد لأوبة</h2><p id="upTx" style="margin:0 0 6px;line-height:1.8"></p><p class="sub" id="upSub" style="margin:0 0 16px"></p><button class="btn" id="upGo" style="width:100%">تحديث الآن</button><button class="btn ghost mt" id="upLater" style="width:100%">لاحقًا</button></div></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
@@ -2453,7 +2455,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet'],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['lbInfo',()=>{$('#lbInfo').hidden=true}],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet'],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     /* لو القسم اتفتح من زرار في صفحة تانية (إعدادات الصلاة من تبويب الصلاة)، الرجوع يرجّعك للصفحة دي */
@@ -2713,6 +2715,9 @@ function stNotDefs(){return[
  {id:'cheer',ico:'star',t:'رسائل التشجيع',x:'رسائل تشجيع عند إتمام الأذكار، وترحيب عند العودة إلى طاعة غبت عنها.',sx:'عند إتمام الأذكار والعودة إلى طاعة.',
   get:()=>UI.cheer!==0?1:0,set:v=>{UI.cheer=v?1:0},val:()=>UI.cheer!==0?'تعمل':'متوقفة',off:()=>UI.cheer===0,
   opts:()=>[{v:1,l:'تعمل',d:'(الافتراضي)'},{v:0,l:'متوقفة'}],save:uiS()},
+ {id:'wf',ico:'book',t:'وِرد اليوم أولًا',x:'عند فتح التطبيق، إن لم يُقرأ ورد الختمة اليوم، تظهر نافذة صغيرة تذكّر به، مرة كل ثلاث ساعات على الأكثر.',sx:'تذكير بورد الختمة عند فتح التطبيق.',
+  get:()=>UI.wf!==0?1:0,set:v=>{UI.wf=v?1:0},val:()=>UI.wf!==0?'يعمل':'متوقف',off:()=>UI.wf===0,
+  opts:()=>[{v:1,l:'يعمل',d:'(الافتراضي)'},{v:0,l:'متوقف'}],save:uiS()},
  {id:'daily',ico:'msg',t:'الرسالة اليومية',x:'آية مع تفسيرها، أو حديث مع شرحه، كل يوم.',sx:'آية مع تفسيرها، أو حديث مع شرحه.',
   get:()=>({w:dyCur(),t:UI.dmt||'09:00'}),val:()=>{const w=dyCur();return w==='off'?'متوقفة':w==='open'?'عند أول فتح للتطبيق':'يوميًّا الساعة '+t12(UI.dmt||'09:00')},off:()=>dyCur()==='off',
   form:v=>ssR('w','open','عند أول فتح للتطبيق',v.w==='open','تظهر داخل التطبيق أول ما تفتحه كل يوم.')+ssR('w','time','في وقت أحدده',v.w==='time','يصلك إشعار بها في الساعة التي تختارها.')+(v.w==='time'?`<label class="f" style="margin:0 0 8px">الساعة<input type="time" id="ssDmT" value="${esc(v.t)}" style="width:auto"></label>`:'')+ssR('w','off','إيقاف',v.w==='off'),
@@ -3387,7 +3392,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#wfOv','#nlOv','#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -4473,7 +4478,8 @@ function renderListen(){
   const nSaved=[...LP.saved].length,W=LS.wird;
   $('#lsHead').innerHTML=(LS.m==='q'&&W&&W.s?`<div class="lswd"><div style="flex:1;min-width:0"><b>وِرد الاستماع</b><div class="sub">سورة ${QM.N[W.s]} · ${esc(lsRc(W.r)[1])}${W.t>5?' · من '+fmtT(W.t):''}</div></div><button class="btn sm" data-lsw="1">▶ تابع</button></div>`:'')
    +(LS.m==='k'?`<h3 style="font-size:20px">الرقية الشرعية</h3><p class="sub" style="margin:4px 0 0">آيات الرقية كاملة بأصوات عدد من القرّاء.</p>`:LS.m==='r'?`<h3 style="font-size:20px">الإذاعات</h3><p class="sub" style="margin:4px 0 0">بث مباشر على مدار الساعة، ويحتاج إلى الإنترنت.</p>`:LS.m==='q'?`<label class="f">القارئ<select id="lsR">${RCT.map(r=>`<option value="${r[0]}"${r[0]===LS.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
-    <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء السورة شغّل التي بعدها</span></label>`
+    <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء السورة شغّل التي بعدها</span></label>
+    ${LP.pl?`<div class="lswd mt"><div style="flex:1;min-width:0"><b>تلاوة الليل</b><div class="sub">${nlTxt()}، ثم يتوقف الصوت</div></div><button class="btn ghost sm" data-nlx="1">إلغاء</button></div>`:`<button class="btn ghost mt" data-nlo="1" style="width:100%">تلاوة الليل: سور متتابعة ثم يتوقف الصوت</button>`}`
    :`<h3 style="font-size:20px">الخلاصة من تفسير الطبري</h3><p class="sub" style="margin:4px 0 0">تفسير صوتي مقسّم على السور والآيات.</p>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
    +(LS.m==='r'?'':LS.m==='q'&&lsRc()[6]?`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. تلاوة هذا القارئ تُشغَّل من مصدرها مباشرة بترخيص Way2Quran، فلا يوجد حفظ في الهاتف لها.</p>`
@@ -4485,12 +4491,12 @@ function renderListen(){
      +(x.live||x.nd?'</div>':`<button class="lsd" data-lsd="${x.i}" ${d!=null?'disabled':''} aria-label="${sv?'محفوظ في الهاتف — اضغط لحذفه':'حفظ للاستماع بدون إنترنت'}">${sv?'✓':d!=null?AR(d)+'٪':'⬇'}</button></div>`)}).join('')||'<p class="sub">لا توجد سورة بهذا الاسم</p>';
   $('#lsSrc').textContent=LS.m==='k'?'تسجيلات الرقية من موقع IslamHouse.':LS.m==='r'?'إذاعات القرآن الكريم، بث مباشر ٢٤ ساعة.':LS.m==='q'?'تلاوات القرآن الكريم — رواية حفص عن عاصم.':'التفسير الصوتي «الخلاصة من تفسير الطبري».';
   lsBar()}
-async function lsWake(on){try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
+async function lsWake(on){if(LP.pl)on=false;try{if(on){if(!LP.wake&&navigator.wakeLock&&navigator.wakeLock.request){LP.wake=await navigator.wakeLock.request('screen');if(LP.wake.addEventListener)LP.wake.addEventListener('release',()=>{LP.wake=null})}}else if(LP.wake){const w=LP.wake;LP.wake=null;try{await w.release()}catch(e){}}}catch(e){LP.wake=null}}
 function lsResume(){const el=LP.el;if(!el||LP.intent!=='play'||!el.getAttribute('src')||!el.paused||ADP.el)return;if(LP.sleep&&LP.sleep.at&&Date.now()>=LP.sleep.at)return;try{const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hidden=true;mini.hidden=true;document.body.classList.remove('lson');lsNat();return}
   const inV=S.view==='listen';bar.hidden=!inV||!!LP.min;document.body.classList.toggle('lson',!bar.hidden);mini.hidden=!bar.hidden||S.view==='quran'&&!$('#mqTop').hidden;
   const pl=LP.el&&!LP.el.paused,H=LP.hz;$('#lsT').textContent=it.t+(it.m==='t'?' · تفسير':'');
-  $('#lsS').textContent=H&&it.m==='h'?`الآية ${AR(H.cur||H.a)}${H.ra>1?` · التكرار ${AR(H.rep)} من ${AR(H.ra)}`:''}${H.rr!==1?` · الجولة ${AR(H.round)}${H.rr?' من '+AR(H.rr):''}`:''} · ${lsRc(H.r)[1]}`:it.sub;
+  $('#lsS').textContent=LP.pl&&it.m==='q'?nlTxt()+' · '+lsRc(it.r)[1]:H&&it.m==='h'?`الآية ${AR(H.cur||H.a)}${H.ra>1?` · التكرار ${AR(H.rep)} من ${AR(H.ra)}`:''}${H.rr!==1?` · الجولة ${AR(H.round)}${H.rr?' من '+AR(H.rr):''}`:''} · ${lsRc(H.r)[1]}`:it.sub;
   $('#lsPlay').textContent=pl?'❚❚':'▶';$('#lsPlay').setAttribute('aria-label',pl?'إيقاف مؤقت':'تشغيل');$('#lsRep').classList.toggle('on',!!LS.rep);$('#lsRep').hidden=it.m==='h'||it.m==='r';$('#lsSeek').disabled=!!it.live;$('#lsB').hidden=$('#lsF').hidden=!!it.live;
   $('#lsSl').textContent=slpTxt();$('#lsSl').classList.toggle('on',!!LP.sleep);
   $('#lsPrev').setAttribute('aria-label',it.m==='h'?'الآية السابقة':'السابق');$('#lsNext').setAttribute('aria-label',it.m==='h'?'الآية التالية':'التالي');
@@ -4517,16 +4523,17 @@ function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.
     if(LP.intent!=='play')lsWake(false);
     lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
   el.onended=()=>{const it=LP.it;if(!it)return;if(it.m==='h'){hzAdvance(true);return}
-    if(LS.rep&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
+    if(LS.rep&&!LP.pl&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
     if(it.m==='q'){const nx=lsItems('q',it.r)[it.i+1];LS.wird=nx?{r:it.r,s:nx.s,t:0}:null}lsSave();
-    if(LP.sleep&&LP.sleep.end){LP.sleep=null;renderListen();return}
+    if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;renderListen();return}
+    if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';toast('انتهت تلاوة الليل، تقبّل الله');renderListen();return}
     if(LS.auto&&it.m!=='k')lsStep(1);else renderListen()};
   el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;
     if(LP.intent==='play'&&(LP.tries||0)<2&&LP.src){LP.tries=(LP.tries||0)+1;const at=el.currentTime||0;setTimeout(()=>{if(!LP.it||LP.u!==LP.it.url||LP.intent!=='play')return;try{el.src=LP.src;el.addEventListener('loadedmetadata',()=>{if(at>1&&at<(el.duration||0)-1)el.currentTime=at},{once:true});el.play().catch(()=>{})}catch(e){}},1500*LP.tries);return}
     try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
   return el}
 async function lsSrc(url){if(LP.obj){URL.revokeObjectURL(LP.obj);LP.obj=''}if(LFS[url]&&window.Capacitor&&Capacitor.convertFileSrc)return Capacitor.convertFileSrc(LFS[url]);try{const c=await caches.open(LCN),r=await c.match(url);if(r){LP.obj=URL.createObjectURL(await r.blob());return LP.obj}}catch(e){}return url}
-async function lsPlay(it){LP.msg='';if(!(LP.it&&LP.it.url===it.url&&LP.it.m===it.m))LP.min=0;try{stopAU();stopAdhan()}catch(e){}
+async function lsPlay(it){LP.msg='';if(LP.pl&&!(it.m==='q'&&it.s>=LP.pl.a&&it.s<=LP.pl.b))LP.pl=null;if(!(LP.it&&LP.it.url===it.url&&LP.it.m===it.m))LP.min=0;try{stopAU();stopAdhan()}catch(e){}
   if(LP.it&&LP.it.url===it.url&&LP.it.m===it.m&&LP.el){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}
   const el=lsEl();el.pause();LP.hz=null;LP.it=it;const src=await lsSrc(it.url);
   if(LP.it!==it)return;LP.drag=0;LP.pend=null;LP.intent='play';LP.tries=0;LP.retry=0;LP.src=src;LP.u=it.url;lsBarSync(0,0);$('#lsTm').textContent='0:00';
@@ -4537,6 +4544,24 @@ function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.
   try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:it.t+(it.m==='t'?' · تفسير':''),artist:it.sub,album:'أوبة',artwork:[{src:'img/logo.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
   const H={play:()=>{LP.intent='play';LP.el&&LP.el.play()},pause:()=>lsPause(),previoustrack:()=>lsStep(-1),nexttrack:()=>lsStep(1),seekbackward:()=>lsSkip(-10),seekforward:()=>lsSkip(10)};
   for(const [k,f] of Object.entries(H)){try{ms.setActionHandler(k,f)}catch(e){}}}
+/* (بعد ١٧٤، فكرة «قرآن للاستماع في قيام الليل») «تلاوة الليل»: من سورة لسورة بالقارئ المختار، ورا بعض، والصوت بيقف لوحده
+   بعد آخر سورة. LP.pl={a,b} في الذاكرة بس (مش بيتحفظ)، وطول ما هي شغالة الشاشة ما بتفضلش منوّرة (lsWake) */
+const NLP=[['سورة الملك',67,67],['جزء تبارك',67,77],['جزء عمّ',78,114],['الإخلاص والمعوذتان',112,114],['سورة البقرة',2,2]];
+const NL={a:67,b:67};
+const nlTxt=()=>{const P=LP.pl;if(!P)return'';const k=NLP.find(x=>x[1]===P.a&&x[2]===P.b);return k?k[0]:P.a===P.b?'سورة '+QM.N[P.a]:'من سورة '+QM.N[P.a]+' إلى سورة '+QM.N[P.b]};
+function nlRender(){const L=lsItems('q').map(x=>x.s),o=v=>L.map(s=>`<option value="${s}"${s===v?' selected':''}>${QM.N[s]}</option>`).join('');
+  if(!L.includes(NL.a))NL.a=L[0];if(!L.includes(NL.b)||NL.b<NL.a)NL.b=NL.a;
+  $('#nlP').innerHTML=NLP.map((x,i)=>`<button class="chip${x[1]===NL.a&&x[2]===NL.b?' on':''}" data-nlp="${i}">${x[0]}</button>`).join('');
+  $('#nlA').innerHTML=o(NL.a);$('#nlB').innerHTML=o(NL.b);const r=lsRc();$('#nlR').textContent='بصوت '+r[1]+' ('+r[2]+')، ويُغيَّر القارئ من صفحة التلاوة.'}
+function nlOpen(){$('#nlM').textContent='';$('#nlGo').textContent=G('ابدأ','ابدئي');$('#nlH').textContent=G('اختر ما تسمعه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.','اختاري ما تسمعينه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.');nlRender();$('#nlOv').hidden=false}
+function nlGo(){const L=lsItems('q').filter(x=>x.s>=NL.a&&x.s<=NL.b);if(!L.length){$('#nlM').textContent='لا توجد تلاوة لهذه السور بصوت هذا القارئ.';return}
+  $('#nlOv').hidden=true;LP.pl={a:NL.a,b:NL.b};LS.rep=0;LS.pos=null;lsSave();const it=L[0];
+  if(LP.it&&LP.it.url===it.url&&LP.it.m==='q'&&LP.el){LP.el.currentTime=0;LP.intent='play';LP.el.play().catch(()=>{});lsWake(false);renderListen()}else lsPlay(it)}
+$('#nlP').addEventListener('click',e=>{const b=e.target.closest('[data-nlp]');if(!b)return;const x=NLP[+b.dataset.nlp];NL.a=x[1];NL.b=x[2];nlRender()});
+$('#nlA').onchange=()=>{NL.a=+$('#nlA').value;if(NL.b<NL.a)NL.b=NL.a;nlRender()};
+$('#nlB').onchange=()=>{NL.b=+$('#nlB').value;if(NL.b<NL.a)NL.a=NL.b;nlRender()};
+$('#nlGo').onclick=nlGo;$('#nlX').onclick=()=>{$('#nlOv').hidden=true};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nlo],[data-nlx]');if(!b)return;if(b.dataset.nlo)nlOpen();else{LP.pl=null;if(LP.el&&!LP.el.paused)lsWake(true);renderListen()}});
 function lsSkip(s){const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+s))}
 function lsPause(){LP.intent='pause';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
 /* (build 119) one saved recording off the phone (Islam, 9 Dec: «حذف المحفوظ» removed them all): tap its ✓ */
@@ -4589,7 +4614,7 @@ function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m=
     $('#lsList').innerHTML=`<div class="card hzl">${Array.from({length:h.b-h.a+1},(_,k)=>{const a=h.a+k;return`<p class="hza${a===cur?' on':''}" data-hzi="${a}">${esc(Q.data.t[g0+a-2])}</p>`}).join('')}</div>`;
     const c=$('#lsList .hza.on');if(c&&LP.hzScroll){LP.hzScroll=0;c.scrollIntoView({block:'center',behavior:'smooth'})}}
   $('#lsSrc').textContent='اضغط على أي آية لتبدأ منها.'}
-async function hzStart(from){hzFix();const h=LS.h,rc=lsRc(h.r);LP.msg='';try{stopAU();stopAdhan()}catch(e){}
+async function hzStart(from){hzFix();LP.pl=null;const h=LS.h,rc=lsRc(h.r);LP.msg='';try{stopAU();stopAdhan()}catch(e){}
   let tm;try{tm=await hzTiming(rc[4],h.s)}catch(e){LP.msg=e==='none'?'توقيت الآيات غير متوفر لهذه السورة بصوت هذا القارئ، فاختر قارئًا آخر.':navigator.onLine===false?'لا يوجد اتصال بالإنترنت. استمع للمقطع مرة وأنت متصل، أو احفظ السورة من «التلاوة».':'تعذّر تحميل توقيت الآيات، حاول بعد قليل.';renderListen();return}
   const T={};tm.forEach(([a,st,en])=>{T[a]=[st/1000,en/1000]});
   const el=lsEl();el.pause();const url=lsUrl(rc,h.s);
@@ -4631,7 +4656,7 @@ $('#lsPlay').onclick=()=>{if(!LP.it)return;if(LP.it.m==='h'){if(LP.el.paused)LP.
 $('#lsB').onclick=()=>lsSkip(-10);$('#lsF').onclick=()=>lsSkip(10);
 $('#lsRep').onclick=()=>{LS.rep=LS.rep?0:1;lsSave();lsBar()};
 $('#lsSl').onclick=()=>{const z=LP.sleep,cur=!z?0:z.end?'end':z.min,i=(SLP.indexOf(cur)+1)%SLP.length,v=SLP[i];LP.sleep=!v?null:v==='end'?{end:1}:{min:v,at:Date.now()+v*60000};lsBar()};
-function lsStopAll(){lsPause();LP.it=null;LP.hz=null;LP.sleep=null;LP.min=0;lsBar();renderListen()}
+function lsStopAll(){LP.pl=null;lsPause();LP.it=null;LP.hz=null;LP.sleep=null;LP.min=0;lsBar();renderListen()}
 $('#lsX').onclick=()=>{LP.min=1;lsBar()};
 $('#lsSeek').oninput=()=>{LP.drag=1;LP.dragT=Date.now()};
 $('#lsSeek').onchange=e=>{LP.drag=0;const el=LP.el,f=+e.target.value/1000;if(el&&isFinite(el.duration)&&el.duration>0)el.currentTime=f*el.duration;else LP.pend=f;lsBarSync(el?el.currentTime:0,el&&isFinite(el.duration)?el.duration:0)};
@@ -6198,6 +6223,17 @@ $('#dyB').addEventListener('click',e=>{const b=e.target.closest('[data-dy]');if(
   else if(k==='sh'){dyClose();shOpen(shAyah(R.g1,R.g2))}
   else if(k==='cp'){let t='';for(let g=R.g1;g<=R.g2;g++)t+=qBody(g)+' ﴿'+AR(g-R.g1+R.a1)+'﴾ ';
     navigator.clipboard.writeText(t.trim()+'\n[سورة '+QM.N[R.s]+']').then(()=>{b.textContent='تم النسخ ✓'},()=>{b.textContent='تعذّر النسخ'})}});
+/* (بعد ١٧٤، فكرة «الورد أولًا») لو ورد الختمة بتاع النهارده ما اتقراش: نافذة صغيرة عند فتح التطبيق، مش قفل.
+   مرة كل ٣ ساعات على الأكثر (wfAt)، ومش فوق نافذة تانية، ومش وإنت في المصحف. UI.wf=0 بيقفلها */
+function wfNeed(){if(UI.wf===0||!localStorage.getItem('onb1'))return null;const k=khA();if(!k)return null;const w=khWird(k);return w&&!khWok(k,w)?k:null}
+async function wfAsk(){try{if(!wfNeed()||Date.now()-(+localStorage.getItem('wfAt')||0)<3*3600e3)return;
+  await new Promise(r=>setTimeout(r,1500));await waitFree();await new Promise(r=>setTimeout(r,400));
+  const k=wfNeed();if(!k||dlgOpen()||S.view==='quran'||document.visibilityState!=='visible'||!$('#sebha').hidden)return;
+  localStorage.setItem('wfAt',String(Date.now()));$('#wfS').textContent=k.n;$('#wfB').innerHTML=khWirdHTML(k);$('#wfDone').dataset.khwok=k.id;$('#wfGo').dataset.k=k.id;$('#wfGo').textContent=G('اقرأ الآن','اقرئي الآن');$('#wfOv').hidden=false}catch(e){}}
+function wfClose(){$('#wfOv').hidden=true}
+$('#wfL').onclick=wfClose;$('#wfDone').onclick=wfClose;
+$('#wfGo').onclick=()=>{const id=$('#wfGo').dataset.k;wfClose();location.hash='#quran';setTimeout(()=>{try{khOpen(id)}catch(x){}},60)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wfAsk()});
 async function dyAsk(){try{if(UI.dy===0)return;const k=today();if(localStorage.getItem('dySeen')===k)return;
   await new Promise(r=>setTimeout(r,1800));await waitFree();if(UI.dy===0||localStorage.getItem('dySeen')===k)return;
   if(await dyShow(diff(k,'2026-01-01')))localStorage.setItem('dySeen',k)}catch(e){}}
@@ -6247,7 +6283,7 @@ qInit();renderPrayer();renderAzk();applyUI();renderSettings();renderSebha();rend
   window.numSweep=()=>{try{fix(document.body)}catch(e){}};
   try{fix(document.body);new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
-sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk).then(wnAsk).then(dyAsk).then(upCheck);
+sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk).then(wnAsk).then(dyAsk).then(wfAsk).then(upCheck);
 (async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const raw=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));const v=SCS.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a,SCS[0]);
   UI.scSys=1;if(v!==100&&(+UI.sc||100)===100)UI.sc=v;saveUI()}catch(e){}})();
 (async()=>{
