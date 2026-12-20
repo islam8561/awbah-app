@@ -3641,8 +3641,20 @@ function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'qatami',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
-    dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),
+    dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),rx:natRules(),
     wg:{m:UI.wgm||'auto',sc:UI.wgsc===0?0:1},fxv:UI.fxv!==0,tb:{d:today(),l:GL.map(id=>({id,t:GLN[id],n:tbCnt(id),g:tbGoal(id)}))}}}
+/* (بعد ١٧٧، المرحلة التانية: الحل الجذري) لو التطبيق ما اتفتحش ١٤ يوم الأذان كان بيسكت. دلوقتي الصفحة بتبعت «القواعد»
+   (rx) والموبايل بيحسب بنفس المعادلة (PrayerCalc.java) بعد آخر يوم في ev/days بس — الـ١٤ يوم الجايين فاضلين من هنا زي ما هم.
+   النصوص (التاريخ الميلادي والهجري) وشهر رمضان جاية جاهزة في جدول لسنة قدّام (cal)، فالموبايل مابيكتبش تاريخ هجري بنفسه.
+   أي تغيير في PT أو natPrayerData لازم يتعمل زيه في PrayerCalc.java ويتعدّى اختبار التطابق (tools/calc-parity.js). */
+let NRc=null;
+function natCal(){const t=today(),nk=t+'|'+numAR();if(NRc&&NRc.k===nk)return NRc.v;
+  const g=[],h=[],m=[];for(let i=0;i<400;i++){const k=addD(t,i);g.push(wgDay(k));h.push(fmtH?fmtH.format(pk(k)):'');m.push(hMonth(k))}
+  NRc={k:nk,v:{c0:t,g,h,m}};return NRc.v}
+function natRules(){const M=METHODS[curMethod()],a=ptAdj(),az=azCfg();
+  return{lat:PR.lat,lng:PR.lng,fa:M[1],ia:M[2],im:M[3]||0,asr:PR.hanafi?2:1,adj:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>+a[k]||0),
+    v:P5.map(p=>PR.list[p]?1:0),vo:P5.map(vOf),cut:P5.map(p=>Math.round(cutFor(p)*1000)),iq:P5.map(iqMin),nar:numAR(),
+    az:{on:!!az.on&&(!!az.s||!!az.m),s:!!az.s,m:!!az.m,off:+az.off||0},...natCal()}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
 const wgWd=(()=>{try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long'})}catch(e){return null}})();
 const wgDay=k=>{try{return(wgWd?wgWd.format(pk(k))+'، ':'')+fmtS.format(pk(k))}catch(e){return''}};

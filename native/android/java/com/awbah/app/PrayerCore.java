@@ -53,7 +53,11 @@ public final class PrayerCore {
     static JSONObject load(Context c) {
         try {
             String s = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("data", null);
-            return s == null ? null : new JSONObject(s);
+            if (s == null) return null;
+            JSONObject o = new JSONObject(s);
+            // (بعد ١٧٧) لو الصفحة ما اتفتحتش من ١٤ يوم: الموبايل بيكمّل المواقيت بنفسه (في الذاكرة بس) — كل اللي بيقرا من هنا بيشوفها
+            PrayerCalc.extend(o, System.currentTimeMillis());
+            return o;
         } catch (Exception e) { return null; }
     }
 
