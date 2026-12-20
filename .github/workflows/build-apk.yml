@@ -25,7 +25,8 @@ jobs:
           distribution: temurin
           java-version: 21
       # كاش لتنزيلات npm و Gradle: البناء بيبقى أسرع من تاني مرة
-      - uses: actions/cache@v4
+      # (٢٠ ديسمبر) v5 و upload-artifact v6 شغالين على Node 24؛ v4 كانت Node 20 وجيت هاب بيحذّر إنها هتتشال
+      - uses: actions/cache@v5
         with:
           path: |
             ~/.npm
@@ -126,7 +127,7 @@ jobs:
             ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../awbah.apk
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: awbah
           path: |
