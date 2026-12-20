@@ -174,26 +174,65 @@ public final class PrayerCore {
             ? PendingIntent.getForegroundService(c, 7405, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
             : PendingIntent.getService(c, 7405, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         JSONArray ev = d == null ? null : d.optJSONArray("ev");
-        if (d == null || !d.optBoolean("adhan", true) || ev == null) { am.cancel(pi); return; }
+        if (d == null || ev == null) { am.cancel(pi); schedLog(c, now, false, d == null ? "nodata" : "noev", null, "", 0); return; }
+        if (!d.optBoolean("adhan", true)) { am.cancel(pi); schedLog(c, now, false, "off", null, "", 0); return; }
+        boolean any = false;   // a future prayer exists, but its adhan is off
         for (int k = 0; k < ev.length(); k++) {
             JSONObject e = ev.optJSONObject(k);
             if (e == null) continue;
             long t = e.optLong("t");
-            if (t <= now + 1000 || e.optInt("v", 1) == 0) continue;
+            if (t <= now + 1000) continue;
+            if (e.optInt("v", 1) == 0) { any = true; continue; }
             boolean fajr = "fajr".equals(e.optString("k", ""));
-            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "qatami");
-            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
-            if (vo != null && !vo.isEmpty()) voice = vo;
-            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
+            String voice = voiceOf(d, e, fajr);
             Intent x = new Intent(c, AdhanService.class)
                 .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
             PendingIntent px = Build.VERSION.SDK_INT >= 26
                 ? PendingIntent.getForegroundService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
                 : PendingIntent.getService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openApp(c)), px); } catch (Exception ignored) { }
+            // (بعد ١٧٦، المرحلة الأولى ٦) الخطأ كان بيتبلع فمحدش يعرف إن الأذان ما اتجدولش. على أندرويد ١٢ لو إذن
+            // «المنبّهات والتذكيرات» اتقفل setAlarmClock بيرمي SecurityException (وثيقة «Schedule alarms»). ما بنحطّش منبّه
+            // غير دقيق يشغّل الخدمة بداله: المنبّه غير الدقيق مش من استثناءات تشغيل خدمة في المقدمة من الخلفية (وثيقة
+            // «Restrictions on starting a foreground service from the background»). الأذان ساعتها بيوصل متأخر من
+            // scheduleChange ← PrayerReceiver ← adhanIfDue ← startAdhan (اللي بيرجع للإشعار لو الخدمة اترفضت)، وإحنا بنكتب السبب.
+            String why = "";
+            boolean ok = true;
+            try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openApp(c)), px); }
+            catch (SecurityException se) { ok = false; why = "deny"; }
+            catch (Exception ex) { ok = false; why = "error"; }
+            schedLog(c, now, ok, why, e, voice, t);
             return;
         }
         am.cancel(pi);
+        schedLog(c, now, false, any ? "off" : "noev", null, "", 0);
+    }
+
+    /** (بعد ١٧٦) one voice rule for the real adhan and «جرّب الأذان»: the prayer's own voice (vo, build 162), else the
+     *  Fajr or general voice. The test used to skip vo, so a special Asr voice was never what the test played. */
+    static String voiceOf(JSONObject d, JSONObject e, boolean fajr) {
+        String voice = d == null ? "" : fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "qatami");
+        String vo = e == null ? "" : e.optString("vo", "");
+        if (vo != null && !vo.isEmpty()) voice = vo;
+        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
+        return voice;
+    }
+
+    /** (بعد ١٧٦) the result of the last adhan scheduling, read by the readiness card (adhanSched):
+     *  ok, why (""|deny|error|off|noev|nodata), the prayer, its time and voice, and whether the alarm is exact. */
+    static void schedLog(Context c, long now, boolean ok, String why, JSONObject e, String voice, long t) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            JSONObject o = new JSONObject();
+            o.put("at", now); o.put("ok", ok); o.put("why", why);
+            o.put("t", t); o.put("n", e == null ? "" : e.optString("n", "")); o.put("k", e == null ? "" : e.optString("k", ""));
+            o.put("file", voice);
+            o.put("exact", am == null || Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("adhanSched", o.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+    static String adhanSched(Context c) {
+        try { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("adhanSched", ""); }
+        catch (Exception e) { return ""; }
     }
 
     /** at the adhan time: play the chosen voice (AdhanService) unless the page is showing and plays it itself */
@@ -339,8 +378,8 @@ public final class PrayerCore {
 
     /** «جرّب الأذان بعد دقيقة»: the same service and the same voice as a real adhan, on a timer.
      *  It never touches the prayer times or the "already played" mark — it only plays a sound. */
-    static void testAdhan(Context c, int sec) {
-        JSONObject d = load(c);
+    static String[] testAdhan(Context c, int sec) {
+        JSONObject d = load(c), next = null;
         boolean fajr = false;
         if (d != null) {
             JSONArray ev = d.optJSONArray("ev");
@@ -349,16 +388,16 @@ public final class PrayerCore {
                 JSONObject e = ev.optJSONObject(i);
                 if (e == null) continue;
                 long t = e.optLong("t");
-                if (t > now && (best == 0 || t < best)) { best = t; fajr = "fajr".equals(e.optString("k", "")); }
+                if (t > now && (best == 0 || t < best)) { best = t; next = e; fajr = "fajr".equals(e.optString("k", "")); }
             }
         }
-        String voice = fajr ? (d == null ? "fajr-makkah" : d.optString("fvoice", "fajr-makkah"))
-                            : (d == null ? "qatami" : d.optString("voice", "qatami"));
-        if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
-        String title = fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان";
+        String voice = voiceOf(d, next, fajr);   // the same voice the next real adhan will play
+        String pn = next == null ? "" : next.optString("n", "");
+        String title = pn.isEmpty() ? (fajr ? "أذان تجريبي — صوت أذان الفجر" : "أذان تجريبي — صوت الأذان")
+                                    : "أذان تجريبي — صوت أذان " + pn;
         long at = System.currentTimeMillis() + Math.max(5, sec) * 1000L;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+        if (am == null) return null;
         boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
         // setAlarmClock: the alarm type the phone's own clock app uses. It leaves Doze, is not delayed, and the
         // alarm may start a foreground service (exempt from the background-start rule). It goes straight to the
@@ -382,6 +421,7 @@ public final class PrayerCore {
             o.put("ignored", 0); o.put("locked", false); o.put("exact", exact);
             c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("adhanLog", o.toString()).apply();
         } catch (Exception ignored) { }
+        return new String[]{ voice, pn };
     }
 
     /** start the adhan from anywhere (page, alarm receiver), and never lose it: if the phone refuses to

@@ -330,6 +330,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .bcard .bl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;font-size:15px}
 .bcard .bl i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--coral);color:#fff}
 .bcard .bl.ok i{background:var(--teal2)}
+.bcard .bl.uk i{background:var(--mute)}
 .bcard .bl span{flex:1 1 6em;flex-basis:min(9em,calc(100% - 32px));min-width:0}
 /* (بعد ١٧٦) على ٣٢٠ و١٣٠٪ الزرار كان بياكل العرض والكلام ينزل كلمة في كل سطر: لو مفيش ٩em للكلام الزرار ينزل تحته (تحت أول الكلام)، والأيقونة تفضل جنب الكلام دايمًا */
 .bcard .bl .btn{margin-inline-start:32px}
@@ -3063,9 +3064,17 @@ const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adha
 const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';natAdhanRelease();document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
 function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;
-  const al=adlOf(key);if(al&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&ADLD[key])){const el=new Audio(ADBASE+al.id+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{});return}
+  const al=adlOf(key);if(al&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&ADLD[key])){
+    if(navigator.onLine===false){if(btn)toast(ADPNET);return}
+    adpGo(new Audio(ADBASE+al.id+'.mp3'),key,btn,true);return}
   if(key.indexOf('custom/')===0){playCustomAdhan(key,btn);return}
-  const el=new Audio('audio/adhan/'+key+'.mp3');ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';el.onended=()=>{if(ADP.el===el)stopAdhan()};el.play().catch(()=>{})}
+  adpGo(new Audio('audio/adhan/'+key+'.mp3'),key,btn)}
+/* (بعد ١٧٦، المرحلة الأولى ٥) المعاينة من غير نت: الزرار كان بيبقى «■ إيقاف» من غير صوت ولا كلمة. دلوقتي أي فشل
+   في التحميل أو التشغيل بيرجّع الزرار «▶ استمع» ويقول السبب (لو الدوسة من زرار؛ الأذان الحقيقي مالوش زرار فساكت زي ما هو) */
+const ADPNET='لا يمكن سماع هذا الصوت دون اتصال بالإنترنت';
+function adpGo(el,key,btn,net){ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';
+  const bad=()=>{if(ADP.el!==el)return;stopAdhan();if(btn)toast(!net?'تعذّر تشغيل الصوت، حاول مرة أخرى':navigator.onLine===false?ADPNET:'تعذّر تحميل الصوت، تأكّد من اتصال الإنترنت ثم حاول مرة أخرى')};
+  el.onended=()=>{if(ADP.el===el)stopAdhan()};el.onerror=bad;el.play().catch(bad)}
 /* a custom muezzin: the copy is in the app storage; read it and play. If it is missing (another device of the
    same account, say) fall back to the default voice so the adhan is never silent. */
 async function playCustomAdhan(key,btn){
@@ -3074,9 +3083,8 @@ async function playCustomAdhan(key,btn){
     const r=await FS.readFile({path:'adhan/'+key.slice(7)+'.mp3',directory:'DATA'});
     const bin=atob(r.data),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
     const u=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));
-    const el=new Audio(u);ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';
-    el.onended=()=>{if(ADP.el===el)stopAdhan();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-    el.play().catch(()=>{});
+    const el=new Audio(u);adpGo(el,key,btn);
+    el.addEventListener('ended',()=>setTimeout(()=>URL.revokeObjectURL(u),1000));
   }catch(e){playAdhan(key.indexOf('custom/f')===0?'fajr-makkah':'qatami',btn)}
 }
 /* ---------- one adhan only, and a call ends it for good ---------- */
@@ -3219,9 +3227,9 @@ function prDefs(){const k=today();return[
  {id:'spk',ico:'voice',t:'تنبيه صوتي بالوقت المتبقي',x:'صوت يخبرك كم بقي على الصلاة، للصلوات المختارة، ويعمل والتطبيق مغلق. يتغيّر وحده مع تغيّر مواقيت الصلاة.',sx:'صوت يخبرك كم بقي على الصلاة.',
   get:()=>+PR.spk||0,set:v=>{PR.spk=v},val:()=>+PR.spk?'قبل الأذان بـ'+minW(+PR.spk):'متوقف',off:()=>!+PR.spk,
   ex:v=>v>0?`تسمع قبل المغرب: «${spkText('maghrib',k,v)}»`:'',opts:()=>[{v:0,l:'إيقاف'},...[5,10,15,20,30].map(m=>({v:m,l:'قبل الأذان بـ'+minW(m)}))],spk:1},
- {id:'pow',ico:'power',t:'طريقة إيقاف الأذان',x:'قفل الشاشة وحده لا يوقف الأذان، حتى لا يسكت في نصفه.',sx:'من الإشعار، أو بزر الباور أيضًا.',
-  get:()=>PR.powStop?1:0,set:v=>{PR.powStop=!!v},val:()=>PR.powStop?'من الإشعار أو زر الباور':'من الإشعار فقط',
-  opts:()=>[{v:0,l:'من الإشعار فقط',d:'يكمل الأذان حتى لو أقفلت الشاشة، وتوقفه بزر «إيقاف» في الإشعار. (الافتراضي)'},{v:1,l:'من الإشعار أو زر الباور',d:'ضغطة على زر الباور توقف الأذان أيضًا.'}]},
+ {id:'pow',ico:'power',t:'طريقة إيقاف الأذان',x:'قفل الشاشة وحده لا يوقف الأذان، حتى لا يسكت في نصفه. ويُوقَف دائمًا من الإشعار أو بأحد زرّي الصوت.',sx:'من الإشعار أو زرّي الصوت، أو بزر الباور أيضًا.',
+  get:()=>PR.powStop?1:0,set:v=>{PR.powStop=!!v},val:()=>PR.powStop?'الإشعار وزرّا الصوت والباور':'الإشعار أو زرّا الصوت',
+  opts:()=>[{v:0,l:'الإشعار أو زرّا الصوت',d:'يكمل الأذان حتى لو أقفلت الشاشة، وتوقفه بزر «إيقاف» في الإشعار أو بأحد زرّي الصوت. (الافتراضي)'},{v:1,l:'وزر الباور أيضًا',d:'ضغطة على زر الباور توقف الأذان أيضًا.'}]},
  {id:'post',ico:'check',t:'تذكير بعد الأذان',x:'إشعار بعد دخول الوقت بمدة تختارها، يسألك هل صليت، حتى لا تفوتك الصلاة وأنت مشغول.',sx:'يسألك بعد الأذان: هل صليت؟',
   get:()=>postMin(),set:v=>{PR.post=v},val:()=>postMin()?'بعد الأذان بـ'+minW(postMin()):'متوقف',off:()=>!postMin(),
   ex:v=>v>0?`يصلك بعد أذان الظهر: «مضت ${minW(v)} على أذان الظهر — ${G('هل صلّيت؟','هل صلّيتِ؟')}»`:'',
@@ -3329,21 +3337,40 @@ const ptAgo=t=>{const k=new Date(t).toLocaleDateString('en-CA');return(k===today
 const BATH=`<div class="bcard" id="ptBat"><h4>ما يلزم ليصلك الأذان في وقته</h4><div id="ptBatL"><p class="sub" style="margin:0">جارٍ الفحص…</p></div></div>`;
 async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
   if(!P){box.innerHTML='<p class="sub" style="margin:0">يُفحص هذا في تطبيق أندرويد: إذن الإشعارات، وألّا يقيّد الهاتف البطارية لأوبة.</p>';return}
-  let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions();nOk=p.display==='granted'}}catch(e){}
+  let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions(),d=p&&p.display;nOk=d==='granted'?true:d?false:null}}catch(e){}
   try{const s=await batState();if(s&&s.known)bOk=!!s.ignoring}catch(e){}
   /* (بعد ١٧٥) ساعة الموبايل: الأذان بيرنّ عليها، فلو متظبطة يدوي أو متقدمة دقايق الأذان بيسبق بقدرها */
   /* (بعد ١٧٦، التعديل الأول من تقرير الدليل) الصامت/الاهتزاز/«عدم الإزعاج»/الإسكات: AdhanService بيقف فيهم من غير صوت
      (قرار ٩٤ «الصامت = بلا صوت»، والاستثناء الفجر مع «عدم الإزعاج» لو PR.fdnd)، فالكارت لازم يقولها وما يبقاش أخضر */
   let sl=null;try{if(P.silent)sl=await P.silent()}catch(e){}
+  /* (بعد ١٧٦، المرحلة الأولى ٦) نتيجة آخر جدولة من الهاتف نفسه (PrayerCore.schedLog)، و«مجدول ✓» ما بيظهرش غير لو الهاتف قالها */
+  let sc=null;try{if(P.adhanSched){const r=await P.adhanSched();sc=r&&r.s?JSON.parse(r.s):null}}catch(e){sc=null}
   let ci=null;try{if(P.clockInfo)ci=await Promise.race([P.clockInfo({net:navigator.onLine!==false}),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){}
   if(!$('#ptBatL'))return;
   const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok||!bt?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
-  box.innerHTML=slLine(sl,ln)
-   +(nOk===null?'':ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها: سيُسمع الأذان، لكن لن يظهر إشعاره ولا زر إيقافه (يوقفه زر الصوت)، ولن تصلك التذكيرات','السماح','n'))
-   +(bOk===null?'':ln(bOk,bOk?'الهاتف لا يقيّد البطارية لأوبة':'الهاتف يقيّد البطارية لأوبة، فقد يتأخر الأذان أو لا يصل','ضبط','b'))
-   +clkLine(ci,ln)
+  /* (بعد ١٧٦، المرحلة الأولى ٣) اللي ما قدرناش نتأكد منه سطر «؟» رمادي، والكارت ما يبقاش أخضر — قبل كده كان بيتشال من الكارت ويتحسب تمام */
+  const uk=t=>`<div class="bl uk"><i>؟</i><span>${t}</span></div>`;
+  const scr=scLine(sc,ln,uk);
+  box.innerHTML=scr.h+(sl?slLine(sl,ln):uk('تعذّر التحقق من وضع الصامت و«عدم الإزعاج»'))
+   +(nOk===null?uk('تعذّر التحقق من إذن الإشعارات'):ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها: سيُسمع الأذان، لكن لن يظهر إشعاره ولا زر إيقافه (يوقفه زر الصوت)، ولن تصلك التذكيرات','السماح','n'))
+   +(bOk===null?uk('تعذّر التحقق من قيود البطارية'):ln(bOk,bOk?'الهاتف لا يقيّد البطارية لأوبة':'الهاتف يقيّد البطارية لأوبة، فقد يتأخر الأذان أو لا يصل','ضبط','b'))
+   +(clkKnown(ci)?clkLine(ci,ln):uk('تعذّر التحقق من ساعة الهاتف'))
    +`<p class="sub" style="margin:6px 0 0">في بعض الهواتف (شاومي، أوبو، هواوي…) فعّل أيضًا «التشغيل التلقائي» لأوبة. <a href="#" data-batfix="g" style="color:var(--teal2)">الخطوات</a></p>`;
-  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false&&!clkBad(ci)&&!slBad(sl))}
+  const c=$('#ptBat');if(c)c.classList.toggle('ok',scr.ok&&nOk===true&&bOk===true&&!!sl&&!slBad(sl)&&clkKnown(ci)&&!clkBad(ci))}
+const clkKnown=ci=>!!ci&&!(ci.auto==null&&typeof ci.skew!=='number');
+/* سطر الجدولة: {h:html, ok:الكارت ينفع يبقى أخضر}. الأذان المطفي باختيار المستخدم سطر عادي من غير «!»، ومش بيمنع الأخضر */
+const SCWHEN=t=>{const d=new Date(t),k=d.toLocaleDateString('en-CA');return(k===today()?'':k===addD(today(),1)?'غدًا ':fmtS.format(pk(k))+' ')+t12(hm(d))};
+function scLine(sc,ln,uk){
+  if(!PR.adhan)return{h:`<div class="bl uk"><i>–</i><span>الأذان مُطفأ في الإعدادات</span></div>`,ok:true};
+  if(!sc||!sc.at)return{h:uk('لم يؤكّد الهاتف جدولة الأذان بعد'),ok:false};
+  const w=sc.t>Date.now()?`أذان ${sc.n||''} ${SCWHEN(sc.t)}`.replace(/\s+/g,' '):'';
+  /* deny: أندرويد ١٢ رفض المنبّه الدقيق، والأذان بيوصل متأخر من المنبّه العادي (PrayerReceiver) */
+  if(w&&(sc.why==='deny'||sc.exact===false))return{h:ln(false,`لم يُسمح لأوبة بـ«المنبّهات والتذكيرات»، فقد يتأخر ${w} أو لا يصل`,'السماح','x'),ok:false};
+  if(w&&sc.ok)return{h:ln(true,`الأذان القادم: ${w} — مجدول`),ok:true};
+  if(sc.ok)return{h:uk('لم يؤكّد الهاتف جدولة الأذان القادم بعد'),ok:false};
+  if(sc.why==='off')return{h:`<div class="bl uk"><i>–</i><span>أذان كل الصلوات القادمة مُطفأ</span></div>`,ok:true};
+  if(sc.why==='noev'||sc.why==='nodata')return{h:ln(false,'لا توجد مواقيت قادمة محفوظة في الهاتف، فلن يصل الأذان حتى تُحدَّث'),ok:false};
+  return{h:ln(false,'تعذّرت جدولة الأذان في الهاتف'),ok:false}}
 const slMu=sl=>sl&&+sl.muteUntil>Date.now()?+sl.muteUntil:0;
 const slBad=sl=>!!sl&&(!!slMu(sl)||!!sl.silent);
 function slLine(sl,ln){if(!sl)return'';const mu=slMu(sl);
@@ -3361,7 +3388,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-batf
   if(a==='n'){let g=false;const t0=Date.now();try{g=(await LN.requestPermissions()).display==='granted'}catch(x){}
     /* (بعد ١٧١) لو اترفض قبل كده أندرويد ما بيعرضش الطلب تاني (الرد بيرجع على طول من غير نافذة)، فنفتح صفحة إشعارات أوبة في الإعدادات.
        لو النافذة ظهرت والمستخدم رفض دلوقتي، ما نفتحش حاجة. */
-    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else if(a==='t'){const P=AN();try{if(P&&P.dateSettings)await P.dateSettings()}catch(x){}}else batOpen()});
+    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else if(a==='t'){const P=AN();try{if(P&&P.dateSettings)await P.dateSettings()}catch(x){}}else if(a==='x'){const P=AN();try{if(P&&P.exactSettings)await P.exactSettings()}catch(x){}}else batOpen()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 /* (بعد ١٧٢، طلب إسلام) تحت كل صلاة في جدول المواقيت: «مضى …» من وقتها لو فات النهارده، و«بعد …» لو لسه — ساعات:دقائق:ثواني، وبيتحدّث كل ثانية والتبويب ظاهر */
 let PTLK='';/* يوم الجدول المعروض: بعد نص الليل الجدول يتعاد عشان «مضى/بعد» تبقى على مواقيت اليوم الجديد */
@@ -3672,7 +3699,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
   if(b.dataset.tadhan){const P=AN(),m=document.getElementById('tadhanMsg');
     if(!P||!P.testAdhan){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
     if(m)m.textContent='جارِ الجدولة…';
-    P.testAdhan({sec:60}).then(()=>{if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة — أغلق التطبيق أو أقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّرت جدولة التجربة، حاول مرة أخرى'})}
+    P.testAdhan({sec:60}).then(r=>{const v=r&&r.file&&(ADHNAME[r.file]||((PR.custom||[]).find(c=>c.id===r.file)||{}).name);if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة'+(v?' بصوت '+v:'')+' — أغلق التطبيق أو أقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّرت جدولة التجربة، حاول مرة أخرى'})}
   else if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
 
 /* one quiet line under the test button: the last adhan (real or test), when it started, and why it stopped.

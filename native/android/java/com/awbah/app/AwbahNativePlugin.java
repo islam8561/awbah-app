@@ -156,8 +156,10 @@ public class AwbahNativePlugin extends Plugin {
     /** «جرّب الأذان بعد دقيقة» in the prayer settings: the real adhan path, on a timer, without touching the times */
     @PluginMethod
     public void testAdhan(PluginCall call) {
-        PrayerCore.testAdhan(getContext(), call.getInt("sec", 60));
-        call.resolve();
+        String[] r = PrayerCore.testAdhan(getContext(), call.getInt("sec", 60));
+        JSObject o = new JSObject();
+        if (r != null) { o.put("file", r[0]); o.put("n", r[1]); }
+        call.resolve(o);
     }
 
     /** (build 122) «جرّب التذكير بعد دقيقة» in the adhkar reminder settings */
@@ -290,6 +292,26 @@ public class AwbahNativePlugin extends Plugin {
             try { new java.io.File(getContext().getFilesDir(), "adhan/" + id.substring(7) + ".mp3").delete(); }
             catch (Exception ignored) { }
         }
+        call.resolve();
+    }
+
+    /** (بعد ١٧٦) the result of the last adhan scheduling (PrayerCore.schedLog), for the readiness card */
+    @PluginMethod
+    public void adhanSched(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("s", PrayerCore.adhanSched(getContext()));
+        call.resolve(r);
+    }
+
+    /** (بعد ١٧٦) Android 12: the «Alarms & reminders» page of this app, when the exact alarm was refused */
+    @PluginMethod
+    public void exactSettings(PluginCall call) {
+        Context c = getContext();
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 31)
+                c.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) { }
         call.resolve();
     }
 

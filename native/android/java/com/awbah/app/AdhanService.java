@@ -35,8 +35,9 @@ import org.json.JSONObject;
  * it keeps playing while the shade is open, and it stops only from the «إيقاف الأذان» button, by
  * removing the notification, with the power button (screen off), with a volume key, or when the recording ends.
  *
- * The sound runs on the alarm stream (USAGE_ALARM): it follows the phone's alarm volume and keeps
- * playing in silent mode, like the alarm of any prayer app.
+ * The sound runs on the alarm stream (USAGE_ALARM): it follows the phone's alarm volume. It does NOT play in
+ * silent / vibrate / Do Not Disturb (build 94: «الصامت = بلا صوت»; onStartCommand stops with "silent"), except
+ * Fajr under Do Not Disturb when the user keeps «fdnd» on. The readiness card says so (P.silent()).
  *
  * Every start and every stop writes one small line to the settings ("adhanLog"), with the reason it
  * stopped, so a cut adhan can be explained instead of guessed.
