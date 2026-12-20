@@ -7,7 +7,7 @@
 محاسبة النفس و«يومي»، المصحف بالتفسير الميسر والختمات، أذكار حصن المسلم بالصوت، السبحة، مواقيت الصلاة والأذان والقبلة، الرقية، «ركن المرأة»، و«متابعتي» (اشتراكاتي، مفكرتي…). تسجيل الدخول اختياري بحساب Google (Firebase).
 
 ## الحالة الحالية (اتحدّثت ١٤ ديسمبر ٢٠٢٦) — اقرأها الأول
-- **آخر إصدار رسمي: ١٦٨** (`main` @ `0d7d9b7`)، **نازل على Google Play في الاختبار المغلق (Alpha)**. `docs/version.json`: `apk.latest = 168` و`play.latest = 168`. ١٦٦ و١٦٧ اتبنوا بس ما اترفعوش.
+- **آخر إصدار رسمي: ١٦٨** (`main` @ `0d7d9b7`)، **نازل على Google Play في الاختبار المغلق (Alpha)**، و**اتبعت للإنتاج (Production) ٢٠ ديسمبر بطرح كامل** بعد ما جوجل وافقت — مستني القبول (التفاصيل في `TODO.md` «الإنتاج على Google Play»). `docs/version.json`: `apk.latest = 168` و`play.latest = 168`. ١٦٦ و١٦٧ اتبنوا بس ما اترفعوش.
 - **التوقيع شغال بمفتاح الإصدار** من بناء ١٦٢: السرّين `KEYSTORE_B64` و`KEYSTORE_PASSWORD` متظبّطين، والشهادة `CN=Awbah`، SHA-1 `21:09:ED:C4:B3:99:95:FD:E4:39:31:E8:29:6C:7C:D6:F5:7A:62:E6`. أي كلام تحت عن إن البناء «debug» قديم.
 - **فرع الشغل:** `dev/awbah-138` (متزامن مع `main` بعد ١٦٨). **ممنوع أي بناء من غير إذن إسلام.**
 - **المتبقّي** في أول `TODO.md` («المفتوح دلوقتي»): بلاغات كتب PDF، OCR، R8/minify، إقرارات Play Console.
@@ -40,7 +40,7 @@
   3. ارفع `awbah.apk` و`awbah.aab` كـassets.
   4. ابعت اللينك ورقم النسخة.
 - `docs/version.json` بيتحدّث عند الإصدار الرسمي على `main` (`apk.latest`، وبعدين `play.latest` بعد ما جوجل تقبل النسخة).
-- **R8 (من بعد ١٦٨، على `claude/gracious-pascal-p3rh50` لحد ما يتجرّب):** الـworkflow بيقلب `minifyEnabled true` + `shrinkResources true` + `proguard-android-optimize.txt` في `android/app/build.gradle` (وبيقف لو شكل القالب اتغيّر)، وبيضيف `native/android/proguard-rules.pro` على قواعد التطبيق. `native/android/res/raw/keep.xml` بيمنع شيل الأصوات (`@raw/*`) وأيقونة الإشعار ورسومات الودجت لأن JS بيناديهم بالاسم. **أي صوت أو أيقونة جديدة بتتنادى بالاسم لازم تتغطّى في keep.xml.** لو R8 اشتكى من «Missing class» ضيف `-dontwarn` من `missing_rules.txt`.
+- **R8 (من بعد ١٦٨، في كل نسخ الاختبار من ١٦٩ على `test/r8`، وهيروح للإنتاج مع أول تحديث):** الـworkflow بيقلب `minifyEnabled true` + `shrinkResources true` + `proguard-android-optimize.txt` في `android/app/build.gradle` (وبيقف لو شكل القالب اتغيّر)، وبيضيف `native/android/proguard-rules.pro` على قواعد التطبيق. `native/android/res/raw/keep.xml` بيمنع شيل الأصوات (`@raw/*`) وأيقونة الإشعار ورسومات الودجت لأن JS بيناديهم بالاسم. **أي صوت أو أيقونة جديدة بتتنادى بالاسم لازم تتغطّى في keep.xml.** لو R8 اشتكى من «Missing class» ضيف `-dontwarn` من `missing_rules.txt`. **ملف إزالة التشويش (mapping):** Gradle بيحطه لوحده جوّه الـAAB في `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` (اتأكد في ١٧٢)، وتحذير Play («لا تحتوي App Bundle على ملف إزالة تشويش») بيدوّر عليه هناك، فمفيش رفع يدوي؛ التحذير على ١٦٨ طبيعي لأنه اتبنى قبل R8. لو احتجته لوحده (فك stack trace أو رفع يدوي): `unzip -p awbah.aab BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map > mapping.txt` من الـAAB اللي في الـrelease (الـartifacts بتتمسح بعد ٥ أيام).
 - **بناء محلي من غير GitHub (للتجربة بس، مش للنشر):** Android SDK بيتنزّل من `dl.google.com` (cmdline-tools ← `platforms;android-36` و`build-tools;36.0.0`)، وMaven Central بيرجّع 429 من هنا، فاستخدم init script بيحوّل `repo.maven.apache.org` لـ`maven-central.storage-download.googleapis.com/maven2/`. خطوات الـworkflow نفسها بتتطلّع من الـYAML (`Native code…` و`Configure Android project`) وتتشغّل بـ`RUNNER_TEMP`، وبعدين `npx cap sync android` و`./gradlew --init-script … assembleRelease`. مفيش KVM هنا فمفيش محاكي.
 - **كل بناء بيتبني مش لازم ينشر.** رقم النسخة اللي بيتكلم عنها إسلام هو رقم البناء اللي اتعمله release، والباقي بيتلغى.
 
@@ -115,7 +115,7 @@
 - لا تكتب أي نص شرعي من الذاكرة. انقله من المصدر المعتمد، وإن لم تتأكد فاسأل.
 
 ## النشر والتوقيع
-- التطبيق على Google Play باسم **«أوبة رفيق المسلم»** (`com.awbah.app`)، المطوّر **Wissam**، في الاختبار المغلق (Alpha)، وآخر نسخة مرفوعة ١٦٨. **إسلام هو اللي بيرفع الـAAB ويملا الإقرارات بنفسه**؛ إحنا بنبني ونبعت اللينك ونص «الجديد» بس. بعد ما النسخة تنزل: `play.latest` في `docs/version.json`.
+- التطبيق على Google Play باسم **«أوبة رفيق المسلم»** (`com.awbah.app`)، المطوّر **Wissam**، في الاختبار المغلق (Alpha)، وآخر نسخة مرفوعة ١٦٨، **واتبعت للإنتاج ٢٠ ديسمبر ٢٠٢٦** (كل البلدان، طرح كامل). التحديثات الجاية على الإنتاج: نشر على مراحل. **إسلام هو اللي بيرفع الـAAB ويملا الإقرارات بنفسه**؛ إحنا بنبني ونبعت اللينك ونص «الجديد» بس. بعد ما النسخة تنزل: `play.latest` في `docs/version.json`.
 - إقرارات Play المطلوبة: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (الأذان) و`USE_FULL_SCREEN_INTENT` (الذكر في شاشة كاملة).
 - توقيع Play بمفتاح Google (Play App Signing)، وليس awbah.jks كما في `docs/play-launch.md` القديم. ملف APK الموزّع خارج Play والـAAB موقّعين بـ awbah.jks عبر GitHub Secrets (مفتاح الرفع، SHA-1 فوق في «الحالة الحالية»).
 - **لا تكتب أي سر أو كلمة مرور أو مفتاح في الكود أو في commit.**
