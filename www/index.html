@@ -3343,6 +3343,7 @@ async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
   /* (بعد ١٧٦، التعديل الأول من تقرير الدليل) الصامت/الاهتزاز/«عدم الإزعاج»/الإسكات: AdhanService بيقف فيهم من غير صوت
      (قرار ٩٤ «الصامت = بلا صوت»، والاستثناء الفجر مع «عدم الإزعاج» لو PR.fdnd)، فالكارت لازم يقولها وما يبقاش أخضر */
   let sl=null;try{if(P.silent)sl=await P.silent()}catch(e){}
+  SLK=slKey(sl);slWatch();
   /* (بعد ١٧٦، المرحلة الأولى ٦) نتيجة آخر جدولة من الهاتف نفسه (PrayerCore.schedLog)، و«مجدول ✓» ما بيظهرش غير لو الهاتف قالها */
   let sc=null;try{if(P.adhanSched){const r=await P.adhanSched();sc=r&&r.s?JSON.parse(r.s):null}}catch(e){sc=null}
   let ci=null;try{if(P.clockInfo)ci=await Promise.race([P.clockInfo({net:navigator.onLine!==false}),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){}
@@ -3372,6 +3373,16 @@ function scLine(sc,ln,uk){
   if(sc.why==='noev'||sc.why==='nodata')return{h:ln(false,'لا توجد مواقيت قادمة محفوظة في الهاتف، فلن يصل الأذان حتى تُحدَّث'),ok:false};
   return{h:ln(false,'تعذّرت جدولة الأذان في الهاتف'),ok:false}}
 const slMu=sl=>sl&&+sl.muteUntil>Date.now()?+sl.muteUntil:0;
+/* (بعد ١٧٧، بلاغ إسلام) شيل الصامت من لوحة الإعدادات السريعة ما بيطلّعش التطبيق للخلفية، فـvisibilitychange ما بيجيش
+   والكارت كان بيفضل «على الصامت» لحد ما التطبيق يتقفل ويتفتح. طول ما الكارت ظاهر بنسأل الهاتف كل ٣ ثواني عن الصامت
+   والإسكات بس (خفيف، من غير فحص الساعة اللي فيه نت)، ولو الحالة اتغيّرت بنعيد الكارت كله. ولما الكارت يتشال المراقبة بتقف. */
+let SLW=null,SLK='';
+const slKey=sl=>sl?JSON.stringify([!!sl.silent,!!sl.dnd,!!slMu(sl)]):'';
+function slWatch(){if(SLW)return;
+  SLW=setInterval(async()=>{const box=$('#ptBatL');if(!box){clearInterval(SLW);SLW=null;return}
+    if(document.hidden||!box.offsetParent)return;const P=AN();if(!P||!P.silent)return;
+    let k;try{k=slKey(await P.silent())}catch(e){return}
+    if(k!==SLK){SLK=k;batFill()}},3000)}
 const slBad=sl=>!!sl&&(!!slMu(sl)||!!sl.silent);
 function slLine(sl,ln){if(!sl)return'';const mu=slMu(sl);
   if(mu)return `<div class="bl"><i>!</i><span>الأذان مُسكَت حتى ${t12(hm(new Date(mu)))}، فلن يُسمع قبلها</span><button type="button" class="btn sm" data-mute="0">إلغاء الإسكات</button></div>`;
