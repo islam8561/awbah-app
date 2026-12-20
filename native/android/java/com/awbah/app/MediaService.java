@@ -48,6 +48,16 @@ public class MediaService extends Service {
         } catch (Exception ignored) { }
     }
 
+    /** (بعد ١٧٨) الأذان خلص: لو التلاوة ما رجعتش لوحدها في ١٥ ثانية، الخدمة تبطّل تبقى أمامية زي أي إيقاف عادي */
+    static void adhanDone() {
+        try {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                MediaService m = inst;
+                if (m != null && !playing && !AdhanService.playing) m.refresh();
+            }, 15000L);
+        } catch (Exception ignored) { }
+    }
+
     /** called from the page: nothing is loaded any more */
     static void halt() {
         title = "";
@@ -161,7 +171,9 @@ public class MediaService extends Service {
             if (playing) {
                 if (!fg) { startFg(n); fg = true; } else getSystemService(NotificationManager.class).notify(ID, n);
             } else {
-                if (fg) { stopForeground(false); fg = false; }
+                // (بعد ١٧٨) الأذان وقّف التلاوة مؤقتًا: الخدمة تفضل أمامية، لأن أندرويد ١٢+ ما بيسمحش بـstartForeground تاني
+                // والتطبيق في الخلفية، فالتلاوة ما كانتش هتعرف ترجع. بعد الأذان adhanDone بيعيد الحساب.
+                if (fg && !AdhanService.playing) { stopForeground(false); fg = false; }
                 getSystemService(NotificationManager.class).notify(ID, n);
             }
         } catch (Exception e) {

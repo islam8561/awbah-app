@@ -470,6 +470,8 @@ public final class PrayerCore {
     private static AudioManager.OnAudioFocusChangeListener adhanFocusL = null;
     private static AudioFocusRequest adhanFocusReq = null;
 
+    static synchronized boolean adhanFocusHeld() { return adhanFocusL != null; }
+
     static synchronized void adhanFocus(Context c, boolean on) {
         try {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
@@ -483,7 +485,10 @@ public final class PrayerCore {
                     else if (focus == AudioManager.AUDIOFOCUS_GAIN) adhanDuck = false;
                 };
                 if (Build.VERSION.SDK_INT >= 26) {
-                    AudioFocusRequest req = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    // (بعد ١٧٨، دراسة المرحلة ٢) GAIN_TRANSIENT بدل GAIN: الأذان صوت مؤقت، فالتلاوة (أوبة أو أي تطبيق) تقف وقته
+                    // وترجع لوحدها بعده. AudioManager.java: GAIN_TRANSIENT = «temporary… expected to last a short amount of time»،
+                    // وChromium AudioFocusDelegate: LOSS_TRANSIENT → onSuspend، وGAIN بعدها → onResume. مع GAIN كانت التلاوة بتقف خالص.
+                    AudioFocusRequest req = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                         .setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
@@ -492,7 +497,7 @@ public final class PrayerCore {
                     adhanFocusReq = req;
                     am.requestAudioFocus(req);
                 } else {
-                    am.requestAudioFocus(adhanFocusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN);
+                    am.requestAudioFocus(adhanFocusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
                 }
             } else {
                 adhanDuck = false;

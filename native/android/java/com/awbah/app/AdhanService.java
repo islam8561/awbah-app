@@ -48,7 +48,7 @@ public class AdhanService extends Service {
     static final String A_DELETE = "com.awbah.app.ADHAN_DELETE";
     static final int ID = 7401;
     static MediaPlayer mp;
-    static boolean playing = false;
+    static volatile boolean playing = false;
     static long playingAt = 0;    // the prayer time (ms) of the adhan now playing; 0 when nothing plays
 
     BroadcastReceiver screenOff, volKeys;
@@ -400,7 +400,9 @@ public class AdhanService extends Service {
     void release() {
         stopPlayback();
         armed = false;
+        boolean had = PrayerCore.adhanFocusHeld();
         PrayerCore.adhanFocus(this, false);
+        if (had) MediaService.adhanDone();
         if (handler != null) { try { handler.removeCallbacksAndMessages(null); } catch (Exception ignored) { } }
         handler = null;
         try { if (screenOff != null) unregisterReceiver(screenOff); } catch (Exception ignored) { }

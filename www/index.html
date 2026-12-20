@@ -42,7 +42,7 @@
    LAYOUT: teal header with date & tabs; arches first; sections in a calm grid; history strip below. */
 :root{--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));color-scheme:light dark;
 --bg:light-dark(#f6f2e6,#0a1f18);--card:light-dark(#fffdf7,#10291f);--ink:light-dark(#152626,#e8efec);--mute:light-dark(#5f6f6c,#9db2ad);
---line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634);--onbrand:#f1f6f4;--onaccent:#fff;--done:var(--teal2);--band:var(--teal);--radius:16px}
+--line:light-dark(#e2e1da,#21403f);--teal:#0f3d2e;--teal2:light-dark(#5b7f3a,#9dbf6b);--gold:#d4a950;--coral:#d65a3f;--soft:light-dark(#e7efec,#183634);--onbrand:#f1f6f4;--onaccent:light-dark(#fff,#0a1f18);--done:var(--teal2);--band:var(--teal);--radius:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -138,7 +138,7 @@ details>summary::-webkit-details-marker{display:none}
 .abt .abh{display:flex;gap:12px;align-items:flex-start}.abt .abi{flex:none;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
 .abt .abh b{display:block;font-size:21px;margin-bottom:4px}.abt .abh small{color:var(--mute);font-size:16px;line-height:1.8}
 .abb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.abb .btn{min-height:54px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px}
-.abb .abr{background:#d97706;border-color:#d97706;color:#fff}
+.abb .abr{background:#b16104;border-color:#b16104;color:#fff}
 .abf{margin:18px 0 10px;font-weight:700;color:var(--mute)}
 .abs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .abs button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:16px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;color:var(--ink);background:var(--card);border:1.5px solid var(--line)}
@@ -168,6 +168,8 @@ html.ovl,html.ovl body{overflow:hidden!important;overscroll-behavior:none}
 .wk th{font-weight:700;color:var(--mute)}.wk th.tdy{color:var(--teal2)}
 .wk td i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--soft);font-style:normal;font-weight:700;color:var(--onaccent)}
 .wk td i.y{background:var(--done)}.wk td i.g{background:var(--gold)}.wk td i.q{background:var(--qada)}.wk td i.h{background:color-mix(in srgb,var(--teal2) 45%,var(--soft))}.wk td i.f{background:transparent}
+/* (بعد ١٧٨) --onaccent بقى غامق في الوضع الليلي (الأبيض على الأخضر الفاتح كان ٢٫٠٨:١)، فاليوم الفاضي على --soft ياخد لون النص */
+.wk td i:not(.y):not(.g):not(.q):not(.h){color:var(--ink)}
 .wk tr.sh td{font-weight:700;color:var(--mute);font-size:14px;padding-top:12px;border-bottom:0}
 .tkf,.grf{display:flex;gap:8px;margin-top:10px}.tkf input,.grf input{flex:1}
 .it .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;flex:none}
@@ -749,9 +751,9 @@ body.mqread .lsmini{bottom:calc(16px + var(--sab))!important}
 .mtile svg{width:30px;height:30px;color:var(--teal2)}.mtile.on{border-color:var(--teal2);box-shadow:inset 0 0 0 1px var(--teal2)}
 #moreSheet{z-index:55}
 /* ===== «ورق»: a cream look for the whole app, day and night from the same variables (the other looks are untouched) ===== */
-:root[data-look=paper]{--bg:light-dark(#f4ecd8,#131109);--card:light-dark(#fffdf6,#1c1810);--ink:light-dark(#42301b,#efe4cf);--mute:light-dark(#7e6a4c,#b3a184);
+:root[data-look=paper]{--bg:light-dark(#f4ecd8,#131109);--card:light-dark(#fffdf6,#1c1810);--ink:light-dark(#42301b,#efe4cf);--mute:light-dark(#76634a,#b3a184);
  --line:light-dark(#e7dcc4,#2e2820);--soft:light-dark(#f0e6d1,#241f15);--band:light-dark(#faf3e2,#12100b);--teal:light-dark(#7a5326,#c8a468);
- --teal2:light-dark(#a8752c,#d9b06a);--gold:light-dark(#b8862f,#d9b06a);--coral:#c2543a;--onbrand:light-dark(#42301b,#efe4cf);--onaccent:#fff;--radius:18px}
+ --teal2:light-dark(#936626,#d9b06a);--gold:light-dark(#b8862f,#d9b06a);--coral:#c2543a;--onbrand:light-dark(#42301b,#efe4cf);--onaccent:light-dark(#fff,#1d1609);--radius:18px}
 :root[data-look=paper] .top{border-bottom:1px solid var(--line);box-shadow:0 1px 0 #00000008}
 :root[data-look=paper] .card{box-shadow:0 1px 2px #0000000d,0 6px 18px #00000008}
 :root[data-look=paper] .btn{border-radius:14px}
