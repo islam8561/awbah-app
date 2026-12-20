@@ -78,29 +78,34 @@ public class AwbahNativePlugin extends Plugin {
      *  (the look, the accent colour, day/night) with dark or light icons so they stay readable.
      *  Android 14 and older: the bars are coloured here. Android 15+: the page itself is drawn under the bars,
      *  so only the icons are switched (a light look such as «ورق» needs dark icons). */
+    static int barTop = 0xFF0F3D2E, barBottom = 0xFF0F3D2E;
+    static androidx.activity.SystemBarStyle barStyle(int c) {
+        return androidx.core.graphics.ColorUtils.calculateLuminance(c) > 0.5
+            ? androidx.activity.SystemBarStyle.light(c, 0xFF0F3D2E)
+            : androidx.activity.SystemBarStyle.dark(c);
+    }
+
     @PluginMethod
     public void bars(PluginCall call) {
         final String top = call.getString("top"), bottom = call.getString("bottom");
         final boolean paint = android.os.Build.VERSION.SDK_INT < 35;
         getActivity().runOnUiThread(() -> {
             try {
+                if (top != null) barTop = android.graphics.Color.parseColor(top);
+                if (bottom != null) barBottom = android.graphics.Color.parseColor(bottom);
+                if (paint) {
+                    // (بعد ١٧٨، اقتراح Play Console) أندرويد ١٤ وأقدم: لون الشريطين وشكل الأيقونات من androidx EdgeToEdge
+                    // (SystemBarStyle: light = أيقونات غامقة، dark = أيقونات فاتحة) بدل setStatusBarColor المتوقّفة.
+                    // على أندرويد أقدم من ٨ أيقونات الأزرار الغامقة مش موجودة، فـandroidx بيحط اللون الغامق التاني.
+                    if (getActivity() instanceof androidx.activity.ComponentActivity)
+                        androidx.activity.EdgeToEdge.enable((androidx.activity.ComponentActivity) getActivity(), barStyle(barTop), barStyle(barBottom));
+                    return;
+                }
                 android.view.Window w = getActivity().getWindow();
                 androidx.core.view.WindowInsetsControllerCompat c =
                     androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
-                if (top != null) {
-                    int ct = android.graphics.Color.parseColor(top);
-                    if (paint) w.setStatusBarColor(ct);
-                    c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(ct) > 0.5);
-                }
-                if (bottom != null) {
-                    int cb = android.graphics.Color.parseColor(bottom);
-                    boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(cb) > 0.5;
-                    // dark button icons exist from Android 8: older phones keep a dark bar so the buttons stay visible
-                    if (!light || android.os.Build.VERSION.SDK_INT >= 26) {
-                        if (paint) w.setNavigationBarColor(cb);
-                        c.setAppearanceLightNavigationBars(light);
-                    }
-                }
+                if (top != null) c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(barTop) > 0.5);
+                if (bottom != null) c.setAppearanceLightNavigationBars(androidx.core.graphics.ColorUtils.calculateLuminance(barBottom) > 0.5);
             } catch (Exception ignored) { }
         });
         call.resolve();
