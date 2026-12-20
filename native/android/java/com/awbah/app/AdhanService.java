@@ -54,6 +54,10 @@ public class AdhanService extends Service {
     BroadcastReceiver screenOff, volKeys;
     ContentObserver volume;
     Handler handler;
+    /** (بعد ١٧٧) «الأذان المختصر»: الملّي ثانية اللي الأذان يقف عندها (قبل أول «أشهد»)، ٠ = كامل. fadeK = خفوت آخر FADE ملّي */
+    long cut = 0;
+    float fadeK = 1f;
+    static final long FADE = 900;
     boolean armed = false;        // the adhan is running: a change of volume now means a key press
     boolean finished = false;     // the stop reason is already written, never overwritten
     long startedAt = 0;           // elapsedRealtime at the start (not the wall clock: it can jump)
@@ -100,6 +104,9 @@ public class AdhanService extends Service {
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
         playingAt = at;         // after release(): it resets the mark
         finished = false;
+        // (بعد ١٧٧) بعد release(): أذان تاني جه والأول شغال ما يغيّرش قصّة الأول قبل ما يتقفل
+        cut = intent == null ? 0 : Math.max(0, intent.getLongExtra("cut", 0));
+        fadeK = 1f;
         startedAt = SystemClock.elapsedRealtime();
         startWall = System.currentTimeMillis();
         // a call already running: the sound would be muted until the call ends and then come back. The user
@@ -117,6 +124,7 @@ public class AdhanService extends Service {
         watchVolume();
         watchScreen();
         if (!start(file)) { startFg(build()); stop("startfail"); return START_NOT_STICKY; }
+        armCut();
         startFg(build());
         writeLog("");            // «بدأ الآن» — replaced with the reason when it stops
         return START_NOT_STICKY;
@@ -152,12 +160,35 @@ public class AdhanService extends Service {
                     if (!armed) return;
                     if (inCall(AdhanService.this)) { stop("call"); return; }
                     MediaPlayer m = mp;
-                    if (m != null) { try { float v = PrayerCore.adhanDuck ? 0.2f : 1f; m.setVolume(v, v); } catch (Exception ignored) { } }
+                    if (m != null) { try { float v = (PrayerCore.adhanDuck ? 0.2f : 1f) * fadeK; m.setVolume(v, v); } catch (Exception ignored) { } }
                     volumeChanged();
                     if (armed && handler != null) handler.postDelayed(this, 300);
                 }
             }, 300);
         } catch (Exception ignored) { }
+    }
+
+    /** (بعد ١٧٧) الأذان المختصر: بنتابع مكان التشغيل نفسه (getCurrentPosition) مش ساعة، عشان لو التشغيل اتأخر أو الصوت
+     *  اتوطّى ثانية لإشعار ما نقصّش بدري. آخر FADE ملّي الصوت بيخفت، وبعدها stop("short") — والسجل بيكتب السبب. */
+    private void armCut() {
+        if (cut <= 0) return;
+        if (handler == null) handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(new Runnable() {
+            @Override public void run() {
+                MediaPlayer m = mp;
+                if (m == null || finished) return;
+                long pos;
+                try { pos = m.getCurrentPosition(); } catch (Exception e) { return; }
+                long left = cut - pos;
+                if (left <= 0) { stop("short"); return; }
+                if (left < FADE) {
+                    fadeK = left / (float) FADE;
+                    try { float v = (PrayerCore.adhanDuck ? 0.2f : 1f) * fadeK; m.setVolume(v, v); } catch (Exception ignored) { }
+                }
+                Handler h = handler;
+                if (h != null) h.postDelayed(this, left > FADE + 300 ? Math.min(left - FADE, 2000) : 50);
+            }
+        }, 200);
     }
 
     /** (build 138) only the alarm stream: the adhan plays on it, so an alarm-volume key is the user silencing it.
@@ -221,6 +252,10 @@ public class AdhanService extends Service {
         } catch (Exception ignored) { }
     }
 
+    /** (بعد ١٧٧) الصوت اللي اتختار مش على الجهاز فاشتغل الافتراضي: قصّة الصوت الأصلي مش بتنفع عليه (ممكن تقع جوّه «أشهد»)،
+     *  فناخد قصّة الافتراضي نفسه — نفس الأرقام اللي في ADCUT في www/index.html (qatami و fajr-makkah) */
+    private void cutFallback(boolean fajr) { if (cut > 0) cut = fajr ? 29000 : 27750; }
+
     private boolean start(String file) {
         try {
             mp = new MediaPlayer();
@@ -233,9 +268,11 @@ public class AdhanService extends Service {
                 if (cf.exists() && cf.length() > 0) mp.setDataSource(cf.getAbsolutePath());
                 else {
                     // (162) a voice chosen on another device, or deleted: the bundled default, never silence
-                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("custom/f") ? "fajr-makkah" : "qatami") + ".mp3");
+                    boolean fj = file.startsWith("custom/f");
+                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (fj ? "fajr-makkah" : "qatami") + ".mp3");
                     mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                     f.close();
+                    cutFallback(fj);
                 }
             } else {
                 AssetFileDescriptor f;
@@ -244,6 +281,7 @@ public class AdhanService extends Service {
                 } catch (Exception miss) {
                     // a voice that no longer ships with the app (a removed recording): fall back to a bundled default, never silence
                     f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("fajr-") ? "fajr-makkah" : "qatami") + ".mp3");
+                    cutFallback(file.startsWith("fajr-"));
                 }
                 mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 f.close();

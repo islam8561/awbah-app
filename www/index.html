@@ -3031,6 +3031,14 @@ const ADL=[{id:'afasy',n:'مشاري العفاسي',s:241,b:1924701},{id:'arkan
 const ADMV={abdulbasit2:'custom/d-abdulbasit2','fajr-afasy':'custom/f-afasy','fajr-trabulsi':'custom/f-trabulsi'};
 const ADBASE=(window.__ADHAN_BASE||'https://islam8561.github.io/awbah-app/adhan/');
 const adlKey=a=>'custom/'+(a.f?'f-'+a.id.replace(/^fajr-/,''):'d-'+a.id);
+/* (بعد ١٧٧، طلب إسلام) «الأذان المختصر» = التكبيرات الأربع اللي في أول الأذان بس، من التسجيل الحقيقي نفسه (مفيش ملف جديد):
+   ADCUT = الثانية اللي الأذان بيقف عندها لكل صوت، قبل أول «أشهد» مباشرة. اتحسبت بـWhisper (مكان «أشهد») + أهدى نقطة صوت قبلها،
+   واتأكدت إن القصة مفيهاش «أشهد» وإن اللي بعدها على طول «أشهد» أو سكوت (٢٠ ديسمبر). محمد رفعت مش متاح: التفريغ ما كانش موثوق
+   فما نخمّنش مكان القص. صوت من هاتف المستخدم مالوش قصة، فبيأذّن كامل. أي صوت جديد: اعمله نفس الحساب قبل ما يتضاف هنا. */
+const ADCUT={'abdulbasit':36.3,'abdulbasit2':22.25,'afasy':38.3,'almalki':37.4,'arkani':37.45,'deghreri':28.15,'fajr-afasy':19.8,'fajr-madinah':40.6,'fajr-makkah':29.0,'fajr-shaiba':36.8,'fajr-trabulsi':26.8,'fajr-zahrani':22.65,'hamathani':30.35,'husary':13.0,'makkah':45.7,'nuaina':24.55,'qatami':27.75,'saadoun':35.45,'suhaib':33.8};
+const cutOf=k=>{k=k||'';const id=k.startsWith('custom/d-')?k.slice(9):k.startsWith('custom/f-')?'fajr-'+k.slice(9):k;return ADCUT[id]||0};
+const shortOn=p=>!!(PR.short&&PR.short[p]);
+const cutFor=p=>shortOn(p)?cutOf(vOf(p)):0;
 const adlOf=k=>ADL.find(a=>adlKey(a)===k);
 let ADLD={};try{ADLD=JSON.parse(localStorage.getItem('adhDl')||'{}')||{}}catch(e){}
 const adlSave=()=>{try{localStorage.setItem('adhDl',JSON.stringify(ADLD))}catch(e){}};
@@ -3063,18 +3071,20 @@ const FADHANS=[['fajr-makkah','الحرم المكي',223],['fajr-madinah','ال
 const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adhan:true,voice:'qatami',fvoice:'fajr-makkah',list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1},iq:{fajr:20,dhuhr:15,asr:15,maghrib:10,isha:15},iqN:false,ong:true,imsak:10};
 const ADP={el:null,key:''};
 function stopAdhan(){if(ADP.el){try{ADP.el.pause()}catch(e){}}ADP.el=null;ADP.key='';natAdhanRelease();document.querySelectorAll('[data-adp]').forEach(b=>b.textContent='▶ استمع')}
-function playAdhan(key,btn){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;
+function playAdhan(key,btn,cut){const same=ADP.key===key;stopAdhan();stopAU();try{lsPause()}catch(e){}if(same)return;
   const al=adlOf(key);if(al&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&ADLD[key])){
     if(navigator.onLine===false){if(btn)toast(ADPNET);return}
-    adpGo(new Audio(ADBASE+al.id+'.mp3'),key,btn,true);return}
+    adpGo(new Audio(ADBASE+al.id+'.mp3'),key,btn,true,cut);return}
   if(key.indexOf('custom/')===0){playCustomAdhan(key,btn);return}
-  adpGo(new Audio('audio/adhan/'+key+'.mp3'),key,btn)}
+  adpGo(new Audio('audio/adhan/'+key+'.mp3'),key,btn,false,cut)}
 /* (بعد ١٧٦، المرحلة الأولى ٥) المعاينة من غير نت: الزرار كان بيبقى «■ إيقاف» من غير صوت ولا كلمة. دلوقتي أي فشل
    في التحميل أو التشغيل بيرجّع الزرار «▶ استمع» ويقول السبب (لو الدوسة من زرار؛ الأذان الحقيقي مالوش زرار فساكت زي ما هو) */
 const ADPNET='لا يمكن سماع هذا الصوت دون اتصال بالإنترنت';
-function adpGo(el,key,btn,net){ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';
+function adpGo(el,key,btn,net,cut){ADP.el=el;ADP.key=key;if(btn)btn.textContent='■ إيقاف';
   const bad=()=>{if(ADP.el!==el)return;stopAdhan();if(btn)toast(!net?'تعذّر تشغيل الصوت، حاول مرة أخرى':navigator.onLine===false?ADPNET:'تعذّر تحميل الصوت، تأكّد من اتصال الإنترنت ثم حاول مرة أخرى')};
-  el.onended=()=>{if(ADP.el===el)stopAdhan()};el.onerror=bad;el.play().catch(bad)}
+  el.onended=()=>{if(ADP.el===el)stopAdhan()};el.onerror=bad;el.play().catch(bad);
+  /* المختصر: نفس وقفة AdhanService — يخفت آخر ٠٫٩ ثانية ويقف عند ADCUT */
+  if(cut>0)el.ontimeupdate=()=>{if(ADP.el!==el)return;const l=cut-el.currentTime;if(l<=0){stopAdhan();return}if(l<0.9)try{el.volume=Math.max(0,l/0.9)}catch(e){}}}
 /* a custom muezzin: the copy is in the app storage; read it and play. If it is missing (another device of the
    same account, say) fall back to the default voice so the adhan is never silent. */
 async function playCustomAdhan(key,btn){
@@ -3116,9 +3126,9 @@ async function prayerAdhan(p,k,t){
   if(await isSilent(p==='fajr'))return;     // silent / vibrate / Do Not Disturb: the screen shows it, no sound (Fajr still plays under DND)
   /* (بناء ١٣٨) الأذان بيتشغّل من خدمة أندرويد دايمًا، حتى والتطبيق مفتوح: صوت الـWebView كان بيتوقف لما
      الشاشة تقفل أو التطبيق يروح للخلفية، والأذان كان بيسكت في نصّه. الصفحة بتعرض الشاشة بس. */
-  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr',voice:vOf(p)});if(r&&r.playing)return}catch(e){}}
+  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr',voice:vOf(p),cut:Math.round(cutFor(p)*1000)});if(r&&r.playing)return}catch(e){}}
   if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
-  playAdhan(vOf(p));
+  playAdhan(vOf(p),null,cutFor(p));
   watchAdhan(P)}
 let PR={...PR0};try{PR={...PR0,...JSON.parse(localStorage.getItem('prayer')||'{}')}}catch(e){}
 /* a voice that no longer ships with the app falls back to a bundled default instead of silence */
@@ -3220,6 +3230,11 @@ function prDefs(){const k=today();return[
  {id:'fvoice',ico:'moon',t:'صوت أذان الفجر',x:'لأذان الفجر صوت خاص فيه «الصلاة خير من النوم». اضغط ▶ لتسمع قبل أن تختار.',sx:'صوت خاص فيه «الصلاة خير من النوم».',
   get:()=>PR.fvoice||'fajr-makkah',set:v=>{PR.fvoice=v},val:()=>vName(PR.fvoice||'fajr-makkah'),
   opts:()=>[...FADHANS.map(([v,l,t])=>({v,l,t})),...ADL.filter(a=>a.f&&ADLD[adlKey(a)]).map(a=>({v:adlKey(a),l:a.n,t:a.s,del:a.id})),...(PR.custom||[]).filter(c=>!adlOf(c.id)).map(c=>({v:c.id,l:c.name,d:'مؤذن من هاتفك'}))],play:1,add:1,dl:1},
+ {id:'short',ico:'clock',t:'الأذان المختصر',x:'يكتفي الأذان بالتكبيرات الأربع في أوله «الله أكبر» ثم يتوقف، في الصلوات التي تختارها، وبقية الصلوات بالأذان كاملًا.',sx:'التكبيرات الأربع فقط، في الصلوات التي تختارها.',
+  get:()=>Object.fromEntries(P5.map(p=>[p,shortOn(p)?1:0])),set:v=>{PR.short=Object.fromEntries(P5.map(p=>[p,v[p]?1:0]))},
+  val:()=>{const L=P5.filter(shortOn);return!L.length?'متوقف':L.length===5?'كل الصلوات':L.map(p=>PN[p]).join(' و')},off:()=>!P5.some(shortOn),
+  form:v=>`<h4 class="ssdh">في أي صلاة</h4>${P5.map(p=>ssB(p,PN[p],cutOf(vOf(p))?'':'صوت هذه الصلاة لا يتوفر مختصرًا، فيُؤذَّن كاملًا',v[p])).join('')}`
+   +`<div class="stact" style="margin-top:8px"><button type="button" class="btn ghost sm" data-adp="k" data-adk="${esc(PR.voice||'qatami')}" data-adcut="${cutOf(PR.voice||'qatami')}">▶ استمع</button><span class="sub">${cutOf(PR.voice||'qatami')?'الأذان المختصر بصوت '+esc(vName(PR.voice||'qatami').replace(/ \([^)]*\)$/,'')):'صوت الأذان لا يتوفر مختصرًا'}</span></div>`},
  {id:'pre',ico:'bell',t:'تنبيه قبل الأذان',x:'إشعار قبل دخول الوقت لتستعد للصلاة.',sx:'إشعار قبل الأذان لتستعد للصلاة.',
   get:()=>PR.pre?+PR.before||10:0,set:v=>{PR.pre=v>0;if(v>0)PR.before=v},val:()=>PR.pre?'قبل الأذان بـ'+minW(+PR.before||10):'متوقف',off:()=>!PR.pre,
   ex:v=>v>0?`يصلك قبل أذان العصر: «بقي ${minW(v)} على أذان العصر — استعدّ للصلاة»`:'',
@@ -3622,7 +3637,7 @@ const barRe=()=>{clearTimeout(barRe.t);barRe.t=setTimeout(()=>{barSync.k=null;ba
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}catch(e){}window.addEventListener('resize',barRe);
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''});
-  P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p)}))}
+  P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}))}
   return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'qatami',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
@@ -3716,7 +3731,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
 /* one quiet line under the test button: the last adhan (real or test), when it started, and why it stopped.
    It reads what the service wrote, so a cut adhan can be explained instead of guessed. No behaviour, no setting. */
 let ADHLOG='',ADHLOGt=0;
-const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'اكتمل',silent:'الهاتف على الصامت أو «عدم الإزعاج»',muted:'الإسكات المؤقت',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
+const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'اكتمل',silent:'الهاتف على الصامت أو «عدم الإزعاج»',muted:'الإسكات المؤقت',short:'الأذان المختصر',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
 const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);ADL.forEach(a=>ADHNAME[adlKey(a)]=a.n);(PR.custom||[]).forEach(c=>ADHNAME[c.id]=c.name);
 function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
   if(!o)return'';
@@ -4488,7 +4503,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.look){UI.look=ds.look;if(ds.look==='sky'&&UI.mode==='auto')UI.mode='time';saveUI();reAddr()}
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
-  else if(ds.adp){if(ds.adk)playAdhan(ds.adk,b);else playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
+  else if(ds.adp){if(ds.adk)playAdhan(ds.adk,b,+ds.adcut||0);else playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
   else if(b.id==='adAdd'){(async()=>{const P=AN();if(!P||!P.pickAdhan)return;try{const r=await P.pickAdhan();if(r&&r.id){PR.custom=(PR.custom||[]).filter(c=>c.id!==r.id).concat([{id:r.id,name:r.name||'مؤذني'}]);savePR()}}catch(e){}})()}
   else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='qatami';if(PR.fvoice===id)PR.fvoice='fajr-makkah';if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===id)delete PR.pv[q]});const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
   else if(ds.nf){S.nf=ds.nf;renderNotes()}

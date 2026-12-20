@@ -206,7 +206,8 @@ public class AwbahNativePlugin extends Plugin {
         String vo = call.getString("voice", "");   // (162) the page sends this prayer's own voice
         if (vo != null && !vo.isEmpty()) voice = vo;
         if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
-        PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at);
+        Long cut = call.getLong("cut", 0L);   // (بعد ١٧٧) الأذان المختصر
+        PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at, cut == null ? 0L : cut);
         r.put("playing", AdhanService.playing);
         call.resolve(r);
     }

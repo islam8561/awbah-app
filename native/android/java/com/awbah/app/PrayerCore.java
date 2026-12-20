@@ -186,7 +186,8 @@ public final class PrayerCore {
             boolean fajr = "fajr".equals(e.optString("k", ""));
             String voice = voiceOf(d, e, fajr);
             Intent x = new Intent(c, AdhanService.class)
-                .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr);
+                .putExtra("file", voice).putExtra("name", e.optString("n", "")).putExtra("at", t).putExtra("fajr", fajr)
+                .putExtra("cut", e.optLong("cut", 0));   // (بعد ١٧٧) الأذان المختصر
             PendingIntent px = Build.VERSION.SDK_INT >= 26
                 ? PendingIntent.getForegroundService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
                 : PendingIntent.getService(c, 7405, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -253,11 +254,9 @@ public final class PrayerCore {
             // used to die when the screen locked or the app went to the background, so the adhan was cut in half.
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
-            String voice = fajr ? d.optString("fvoice", "fajr-makkah") : d.optString("voice", "qatami");
-            String vo = e.optString("vo", "");   // (162) a voice for this prayer alone
-            if (vo != null && !vo.isEmpty()) voice = vo;
-            if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
-            AdhanService.play(c, voice, e.optString("n", ""), fajr);
+            String voice = voiceOf(d, e, fajr);
+            // (بعد ١٧٧) نفس مسار AdhanService.play بالظبط، ومعاه قصة الأذان المختصر
+            startAdhan(c, voice, e.optString("n", ""), "", false, 0, fajr, 0L, e.optLong("cut", 0));
             return;
         }
     }
@@ -404,7 +403,8 @@ public final class PrayerCore {
         // service, as AOSP DeskClock does: a receiver hop can be killed between the two steps.
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", voice).putExtra("name", "").putExtra("title", title)
-            .putExtra("test", true).putExtra("sched", at);
+            .putExtra("test", true).putExtra("sched", at)
+            .putExtra("cut", next == null ? 0 : next.optLong("cut", 0));   // (بعد ١٧٧) التجربة زي الأذان الجاي بالظبط
         PendingIntent pi = Build.VERSION.SDK_INT >= 26
             ? PendingIntent.getForegroundService(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)
             : PendingIntent.getService(c, 7403, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -432,9 +432,14 @@ public final class PrayerCore {
 
     /** `at` is the prayer time (ms) when the page asks for the adhan itself, so the alarm that follows stays silent */
     static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at) {
+        startAdhan(c, file, name, title, test, sched, fajr, at, 0L);
+    }
+
+    /** cut: (بعد ١٧٧) «الأذان المختصر» بالملّي ثانية، ٠ = كامل */
+    static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at, long cut) {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", file).putExtra("name", name).putExtra("title", title)
-            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr).putExtra("at", at);
+            .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr).putExtra("at", at).putExtra("cut", cut);
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
