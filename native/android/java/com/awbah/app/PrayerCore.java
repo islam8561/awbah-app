@@ -148,12 +148,14 @@ public final class PrayerCore {
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
         boolean watching = (d != null && d.optBoolean("on", false)) || widgetCount(c) > 0;
-        if (watching && next > now + 15 * 60000L) next = now + 15 * 60000L;
+        boolean tick = false;   // (بعد ١٧٧) الصحيان ده لتحديث العدّاد على الشاشة بس
+        if (watching && next > now + 15 * 60000L) { next = now + 15 * 60000L; tick = true; }
         long sp = nextSpeak(d, now + 1000);
-        if (sp > 0 && sp < next) next = sp;
+        if (sp > 0 && sp < next) { next = sp; tick = false; }
         long mu = muteUntil(c);
-        if (mu > now && mu < next) next = mu + 1000;
-        schedule(c, next);
+        if (mu > now && mu < next) { next = mu + 1000; tick = false; }
+        if (tick) scheduleTick(c, next);
+        else schedule(c, next);
         // (build 108) the change itself (adhan → iqama → الشروق → next adhan) gets its own setAlarmClock alarm, the
         // kind the adhan uses: phones (Oppo, Xiaomi and others) hold back setExactAndAllowWhileIdle in deep sleep, so the
         // notification stayed on Fajr instead of counting down to الشروق until the phone woke up
@@ -790,6 +792,22 @@ public final class PrayerCore {
         } catch (Exception e) {
             try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); } catch (Exception ignored) { }
         }
+    }
+
+    /** (بعد ١٧٧، دراسة المرحلة ٢) الصحيان كل ١٥ دقيقة كان RTC_WAKEUP، فبيصحّي الموبايل ~٩٦ مرة في اليوم والشاشة مقفولة.
+     *  العدّاد في الإشعار والودجت Chronometer بيعدّ لوحده، وتغيير الحالة (أذان/إقامة/شروق) ليه منبّه setAlarmClock لوحده
+     *  (scheduleChange)، والأذان والإقامة والأذكار والإشعارات كل واحد ليه منبّهه — فالـ١٥ دقيقة دي شبكة أمان بس. دلوقتي RTC
+     *  من غير صحيان (نفس الـPendingIntent فبيحل محل القديم): والموبايل نايم بييجي أول ما يصحى.
+     *  المرجع: AlarmManager.java (AOSP) — RTC: «This alarm does not wake the device up; if it goes off while the device is
+     *  asleep, it will not be delivered until the next time the device wakes up.» وsetWindow من أندرويد ١٢: أي نافذة أقل من
+     *  ١٠ دقايق ممكن تتمدّ لـ١٠، وده مقبول هنا لأنها شبكة أمان. */
+    static void scheduleTick(Context c, long at) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7002, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        try { am.setWindow(AlarmManager.RTC, at, 60000L, pi); }
+        catch (Exception e) { schedule(c, at); }
     }
 
     static void schedule(Context c, long at) {

@@ -4627,7 +4627,8 @@ function renderListen(){
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
    +(LS.m==='r'?'':LS.m==='q'&&lsRc()[6]?`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. تلاوة هذا القارئ تُشغَّل من مصدرها مباشرة بترخيص Way2Quran، فلا يوجد حفظ في الهاتف لها.</p>`
    :`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. اضغط ⬇ بجانب ${LS.m==='k'?'أي تسجيل':'أي سورة'} لحفظها في الهاتف والاستماع إليها بعد ذلك بدون إنترنت.${nSaved?` المحفوظ الآن: ${AR(nSaved)} <button class="rdb" id="lsClr">حذف الكل</button> <span style="white-space:nowrap">(أو اضغط ✓ لحذف تسجيل واحد)</span>`:''}</p>`)
-   +(LP.msg?`<p class="sub mt" style="margin-bottom:0;color:var(--coral)">${esc(LP.msg)}</p>`:'');
+   +(LP.msg?`<p class="sub mt" style="margin-bottom:0;color:var(--coral)">${esc(LP.msg)}</p>`:'')
+   +(LS.m!=='r'&&!LP.msg&&lsLogLine()?`<p class="sub mt" id="lsLogL" style="margin-bottom:0;opacity:.72;font-size:12px">${lsLogLine()}</p>`:'');
   const q=lsNorm(LP.q),L=lsItems(LS.m).filter(x=>!q||lsNorm(x.m==='r'?x.t:QM.N[x.s]).includes(q)||lsNorm(x.t).includes(q)||String(x.s)===LP.q.trim());
   $('#lsList').innerHTML=L.map(x=>{const on=LP.it&&LP.it.url===x.url&&LP.it.m===x.m,pl=on&&LP.el&&!LP.el.paused,sv=LP.saved.has(x.url),d=LP.dl[x.url];
     return `<div class="lsrow${on?' on':''}"><button class="lsp" data-lsi="${x.i}" aria-label="${pl?'إيقاف مؤقت':'تشغيل'} ${esc(x.t)}"><span class="lsn">${x.live?'📻':AR(x.s)}</span><span class="lsx"><b>${esc(x.t)}</b><span class="sub">${esc(x.sub)}</span></span><span class="lsic">${pl?'❚❚':'▶'}</span></button>`
@@ -4656,26 +4657,26 @@ function lsBarSync(t,d){const s=$('#lsSeek');if(!s||LP.drag)return;s.value=d>0?M
 function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.duration)?el.duration:0;if(LP.drag&&Date.now()-(LP.dragT||0)>4000)LP.drag=0;$('#lsTm').textContent=fmtT(el.currentTime)+(d?' / '+fmtT(d):'');lsBarSync(el.currentTime,d);
   if(LP.it.m!=='h'&&LP.it.m!=='r'&&Math.abs((LS.pos&&LS.pos.t||0)-el.currentTime)>5){LS.pos={url:LP.it.url,t:el.currentTime|0};if(LP.it.m==='q')LS.wird={r:LP.it.r,s:LP.it.s,t:el.currentTime|0};lsSave()}
   lsSleepChk()}
-function lsSleepChk(){const z=LP.sleep;if(z&&z.at&&Date.now()>=z.at){LP.sleep=null;lsPause();lsBar()}else if(z&&z.at)$('#lsSl').textContent=slpTxt()}
+function lsSleepChk(){const z=LP.sleep;if(z&&z.at&&Date.now()>=z.at){LP.sleep=null;lsPause();lsLog('sleep');lsBar()}else if(z&&z.at)$('#lsSl').textContent=slpTxt()}
 setInterval(()=>{if(LP.sleep)lsSleepChk()},5000);
 function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.el=el;
   el.ontimeupdate=lsTick;
   el.onplay=()=>{LP.intent='play';LP.tries=0;LP.retry=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
   el.onpause=()=>{if(LP.sw){LP.sw=0;return} /* تبديل السورة من الكود (lsPlay): مش إيقاف */
     /* a pause nobody asked for comes from the phone (another app's audio, a call): respect it, never fight it */
-    if(LP.intent==='play'&&!el.ended&&!ADP.el)LP.intent='pause';
+    if(LP.intent==='play'&&!el.ended&&!ADP.el){LP.intent='pause';lsLog('focus')}
     try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}
     if(LP.intent!=='play')lsWake(false);
     lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
   el.onended=()=>{const it=LP.it;if(!it)return;if(it.m==='h'){hzAdvance(true);return}
     if(LS.rep&&!LP.pl&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
     if(it.m==='q'){const nx=lsItems('q',it.r)[it.i+1];LS.wird=nx?{r:it.r,s:nx.s,t:0}:null}lsSave();
-    if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;LP.intent='pause';renderListen();return}
-    if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';toast('انتهت السور، تقبّل الله');renderListen();return}
-    if(LS.auto&&it.m!=='k')lsStep(1);else{LP.intent='pause';renderListen()}};
+    if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;LP.intent='pause';lsLog('sleep');renderListen();return}
+    if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';lsLog('list');toast('انتهت السور، تقبّل الله');renderListen();return}
+    if(LS.auto&&it.m!=='k')lsStep(1);else{LP.intent='pause';lsLog('end');renderListen()}};
   el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;
     if(LP.intent==='play'&&(LP.tries||0)<2&&LP.src){LP.tries=(LP.tries||0)+1;const at=el.currentTime||0;setTimeout(()=>{if(!LP.it||LP.u!==LP.it.url||LP.intent!=='play')return;try{el.src=LP.src;el.addEventListener('loadedmetadata',()=>{if(at>1&&at<(el.duration||0)-1)el.currentTime=at},{once:true});el.play().catch(()=>{})}catch(e){}},1500*LP.tries);return}
-    LP.intent='pause';try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
+    LP.intent='pause';lsLog('error');try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
   return el}
 async function lsSrc(url){if(LP.obj){URL.revokeObjectURL(LP.obj);LP.obj=''}if(LFS[url]&&window.Capacitor&&Capacitor.convertFileSrc)return Capacitor.convertFileSrc(LFS[url]);try{const c=await caches.open(LCN),r=await c.match(url);if(r){LP.obj=URL.createObjectURL(await r.blob());return LP.obj}}catch(e){}return url}
 async function lsPlay(it){LP.msg='';if(LP.pl&&!(it.m==='q'&&it.s>=LP.pl.a&&it.s<=LP.pl.b))LP.pl=null;if(!(LP.it&&LP.it.url===it.url&&LP.it.m===it.m))LP.min=0;try{stopAU();stopAdhan()}catch(e){}
@@ -4708,7 +4709,18 @@ $('#nlB').onchange=()=>{NL.b=+$('#nlB').value;if(NL.b<NL.a)NL.a=NL.b;nlRender()}
 $('#nlGo').onclick=nlGo;$('#nlX').onclick=()=>{$('#nlOv').hidden=true};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nlo],[data-nlx]');if(!b)return;if(b.dataset.nlo)nlOpen();else{LP.pl=null;if(LP.el&&!LP.el.paused)lsWake(true);renderListen()}});
 function lsSkip(s){const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+s))}
-function lsPause(){LP.intent='pause';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
+function lsPause(){if(LP.intent==='play'||LP.el&&!LP.el.paused)lsLog('user');LP.intent='pause';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
+/* (بعد ١٧٧) سجل توقف التلاوة: سطر هادئ في صفحة الاستماع بيقول التلاوة وقفت إمتى وليه، لو ماحدش داس إيقاف.
+   زي سطر «آخر أذان»: من غير أي تصرّف ولا إعداد، والإيقاف بإيد المستخدم بيخفيه. محلي بس. */
+const LSWHY={focus:'أوقفها الهاتف (صوت تطبيق آخر أو توفير البطارية)',adhan:'بدأ الأذان',call:'مكالمة هاتفية',error:'تعذّر تشغيل المقطع',sleep:'انتهى مؤقت الإيقاف',list:'انتهت السور المختارة',end:'انتهت السورة'};
+function lsLog(why){try{localStorage.lsLog=JSON.stringify({at:Date.now(),why,t:LP.it?LP.it.t:''})}catch(e){}
+  /* إيقاف من الهاتف: نسأل خدمة الأذان (أذان شغال؟ مكالمة؟) عشان السطر يقول السبب الحقيقي بدل التخمين */
+  if(why!=='focus')return;const P=AN();if(!P||!P.adhanState)return;
+  P.adhanState().then(r=>{if(!r||!(r.playing||r.call))return;let o;try{o=JSON.parse(localStorage.lsLog||'null')}catch(e){}
+    if(!o||o.why!=='focus')return;o.why=r.playing?'adhan':'call';localStorage.lsLog=JSON.stringify(o);if(S.view==='listen'&&LS.m!=='h')renderListen()}).catch(()=>{})}
+function lsLogLine(){if(LP.el&&!LP.el.paused)return'';let o=null;try{o=JSON.parse(localStorage.lsLog||'null')}catch(e){}
+  if(!o||!LSWHY[o.why]||!(Date.now()-o.at<12*3600000))return'';
+  return `آخر توقّف للتلاوة${o.t?' ('+esc(o.t)+')':''}: ${t12(hm(new Date(o.at)))} — ${LSWHY[o.why]}`}
 /* (build 119) one saved recording off the phone (Islam, 9 Dec: «حذف المحفوظ» removed them all): tap its ✓ */
 async function lsDel(it){if(!confirm('حذف هذا التسجيل من الهاتف؟ يمكنك حفظه مرة أخرى في أي وقت.'))return;
   try{const c=await caches.open(LCN);await c.delete(it.url)}catch(e){}

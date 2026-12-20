@@ -9,7 +9,10 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.drawable.Icon;
+import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
@@ -32,6 +35,7 @@ public class IqamaService extends Service {
     static final int ID = 7418;
     static final String A_STOP = "com.awbah.app.IQAMA_STOP";
     MediaPlayer mp;
+    AudioFocusRequest focus;
     final Handler h = new Handler(Looper.getMainLooper());
     String name = "";
     long at = 0;
@@ -48,13 +52,27 @@ public class IqamaService extends Service {
         startFg();
         // the page is on screen: it shows the iqama itself, so this side stays quiet
         if (PrayerCore.foreground) { end(); return START_NOT_STICKY; }
-        // a silent phone, or an adhan still playing: the notification stays for a few seconds, without a voice
-        if (PrayerCore.silentMode(this) || AdhanService.playing) { h.postDelayed(() -> end(), 12000L); return START_NOT_STICKY; }
+        // a silent phone, an adhan still playing, «إسكات ٣٠ دقيقة» (بعد ١٧٧، زي AzkarService) or a real call:
+        // the notification stays for a few seconds, without a voice
+        if (PrayerCore.silentMode(this) || AdhanService.playing || PrayerCore.muted(this) || AdhanService.inCall(this)) {
+            h.postDelayed(() -> end(), 12000L); return START_NOT_STICKY;
+        }
         try {
-            mp = new MediaPlayer();
-            mp.setAudioAttributes(new AudioAttributes.Builder()
+            AudioAttributes aa = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
+            // (بعد ١٧٧) طلب صوت مؤقت يوطّي التلاوة بدل ما يتكلم فوقها، ويرجّعها لوحدها بعد الإقامة (abandon في end).
+            // لو مكالمة أو أذان أخد الصوت (LOSS / LOSS_TRANSIENT) الإقامة بتسكت، وما بتتوطّاش هي لما حد يوطّيها.
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && Build.VERSION.SDK_INT >= 26) {
+                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa)
+                    .setOnAudioFocusChangeListener(fc -> {
+                        if (fc == AudioManager.AUDIOFOCUS_LOSS || fc == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) h.post(() -> end());
+                    }, h).build();
+                am.requestAudioFocus(focus);
+            }
+            mp = new MediaPlayer();
+            mp.setAudioAttributes(aa);
             try { mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) { }
             AssetFileDescriptor f = getAssets().openFd("public/audio/iqama.mp3");
             mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
@@ -114,6 +132,7 @@ public class IqamaService extends Service {
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
+        dropFocus();
         try { stopForeground(true); } catch (Exception ignored) { }
         try {
             NotificationManager m = getSystemService(NotificationManager.class);
@@ -122,10 +141,19 @@ public class IqamaService extends Service {
         stopSelf();
     }
 
+    void dropFocus() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
+        } catch (Exception ignored) { }
+        focus = null;
+    }
+
     @Override public void onDestroy() {
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
+        dropFocus();
         try {
             NotificationManager m = getSystemService(NotificationManager.class);
             if (m != null) m.cancel(ID);
