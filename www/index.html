@@ -327,10 +327,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .sgh{font-size:15px;color:var(--mute);margin:18px 0 2px;font-weight:700}
 .bcard{border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 6px;background:color-mix(in srgb,var(--gold) 8%,transparent)}
 .bcard h4{margin:0 0 6px;font-size:17px}
-.bcard .bl{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+.bcard .bl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;font-size:15px}
 .bcard .bl i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;background:var(--coral);color:#fff}
 .bcard .bl.ok i{background:var(--teal2)}
-.bcard .bl span{flex:1;min-width:0}
+.bcard .bl span{flex:1 1 6em;flex-basis:min(9em,calc(100% - 32px));min-width:0}
+/* (بعد ١٧٦) على ٣٢٠ و١٣٠٪ الزرار كان بياكل العرض والكلام ينزل كلمة في كل سطر: لو مفيش ٩em للكلام الزرار ينزل تحته (تحت أول الكلام)، والأيقونة تفضل جنب الكلام دايمًا */
+.bcard .bl .btn{margin-inline-start:32px}
 .bcard.ok{border-color:var(--line);background:transparent}
 #ssOv .card{text-align:start;padding:20px;max-height:88vh;overflow:auto}
 .ssh{display:flex;align-items:center;gap:12px;margin:0 0 8px}
@@ -3330,14 +3332,25 @@ async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
   let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions();nOk=p.display==='granted'}}catch(e){}
   try{const s=await batState();if(s&&s.known)bOk=!!s.ignoring}catch(e){}
   /* (بعد ١٧٥) ساعة الموبايل: الأذان بيرنّ عليها، فلو متظبطة يدوي أو متقدمة دقايق الأذان بيسبق بقدرها */
+  /* (بعد ١٧٦، التعديل الأول من تقرير الدليل) الصامت/الاهتزاز/«عدم الإزعاج»/الإسكات: AdhanService بيقف فيهم من غير صوت
+     (قرار ٩٤ «الصامت = بلا صوت»، والاستثناء الفجر مع «عدم الإزعاج» لو PR.fdnd)، فالكارت لازم يقولها وما يبقاش أخضر */
+  let sl=null;try{if(P.silent)sl=await P.silent()}catch(e){}
   let ci=null;try{if(P.clockInfo)ci=await Promise.race([P.clockInfo({net:navigator.onLine!==false}),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){}
   if(!$('#ptBatL'))return;
-  const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
-  box.innerHTML=(nOk===null?'':ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها، فلن يصلك الأذان ولا التنبيه','السماح','n'))
+  const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok||!bt?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
+  box.innerHTML=slLine(sl,ln)
+   +(nOk===null?'':ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها: سيُسمع الأذان، لكن لن يظهر إشعاره ولا زر إيقافه (يوقفه زر الصوت)، ولن تصلك التذكيرات','السماح','n'))
    +(bOk===null?'':ln(bOk,bOk?'الهاتف لا يقيّد البطارية لأوبة':'الهاتف يقيّد البطارية لأوبة، فقد يتأخر الأذان أو لا يصل','ضبط','b'))
    +clkLine(ci,ln)
    +`<p class="sub" style="margin:6px 0 0">في بعض الهواتف (شاومي، أوبو، هواوي…) فعّل أيضًا «التشغيل التلقائي» لأوبة. <a href="#" data-batfix="g" style="color:var(--teal2)">الخطوات</a></p>`;
-  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false&&!clkBad(ci))}
+  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false&&!clkBad(ci)&&!slBad(sl))}
+const slMu=sl=>sl&&+sl.muteUntil>Date.now()?+sl.muteUntil:0;
+const slBad=sl=>!!sl&&(!!slMu(sl)||!!sl.silent);
+function slLine(sl,ln){if(!sl)return'';const mu=slMu(sl);
+  if(mu)return `<div class="bl"><i>!</i><span>الأذان مُسكَت حتى ${t12(hm(new Date(mu)))}، فلن يُسمع قبلها</span><button type="button" class="btn sm" data-mute="0">إلغاء الإسكات</button></div>`;
+  if(!sl.silent)return ln(true,'الهاتف ليس على الصامت ولا «عدم الإزعاج»');
+  if(sl.dnd)return ln(false,PR.fdnd!==false?'«عدم الإزعاج» مفعّل، فلن يُسمع إلا أذان الفجر':'«عدم الإزعاج» مفعّل، فلن يُسمع الأذان');
+  return ln(false,'الهاتف على الصامت أو الاهتزاز، فلن يُسمع الأذان')}
 const clkMin=ci=>ci&&typeof ci.skew==='number'?Math.round(ci.skew/60000):0;
 const clkBad=ci=>!!ci&&(ci.auto===false||Math.abs(clkMin(ci))>=1);
 function clkLine(ci,ln){if(!ci||ci.auto==null&&typeof ci.skew!=='number')return'';const m=clkMin(ci),am=Math.abs(m),dq=khCnt(am,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');
@@ -3386,7 +3399,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();PTLK=k;
 async function muteShow(){const s=$('#ptMuteS'),b=$('#ptMuteB');if(!s||!b)return;const P=AN();let mu=0;if(P&&P.silent){try{const r=await P.silent();mu=+r.muteUntil||0}catch(e){}}
   if(mu>Date.now()){s.textContent='صامت حتى '+t12(hm(new Date(mu)));b.textContent='إلغاء الإسكات';b.dataset.mute='0'}else{s.textContent='';b.textContent='🔕 إسكات كل الأصوات ٣٠ دقيقة';b.dataset.mute='1'}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mute]');if(!b)return;const P=AN();if(!P||!P.mute){sayMsg('يعمل في تطبيق أندرويد فقط');return}
-  try{await P.mute({min:b.dataset.mute==='1'?30:0})}catch(x){}try{stopAU();if(typeof stopAdhan==='function')stopAdhan()}catch(x){}muteShow()});
+  try{await P.mute({min:b.dataset.mute==='1'?30:0})}catch(x){}try{stopAU();if(typeof stopAdhan==='function')stopAdhan()}catch(x){}muteShow();batFill()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ptDq'){PR.dqOn=t.checked;savePR()}else if(t.id==='ptDqM'){PR.dq=+t.value||15;savePR()}
   else if(t.id==='ptFdnd'){PR.fdnd=t.checked;savePR()}
   else if(t.id==='ptSl'){PR.slOn=t.checked;savePR()}
@@ -3659,13 +3672,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
   if(b.dataset.tadhan){const P=AN(),m=document.getElementById('tadhanMsg');
     if(!P||!P.testAdhan){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
     if(m)m.textContent='جارِ الجدولة…';
-    P.testAdhan({sec:60}).then(()=>{if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة — اقفل التطبيق أو اقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّر جدولة التجربة، جرّب تاني'})}
+    P.testAdhan({sec:60}).then(()=>{if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة — أغلق التطبيق أو أقفل الشاشة'}).catch(()=>{if(m)m.textContent='تعذّرت جدولة التجربة، حاول مرة أخرى'})}
   else if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose();else if(b.dataset.geoskip){PR.asked=1;savePR();location.hash='#qibla'}});
 
 /* one quiet line under the test button: the last adhan (real or test), when it started, and why it stopped.
    It reads what the service wrote, so a cut adhan can be explained instead of guessed. No behaviour, no setting. */
 let ADHLOG='',ADHLOGt=0;
-const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'خلص لآخره',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
+const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'اكتمل',silent:'الهاتف على الصامت أو «عدم الإزعاج»',muted:'الإسكات المؤقت',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
 const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);ADL.forEach(a=>ADHNAME[adlKey(a)]=a.n);(PR.custom||[]).forEach(c=>ADHNAME[c.id]=c.name);
 function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
   if(!o)return'';
@@ -3673,13 +3686,15 @@ function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){retur
   if(!o.start){if(!o.sched)return'';
     return `${kind}: جُدول ${t12(hm(new Date(o.sched)))} · ${Date.now()-o.sched>120000?'لم يصل أصلًا':'لم يصل بعد'}`}
   let line=`${kind}: `;
-  if(o.sched)line+=`اتجدول ${t12(hm(new Date(o.sched)))} · `;
+  if(o.sched)line+=`جُدول ${t12(hm(new Date(o.sched)))} · `;
+  /* silent/muted/call/startfail قبل ما الصوت يبدأ: مكتوب «بدأ … توقّف بعد ٠:٠٠» كان بيوحي إنه اشتغل */
+  if(o.end&&!(o.dur>0)&&['silent','muted','call','startfail'].includes(o.why))return line+`حان وقته ${t12(hm(new Date(o.start)))} ولم يُشغَّل — ${ADHWHY[o.why]}`;
   line+=`بدأ ${t12(hm(new Date(o.start)))}`;
-  if(o.sched&&o.start-o.sched>90000)line+=` (اتأخر ${Math.round((o.start-o.sched)/60000)} دقيقة)`;
+  if(o.sched&&o.start-o.sched>90000)line+=` (تأخّر ${NUM(Math.round((o.start-o.sched)/60000))} دقيقة)`;
   if(o.exact===false)line+=' · المنبّه الدقيق غير ممنوح';
-  if(o.end)line+=` · اتوقف بعد ${mmss(o.dur*1000)} — ${ADHWHY[o.why]||o.why}`;
+  if(o.end)line+=` · توقّف بعد ${mmss(o.dur*1000)} — ${ADHWHY[o.why]||o.why}`;
   else line+=(Date.now()-o.start<8*60000)?' · يعمل الآن':' · لا يوجد سبب مسجّل (النظام أوقفه)';
-  if(o.ignored>0)line+=` (اتجاهل قفل الشاشة ${o.ignored})`;
+  if(o.ignored>0)line+=` (تجاهل قفل الشاشة ${NUM(o.ignored)} مرة)`;
   return line}
 function adhanLogPaint(){const m=document.getElementById('adhanLog');if(m)m.textContent=adhanLogText(ADHLOG)}
 async function adhanLogFetch(){const P=AN();if(!P||!P.adhanLog)return;const now=Date.now();if(now-ADHLOGt<4000)return;ADHLOGt=now;

@@ -122,6 +122,8 @@ const STUB = () => {
     await ctx.addInitScript(STUB); await ctx.addInitScript(() => localStorage.setItem('onb1', '1'));
     const page = await ctx.newPage();
     await page.goto(base + '#today', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+    // نافذة تحديد الموقع (geoAsk) بتفتح بعد ٢٫٥ ثانية؛ على جهاز بطيء كانت بتغطي «×» وقت الدوسة، فنستناها وندوس «لاحقًا» زي المستخدم
+    await page.waitForSelector('#geoOv:not([hidden])', { timeout: 6000 }).then(() => page.click('#geoLater')).catch(() => {});
     const ok = await page.evaluate(() => { const f = document.querySelector('#secs .tkf'); if (!f) return false; f.elements.l.value = 'مهمة تجربة'; f.requestSubmit(); return true; });
     await page.waitForTimeout(500);
     const x = await page.$('#secs [data-rmi]');
