@@ -462,6 +462,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .khpre{margin:4px 0 10px;gap:6px}
 /* (بعد ١٧٥، طلب إسلام: «الواجهة أصغر مع الحفاظ على الاختيارات واضحة») نافذة الختمة أصغر: الاختيار السريع سطر واحد بيتمرّر، وكل صف أوطى */
 #khOv .khl{margin:10px 0 4px;font-size:15px}
+#nlOv .chips{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}#nlOv .chips::-webkit-scrollbar{display:none}#nlOv .chip{flex:none;white-space:nowrap;min-height:38px;padding:4px 14px;font-size:15px}#nlOv #nlH{font-size:15px}
 #khOv .khpre{flex-wrap:nowrap;overflow-x:auto;margin:0 0 6px;padding-bottom:4px;scrollbar-width:none}#khOv .khpre::-webkit-scrollbar{display:none}
 #khOv .khpre .chip{flex:none;white-space:nowrap;min-height:38px;padding:4px 14px;font-size:15px}
 #khOv .khcl{gap:10px;margin-bottom:8px}#khOv .khcl button{width:34px;height:34px;border-radius:10px}#khOv .khcl .khbm{width:15px;height:20px}
@@ -857,6 +858,9 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .tkdn input[type=search]{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;margin:10px 0 4px}
 .tkqr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--ln);font-size:15px}.tkqr span{flex:1;min-width:0;overflow-wrap:anywhere}.tkqr small{color:var(--mu);white-space:nowrap;font-size:13px}
 .tkem{color:var(--mu);text-align:center;margin:8px 0;font-size:14px}
+#mtDn{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}#mtDn>summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mute);padding:8px 0;font-size:16px}#mtDn>summary::-webkit-details-marker{display:none}#mtDn>summary::before{content:'▸ ';display:inline-block}#mtDn[open]>summary::before{content:'▾ '}
+#mtDn .it .lb{color:var(--mute);text-decoration:line-through}#mtDn input[type=search]{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-size:16px;margin:10px 0 4px}
+#mtDn .tkqr{border-bottom-color:var(--line)}#mtDn .tkqr small,#mtDn .tkem{color:var(--mute)}
 .tkadd{display:flex;gap:8px;margin-top:12px;align-items:center}.tkadd input,.tkov input{flex:1;min-width:0;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:999px;padding:11px 14px;font:inherit;font-size:15px}
 .tkplus{width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:24px;line-height:1;padding:0;flex:none}.tkplus.sv{width:auto;border-radius:999px;padding:0 16px;font-size:14px}
 .tkw textarea{width:100%;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:16px;padding:12px;font:inherit;font-size:15px;resize:vertical}
@@ -1095,7 +1099,7 @@ body.onb1.onbsp{--band:#0f3d2e}
     <p class="sub mt" id="lsSrc"></p>
   </section>
   <div class="lsbar" id="lsBar" hidden>
-    <div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b id="lsT" class="lst"></b><div class="sub lst" id="lsS"></div></div><button class="btn ghost sm lsi" id="lsSl" aria-label="مؤقت النوم: إيقاف الصوت بعد مدة">مؤقت</button><button class="btn ghost sm" id="lsX" aria-label="تصغير المشغل مع استمرار الصوت">▾</button></div>
+    <div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><b id="lsT" class="lst"></b><div class="sub lst" id="lsS"></div></div><button class="btn ghost sm lsi" id="lsSl" aria-label="مؤقت الإيقاف">مؤقت</button><button class="btn ghost sm" id="lsX" aria-label="تصغير المشغل مع استمرار الصوت">▾</button></div>
     <input type="range" id="lsSeek" min="0" max="1000" value="0" aria-label="موضع التشغيل">
     <div class="lstm"><span class="sub" id="lsTm">0:00</span></div>
     <div class="row lsctl"><button class="btn ghost sm lsc" id="lsPrev" aria-label="السابق">→</button><button class="btn ghost sm lsc" id="lsB" aria-label="رجوع ١٠ ثوانٍ" style="direction:ltr">−١٠</button><button class="btn lsplay" id="lsPlay" aria-label="تشغيل">▶</button><button class="btn ghost sm lsc" id="lsF" aria-label="تقديم ١٠ ثوانٍ" style="direction:ltr">+١٠</button><button class="btn ghost sm lsc" id="lsNext" aria-label="التالي">←</button><button class="btn ghost sm lsc lsrep" id="lsRep" aria-label="تكرار">تكرار</button></div>
@@ -1335,7 +1339,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <button class="btn ghost sm mt" id="geoLater">لاحقًا</button></div></div>
 <div class="alov" id="dyOv" hidden><div class="card dyc"><div class="dyh"><div style="flex:1"><div class="sub" id="dySub" style="margin:0">آية وتفسيرها</div><h2 id="dyT" style="font-size:24px;margin:0">آية اليوم</h2></div><button class="btn ghost sm" id="dyX" aria-label="إغلاق">✕</button></div><div class="dyb" id="dyB"></div><div class="dyf"><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn ghost" id="dyNext" style="flex:1">↻ تذكير آخر</button><button class="btn" id="dyOk" style="flex:1">حسنًا</button></div><button class="btn ghost sm" id="dyOff" style="margin-top:8px;border:0">لا تظهر مرة أخرى</button><p class="sub" style="margin:2px 0 0;font-size:13px">يمكنك تفعيلها أو إيقافها في أي وقت من الإعدادات</p></div></div></div>
 <div class="alov" id="wfOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0">وِرد اليوم أولًا</h2><p class="sub" id="wfS" style="margin:2px 0 8px"></p><div id="wfB"></div><button class="btn mt" id="wfGo" style="width:100%">اقرأ الآن</button><button class="btn ghost mt" id="wfDone" style="width:100%">قرأتُه من مصحف ورقي ✓</button><button class="btn ghost sm" id="wfL" style="margin-top:8px;border:0;width:100%">لاحقًا</button><p class="sub" style="margin:2px 0 0;font-size:13px">يمكنك إيقاف هذا التذكير من الإعدادات ← الأذكار والتذكيرات</p></div></div>
-<div class="alov" id="nlOv" hidden><div class="card" style="text-align:right;max-height:86vh;overflow:auto"><h2 style="font-size:24px;margin:0">تلاوة الليل</h2><p class="sub" id="nlH" style="margin:2px 0 10px">اختر ما تسمعه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.</p><div class="chips" id="nlP"></div><div class="row mt" style="gap:8px;flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0;margin:0">من سورة<select id="nlA"></select></label><label class="f" style="flex:1;min-width:0;margin:0">إلى سورة<select id="nlB"></select></label></div><p class="sub mt" id="nlR" style="margin-bottom:0"></p><p class="sub" id="nlM" style="margin:4px 0 0;color:var(--coral)"></p><button class="btn mt" id="nlGo" style="width:100%">ابدأ</button><button class="btn ghost sm" id="nlX" style="margin-top:8px;border:0;width:100%">إلغاء</button></div></div>
+<div class="alov" id="nlOv" hidden><div class="card" style="text-align:right;max-height:86vh;overflow:auto"><h2 style="font-size:24px;margin:0">مؤقت الإيقاف</h2><p class="sub" style="margin:2px 0 6px">إيقاف الصوت بعد:</p><div class="chips" id="nlT"></div><p class="sub" id="nlH" style="margin:14px 0 6px;padding-top:10px;border-top:1px dashed var(--line)">أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:</p><div class="chips" id="nlP"></div><div class="row mt" style="gap:8px;flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0;margin:0">من سورة<select id="nlA"></select></label><label class="f" style="flex:1;min-width:0;margin:0">إلى سورة<select id="nlB"></select></label></div><p class="sub mt" id="nlR" style="margin-bottom:0"></p><p class="sub" id="nlM" style="margin:4px 0 0;color:var(--coral)"></p><button class="btn mt" id="nlGo" style="width:100%">ابدأ</button><button class="btn ghost sm" id="nlX" style="margin-top:8px;border:0;width:100%">إلغاء</button></div></div>
 <div class="alov" id="wnOv" hidden><div class="card" style="text-align:right;max-height:86vh;overflow:auto"><h2 style="font-size:24px;margin:0 0 4px">ما الجديد في أوبة</h2><p class="sub" id="wnV" style="margin:0 0 10px"></p><ul id="wnL" style="margin:0;padding-inline-start:20px;line-height:1.9"></ul><p class="sub mt" style="margin-bottom:0">كل ميزة جديدة مفعّلة لك، ويمكنك إيقاف ما لا تريده من الإعدادات.</p><button class="btn mt" id="wnOk" style="width:100%">حسنًا</button></div></div>
 <div class="alov" id="upOv" hidden><div class="card" style="text-align:center"><h2 style="font-size:24px;margin:0 0 8px">يوجد تحديث جديد لأوبة</h2><p id="upTx" style="margin:0 0 6px;line-height:1.8"></p><p class="sub" id="upSub" style="margin:0 0 16px"></p><button class="btn" id="upGo" style="width:100%">تحديث الآن</button><button class="btn ghost mt" id="upLater" style="width:100%">لاحقًا</button></div></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
@@ -1728,14 +1732,16 @@ function renderToday(soft){
   $('#fardHint').textContent=G('اضغط على الصلاة لتسجّلها وترى أعمالها','اضغطي على الصلاة لتسجّليها وتري أعمالها');
   $('#fardSum').textContent=`الفروض ${done} من 5`+(jm?` · ${jm} جماعة`:'');
   const tkA=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.tkf'),tkV=tkA?tkA.elements.l.value:null;
+  const mtQf=document.activeElement&&document.activeElement.id==='mtQ';
   const sd=sunDay(k),sunF=(sd.f.length&&!ud)||sd.noFast;   // الصيام ظاهر في «سنن اليوم» فما يتكررش، وفي رمضان والعيد والتشريق مفيش «صيام نافلة»
   $('#secs').innerHTML=sunCard(k,d,ud,its.some(i=>i.id==='siyam'))+secView().map(s=>{
     const list=(s.of||[s.id]).flatMap(sid=>its.filter(i=>i.s===sid&&applies(i,k)&&!(ud&&UDI.has(i.id))&&!(sunF&&i.id==='siyam')));if(!list.length&&s.id!=='tasks')return'';
     const c=list.filter(i=>frac(i,d.v[i.id])>=1).length;
-    if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.map(i=>row(i,d.v[i.id],k)).join('')}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form></div>`;
+    if(s.id==='tasks')return`<div class="card sec"><h3><span>${s.n}</span><small>${list.length?c+' / '+list.length:''}</small></h3>${list.length?'':`<p class="sub" style="margin:0">${G('أضف ما تريد إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.','أضيفي ما تريدين إنجازه اليوم — تُصفَّر القائمة تلقائيًّا كل يوم.')}</p>`}${list.filter(i=>frac(i,d.v[i.id])<1).map(i=>row(i,d.v[i.id],k)).join('')}${list.length&&c===list.length?`<p class="sub" style="margin:4px 0">${G('أنجزت مهامك كلها، بارك الله فيك','أنجزتِ مهامكِ كلها، بارك الله فيكِ')} ✨</p>`:''}<form class="tkf"><input type="text" name="l" maxlength="60" required placeholder="${G('اكتب مهمة جديدة…','اكتبي مهمة جديدة…')}" aria-label="مهمة جديدة"><button class="btn sm">${G('أضف','أضيفي')}</button></form>${mtDoneHTML(list.filter(i=>frac(i,d.v[i.id])>=1),d,k)}</div>`;
     if(s.p&&!ud)return'';
     return`<div class="card sec"><h3><span>${s.n}${s.q?`<button class="qb" data-q="sec_${s.id}" aria-expanded="${OPEN.has('sec_'+s.id)}" aria-label="توضيح">؟</button>`:''}</span><small>${c} / ${list.length}</small></h3>${s.q&&OPEN.has('sec_'+s.id)?`<div class="info">${esc(s.q)}</div>`:''}${list.map(i=>row(i,d.v[i.id],k)).join('')}${s.id==='awrad'?wdAdd():''}${(s.of||[s.id]).includes('qiyam')&&!ud?qyBlock(k):''}</div>`}).join('');
   if(tkV!=null){const f=$('#secs .tkf');if(f){f.elements.l.value=tkV;f.elements.l.focus()}}
+  if(mtQf){const q=$('#mtQ');if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
   const ta=$('#dayNote');if(document.activeElement!==ta)ta.value=d.note||'';
   renderStreak();renderStrip();renderWeek();renderRamCard();renderDm();renderHv();try{renderGr()}catch(e){}renderUdCard();if(!soft)renderCfg();
 }
@@ -1827,6 +1833,19 @@ const ARS={};
 function archSel(k,d){if(ARS[k])return ARS[k];const ids=FARD.map(i=>i.id);
   if(k===today()){let t=null;try{t=ptimes(k)}catch(e){}const now=new Date(),due=ids.filter(p=>t&&t[p]&&t[p]<=now);return due.find(p=>!d.v[p])||due[due.length-1]||ids[0]}
   return ids.find(p=>!d.v[p])||ids[ids.length-1]}
+/* (بعد ١٧٦، بلاغ إسلام: «مهامي» في المحاسبة — اللي عملناه قبل كده كان في «قائمة المهام ♡» اللي بتظهر للمؤنث بس) زي مهام جوجل:
+   المهمة اللي اتعلّم عليها بتنزل في «المكتملة (n)» تحت الكارت (مطوية، MTD.o بيفتكر فتحها)، وفيها بحث في كل الأيام:
+   المهام الحالية + اللي اتحذفت بعد ما اتعملت (S.cfg.tkOld بالاسم). المهام نفسها بترجع كل يوم زي ما كانت */
+const MTD={o:0,q:''};
+function mtDoneHTML(dn,d,k){const any=dn.length||mtAll().some(t=>Object.keys(S.days).some(x=>x!==k&&S.days[x]&&S.days[x].v&&S.days[x].v[t.id]));if(!any)return'';
+  return`<details class="tkdn" id="mtDn"${MTD.o?' open':''}><summary>المكتملة (${AR(dn.length)})</summary>${dn.map(i=>row(i,d.v[i.id],k)).join('')}
+   <input type="search" id="mtQ" maxlength="60" placeholder="${G('ابحث في المهام المكتملة…','ابحثي في المهام المكتملة…')}" aria-label="بحث في المهام المكتملة" value="${esc(MTD.q)}"><div id="mtQR">${mtFind(MTD.q)}</div></details>`}
+const mtAll=()=>[...allItems().filter(i=>i.s==='tasks'),...(S.cfg.tkOld||[])];
+function mtFind(q){q=sNorm(q||'').trim();if(!q)return'';const T=mtAll().filter(t=>sNorm(t.l).includes(q)),out=[];
+  Object.keys(S.days).sort().reverse().forEach(k=>{const v=(S.days[k]||{}).v||{};T.forEach(t=>{if(v[t.id])out.push(`<div class="tkqr"><span>${esc(t.l)}</span><small>${k===today()?'اليوم':esc(fmtS.format(pk(k)))}</small></div>`)})});
+  return out.length?out.slice(0,50).join(''):'<p class="tkem">لا توجد مهمة مكتملة بهذا الاسم</p>'}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='mtDn')MTD.o=e.target.open},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='mtQ'){MTD.q=e.target.value;$('#mtQR').innerHTML=mtFind(MTD.q)}});
 function row(i,v,k){const h=hint(i,k),hl=' '+(i.b?`<span class="bd${i.bm||i.b==='مستحبة'?' m':''}">${esc(i.b)}</span>`:'')+(i.q?`<button class="qb" data-q="${esc(i.id)}" aria-expanded="${OPEN.has(i.id)}" aria-label="توضيح">؟</button>`:'')+(i.r?`<button class="rd rdb" data-rdo="${i.r}" data-rdi="${esc(i.id)}">اقرأها</button>`:'')+(i.rf?`<button class="rd rdb" data-frdo="${i.rf}">اقرأها</button>`:'')+(h?`<span class="hint">${esc(h)}</span>`:'');const del=(i.s==='tasks'||(i.c&&AWS.includes(i.s)))?`<button class="x" data-rmi="${esc(i.id)}" aria-label="حذف ${esc(i.l)}">×</button>`:'';const inf=i.q&&OPEN.has(i.id)?`<div class="info">${esc(i.q)}</div>`:'';
   /* (بعد ١٧١، طلب إسلام) الاستغفار والصلاة على النبي ﷺ: بدل المربع الصغير و«+» زرار «سبّح» بيفتح السبحة على الشاشة كلها
      على نفس الذكر، والعدد بيرجع هنا لوحده (TBLINK) */
@@ -4374,7 +4393,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.go){S.cur=ds.go;S._lc=ds.go;renderToday()}
   else if(ds.wk){const w=addD(S.wS||wkStart(S.cur),+ds.wk);if(w<=today()){S.wS=w;renderStrip();renderWeek()}}
   else if(ds.hide){const h=new Set(S.cfg.hidden||[]);h.has(ds.hide)?h.delete(ds.hide):h.add(ds.hide);S.cfg.hidden=[...h];saveCfg()}
-  else if(ds.rmi){askSure(b,()=>{S.cfg.custom=(S.cfg.custom||[]).filter(i=>i.id!==ds.rmi);saveCfg()})}
+  else if(ds.rmi){askSure(b,()=>{const it=(S.cfg.custom||[]).find(i=>i.id===ds.rmi);if(it&&it.s==='tasks'&&Object.values(S.days).some(x=>x&&x.v&&x.v[it.id]))S.cfg.tkOld=[...(S.cfg.tkOld||[]).filter(x=>x.id!==it.id),{id:it.id,l:it.l}].slice(-300);S.cfg.custom=(S.cfg.custom||[]).filter(i=>i.id!==ds.rmi);saveCfg()})}
   else if(ds.renew){const s=S.subs.find(x=>x.id===ds.renew);if(!s)return;const n={...s,start:s.end<today()?today():s.end};n.end=addM(n.start,+s.dur);n.updated=new Date().toISOString();S.subs=S.subs.map(x=>x.id===s.id?n:x);put('subs/'+s.id,n,0);renderSubs()}
   else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','notify','price','user','note'].forEach(f=>sf.elements[f].value=s[f]??'');sf.elements.ns.value=String(+s.ns||0);sf.elements.cur.value=s.cur||CUR;sf.elements.dur.value=String(isPerm(s)?-1:(s.dur||0));sfAuto();if(!isPerm(s)){sf.elements.end.value=s.end||'';sf.elements.end.readOnly=+s.dur>0}sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?'اتركه فارغًا ليبقى كما هو':'تُحفظ مشفّرة';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
   else if(ds.dels){askSure(b,()=>{S.subs=S.subs.filter(x=>x.id!==ds.dels);del('subs/'+ds.dels);renderSubs()})}
@@ -4514,7 +4533,7 @@ const lfsSave=()=>{try{localStorage.setItem('lsFiles',JSON.stringify(LFS))}catch
 const lfsFS=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem};
 async function lsScan(){try{const c=await caches.open(LCN);LP.saved=new Set((await c.keys()).map(q=>q.url))}catch(e){}Object.keys(LFS).forEach(u=>LP.saved.add(u))}
 const SLP=[0,15,30,60,'end'];
-const slpTxt=()=>{const z=LP.sleep;if(!z)return'مؤقت';if(z.end)return'مؤقت: النهاية';return'مؤقت '+AR(Math.max(1,Math.ceil((z.at-Date.now())/60000)))+'د'};
+const slpTxt=()=>{const z=LP.sleep;if(LP.pl)return'مؤقت: السور';if(!z)return'مؤقت';if(z.end)return'مؤقت: النهاية';return'مؤقت '+AR(Math.max(1,Math.ceil((z.at-Date.now())/60000)))+'د'};
 function renderListen(){
   $('#lsMode').innerHTML=[['q','التلاوة'],['h','الحفظ والتكرار'],['t','التفسير الصوتي'],['k','الرقية'],['r','الإذاعات']].map(([k,n])=>`<button class="chip${LS.m===k?' on':''}" data-lsm="${k}">${n}</button>`).join('');
   $('#lsQ').parentElement.hidden=LS.m==='h'||LS.m==='k';if(LS.m==='k')LP.q='';$('#lsQ').placeholder=LS.m==='r'?'ابحث عن إذاعة':'ابحث عن سورة';
@@ -4523,7 +4542,7 @@ function renderListen(){
   $('#lsHead').innerHTML=(LS.m==='q'&&W&&W.s?`<div class="lswd"><div style="flex:1;min-width:0"><b>وِرد الاستماع</b><div class="sub">سورة ${QM.N[W.s]} · ${esc(lsRc(W.r)[1])}${W.t>5?' · من '+fmtT(W.t):''}</div></div><button class="btn sm" data-lsw="1">▶ تابع</button></div>`:'')
    +(LS.m==='k'?`<h3 style="font-size:20px">الرقية الشرعية</h3><p class="sub" style="margin:4px 0 0">آيات الرقية كاملة بأصوات عدد من القرّاء.</p>`:LS.m==='r'?`<h3 style="font-size:20px">الإذاعات</h3><p class="sub" style="margin:4px 0 0">بث مباشر على مدار الساعة، ويحتاج إلى الإنترنت.</p>`:LS.m==='q'?`<label class="f">القارئ<select id="lsR">${RCT.map(r=>`<option value="${r[0]}"${r[0]===LS.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء السورة شغّل التي بعدها</span></label>
-    ${LP.pl?`<div class="lswd mt"><div style="flex:1;min-width:0"><b>تلاوة الليل</b><div class="sub">${nlTxt()}، ثم يتوقف الصوت</div></div><button class="btn ghost sm" data-nlx="1">إلغاء</button></div>`:`<button class="btn ghost mt" data-nlo="1" style="width:100%">تلاوة الليل: سور متتابعة ثم يتوقف الصوت</button>`}`
+    ${LP.pl?`<div class="lswd mt"><div style="flex:1;min-width:0"><b>مؤقت الإيقاف</b><div class="sub">${nlTxt()}، ثم يتوقف الصوت</div></div><button class="btn ghost sm" data-nlx="1">إلغاء</button></div>`:``}`
    :`<h3 style="font-size:20px">الخلاصة من تفسير الطبري</h3><p class="sub" style="margin:4px 0 0">تفسير صوتي مقسّم على السور والآيات.</p>
     <label class="row mt" style="gap:8px"><input type="checkbox" id="lsAuto" ${LS.auto?'checked':''} style="width:22px;height:22px"> <span>عند انتهاء المقطع شغّل الذي بعده</span></label>`)
    +(LS.m==='r'?'':LS.m==='q'&&lsRc()[6]?`<p class="sub mt" style="margin-bottom:0">التشغيل يحتاج إلى الإنترنت. تلاوة هذا القارئ تُشغَّل من مصدرها مباشرة بترخيص Way2Quran، فلا يوجد حفظ في الهاتف لها.</p>`
@@ -4542,7 +4561,7 @@ function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hi
   const pl=LP.el&&!LP.el.paused,H=LP.hz;$('#lsT').textContent=it.t+(it.m==='t'?' · تفسير':'');
   $('#lsS').textContent=LP.pl&&it.m==='q'?nlTxt()+' · '+lsRc(it.r)[1]:H&&it.m==='h'?`الآية ${AR(H.cur||H.a)}${H.ra>1?` · التكرار ${AR(H.rep)} من ${AR(H.ra)}`:''}${H.rr!==1?` · الجولة ${AR(H.round)}${H.rr?' من '+AR(H.rr):''}`:''} · ${lsRc(H.r)[1]}`:it.sub;
   $('#lsPlay').textContent=pl?'❚❚':'▶';$('#lsPlay').setAttribute('aria-label',pl?'إيقاف مؤقت':'تشغيل');$('#lsRep').classList.toggle('on',!!LS.rep);$('#lsRep').hidden=it.m==='h'||it.m==='r';$('#lsSeek').disabled=!!it.live;$('#lsB').hidden=$('#lsF').hidden=!!it.live;
-  $('#lsSl').textContent=slpTxt();$('#lsSl').classList.toggle('on',!!LP.sleep);
+  $('#lsSl').textContent=slpTxt();$('#lsSl').classList.toggle('on',!!(LP.sleep||LP.pl));
   $('#lsPrev').setAttribute('aria-label',it.m==='h'?'الآية السابقة':'السابق');$('#lsNext').setAttribute('aria-label',it.m==='h'?'الآية التالية':'التالي');
   mini.innerHTML=`🎧 <span class="lst">${esc(it.t)}</span> <b data-lsmp aria-label="${pl?'إيقاف مؤقت':'تشغيل'}">${pl?'❚❚':'▶'}</b> <i data-lsstop aria-label="إيقاف التشغيل وإغلاق">✕</i>`;lsNat()}
 var LNK='';
@@ -4572,7 +4591,7 @@ function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.
     if(LS.rep&&!LP.pl&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
     if(it.m==='q'){const nx=lsItems('q',it.r)[it.i+1];LS.wird=nx?{r:it.r,s:nx.s,t:0}:null}lsSave();
     if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;LP.intent='pause';renderListen();return}
-    if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';toast('انتهت تلاوة الليل، تقبّل الله');renderListen();return}
+    if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';toast('انتهت السور، تقبّل الله');renderListen();return}
     if(LS.auto&&it.m!=='k')lsStep(1);else{LP.intent='pause';renderListen()}};
   el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;
     if(LP.intent==='play'&&(LP.tries||0)<2&&LP.src){LP.tries=(LP.tries||0)+1;const at=el.currentTime||0;setTimeout(()=>{if(!LP.it||LP.u!==LP.it.url||LP.intent!=='play')return;try{el.src=LP.src;el.addEventListener('loadedmetadata',()=>{if(at>1&&at<(el.duration||0)-1)el.currentTime=at},{once:true});el.play().catch(()=>{})}catch(e){}},1500*LP.tries);return}
@@ -4599,9 +4618,9 @@ function nlRender(){const L=lsItems('q').map(x=>x.s),o=v=>L.map(s=>`<option valu
   if(!L.includes(NL.a))NL.a=L[0];if(!L.includes(NL.b)||NL.b<NL.a)NL.b=NL.a;
   $('#nlP').innerHTML=NLP.map((x,i)=>`<button class="chip${x[1]===NL.a&&x[2]===NL.b?' on':''}" data-nlp="${i}">${x[0]}</button>`).join('');
   $('#nlA').innerHTML=o(NL.a);$('#nlB').innerHTML=o(NL.b);const r=lsRc();$('#nlR').textContent='بصوت '+r[1]+' ('+r[2]+')، ويُغيَّر القارئ من صفحة التلاوة.'}
-function nlOpen(){$('#nlM').textContent='';$('#nlGo').textContent=G('ابدأ','ابدئي');$('#nlH').textContent=G('اختر ما تسمعه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.','اختاري ما تسمعينه، فتُشغَّل السور متتابعة ثم يتوقف الصوت وحده بعد آخرها، ولا تبقى الشاشة مضاءة.');nlRender();$('#nlOv').hidden=false}
+function nlOpen(){const z=LP.sleep,cur=LP.pl?-1:!z?0:z.end?'end':z.min;$('#nlT').innerHTML=SLP.map(v=>`<button type="button" class="chip${v===cur?' on':''}" data-slp="${v}">${!v?'بدون':v==='end'?'آخر السورة':khCnt(v,'دقيقة','دقيقتين','دقائق','دقيقة')}</button>`).join('');$('#nlM').textContent='';$('#nlGo').textContent=G('ابدأ','ابدئي');$('#nlH').textContent=G('أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:','أو اختاري سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:');nlRender();$('#nlOv').hidden=false}
 function nlGo(){const L=lsItems('q').filter(x=>x.s>=NL.a&&x.s<=NL.b);if(!L.length){$('#nlM').textContent='لا توجد تلاوة لهذه السور بصوت هذا القارئ.';return}
-  $('#nlOv').hidden=true;LP.pl={a:NL.a,b:NL.b};LS.rep=0;LS.pos=null;lsSave();const it=L[0];
+  $('#nlOv').hidden=true;LP.sleep=null;LP.pl={a:NL.a,b:NL.b};LS.rep=0;LS.pos=null;lsSave();const it=L[0];
   if(LP.it&&LP.it.url===it.url&&LP.it.m==='q'&&LP.el){LP.el.currentTime=0;LP.intent='play';LP.el.play().catch(()=>{});lsWake(false);renderListen()}else lsPlay(it)}
 $('#nlP').addEventListener('click',e=>{const b=e.target.closest('[data-nlp]');if(!b)return;const x=NLP[+b.dataset.nlp];NL.a=x[1];NL.b=x[2];nlRender()});
 $('#nlA').onchange=()=>{NL.a=+$('#nlA').value;if(NL.b<NL.a)NL.b=NL.a;nlRender()};
@@ -4701,7 +4720,11 @@ $('#lsList').onclick=e=>{const ha=e.target.closest('[data-hzi]');if(ha){const a=
 $('#lsPlay').onclick=()=>{if(!LP.it)return;if(LP.it.m==='h'){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}lsPlay(LP.it)};$('#lsPrev').onclick=()=>lsStep(-1);$('#lsNext').onclick=()=>lsStep(1);
 $('#lsB').onclick=()=>lsSkip(-10);$('#lsF').onclick=()=>lsSkip(10);
 $('#lsRep').onclick=()=>{LS.rep=LS.rep?0:1;lsSave();lsBar()};
-$('#lsSl').onclick=()=>{const z=LP.sleep,cur=!z?0:z.end?'end':z.min,i=(SLP.indexOf(cur)+1)%SLP.length,v=SLP[i];LP.sleep=!v?null:v==='end'?{end:1}:{min:v,at:Date.now()+v*60000};lsBar()};
+/* (بعد ١٧٦، قرار إسلام: «تلاوة الليل» هي هي المؤقت) زرار «مؤقت» بيفتح نافذة واحدة: إيقاف بعد مدة أو آخر السورة، أو سور متتابعة.
+   الاتنين ما يشتغلوش مع بعض: أي اختيار بيلغي التاني */
+$('#lsSl').onclick=()=>nlOpen();
+function slpSet(v){LP.sleep=!v?null:v==='end'?{end:1}:{min:v,at:Date.now()+v*60000};if(LP.pl){LP.pl=null;if(LP.el&&!LP.el.paused)lsWake(true)}$('#nlOv').hidden=true;lsBar();renderListen();if(v)toast(v==='end'?'يتوقف الصوت في آخر السورة':'يتوقف الصوت بعد '+khCnt(v,'دقيقة','دقيقتين','دقائق','دقيقة'))}
+$('#nlT').addEventListener('click',e=>{const b=e.target.closest('[data-slp]');if(!b)return;const r=b.dataset.slp;slpSet(r==='end'?'end':+r)});
 function lsStopAll(){LP.pl=null;lsPause();LP.it=null;LP.hz=null;LP.sleep=null;LP.min=0;lsBar();renderListen()}
 $('#lsX').onclick=()=>{LP.min=1;lsBar()};
 $('#lsSeek').oninput=()=>{LP.drag=1;LP.dragT=Date.now()};
