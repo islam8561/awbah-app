@@ -20,6 +20,8 @@ public class PrayerReceiver extends BroadcastReceiver {
                 intent.getStringExtra("title"), true, intent.getLongExtra("sched", 0), false);
             return;
         }
+        // (بعد ١٧٧) إشعار مربوط بالصلاة جه وقته («قبل الأذان»، الصلاة على النبي، الضحى…): ينتشر واللي بعده يتجدول
+        if (PrayerNotes.ACTION.equals(a)) { PrayerNotes.fire(context); return; }
         // (build 98) «إسكات ٣٠ دقيقة» / «إلغاء الإسكات» from the next-prayer notification
         if (PrayerCore.ACTION_MUTE.equals(a) || PrayerCore.ACTION_UNMUTE.equals(a)) {
             boolean mute = PrayerCore.ACTION_MUTE.equals(a);

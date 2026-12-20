@@ -3598,25 +3598,10 @@ async function natSched(){if(!NAT.ready)return;if(document.visibilityState==='vi
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     KH.list.forEach(x=>{if(x.done||!x.t||k<x.st||!khRd(x,k))return;const[h,m]=x.t.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);
       const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'kh-'+x.id})});
-    if(slOn()&&!rpSal())slTimes(k).forEach(({d})=>add(d,'اللهم صل وسلم على نبينا محمد',G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ'),'awbah-salat',{go:'today'}));
-    if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);add(d,'صلاة الضحى','حان وقت صلاة الضحى · '+t12(hm(d)),vrsOn()?'awbah-r-duha':'awbah-alarm',{go:'today'})}
-    const t=ptimes(k);/* (v128) لا إشعار أذكار من هنا: AzkarService هو اللي بيصدر الإشعار الواحد بصوته */
-
-    for(const p of ['fajr','dhuhr','asr','maghrib','isha']){if(!PR.list[p])continue;
-      if(PR.pre)add(new Date(t[p].getTime()-PR.before*60000),`بقي ${minW(PR.before)} على أذان ${pname(p,k)}`,'استعدّ للصلاة','awbah-pre');
-      // (١٦٢) تذكير بعد الأذان: لو وقع في نفس دقيقة إشعار الإقامة ما يتكررش (إشعار واحد لكل حدث)
-      if(postMin()&&!(PR.iqN&&iqMin(p)===postMin()))add(new Date(t[p].getTime()+postMin()*60000),`مضت ${minW(postMin())} على أذان ${pname(p,k)}`,G('هل صلّيت؟','هل صلّيتِ؟'),'awbah-pre',{go:'today'});
-
-      /* (v128) الإقامة بصوتها صارت من IqamaService (صوت وإشعار واحد يختفي بعد الصوت)؛ ولو اختار المستخدم صوت التنبيه
-         العادي تفضل إشعارًا عاديًا زي الأول */
-      if(PR.iqN&&iqMin(p)>0&&!iqSOn())add(new Date(t[p].getTime()+iqMin(p)*60000),`حان وقت إقامة صلاة ${pname(p,k)}`,'تراصّوا واعتدلوا','awbah-pre');
-      // the adhan itself is played by the app (AdhanService), not by a scheduled notification:
-      // one voice, on the alarm stream, with a «إيقاف الأذان» button — and the shade does not silence it
-      }
-    if(PR.third){const N3=qyNight(k);if(N3&&!S.alarms.some(a=>a.on!==false&&alMatch(a,k)&&alCh(a)==='awbah-r-qiyam'))add(N3.third,'بدأ الثلث الأخير من الليل',G('وقت مبارك لقيام الليل والدعاء والاستغفار','وقت مبارك لقيام الليل والدعاء والاستغفار'),vrsOn()?'awbah-r-qiyam':'awbah-alarm',{go:'today'})}
-    if(hMonth(k)===9){const sm=smCfg();
-      if(sm.s)add(new Date(t.fajr.getTime()-imkMin()*60000),'الإمساك','انتهى وقت السحور — أمسك عن الطعام والشراب','awbah-pre',{go:'ramadan'});
-      if(sm.i)add(t.maghrib,'حان وقت الإفطار',t12(hm(t.maghrib)),'awbah-alarm',{go:'ramadan'})}}
+    /* (بعد ١٧٧، النقل للموبايل) الصلاة على النبي والضحى و«قبل الأذان» و«بعده» والإقامة العادية والثلث الأخير والإمساك والإفطار
+       بقوا من PrayerCore (natNotes ← rx.nr)، علشان ما يقفوش بعد ٧ أيام ولا يتزاحموا في سقف الـ١٠٠ بتاع Capacitor.
+       الباقي هنا: المنبهات ورسالة اليوم والختمة والاشتراكات وركن المرأة (مواعيد ثابتة مش مربوطة بالصلاة). */
+    }
   S.subs.forEach(s=>{if(+s.ns!==1||isPerm(s))return;try{const d=pk(s.end);d.setDate(d.getDate()-(+s.notify||0));d.setHours(9,0,0,0);
     add(d,'اشتراك يقترب من الانتهاء',s.name+' — ينتهي في '+s.end,'awbah-sub',{go:'subs'})}catch(e){}});
   N.sort((a,b)=>a.schedule.at-b.schedule.at);if(N.length)await LN.schedule({notifications:N.slice(0,100)})}catch(e){}}
@@ -3651,10 +3636,25 @@ let NRc=null;
 function natCal(){const t=today(),nk=t+'|'+numAR();if(NRc&&NRc.k===nk)return NRc.v;
   const g=[],h=[],m=[];for(let i=0;i<400;i++){const k=addD(t,i);g.push(wgDay(k));h.push(fmtH?fmtH.format(pk(k)):'');m.push(hMonth(k))}
   NRc={k:nk,v:{c0:t,g,h,m}};return NRc.v}
+/* القواعد اللي الموبايل بيعمل منها الإشعارات المرتبطة بالصلاة (PrayerNotes.java). النص جاهز بـNUM و G، و{n} = اسم الصلاة
+   (الجمعة يوم الجمعة) و{t} = الوقت. o = دقايق من وقت كل صلاة من الخمس (null = مفيش)، ram = في رمضان بس.
+   نفس الشروط اللي كانت في natSched بالحرف — أي تعديل هنا يتجرّب بـtools/notes-parity.js. */
+function natNotes(){const R=[],L=p=>!!PR.list[p],ch=chN;
+  if(PR.pre)R.push({k:'pre',o:P5.map(p=>L(p)?-PR.before:null),ti:NUM(`بقي ${minW(PR.before)} على أذان {n}`),b:NUM('استعدّ للصلاة'),ch:ch('awbah-pre'),go:''});
+  if(postMin())R.push({k:'post',o:P5.map(p=>L(p)&&!(PR.iqN&&iqMin(p)===postMin())?postMin():null),ti:NUM(`مضت ${minW(postMin())} على أذان {n}`),b:NUM(G('هل صلّيت؟','هل صلّيتِ؟')),ch:ch('awbah-pre'),go:'today'});
+  if(PR.iqN&&!iqSOn())R.push({k:'iq',o:P5.map(p=>L(p)&&iqMin(p)>0?iqMin(p):null),ti:NUM('حان وقت إقامة صلاة {n}'),b:NUM('تراصّوا واعتدلوا'),ch:ch('awbah-pre'),go:''});
+  if(slOn()&&!rpSal()){const ps=slPs();R.push({k:'sl',ps:P5.map(p=>ps.includes(p)?1:0),m:slMin(),ti:NUM('اللهم صل وسلم على نبينا محمد'),b:NUM(G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ')),ch:ch('awbah-salat'),go:'today'})}
+  if(duhaOn())R.push({k:'duha',o:[null,-duhaOff(),null,null,null],ti:NUM('صلاة الضحى'),b:NUM('حان وقت صلاة الضحى · {t}'),ch:ch(vrsOn()?'awbah-r-duha':'awbah-alarm'),go:'today'});
+  if(PR.third){const c=natCal(),q=c.g.map((_,i)=>{const k=addD(c.c0,i);return S.alarms.some(a=>a.on!==false&&alMatch(a,k)&&alCh(a)==='awbah-r-qiyam')?'1':'0'}).join('');
+    R.push({k:'third',q,ti:NUM('بدأ الثلث الأخير من الليل'),b:NUM(G('وقت مبارك لقيام الليل والدعاء والاستغفار','وقت مبارك لقيام الليل والدعاء والاستغفار')),ch:ch(vrsOn()?'awbah-r-qiyam':'awbah-alarm'),go:'today'})}
+  const sm=smCfg();
+  if(sm.s)R.push({k:'imsak',ram:1,o:[-imkMin(),null,null,null,null],ti:NUM('الإمساك'),b:NUM('انتهى وقت السحور — أمسك عن الطعام والشراب'),ch:ch('awbah-pre'),go:'ramadan'});
+  if(sm.i)R.push({k:'iftar',ram:1,o:[null,null,null,0,null],ti:NUM('حان وقت الإفطار'),b:'{t}',ch:ch('awbah-alarm'),go:'ramadan'});
+  return R}
 function natRules(){const M=METHODS[curMethod()],a=ptAdj(),az=azCfg();
   return{lat:PR.lat,lng:PR.lng,fa:M[1],ia:M[2],im:M[3]||0,asr:PR.hanafi?2:1,adj:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>+a[k]||0),
     v:P5.map(p=>PR.list[p]?1:0),vo:P5.map(vOf),cut:P5.map(p=>Math.round(cutFor(p)*1000)),iq:P5.map(iqMin),nar:numAR(),
-    az:{on:!!az.on&&(!!az.s||!!az.m),s:!!az.s,m:!!az.m,off:+az.off||0},...natCal()}}
+    az:{on:!!az.on&&(!!az.s||!!az.m),s:!!az.s,m:!!az.m,off:+az.off||0},nr:natNotes(),...natCal()}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
 const wgWd=(()=>{try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long'})}catch(e){return null}})();
 const wgDay=k=>{try{return(wgWd?wgWd.format(pk(k))+'، ':'')+fmtS.format(pk(k))}catch(e){return''}};

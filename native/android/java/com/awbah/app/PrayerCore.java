@@ -143,6 +143,7 @@ public final class PrayerCore {
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
         try { scheduleAzkar(c, d, now); } catch (Exception ignored) {}
         try { scheduleIqamaAlarm(c, d, now); } catch (Exception ignored) {}
+        try { PrayerNotes.schedule(c, d, now); } catch (Exception ignored) {}   // (بعد ١٧٧) «قبل الأذان» والصلاة على النبي وغيرهم
         // wake exactly when the state changes: the old +1000 left the countdown running past zero («−٠٠:٠٣»),
         // and at least every 15 minutes, so a delayed alarm can never leave a stale countdown on screen
         long next = st.nextChange > now ? st.nextChange : now + 6 * 3600 * 1000L;
