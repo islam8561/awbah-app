@@ -377,6 +377,48 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** (بعد ١٧٥، بلاغ «الأذان بيسبق ٣–٤ دقايق» وموبايلين جنب بعض بيأذّنوا مختلف) الأذان بيرنّ على ساعة الموبايل، فلو الساعة
+     *  متظبطة يدوي ومتقدمة، الأذان بيسبق بقدرها. auto/autoZone من Settings.Global.AUTO_TIME / AUTO_TIME_ZONE، و(net=true)
+     *  skew = ساعة الموبايل ناقص وقت سيرفر جوجل من هيدر Date (دقة ثانية، كفاية لقياس دقايق). */
+    @PluginMethod
+    public void clockInfo(PluginCall call) {
+        final boolean net = Boolean.TRUE.equals(call.getBoolean("net", false));
+        final Context c = getContext();
+        new Thread(() -> {
+            JSObject r = new JSObject();
+            try {
+                android.content.ContentResolver cr = c.getContentResolver();
+                r.put("auto", android.provider.Settings.Global.getInt(cr, android.provider.Settings.Global.AUTO_TIME, 1) == 1);
+                r.put("autoZone", android.provider.Settings.Global.getInt(cr, android.provider.Settings.Global.AUTO_TIME_ZONE, 1) == 1);
+            } catch (Throwable ignored) { }
+            r.put("tz", java.util.TimeZone.getDefault().getID());
+            if (net) {
+                java.net.HttpURLConnection h = null;
+                try {
+                    long t0 = System.currentTimeMillis();
+                    h = (java.net.HttpURLConnection) new java.net.URL("https://www.google.com/generate_204").openConnection();
+                    h.setConnectTimeout(6000); h.setReadTimeout(6000); h.setUseCaches(false); h.setInstanceFollowRedirects(false);
+                    h.getResponseCode();
+                    long t1 = System.currentTimeMillis(), srv = h.getDate();
+                    // نص الثانية: هيدر Date بيقطع الكسور
+                    if (srv > 0 && t1 - t0 < 5000) r.put("skew", (t0 + t1) / 2 - (srv + 500));
+                } catch (Throwable ignored) {
+                } finally { if (h != null) try { h.disconnect(); } catch (Throwable ignored) { } }
+            }
+            call.resolve(r);
+        }).start();
+    }
+
+    /** صفحة «التاريخ والوقت» في إعدادات الموبايل */
+    @PluginMethod
+    public void dateSettings(PluginCall call) {
+        try { getContext().startActivity(new Intent(android.provider.Settings.ACTION_DATE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Throwable e) {
+            try { getContext().startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) { }
+        }
+        call.resolve();
+    }
+
     /** (162) the system page where the user allows full-screen reminders (Android 14+), else the app's settings */
     @PluginMethod
     public void fsiSettings(PluginCall call) {

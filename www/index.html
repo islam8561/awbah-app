@@ -459,7 +459,18 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .khbm{display:inline-block;width:14px;height:18px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-2px;flex:none}.khcl .khbm{width:18px;height:24px}
 .khnm{width:100%;font-size:19px;text-align:center;min-height:48px;border-radius:12px}.khl{margin:14px 0 6px;font-weight:700;color:var(--mute)}
 .khseg{grid-template-columns:1fr 1fr 1fr}.khft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.khft label{border:1px solid var(--line);border-radius:12px;padding:4px 8px;background:var(--card);display:flex;flex-direction:column}.khft small{color:var(--mute)}.khft select{border:0;background:none;font:inherit;font-size:17px;color:var(--ink);padding:0;min-height:30px}.khft[hidden]{display:none}
-.khpre{margin:4px 0 10px;gap:6px}.khpp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.khpp .khst b{min-width:auto}.khok{color:var(--teal2);font-weight:600}
+.khpre{margin:4px 0 10px;gap:6px}
+/* (بعد ١٧٥، طلب إسلام: «الواجهة أصغر مع الحفاظ على الاختيارات واضحة») نافذة الختمة أصغر: الاختيار السريع سطر واحد بيتمرّر، وكل صف أوطى */
+#khOv .khl{margin:10px 0 4px;font-size:15px}
+#khOv .khpre{flex-wrap:nowrap;overflow-x:auto;margin:0 0 6px;padding-bottom:4px;scrollbar-width:none}#khOv .khpre::-webkit-scrollbar{display:none}
+#khOv .khpre .chip{flex:none;white-space:nowrap;min-height:38px;padding:4px 14px;font-size:15px}
+#khOv .khcl{gap:10px;margin-bottom:8px}#khOv .khcl button{width:34px;height:34px;border-radius:10px}#khOv .khcl .khbm{width:15px;height:20px}
+#khOv .khnm{min-height:42px;font-size:17px}
+#khOv .shseg button{font-size:16px;padding:6px}
+#khOv .shck{font-size:15px;margin-top:8px}
+#khOv .khft{margin-top:8px}#khOv .khft select{font-size:16px;min-height:26px}
+#khOv .khr{margin-top:8px;font-size:16px}#khOv .khst .btn{min-width:38px;min-height:38px;font-size:18px}#khOv .khst b{min-width:4em}
+#khOv #khSum{margin-top:8px!important;font-size:14px}#khOv #khGo{min-height:46px!important;font-size:18px!important}.khpp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.khpp .khst b{min-width:auto}.khok{color:var(--teal2);font-weight:600}
 .khr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:17px}.khst{display:inline-flex;align-items:center;gap:8px}.khst b{min-width:4.5em;text-align:center}.khst .btn{min-width:44px;font-size:20px}
 .mqrib{position:absolute;top:26px;left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mqrib .khbm{width:16px;height:26px}
 /* div بس: نفس الاسم mqkh بيتحط على كلمات آخر آية في الورد جوّه المصحف (بعد ١٧٢ كانت القاعدة دي بتغطّي لونها) */div.mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--soft)}div.mqkh[hidden]{display:none}.khc.on{border:2px solid var(--teal2)}
@@ -842,6 +853,9 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .tkn{width:30px;height:30px;border-radius:50%;background:var(--sf);color:var(--ac);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
 .tkc{width:28px;height:28px;border-radius:50%;border:2px solid var(--ln);background:transparent;color:#fff;flex:none;font-size:15px;line-height:1;padding:0;min-height:0}.tkc.on{background:var(--ac);border-color:var(--ac);animation:tkpop .3s}.tkc.sm{width:24px;height:24px;font-size:13px}.tkc.now{border-color:var(--ac)}
 .tkb{background:transparent;border:0;color:var(--mu);font-size:15px;padding:4px;min-height:0;min-width:0}
+.tkdn{margin-top:14px;border-top:1px solid var(--ln);padding-top:6px}.tkdn>summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mu);padding:8px 0;font-size:15px}.tkdn>summary::-webkit-details-marker{display:none}.tkdn>summary::before{content:'▸ ';display:inline-block}.tkdn[open]>summary::before{content:'▾ '}
+.tkdn input[type=search]{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;margin:10px 0 4px}
+.tkqr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--ln);font-size:15px}.tkqr span{flex:1;min-width:0;overflow-wrap:anywhere}.tkqr small{color:var(--mu);white-space:nowrap;font-size:13px}
 .tkem{color:var(--mu);text-align:center;margin:8px 0;font-size:14px}
 .tkadd{display:flex;gap:8px;margin-top:12px;align-items:center}.tkadd input,.tkov input{flex:1;min-width:0;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:999px;padding:11px 14px;font:inherit;font-size:15px}
 .tkplus{width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:24px;line-height:1;padding:0;flex:none}.tkplus.sv{width:auto;border-radius:999px;padding:0 16px;font-size:14px}
@@ -3088,12 +3102,17 @@ prNorm();
 if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{natPrayer()}catch(e){}};
 let PTc={};
+/* (بعد ١٧٥) الموقع بتاع كل جهاز لوحده: موبايلين على نفس الحساب كان موقع واحد فيهم بيتكتب على التاني من المزامنة */
+const PRLOC=['city','lat','lng','cc','gps','gpsDay','gpsAt','asked'];
+/* (بعد ١٧٥، طلب إسلام) تعديل يدوي لكل صلاة بالدقائق (PR.adj) + التوقيت الصيفي/الشتوي (PR.dst = ٠ تلقائي، ٦٠ تقديم ساعة، −٦٠ تأخير ساعة).
+   بيدخلوا في الحساب نفسه (PT o.adj)، فكل حاجة بعده (الأذان، الإقامة، الودجت، الإشعار) بتتبعهم */
+const ptAdj=()=>{const a=PR.adj||{},d=+PR.dst||0,o={};['fajr','sunrise','dhuhr','asr','maghrib','isha'].forEach(k=>{const v=(+a[k]||0)+d;if(v)o[k]=v});return o};
 const METHODS={egypt:['الهيئة المصرية العامة للمساحة',19.5,17.5],mwl:['رابطة العالم الإسلامي',18,17],makkah:['أم القرى (مكة)',18.5,0,90],gulf:['الخليج (الإمارات وعُمان والبحرين)',18.2,18.2],kuwait:['الكويت',18,17.5],qatar:['قطر',18,0,90],turkey:['رئاسة الشؤون الدينية التركية',18,17],karachi:['جامعة العلوم الإسلامية بكراتشي',18,18],isna:['أمريكا الشمالية (ISNA)',15,15],jordan:['الأردن',18,18],algeria:['الجزائر',18,17],morocco:['المغرب',19,17],tunisia:['تونس',18,18],sea:['سنغافورة وماليزيا وإندونيسيا',20,18]};
 const TZM={'Africa/Cairo':'egypt','Africa/Khartoum':'egypt','Asia/Gaza':'egypt','Asia/Hebron':'egypt','Africa/Tripoli':'egypt','Asia/Riyadh':'makkah','Asia/Aden':'makkah','Asia/Dubai':'gulf','Asia/Muscat':'gulf','Asia/Bahrain':'gulf','Asia/Kuwait':'kuwait','Asia/Qatar':'qatar','Europe/Istanbul':'turkey','Asia/Karachi':'karachi','Asia/Kolkata':'karachi','Asia/Dhaka':'karachi','Asia/Kabul':'karachi','Asia/Amman':'jordan','Asia/Damascus':'jordan','Asia/Beirut':'jordan','Asia/Baghdad':'jordan','Africa/Algiers':'algeria','Africa/Casablanca':'morocco','Africa/Tunis':'tunisia','Asia/Singapore':'sea','Asia/Kuala_Lumpur':'sea','Asia/Jakarta':'sea','Asia/Makassar':'sea','Asia/Brunei':'sea'};
 const autoMethod=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}return TZM[z]||(/^America\//.test(z)?'isna':'mwl')};
 const autoM=()=>{const c=PR.cc&&ccOf(PR.cc);return c&&METHODS[c[2]]?c[2]:autoMethod()};
 const curMethod=()=>METHODS[PR.method&&PR.method!=='auto'?PR.method:autoM()]?(PR.method&&PR.method!=='auto'?PR.method:autoM()):'egypt';
-const ptimes=k=>{if(PTc[k])return PTc[k];const m=METHODS[curMethod()];return PTc[k]=PT(pk(k),PR.lat,PR.lng,{fajr:m[1],isha:m[2],ishaMin:m[3]&&(m[3]+(hMonth(k)===9?30:0)),asr:PR.hanafi?2:1})};
+const ptimes=k=>{if(PTc[k])return PTc[k];const m=METHODS[curMethod()];return PTc[k]=PT(pk(k),PR.lat,PR.lng,{fajr:m[1],isha:m[2],ishaMin:m[3]&&(m[3]+(hMonth(k)===9?30:0)),asr:PR.hanafi?2:1,adj:ptAdj()})};
 const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const pname=(p,k)=>p==='dhuhr'&&pk(k).getDay()===5?'الجمعة':PN[p];
 const P5=['fajr','dhuhr','asr','maghrib','isha'];
@@ -3201,6 +3220,15 @@ function ptTimeDefs(){const mN=k=>(METHODS[k]||[])[0]||'';return[
  {id:'asr',ico:'sun',t:'وقت صلاة العصر',x:'المذهب الذي يُحسب به وقت العصر.',sx:'الجمهور أو الحنفي.',
   get:()=>PR.hanafi?1:0,set:v=>{PR.hanafi=!!v},val:()=>PR.hanafi?'الحنفي':'الجمهور',
   opts:()=>[{v:0,l:'الجمهور',d:'الشافعي والمالكي والحنبلي (الافتراضي)'},{v:1,l:'الحنفي'}]},
+ {id:'dst',ico:'clock',t:'التوقيت الصيفي والشتوي',x:'«تلقائي» يتبع ساعة الهاتف، وهو الصحيح ما دام «الوقت التلقائي» مفعّلًا في الهاتف. اختر التقديم أو التأخير فقط إن كانت ساعة الهاتف مضبوطة يدويًا ولا تتبع التوقيت الصيفي أو الشتوي في بلدك.',sx:'تلقائي يتبع ساعة الهاتف.',
+  get:()=>+PR.dst||0,set:v=>{PR.dst=+v||0},val:()=>(+PR.dst||0)===60?'تقديم ساعة':(+PR.dst||0)===-60?'تأخير ساعة':'تلقائي',off:()=>!(+PR.dst),
+  opts:()=>[{v:0,l:'تلقائي حسب الهاتف',d:'(الافتراضي)'},{v:60,l:'تقديم المواقيت ساعة',d:'التوقيت الصيفي'},{v:-60,l:'تأخير المواقيت ساعة',d:'التوقيت الشتوي'}],
+  ex:v=>{const t=PT(pk(today()),PR.lat,PR.lng,{...(()=>{const m=METHODS[curMethod()];return{fajr:m[1],isha:m[2],ishaMin:m[3]}})(),asr:PR.hanafi?2:1,adj:{...ptAdj(),dhuhr:(+(PR.adj||{}).dhuhr||0)+(+v||0)}});return'الظهر اليوم: '+t12(hm(t.dhuhr))}},
+ {id:'adj',ico:'clock',t:'تعديل المواقيت بالدقائق',x:'لتوافق مواقيت مسجدك أو التقويم الرسمي في بلدك: قدّم أو أخّر كل صلاة بعدد من الدقائق، من عشر دقائق قبل الوقت المحسوب إلى عشر بعده.',sx:'لتوافق مواقيت مسجدك.',
+  get:()=>Object.fromEntries(P5.map(p=>[p,+(PR.adj||{})[p]||0])),set:v=>{PR.adj={};P5.forEach(p=>{if(+v[p])PR.adj[p]=+v[p]})},
+  val:()=>{const a=PR.adj||{},L=P5.filter(p=>+a[p]);return L.length?L.map(p=>PN[p]+' '+(a[p]>0?'+':'−')+NUM(String(Math.abs(a[p])))).join('، ')+' دقيقة':'بدون تعديل'},off:()=>!P5.some(p=>+(PR.adj||{})[p]),
+  form:v=>`<div class="ssiq">${P5.map(p=>`<label>${PN[p]}<select data-ssadj="${p}" aria-label="تعديل ${PN[p]} بالدقائق">${Array.from({length:21},(_,i)=>i-10).map(n=>`<option value="${n}"${n===v[p]?' selected':''}>${n?(n>0?'+':'−')+NUM(String(Math.abs(n))):'٠'}</option>`).join('')}</select></label>`).join('')}</div><p class="sub" style="margin:0">«+» بعد الوقت المحسوب، و«−» قبله، بالدقائق.</p>`,
+  read:v=>{const o={...v};document.querySelectorAll('#ssB [data-ssadj]').forEach(i=>{o[i.dataset.ssadj]=+i.value||0});return o}},
  {id:'pel',ico:'clock',t:'الوقت المنقضي بعد الأذان',x:'سطر صغير تحت الصلاة القادمة يبيّن كم مضى على أذان الصلاة الحاضرة، حتى يؤذَّن للصلاة التالية. مثال: «مضى على أذان الظهر ١:٥٠».',sx:'كم مضى على أذان الصلاة الحاضرة.',
   get:()=>pelOn()?1:0,set:v=>{UI.pel=v?1:0},val:()=>pelOn()?'يظهر':'مخفي',off:()=>!pelOn(),opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderPrayer()}catch(e){}})}]}
 function ongDef(){return{id:'ong',ico:'pin',t:'الإشعار الدائم',x:'إشعار صامت ظاهر دائمًا في شريط الإشعارات، فيه الصلاة القادمة والوقت المتبقي عليها، وعدّاد الإقامة بعد الأذان. بلا صوت ولا اهتزاز.'+(AN()?G(' إن لم يظهر: تأكّد أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.',' إن لم يظهر: تأكّدي أن إشعارات «أوبة» مسموح بها من إعدادات الهاتف.'):' يعمل في تطبيق أندرويد فقط.'),
@@ -3275,22 +3303,33 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if
     d.set(SS.v);ssClose();if(d.save)d.save();else{savePR();try{renderAzk()}catch(x){}}sayMsg('تم الحفظ والتفعيل');if(d.after)d.after();return}
   if(e.target.closest('#ssNo')||e.target.id==='ssOv')ssClose()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.sso!=null||e.target.dataset.ssb!=null||e.target.dataset.ssr!=null||e.target.dataset.ssbar!=null)){e.preventDefault();e.target.click()}});
+const ptAgo=t=>{const k=new Date(t).toLocaleDateString('en-CA');return(k===today()?'اليوم ':k===addD(today(),-1)?'أمس ':fmtS.format(pk(k))+' ')+t12(hm(new Date(t)))};
 /* كارت «ما يلزم ليصلك الأذان في وقته»: إذن الإشعارات + البطارية غير مقيّدة، وكل سطر ناقص جنبه زرار يصلّحه */
 const BATH=`<div class="bcard" id="ptBat"><h4>ما يلزم ليصلك الأذان في وقته</h4><div id="ptBatL"><p class="sub" style="margin:0">جارٍ الفحص…</p></div></div>`;
 async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
   if(!P){box.innerHTML='<p class="sub" style="margin:0">يُفحص هذا في تطبيق أندرويد: إذن الإشعارات، وألّا يقيّد الهاتف البطارية لأوبة.</p>';return}
   let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions();nOk=p.display==='granted'}}catch(e){}
   try{const s=await batState();if(s&&s.known)bOk=!!s.ignoring}catch(e){}
+  /* (بعد ١٧٥) ساعة الموبايل: الأذان بيرنّ عليها، فلو متظبطة يدوي أو متقدمة دقايق الأذان بيسبق بقدرها */
+  let ci=null;try{if(P.clockInfo)ci=await Promise.race([P.clockInfo({net:navigator.onLine!==false}),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){}
+  if(!$('#ptBatL'))return;
   const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
   box.innerHTML=(nOk===null?'':ln(nOk,nOk?'الإشعارات مسموح بها':'الإشعارات غير مسموح بها، فلن يصلك الأذان ولا التنبيه','السماح','n'))
    +(bOk===null?'':ln(bOk,bOk?'الهاتف لا يقيّد البطارية لأوبة':'الهاتف يقيّد البطارية لأوبة، فقد يتأخر الأذان أو لا يصل','ضبط','b'))
+   +clkLine(ci,ln)
    +`<p class="sub" style="margin:6px 0 0">في بعض الهواتف (شاومي، أوبو، هواوي…) فعّل أيضًا «التشغيل التلقائي» لأوبة. <a href="#" data-batfix="g" style="color:var(--teal2)">الخطوات</a></p>`;
-  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false)}
+  const c=$('#ptBat');if(c)c.classList.toggle('ok',nOk!==false&&bOk!==false&&!clkBad(ci))}
+const clkMin=ci=>ci&&typeof ci.skew==='number'?Math.round(ci.skew/60000):0;
+const clkBad=ci=>!!ci&&(ci.auto===false||Math.abs(clkMin(ci))>=1);
+function clkLine(ci,ln){if(!ci||ci.auto==null&&typeof ci.skew!=='number')return'';const m=clkMin(ci),am=Math.abs(m),dq=khCnt(am,'دقيقة واحدة','دقيقتين','دقائق','دقيقة');
+  if(am>=1)return ln(false,`ساعة الهاتف ${m>0?'متقدمة':'متأخرة'} ${dq} عن الوقت الصحيح، والأذان يتبع ساعة الهاتف في${m>0?'سبق':'تأخر'} بقدرها`+(ci.auto===false?'. الوقت مضبوط يدويًا في الهاتف':''),'ضبط','t');
+  if(ci.auto===false)return ln(false,'وقت الهاتف مضبوط يدويًا، والأذان يتبع ساعة الهاتف؛ يُفضَّل تفعيل «الوقت التلقائي»','ضبط','t');
+  return ln(true,'ساعة الهاتف مضبوطة تلقائيًا')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-batfix]');if(!b)return;e.preventDefault();const a=b.dataset.batfix;
   if(a==='n'){let g=false;const t0=Date.now();try{g=(await LN.requestPermissions()).display==='granted'}catch(x){}
     /* (بعد ١٧١) لو اترفض قبل كده أندرويد ما بيعرضش الطلب تاني (الرد بيرجع على طول من غير نافذة)، فنفتح صفحة إشعارات أوبة في الإعدادات.
        لو النافذة ظهرت والمستخدم رفض دلوقتي، ما نفتحش حاجة. */
-    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else batOpen()});
+    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}batFill()}else if(a==='b')batOpenSettings();else if(a==='t'){const P=AN();try{if(P&&P.dateSettings)await P.dateSettings()}catch(x){}}else batOpen()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 /* (بعد ١٧٢، طلب إسلام) تحت كل صلاة في جدول المواقيت: «مضى …» من وقتها لو فات النهارده، و«بعد …» لو لسه — ساعات:دقائق:ثواني، وبيتحدّث كل ثانية والتبويب ظاهر */
 let PTLK='';/* يوم الجدول المعروض: بعد نص الليل الجدول يتعاد عشان «مضى/بعد» تبقى على مواقيت اليوم الجديد */
@@ -3306,7 +3345,7 @@ function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();PTLK=k;
   ptLine();
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
+  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)}${PR.gps?(PR.gpsAt?' · تحدّد '+esc(ptAgo(+PR.gpsAt)):''):' · مدينة مختارة يدويًا'} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
   const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&!inL;if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 موقعي الحالي (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
    <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
@@ -3555,16 +3594,18 @@ async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك�
   try{let pos;const GP=GEO();
     if(GP){let p=await GP.checkPermissions();if(p.coarseLocation!=='granted'){if(quiet)return;p=await GP.requestPermissions({permissions:['coarseLocation']})}
       if(p.coarseLocation!=='granted'){PR.asked=1;savePR();geoMsg=G('يلزم إذن الوصول إلى الموقع، ويمكنك بدلًا من ذلك اختيار مدينتك من القائمة.','يلزم إذن الوصول إلى الموقع، ويمكنكِ بدلًا من ذلك اختيار مدينتك من القائمة.');renderPrayer();return}
-      pos=await GP.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:3600000})}
+      pos=await GP.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:300000})}
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع غير متاح هنا';renderPrayer();return}
-      pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:3600000}))}
+      pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}))}
     const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
     const [best,bd]=nearCity(lat,lng);
-    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();try{natSched()}catch(e){}return true}
+    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();try{natSched()}catch(e){}return true}
   catch(e){geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}}
 // location is automatic by default: asked once on first start, then refreshed silently on every app start.
 // choosing a city by hand (PR.gps=0 after PR.asked) turns it off until «حدّد موقعي» is pressed again
 setTimeout(()=>{if(PR.gps)gpsLocate(true);else if(!PR.asked)geoAsk()},2500);
+/* (بعد ١٧٥) الموقع كان بيتحدّث أول فتحة بس، وبيقبل موقع محفوظ عمره ساعة: دلوقتي ٥ دقايق بس، وكمان لما ترجع للتطبيق بعد ٦ ساعات */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PR.gps&&Date.now()-(+PR.gpsAt||0)>6*3600e3)gpsLocate(true)});
 /* (build 106) first start: one clear window before the phone's location prompt, so nobody stays on Cairo times by mistake.
    «حدّد موقعي تلقائيًا» asks the phone; refused or failed → the country and city lists open in the same window.
    «لاحقًا» hides it until the next start (the location is still not set). Users who already chose a place never see it. */
@@ -3935,7 +3976,10 @@ function khFixD(){const t=khTotal();let d=1;while(d<2000&&khSess(KF.days,today()
 const KHPRE=[{t:'المصحف كاملًا',u:'j',fu:1,bu:30,d:30},{t:'سورة البقرة',u:'p',s:[2,2],d:30},{t:'البقرة وآل عمران',u:'p',s:[2,3],d:30},{t:'سورة الكهف',u:'p',s:[18,18],d:7},{t:'جزء عمّ',u:'j',fu:30,bu:30,d:7}];
 const khPreR=x=>x.s?[sP0(x.s[0]),sP1(x.s[1])]:[x.fu,x.bu];
 function khPreHTML(){const f=KF;return KHPRE.map((x,i)=>{const r=khPreR(x),on=!f.sh&&f.u===x.u&&f.fu===r[0]&&f.bu===r[1];return`<button type="button" class="chip${on?' on':''}" data-khpre="${i}">${x.t}</button>`}).join('')}
-function khDlg(full){const f=KF;$('#khPre').innerHTML=khPreHTML();$('#khH').textContent=f.id?'تعديل الختمة':'إنشاء ختمة';$('#khGo').textContent=f.id?'حفظ':'إنشاء';
+function khDlg(full){const f=KF;
+  /* الاسم بيتبع الاختيار طول ما المستخدم ما كتبش اسم بنفسه (كان بيفضل «ختمة سورة البقرة» بعد ما النطاق يرجع للمصحف كله) */
+  if(!f.id&&!f.nt){const pi=KHPRE.findIndex(x=>{const r=khPreR(x);return!f.sh&&f.u===x.u&&f.fu===r[0]&&f.bu===r[1]}),nn=pi>0?'ختمة '+KHPRE[pi].t:'ختمتي - '+khHij();if(nn!==f.n){f.n=nn;$('#khN').value=nn}}
+  $('#khPre').innerHTML=khPreHTML();$('#khH').textContent=f.id?'تعديل الختمة':'إنشاء ختمة';$('#khGo').textContent=f.id?'حفظ':'إنشاء';
   $('#khCl').innerHTML=KHC.map((c,i)=>`<button type="button" class="${f.c===i?'on':''}" data-khc="${i}" aria-label="لون ${AR(i+1)}">${khBm(i)}</button>`).join('');
   document.querySelectorAll('#khU [data-khu]').forEach(b=>{b.classList.toggle('on',b.dataset.khu===f.u);b.disabled=f.sh});
   $('#khShL').hidden=f.u!=='j';$('#khSh').checked=!!f.sh;
@@ -4504,7 +4548,9 @@ function lsBar(){const it=LP.it,bar=$('#lsBar'),mini=$('#lsMini');if(!it){bar.hi
 var LNK='';
 function lsNat(){const P=AN();if(!P||!P.media)return;const it=LP.it;
   if(!it){if(LNK){LNK='';try{P.mediaStop()}catch(e){}}return}
-  const pl=!!(LP.el&&!LP.el.paused),t=it.t+(it.m==='t'?' · تفسير':''),a=it.sub||'',k=t+'|'+a+'|'+pl;if(k===LNK)return;LNK=k;try{P.media({title:t,artist:a,playing:pl})}catch(e){}}
+  /* (بعد ١٧٥، بلاغ إسلام: «تلاوة الليل» وقفت عند الفلق والشاشة مقفولة) بين سورة والتانية العنصر بيبقى واقف لحظة، فكنا بنقول للخدمة «متوقف»
+     فتخرج من foreground، وأندرويد ١٢+ ما بيسمحش ترجعله والتطبيق في الخلفية، فالتطبيق بيتجمّد. دلوقتي الحالة من LP.intent */
+  const pl=!!(LP.el&&(!LP.el.paused||LP.intent==='play')),t=it.t+(it.m==='t'?' · تفسير':''),a=it.sub||'',k=t+'|'+a+'|'+pl;if(k===LNK)return;LNK=k;try{P.media({title:t,artist:a,playing:pl})}catch(e){}}
 (function(){const P=AN();if(!P||!P.addListener)return;try{P.addListener('media',e=>{const a=e&&e.a;if(a==='play'){LP.intent='play';if(LP.el)LP.el.play().catch(()=>{})}else if(a==='pause')lsPause();else if(a==='stop')lsStopAll();else if(a==='next')lsStep(1);else if(a==='prev')lsStep(-1)})}catch(e){}})();
 const fmtT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function lsBarSync(t,d){const s=$('#lsSeek');if(!s||LP.drag)return;s.value=d>0?Math.max(0,Math.min(1000,Math.round(t/d*1000))):0}
@@ -4516,7 +4562,7 @@ setInterval(()=>{if(LP.sleep)lsSleepChk()},5000);
 function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.el=el;
   el.ontimeupdate=lsTick;
   el.onplay=()=>{LP.intent='play';LP.tries=0;LP.retry=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen'){if(LS.m==='h')renderHz();else renderListen()}};
-  el.onpause=()=>{
+  el.onpause=()=>{if(LP.sw){LP.sw=0;return} /* تبديل السورة من الكود (lsPlay): مش إيقاف */
     /* a pause nobody asked for comes from the phone (another app's audio, a call): respect it, never fight it */
     if(LP.intent==='play'&&!el.ended&&!ADP.el)LP.intent='pause';
     try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}
@@ -4525,21 +4571,21 @@ function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.
   el.onended=()=>{const it=LP.it;if(!it)return;if(it.m==='h'){hzAdvance(true);return}
     if(LS.rep&&!LP.pl&&!(LP.sleep&&LP.sleep.end)){el.currentTime=0;el.play().catch(()=>{});return}LS.pos=null;
     if(it.m==='q'){const nx=lsItems('q',it.r)[it.i+1];LS.wird=nx?{r:it.r,s:nx.s,t:0}:null}lsSave();
-    if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;renderListen();return}
+    if(LP.sleep&&LP.sleep.end){LP.sleep=null;LP.pl=null;LP.intent='pause';renderListen();return}
     if(LP.pl&&it.m==='q'){const nx=lsItems('q',it.r).find(x=>x.i>it.i&&x.s<=LP.pl.b);if(nx){lsPlay(nx);return}LP.pl=null;LP.intent='pause';toast('انتهت تلاوة الليل، تقبّل الله');renderListen();return}
-    if(LS.auto&&it.m!=='k')lsStep(1);else renderListen()};
+    if(LS.auto&&it.m!=='k')lsStep(1);else{LP.intent='pause';renderListen()}};
   el.onerror=()=>{if(!LP.it||!el.getAttribute('src'))return;
     if(LP.intent==='play'&&(LP.tries||0)<2&&LP.src){LP.tries=(LP.tries||0)+1;const at=el.currentTime||0;setTimeout(()=>{if(!LP.it||LP.u!==LP.it.url||LP.intent!=='play')return;try{el.src=LP.src;el.addEventListener('loadedmetadata',()=>{if(at>1&&at<(el.duration||0)-1)el.currentTime=at},{once:true});el.play().catch(()=>{})}catch(e){}},1500*LP.tries);return}
-    try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
+    LP.intent='pause';try{el.pause()}catch(e){}LP.msg=navigator.onLine===false?'لا يوجد اتصال بالإنترنت. احفظ السورة وأنت متصل لتسمعها بدونه.':'تعذّر تشغيل هذا المقطع الآن، حاول بعد قليل.';if(S.view==='listen')renderListen();else lsBar()};
   return el}
 async function lsSrc(url){if(LP.obj){URL.revokeObjectURL(LP.obj);LP.obj=''}if(LFS[url]&&window.Capacitor&&Capacitor.convertFileSrc)return Capacitor.convertFileSrc(LFS[url]);try{const c=await caches.open(LCN),r=await c.match(url);if(r){LP.obj=URL.createObjectURL(await r.blob());return LP.obj}}catch(e){}return url}
 async function lsPlay(it){LP.msg='';if(LP.pl&&!(it.m==='q'&&it.s>=LP.pl.a&&it.s<=LP.pl.b))LP.pl=null;if(!(LP.it&&LP.it.url===it.url&&LP.it.m===it.m))LP.min=0;try{stopAU();stopAdhan()}catch(e){}
   if(LP.it&&LP.it.url===it.url&&LP.it.m===it.m&&LP.el){if(LP.el.paused)LP.el.play().catch(()=>{});else LP.el.pause();return}
-  const el=lsEl();el.pause();LP.hz=null;LP.it=it;const src=await lsSrc(it.url);
+  const el=lsEl();if(!el.paused){LP.sw=1;el.pause()}LP.hz=null;LP.it=it;const src=await lsSrc(it.url);
   if(LP.it!==it)return;LP.drag=0;LP.pend=null;LP.intent='play';LP.tries=0;LP.retry=0;LP.src=src;LP.u=it.url;lsBarSync(0,0);$('#lsTm').textContent='0:00';
   el.src=src;const t0=LS.pos&&LS.pos.url===it.url?LS.pos.t:0;el.addEventListener('loadedmetadata',()=>{if(t0>10&&t0<(el.duration||0)-5)el.currentTime=t0;if(LP.pend!=null&&isFinite(el.duration)&&el.duration>0){el.currentTime=LP.pend*el.duration;LP.pend=null}lsBarSync(el.currentTime,el.duration)},{once:true});
   if(it.m==='q'){LS.wird={r:it.r,s:it.s,t:t0>10?t0:0}}lsSave();el.play().catch(()=>{});lsMeta(it);renderListen()}
-function lsStep(d){if(!LP.it)return;if(LP.it.m==='h'){hzJump(d);return}const L=lsItems(LP.it.m),i=LP.it.i+d;if(i<0||i>=L.length){renderListen();return}lsPlay(L[i])}
+function lsStep(d){if(!LP.it)return;if(LP.it.m==='h'){hzJump(d);return}const L=lsItems(LP.it.m),i=LP.it.i+d;if(i<0||i>=L.length){if(LP.el&&LP.el.paused)LP.intent='pause';renderListen();return}lsPlay(L[i])}
 function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
   try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:it.t+(it.m==='t'?' · تفسير':''),artist:it.sub,album:'أوبة',artwork:[{src:'img/logo.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
   const H={play:()=>{LP.intent='play';LP.el&&LP.el.play()},pause:()=>lsPause(),previoustrack:()=>lsStep(-1),nexttrack:()=>lsStep(1),seekbackward:()=>lsSkip(-10),seekforward:()=>lsSkip(10)};
@@ -4629,7 +4675,7 @@ function hzAdvance(ended){const H=LP.hz,el=LP.el;if(!H||!el)return;
   if(H.rep<H.ra){H.rep++;hzSeek((H.T[H.cur]||[0])[0]);if(ended)el.play().catch(()=>{})}
   else if(H.cur<H.b){H.cur++;H.rep=1;const t=(H.T[H.cur]||[0])[0];if(Math.abs(el.currentTime-t)>0.35||ended)hzSeek(t);if(ended)el.play().catch(()=>{})}
   else if(!H.rr||H.round<H.rr){H.round++;H.cur=H.a;H.rep=1;hzSeek(hzStartAt(H,H.a));if(ended)el.play().catch(()=>{})}
-  else{el.pause();H.cur=H.a;H.rep=1;H.round=1;hzSeek(hzStartAt(H,H.a));LP.msg='';if(LP.sleep&&LP.sleep.end)LP.sleep=null}
+  else{LP.intent='pause';el.pause();H.cur=H.a;H.rep=1;H.round=1;hzSeek(hzStartAt(H,H.a));LP.msg='';if(LP.sleep&&LP.sleep.end)LP.sleep=null}
   LP.hzScroll=1;if(S.view==='listen'&&LS.m==='h')renderHz();lsBar()}
 function hzJump(d){const H=LP.hz;if(!H)return;H.cur=Math.min(H.b,Math.max(H.a,H.cur+d));H.rep=1;hzSeek((H.T[H.cur]||[0])[0]);LP.hzScroll=1;if(S.view==='listen'&&LS.m==='h')renderHz();lsBar()}
 setInterval(()=>{const H=LP.hz,el=LP.el;if(!H||!el||el.paused||!LP.it||LP.it.m!=='h')return;const e=(H.T[H.cur]||[])[1];if(e&&el.currentTime>=e-0.05)hzAdvance(false)},60);
@@ -5948,8 +5994,8 @@ function renderTasks(){const root=$('#tkRoot');if(!root)return;const th=tkTh(),k
    <div class="tkcn">إنجازات الأسبوع: <b>${AR(tkWeekly())}</b></div>
    <div class="tkpg"><i style="width:${pct}%"></i></div><div class="tkcn">${tot?`أنجزتِ ${AR(done)} من ${AR(tot)} اليوم`:'أضيفي أول مهمة ليومكِ'}</div>
    <button class="tkrs" data-tkrs="1">↺ إعادة ضبط اليوم</button></div>
-  <div class="tkcard"><span class="tkpill">✿ قائمة المهام</span>${d.t.map(x=>tkItem('t',x,d)).join('')||'<p class="tkem">لا مهام بعد ✨</p>'}
-   <form class="tkadd" data-tkf="t"><input type="text" maxlength="120" placeholder="أضيفي مهمة جديدة…" aria-label="مهمة جديدة"><button class="tkplus" aria-label="إضافة">+</button></form></div>
+  <div class="tkcard"><span class="tkpill">✿ قائمة المهام</span>${d.t.filter(x=>!x.d).map(x=>tkItem('t',x,d)).join('')||`<p class="tkem">${tot?'أنجزتِ كل مهامكِ اليوم ✨':'لا مهام بعد ✨'}</p>`}
+   <form class="tkadd" data-tkf="t"><input type="text" maxlength="120" placeholder="أضيفي مهمة جديدة…" aria-label="مهمة جديدة"><button class="tkplus" aria-label="إضافة">+</button></form>${tkDoneHTML(d)}</div>
   <div class="tkcard"><span class="tkpill nv">♥ أولوياتي اليوم</span>${pi}</div>
   <div class="tkcard"><span class="tkpill">🎯 أهدافي اليوم</span>${d.g.map(x=>tkItem('g',x,d)).join('')||'<p class="tkem">لا شيء بعد ✨</p>'}
    <form class="tkadd" data-tkf="g"><input type="text" maxlength="120" placeholder="أضيفي هدفًا لليوم…" aria-label="هدف جديد"><button class="tkplus" aria-label="إضافة">+</button></form></div>
@@ -5964,6 +6010,15 @@ function renderTasks(){const root=$('#tkRoot');if(!root)return;const th=tkTh(),k
    <p class="tkcn" style="margin:10px 0 0;font-size:12px">${(UI.nm||'').trim()?('تظهرين في التشجيع باسم «'+esc(nmShow(20))+'» — وهو الاسم الذي كتبتِه في شاشة الاسم.'):'اكتبي اسمك في شاشة الاسم أول تشغيل ليظهر في التشجيع.'} يُحفظ مع بقية بياناتك على جهازك${sy?'، وفي حسابك أيضًا لأن المزامنة مفعّلة':''}.</p>
    ${sy?'':'<button class="tkgh" data-syin="1">تسجيل الدخول بجوجل</button>'}</div></div>`;
 }
+/* (بعد ١٧٥، طلب إسلام: زي مهام جوجل) المهمة اللي تخلص بتنزل تحت في «المكتملة» (مطوية، TK.so بيفتكر فتحها)، وفيها بحث
+   في المهام المكتملة في كل الأيام المحفوظة (آخر ١٢٠ يوم، tkSave) عشان تتأكد إنك عملتها وإمتى */
+function tkDoneHTML(d){const dn=d.t.filter(x=>x.d),any=dn.length||Object.keys(TK.days).some(k=>k!==today()&&(TK.days[k].t||[]).some(x=>x.d));if(!any)return'';
+  return`<details class="tkdn" id="tkDn"${TK.so?' open':''}><summary>المكتملة (${AR(dn.length)})</summary>${dn.map(x=>tkItem('t',x,d)).join('')}
+   <input type="search" id="tkQ" maxlength="60" placeholder="ابحثي في المهام المكتملة…" aria-label="بحث في المهام المكتملة" value="${esc(TK.q||'')}"><div id="tkQR">${tkFind(TK.q)}</div></details>`}
+function tkFind(q){q=sNorm(q||'').trim();if(!q)return'';const out=[];
+  Object.keys(TK.days).sort().reverse().forEach(k=>(TK.days[k].t||[]).forEach(x=>{if(x.d&&sNorm(x.x).includes(q))out.push(`<div class="tkqr"><span>${esc(x.x)}</span><small>${k===today()?'اليوم':esc(fmtS.format(pk(k)))}</small></div>`)}));
+  return out.length?out.slice(0,50).join(''):'<p class="tkem">لا توجد مهمة مكتملة بهذا الاسم</p>'}
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='tkDn')TK.so=e.target.open},true);
 function tkDone(kind,id){const d=tkDay(today()),L=kind==='t'?d.t:d.g,x=L.find(v=>v.i===id);if(!x)return;x.d=x.d?0:1;
   if(x.d){const all=kind==='t'&&d.t.length&&d.t.every(v=>v.d);if(all&&!d.cel){d.cel=1;tkToast(tkMsg(TKALL),true)}else tkToast(tkMsg(TKM),false)}else if(kind==='t')d.cel=0;
   tkSave();renderTasks()}
@@ -5984,6 +6039,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('#tkRoot form');
   if(!v)return;if(t==='t')d.t.push({i:tkId(),x:v,d:0});else if(t==='g')d.g.push({i:tkId(),x:v,d:0});else if(t==='h')TK.hb.push({id:tkId(),n:v,done:{}});
   tkSave();renderTasks()});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#tkRoot'))return;const d=tkDay(today());
+  if(t.id==='tkQ'){TK.q=t.value;$('#tkQR').innerHTML=tkFind(t.value);return}
   if(t.id==='tkNote'){d.n=t.value;tkSave()}else if(t.dataset.tkp!=null){d.p[+t.dataset.tkp]=t.value;tkSave()}});
 document.addEventListener('change',e=>{if(e.target.id==='tkUn'){TK.pf.un=e.target.checked?1:0;tkSave();renderTasks()}});
 setTimeout(()=>{if(!TK.ld){TK.ld=1;if(S.view==='tasks')renderTasks()}},3000);
@@ -6305,7 +6361,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr,hadNm=(UI.nm||'').trim(),hadSrc=UI.nms;UI={...UI0,...s.data()};if(!UI.nms)UI.nms=hadSrc||(UI.nm?((UI.nm||'').trim()===hadNm?'u':'g'):'');if(UI.addr==null&&a0!=null)UI.addr=a0;else if(UI.addr!=null)try{$('#addrOv').hidden=true}catch(e){};if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr()},err);
   db.collection('alarms').onSnapshot(s=>{S.alarms=s.docs.map(d=>({...d.data(),id:d.id}));alDedupe();renderAlarms();if(!s.metadata.fromCache)S._al=1;rmTry()},err);
   db.doc('config/quran').onSnapshot(s=>{if(dirty('config/quran')||!s.exists)return;const c=s.data();if(c.mark!=null){Q.mark=c.mark;try{localStorage.setItem('qmark',Q.mark)}catch(e){}}if(c.page&&!Q.data){Q.page=c.page}},err);
-  db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}PR={...PR0,...s.data()};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();setTimeout(adlAuto,2500);try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();natPrayer();rmTry()},err);
+  db.doc('config/prayer').onSnapshot(s=>{if(!s.metadata.fromCache)S._pr=1;if(dirty('config/prayer')||!s.exists){rmTry();return}const myLoc=PR.asked?Object.fromEntries(PRLOC.filter(k=>k in PR).map(k=>[k,PR[k]])):null;PR={...PR0,...s.data(),...(myLoc||{})};if(!PR.ong2){PR.ong=true;PR.ong2=1}const pc=prNorm();setTimeout(adlAuto,2500);try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}if(pc)put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();natPrayer();rmTry()},err);
   db.doc('config/tasks').onSnapshot(s=>{if(dirty('config/tasks'))return;const c=s.exists?s.data():{};TK.days=c.days||{};TK.hb=c.hb||[];TK.pf=c.pf||{};TK.ld=1;const a=document.activeElement;if(S.view==='tasks'&&!(a&&a.closest&&a.closest('#tkRoot')))renderTasks()},err);
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa'))return;const c=s.exists?s.data():{};UD.log=(c.log||[]).map(x=>({...x}));UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;renderToday(true);if(S.view==='nisa')renderUdTrack()},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));if(c.kh)RM.kh=c.kh;if(c.qi)RM.qi=c.qi;try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}renderRamCard();if(S.view==='ramadan')renderRamadan()},err);
