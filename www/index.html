@@ -882,6 +882,14 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 @keyframes tkfly{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),-70vh) rotate(40deg) scale(1.1);opacity:0}}
 @keyframes tkpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.tkc.on{animation:none}.tkt{transition:none}}
+/* (دليل إسلام: ٤٨dp لأي حاجة بتتداس، بعد ١٧٩) شاشة المحاسبة. المرجع: Android «Accessibility → touch target 48dp» وWCAG 2.2 (2.5.8).
+   الحاجات اللي شكلها لازم يفضل صغير بتاخد مساحة ضغط شفافة حواليها (::before/::after)، والباقي بيكبر فعلًا */
+.chk{position:relative}.chk::before{content:"";position:absolute;inset:-5px;z-index:1}
+.qb{position:relative}.qb::after{content:"";position:absolute;inset:-10px;z-index:1}
+.rdb{position:relative}.rdb::after{content:"";position:absolute;inset:-9px -2px;z-index:1}
+.phd{position:relative}.phd::after{content:"";position:absolute;inset:-12px 0;z-index:1}
+.cnt button{min-width:48px;height:48px}.cnt input{height:48px}
+#v-today .btn{min-height:48px}#v-today .btn.sm{min-height:48px}#v-today input[type=text],#v-today input:not([type]),#v-today input[type=number]{min-height:48px}
 </style>
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
