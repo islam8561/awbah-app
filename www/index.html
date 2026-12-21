@@ -549,7 +549,7 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 @media(prefers-reduced-motion:reduce){.arch{transition:none}}
 /* ===== «وردي ناعم»: an optional look, all from the variables above (the default أوبة look is untouched) ===== */
 :root[data-look=rose]{--bg:light-dark(#fff5f8,#1e1118);--card:light-dark(#ffffff,#2a1720);--ink:light-dark(#3b1d2b,#f7e9ef);--mute:light-dark(#7a5566,#cfaabb);
- --line:light-dark(#f4d3df,#4a2938);--soft:light-dark(#fde9f0,#3a2130);--teal:light-dark(#e88aa6,#b75d7e);--teal2:light-dark(#c2507a,#f2a4bd);
+ --line:light-dark(#f4d3df,#4a2938);--soft:light-dark(#fde9f0,#3a2130);--teal:light-dark(#e88aa6,#b75d7e);--teal2:light-dark(#b94872,#f2a4bd);
  --gold:light-dark(#3fae84,#7fd6b0);--done:light-dark(#3fae84,#7fd6b0);--coral:#d4573f;--onbrand:light-dark(#3b1d2b,#fff3f7);--onaccent:light-dark(#ffffff,#2a1720);--radius:22px}
 :root[data-look=rose] .top{background-image:radial-gradient(circle at 8% 30%,#ffffff55 0 2px,transparent 3px),radial-gradient(circle at 22% 70%,#ffffff40 0 3px,transparent 4px),radial-gradient(circle at 88% 25%,#ffffff55 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#ffffff35 0 3px,transparent 4px)}
 :root[data-look=rose] .brand::after{content:" ♡";font-weight:400}
@@ -1061,7 +1061,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <div class="khr"><span>أيام القراءة</span><button type="button" class="btn ghost sm" id="khDaysB"></button></div>
       <div class="daysel" id="khDays" hidden></div>
       <div class="khr"><span>الورد في كل مرة</span><span class="khst"><button type="button" class="btn ghost sm" data-kha="-1" aria-label="أقل">−</button><b id="khA"></b><button type="button" class="btn ghost sm" data-kha="1" aria-label="أكثر">+</button></span></div>
-      <div class="khr"><label class="row" style="gap:8px"><input type="checkbox" id="khRm" style="width:22px;height:22px"> وقت التذكير</label><input type="time" id="khT" value="05:30" style="width:auto"></div>
+      <div class="khr"><label class="row" style="gap:8px"><input type="checkbox" id="khRm" style="width:22px;height:22px"> وقت التذكير</label><input type="time" id="khT" aria-label="وقت التذكير" value="05:30" style="width:auto"></div>
       <p class="sub" id="khSum" style="margin:12px 0 0;text-align:center"></p>
       <button type="button" class="btn mt" id="khGo" style="width:100%;min-height:52px;font-size:19px">إنشاء</button>
      </div></div></div>
@@ -1177,7 +1177,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <p class="sub" style="margin:8px 0 0">نفس طريقة الحساب والموقع المضبوطين أعلاه، والتوقيت بتوقيت مدينتك.</p>
     </details>
     <details class="card mt" id="hcalBox"><summary><span data-gm="التقويم الهجري" data-gf="التقويم الهجري">التقويم الهجري</span></summary>
-      <div class="row mt" style="justify-content:space-between;gap:8px"><button type="button" class="btn ghost sm" data-hcnav="-1">‹</button><b id="hcTitle" style="font-size:17px"></b><button type="button" class="btn ghost sm" data-hcnav="1">›</button></div>
+      <div class="row mt" style="justify-content:space-between;gap:8px"><button type="button" class="btn ghost sm" data-hcnav="-1" aria-label="الشهر السابق">‹</button><b id="hcTitle" style="font-size:17px"></b><button type="button" class="btn ghost sm" data-hcnav="1" aria-label="الشهر التالي">›</button></div>
       <div class="hgrid" id="hcGrid"></div>
       <p class="sub" style="margin:10px 0 0">الرقم الكبير هو اليوم الهجري، والصغير هو اليوم الميلادي المقابل له.</p>
     </details>
@@ -2026,7 +2026,7 @@ function renderKh(){const el=$('#khCard');if(!el)return;const k=khCfg(),w=ramWin
   el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:20px;margin:0">خطة الختمة</h3><span class="sub">${KHT} صفحة</span></div>
   <p class="sub" style="margin:6px 0 8px">اختر كم صفحة تقرأ كل يوم، ويحسب التطبيق وِردك اليومي.</p>
   <div class="chips">${[[20,'جزء (20 صفحة)'],[10,'نصف جزء (10)'],[5,'ربع جزء (5)']].map(([n,l])=>`<button class="chip${k.p===n?' on':''}" data-khp="${n}">${l}</button>`).join('')}</div>
-  <div class="row mt" style="gap:8px;align-items:center"><span class="sub">أو عدد صفحات آخر</span><input type="number" id="khP" min="1" max="60" inputmode="numeric" value="${k.p}" style="width:84px;text-align:center"></div>
+  <div class="row mt" style="gap:8px;align-items:center"><span class="sub">أو عدد صفحات آخر</span><input type="number" id="khP" aria-label="عدد الصفحات" min="1" max="60" inputmode="numeric" value="${k.p}" style="width:84px;text-align:center"></div>
   <div class="bar mt"><i style="width:${Math.min(100,Math.round(doneN/days*100))}%"></i></div>
   <p class="sub" style="margin:6px 0 0">${k.p} صفحة كل يوم · تُتمّ الختمة في ${days} يومًا${days>30?' (أكثر من شهر رمضان — زد الصفحات لتختم فيه)':''} · ${doneN===0?'لم تبدأ بعد':doneN===1?'أنجزت يومًا واحدًا':doneN===2?'أنجزت يومين':'أنجزت '+doneN+' يومًا'}</p>
   ${day?`<div class="khw mt"><div><b>وِرد اليوم ${day}</b><div class="sub">صفحة ${a}${b>a?' إلى '+b:''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-khopen="1">افتح المصحف</button><button class="btn sm${dn?' ghost':''}" data-khdone="1">${dn?'✓ أتممته':'أتممت ورد اليوم'}</button></div></div>`
@@ -2515,6 +2515,17 @@ const OVSEL='.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,.sebha,.qbov,
 let ovlT=0;function ovlCheck(){ovlT=0;let on=false;document.querySelectorAll(OVSEL).forEach(el=>{if(!on&&!el.hidden&&el.getClientRects().length&&getComputedStyle(el).display!=='none')on=true});
   document.documentElement.classList.toggle('ovl',on)}
 new MutationObserver(()=>{if(!ovlT)ovlT=requestAnimationFrame(ovlCheck)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+/* (دليل إسلام: ما نعتمدش على اللون لوحده، وTalkBack يقول «محدد») الزرار المختار في أي مجموعة عليه .on (أو .sel للأقواس)،
+   فبنحط aria-pressed على كل أخواته اللي ليهم نفس الكلاس، و.cur في شريط الأسبوع aria-current. مكان واحد بدل ما نعدّل ٤٠ قالب.
+   ما بنلمسش زرار role=switch/tab ولا اللي عليه aria-checked (ليهم حالتهم) */
+let ariaT=0;function ariaSel(){ariaT=0;const seen=new Set();
+  document.querySelectorAll('button.on,button.sel').forEach(b=>{const p=b.parentElement;if(!p||seen.has(p))return;seen.add(p);
+    const key=c=>[...c.classList].filter(x=>x!=='on'&&x!=='sel').sort().join(' ');const k=key(b);
+    for(const x of p.children){if(x.tagName!=='BUTTON'||key(x)!==k||x.hasAttribute('aria-checked')||/^(switch|tab)$/.test(x.getAttribute('role')||''))continue;
+      const v=String(x.classList.contains('on')||x.classList.contains('sel'));if(x.getAttribute('aria-pressed')!==v){x.setAttribute('aria-pressed',v);x.dataset.ap='1'}}});
+  document.querySelectorAll('button[data-ap][aria-pressed="true"]:not(.on):not(.sel)').forEach(x=>x.setAttribute('aria-pressed','false'));
+  document.querySelectorAll('button.dcell').forEach(b=>{const c=b.classList.contains('cur');if(c!==b.hasAttribute('aria-current'))c?b.setAttribute('aria-current','date'):b.removeAttribute('aria-current')})}
+new MutationObserver(()=>{if(!ariaT)ariaT=requestAnimationFrame(ariaSel)}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 
 const NAV={d:0,back:false};
 addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
