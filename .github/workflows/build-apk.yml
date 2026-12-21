@@ -70,7 +70,8 @@ jobs:
           M=$A/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.location" android:required="false" />\n</manifest>#' $M
           mkdir -p $A/src/main/res/raw
-          mkdir -p $A/src/main/res/drawable && cp assets/ic_stat_awbah.png $A/src/main/res/drawable/ic_stat_awbah.png
+          # أيقونة الإشعار (ورقة أوبة) بقت بمقاساتها في native/android/res/drawable-*dpi (tools/brand.js) وبتتنسخ في الخطوة اللي فوق
+          ls $A/src/main/res/drawable-*dpi/ic_stat_awbah.png
           cp www/audio/adhan/abdulbasit.mp3 $A/src/main/res/raw/adhan.mp3
           cp www/audio/adhan/fajr-makkah.mp3 $A/src/main/res/raw/adhan_fajr.mp3
           cp www/audio/adhkar_rem.mp3 $A/src/main/res/raw/adhkar_rem.mp3
