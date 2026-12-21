@@ -12,6 +12,7 @@
 | `assets/brand/awbah-wordmark.svg` | الشعار «أوبة» مسطّح بلون واحد (مرسوم من `www/img/logo-quote.png`، نفس الشكل) |
 | `assets/brand/awbah-leaf.svg` | الرمز الصغير «ورقة أوبة» (حتة من الشعار نفسه، مش رسمة جديدة) |
 | `assets/brand/play-icon-512.png` | أيقونة صفحة Google Play (إسلام بيرفعها بنفسه) |
+| `assets/play/` | صور صفحة Google Play: ٨ لقطات ١٠٨٠×١٩٢٠ والبانر ١٠٢٤×٥٠٠. بتتولّد من التطبيق نفسه بـ`node tools/play-shots.js` |
 | `www/img/wordmark.svg` | الشعار الذهبي لشاشة الافتتاح |
 | `assets/icon-*.png` و`www/img/logo.png` | النسخة اللامعة القديمة: للمساحات الكبيرة بس (إعلان، بانر) |
 
