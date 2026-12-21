@@ -425,19 +425,20 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .shhd button{background:none;border:0;color:inherit;font-size:30px;line-height:1;width:44px;height:44px;margin-inline-end:-10px;cursor:pointer}
 .shbd{padding:14px 16px 16px}
 .shseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px}.shseg button{border:0;background:none;font:inherit;font-size:18px;font-weight:700;color:var(--mute);padding:9px;border-radius:11px;cursor:pointer}.shseg button.on{background:var(--teal2);color:var(--onaccent)}
-.shrg{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin-top:12px}.shrg[hidden]{display:none}.shrg>*{border:1px solid var(--line);border-radius:12px;text-align:center;padding:6px 4px;background:var(--card);display:flex;flex-direction:column;justify-content:center;min-width:0}
-.shrg small{color:var(--mute);font-size:13px}.shrg b{font-size:17px}.shrg select{border:0;background:none;font:inherit;font-size:17px;text-align:center;color:var(--ink);padding:0;min-height:0;width:100%}
+.shrg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.shrg[hidden]{display:none}.shrg .shlb{grid-column:1/-1}
+.shrg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:48px;background:var(--card);font-size:16px;color:var(--mute)}
+.shrg select{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:18px;font-weight:700;color:var(--teal2);min-height:46px;padding:0}
 .shck{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:17px}.shck[hidden]{display:none}.shck input{width:22px;height:22px;flex:none}
-.shpv{display:flex;justify-content:center;background:light-dark(#eee8dc,#0b1512);border-radius:12px;padding:10px}.shpv[hidden]{display:none}.shpv img{max-width:100%;max-height:46vh;border-radius:6px;box-shadow:0 2px 10px #0003;cursor:pointer}
+.shlb{margin:14px 2px 6px;font-size:15px;color:var(--mute)}
+.shpv{display:flex;justify-content:center;background:light-dark(#eee8dc,#0b1512);border-radius:12px;padding:10px}.shpv[hidden]{display:none}.shpv img{max-width:100%;max-height:40vh;border-radius:6px;box-shadow:0 2px 10px #0003}
 .shtx{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9;font-size:17px;max-height:40vh;overflow:auto}.shtx[hidden]{display:none}
-.shtx .shbr{display:inline-block;border:1px dashed var(--line);background:none;font:inherit;font-size:15px;color:var(--mute);padding:0 10px;border-radius:10px;cursor:pointer}
-#shDedL[hidden],#shImgOpts[hidden]{display:none}
-.shtip{display:block;margin:6px auto 0;border:0;background:none;font:inherit;font-size:14px;color:var(--mute);cursor:pointer;padding:4px 8px}.shtip.off{color:var(--teal2);font-weight:700}
-.shwarn{margin:4px 0 0;text-align:center;font-size:14px;color:#b4531f}.shwarn[hidden]{display:none}
-.shopt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.shopt>span{font-size:16px;color:var(--mute)}
-.shcl{display:flex;gap:12px}.shcl button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.shcl button.on{outline:3px solid var(--teal2);outline-offset:2px}
-.shsz{display:flex;gap:6px}.shsz button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:6px 12px;border-radius:10px;cursor:pointer}.shsz button.on{background:var(--teal2);color:var(--onaccent);border-color:var(--teal2)}
-.shded{display:block;margin:12px 0 0;border:0;background:none;font:inherit;font-size:16px;color:var(--teal2);cursor:pointer;padding:4px 0}.shded[hidden]{display:none}
+#shDedL[hidden],#shImgOpts[hidden],.shrow[hidden]{display:none}
+.shwarn{margin:4px 0 0;text-align:center;font-size:14px;color:light-dark(#9a4416,#f0a070)}.shwarn[hidden]{display:none}
+.shcl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.shcl button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:76px;padding:8px 2px 6px;font:inherit;font-size:14px;line-height:1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.shcl button i{width:34px;height:34px;border-radius:50%;display:block;border:3px solid;box-sizing:border-box}.shcl button.on{border-color:var(--teal2);box-shadow:inset 0 0 0 1px var(--teal2);font-weight:700}
+.shsz{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:14px;padding:4px}.shsz button{border:0;background:none;color:var(--ink);font:inherit;font-size:16px;min-height:48px;border-radius:11px;cursor:pointer}.shsz button.on{background:var(--teal2);color:var(--onaccent);font-weight:700}
+.shrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16.5px;text-align:start;padding:6px 2px;cursor:pointer}.shtg>.shrow:last-of-type{border-bottom:0}
+.shrow small{display:block;color:var(--mute);font-size:13px;line-height:1.6}.shrow b{color:var(--teal2);flex:none}.shrow .chk{width:28px;height:28px;border-radius:8px}.shrow[aria-checked=true] .chk{background:var(--done);border-color:var(--done)}.shrow[aria-checked=true] .chk::after{content:"";width:12px;height:7px;border:3px solid var(--onaccent);border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px)}
 .shgo{width:100%;min-height:52px;font-size:19px;margin-top:14px;position:sticky;bottom:0;z-index:1;box-shadow:0 -10px 14px var(--card)} .ml span.mqkh::before{background:light-dark(#f6e3b4,#4a3a14);box-shadow:inset 0 -2px 0 light-dark(#c9962e,#d8b25a)} .khwd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .khwr{display:flex;flex-direction:column;gap:2px;background:light-dark(#fbf5e6,#1d2a25);border-radius:10px;padding:8px 10px;min-width:0} .khwr small{color:var(--teal2);font-weight:700} .khwr b{font-size:15px} .khws{font-family:var(--qf,inherit);font-size:15px;color:light-dark(#6b5a32,#d8c89a);overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .ml span.mqstop::before{background:light-dark(#e3f0d6,#1f3a26);box-shadow:inset 0 -2px 0 light-dark(#8fb070,#7a9d55)} .qystop{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);z-index:6;display:flex;gap:6px;justify-content:center;pointer-events:none} .qystop button{pointer-events:auto;border:1px solid light-dark(#5b7f3a,#9dbf6b);background:light-dark(#f3f8ec,#1b2f22);color:light-dark(#2d4a1e,#d9ecc4);border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;box-shadow:0 2px 10px #0002} .qystop .qysx{padding:8px 12px}
 .mlh{justify-content:center;font-family:q4bs,serif;font-size:calc(var(--hs)*.8);color:light-dark(#1b1b1b,#ece6d6);margin:calc(var(--lh)*.08) 0;height:calc(var(--lh)*.84);border:3px double light-dark(#b08d3a,#c9a95a);border-radius:calc(var(--lh)*.42);background:light-dark(#f6ecd0,#1c2a24)}
 .mlb{justify-content:center;font-family:q41,serif}
@@ -1294,6 +1295,7 @@ body.onb1.onbsp{--band:#0f3d2e}
       <ul class="rt">
         <li><b>النص القرآني:</b> مشروع <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a>، يُستعمل كما هو دون تغيير</li>
         <li><b>التفسير الميسر وخطوط المصحف:</b> <a href="https://qurancomplex.gov.sa" target="_blank" rel="noopener">مجمع الملك فهد لطباعة المصحف الشريف</a></li>
+        <li><b>إطار عنوان السورة في صور المشاركة:</b> خط «Juz name font» من مكتبة <a href="https://qul.tarteel.ai/resources/font/juz-name-font?tab=licence" target="_blank" rel="noopener">QUL</a> (Naveed Ahmad)، برخصة CC BY 4.0، على نمط مصحف المدينة النبوية</li>
         <li><b>الأذكار والأدعية:</b> كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني</li>
         <li><b>أحاديث ركن المرأة:</b> <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a></li>
         <li><b>أصوات الأذان:</b> <a href="https://www.islamweb.net" target="_blank" rel="noopener">إسلام ويب</a></li>
@@ -1450,17 +1452,19 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
      <div class="shhd"><b id="shH">مشاركة</b><button type="button" id="shX" aria-label="إغلاق">×</button></div>
      <div class="shbd">
      <div class="shseg" id="shKind"><button type="button" data-shk="img">صورة</button><button type="button" data-shk="txt">نص</button></div>
-     <div id="shRange" class="shrg" hidden><div><small>السورة</small><b id="shSur"></b></div><label><small>من</small><select id="shFrom"></select></label><label><small>إلى</small><select id="shTo"></select></label></div>
-     <label class="shck" id="shTafL" hidden><input type="checkbox" id="shTaf"> مع التفسير الميسر</label>
+     <div id="shRange" class="shrg" hidden><p class="shlb" id="shSur"></p><label><span>من</span><select id="shFrom" aria-label="من الآية"></select></label><label><span>إلى</span><select id="shTo" aria-label="إلى الآية"></select></label></div>
      <div class="shpv mt" id="shPvW"><img id="shPv" alt="معاينة الصورة"></div>
      <div class="shtx mt" id="shTx" hidden></div>
-     <button type="button" class="shtip" id="shTip" data-shbr="1"></button>
      <p class="shwarn" id="shWarn" hidden></p>
      <div id="shImgOpts">
-       <div class="shopt"><span>اللون</span><div class="shcl" id="shTh"></div></div>
-       <div class="shopt"><span>المقاس</span><div class="shsz" id="shSz"></div></div>
-       <button type="button" class="shded" id="shDedB">+ إهداء</button>
-       <label class="f" id="shDedL" hidden>سطر في أسفل الصورة<input type="text" id="shDed" maxlength="60" placeholder="مثل: صدقة جارية عن …"></label>
+       <p class="shlb">الشكل</p><div class="shcl" id="shTh" role="group" aria-label="الشكل"></div>
+       <p class="shlb">المقاس</p><div class="shsz" id="shSz" role="group" aria-label="المقاس"></div>
+     </div>
+     <div class="shtg mt">
+       <button type="button" class="shrow" id="shTafL" role="switch" aria-checked="false" hidden><span>مع التفسير الميسر</span><i class="chk" aria-hidden="true"></i></button>
+       <button type="button" class="shrow" id="shBr" role="switch" aria-checked="true" data-shbr="1"><span>«أوبة رفيق المسلم» في الأسفل</span><i class="chk" aria-hidden="true"></i></button>
+       <button type="button" class="shrow" id="shDedB"><span>إهداء<small>سطر في أسفل الصورة، مثل: صدقة جارية عن …</small></span><b>+ إضافة</b></button>
+       <label class="f" id="shDedL" hidden>الإهداء<input type="text" id="shDed" maxlength="60" placeholder="مثل: صدقة جارية عن …"></label>
      </div>
      <button class="btn shgo" id="shGo">مشاركة</button>
      <p class="sub" id="shMsg" style="margin:8px 0 0;text-align:center"></p>
@@ -2284,114 +2288,113 @@ function shAyah(g1,g2){g2=Math.max(g1,g2||g1);const s=gs(g1),a1=g1-QM.SL[s][0]+1
   const taf=Q.data?Array.from({length:g2-g1+1},(_,k)=>(g2>g1?'('+AR(a1+k)+') ':'')+(Q.data.f[g1+k-1]||'')).join(' '):'';
   return{kind:'ayah',g:g1,g2,s,body,taf,ref:'سورة '+QM.N[s]+': '+(g2>g1?AR(a1)+'–'+AR(a2):AR(a1)),title:'سورة '+QM.N[s]}}
 function shOpen(o){if(!o||!o.body)return;SHC.cur=o;const ov=$('#shOv');if(!ov)return;
-  $('#shTaf').checked=!!SHC.taf;$('#shDed').value=SHC.ded||'';$('#shMsg').textContent='';$('#shDedL').hidden=!SHC.ded;$('#shDedB').hidden=!!SHC.ded;
+  $('#shDed').value=SHC.ded||'';$('#shMsg').textContent='';$('#shDedL').dataset.open='';
   const isA=o.kind==='ayah'&&!!o.g;$('#shRange').hidden=!isA;$('#shTafL').hidden=!isA;   // verse options only for a verse
-  if(isA){const s=o.s,f0=QM.SL[s][0],last=f0+QM.SL[s][1]-1;$('#shSur').textContent=QM.N[s];
+  if(isA){const s=o.s,f0=QM.SL[s][0],last=f0+QM.SL[s][1]-1;$('#shSur').textContent='الآيات من سورة '+QM.N[s];
     $('#shFrom').innerHTML=Array.from({length:last-f0+1},(_,k)=>`<option value="${f0+k}"${f0+k===o.g?' selected':''}>${AR(k+1)}</option>`).join('');shToFill()}
   shPaint();ov.hidden=false;shPreview()}
 /* «إلى»: from the chosen first verse, up to ten verses, inside the same surah */
 function shToFill(){const o=SHC.cur;if(!o||o.kind!=='ayah')return;const s=o.s,f0=QM.SL[s][0],last=f0+QM.SL[s][1]-1,max=Math.min(last,o.g+9);
   $('#shTo').innerHTML=Array.from({length:max-o.g+1},(_,k)=>{const g=o.g+k;return`<option value="${g}"${g===(o.g2||o.g)?' selected':''}>${AR(g-f0+1)}</option>`}).join('')}
 function shClose(){const ov=$('#shOv');if(ov)ov.hidden=true}
-function shPaint(){const img=SHC.kind==='img';$('#shKind').querySelectorAll('[data-shk]').forEach(b=>b.classList.toggle('on',b.dataset.shk===SHC.kind));
-  $('#shImgOpts').hidden=!img;$('#shPvW').hidden=!img;$('#shTx').hidden=img;if(!img)$('#shWarn').hidden=true;
-  $('#shTh').innerHTML=Object.entries(SHT).map(([k,t])=>`<button type="button" class="${SHC.th===k?'on':''}" data-shth="${k}" style="background:${t.bg}" aria-label="${t.n}" aria-pressed="${SHC.th===k}"></button>`).join('');
+function shPaint(){const img=SHC.kind==='img';$('#shKind').querySelectorAll('[data-shk]').forEach(b=>{b.classList.toggle('on',b.dataset.shk===SHC.kind);b.setAttribute('aria-pressed',b.dataset.shk===SHC.kind)});
+  $('#shImgOpts').hidden=!img;$('#shPvW').hidden=!img;$('#shTx').hidden=img;{const dl=$('#shDedL'),op=!!SHC.ded||dl.dataset.open==='1';dl.hidden=!img||!op;$('#shDedB').hidden=!img||op}if(!img)$('#shWarn').hidden=true;
+  // each look shows its paper with a ring in its ornament colour, and its name under it (not colour alone)
+  $('#shTh').innerHTML=Object.entries(SHT).map(([k,t])=>`<button type="button" class="${SHC.th===k?'on':''}" data-shth="${k}" aria-pressed="${SHC.th===k}"><i style="background:${t.bg};border-color:${t.orn}"></i>${t.n}</button>`).join('');
   $('#shSz').innerHTML=Object.entries(SHZ).map(([k,z])=>`<button type="button" class="${SHC.sz===k?'on':''}" data-shsz="${k}" aria-pressed="${SHC.sz===k}">${z.n}</button>`).join('');
-  const tp=$('#shTip');tp.classList.toggle('off',!SHC.brand);
-  tp.textContent=SHC.brand?(img?'اضغط على الشعار لإخفائه':'اضغط على «أوبة رفيق المسلم» لإخفائه'):(img?'+ إظهار شعار أوبة':'+ إظهار «بواسطة تطبيق أوبة»');
-  if(!img){const o=SHC.cur,brand=SHC.brand;SHC.brand=0;const t=o?NUM(shText(o)):'';SHC.brand=brand;
-    $('#shTx').innerHTML=esc(t)+(brand?`\n\n<button type="button" class="shbr" data-shbr="1">${SHBR}</button>`:'')}}
+  $('#shBr').setAttribute('aria-checked',SHC.brand?'true':'false');$('#shTafL').setAttribute('aria-checked',SHC.taf?'true':'false');
+  if(!img){const o=SHC.cur;$('#shTx').textContent=o?NUM(shText(o)):''}}
 function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b)})}
-let SHLOGO=null;
-function shLogo(){if(SHLOGO)return SHLOGO;SHLOGO=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='img/logo.png'});return SHLOGO}
 function shWrap(c,text,maxW){const w=String(text||'').split(/\s+/).filter(Boolean),lines=[];let cur='';
   for(const p of w){const t=cur?cur+' '+p:p;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=p}else cur=t}
   if(cur)lines.push(cur);return lines}
-/* (build 98) share images: three looks, four sizes; the ayah is drawn with the mushaf's own glyphs (QCF4, the same print as the
-   mushaf page), so stop signs and the ayah-end medallion sit exactly as printed; every ornament is drawn here in code */
-const SHT={cream:{n:'كريمي',bg:'#f8f3e9',ink:'#12352a',acc:'#b8912a',frame:'#0f3d2e',sub:'#5a6b60',ban:'#0f3d2e',banInk:'#f3e6c4',badge:'#cbbd9c',bInk:'#ffffff'},
-  green:{n:'أخضر أوبة',bg:'#0f3d2e',ink:'#f6eed8',acc:'#d4af37',frame:'#d4af37',sub:'#c9d6c8',ban:'#d4af37',banInk:'#0f3d2e',badge:'rgba(246,238,216,0.16)',bInk:'#f6eed8'},
-  mushaf:{n:'مصحف',bg:'#fdf8ec',ink:'#1b1b1b',acc:'#b08d3a',frame:'#b08d3a',sub:'#7a6a4a',ban:'#f6ecd0',banInk:'#1b1b1b',badge:'#cbbd9c',bInk:'#ffffff'},
-  night:{n:'ليلي',bg:'#101a24',ink:'#eef1f4',acc:'#c9a96a',frame:'#c9a96a',sub:'#9fb0c0',ban:'#c9a96a',banInk:'#101a24',badge:'rgba(238,241,244,0.12)',bInk:'#eef1f4'}};
-const SHZ={auto:{n:'تلقائي',w:1080,h:0},sq:{n:'مربع',w:1080,h:1080},story:{n:'ستوري',w:1080,h:1920}};// h:0 → the height follows the text (1080 to 1920)
+/* (بعد ١٧٩، قرار إسلام) بطاقات المشاركة على شكل المصحف المطبوع: إطار عنوان السورة (حرف U+E000 من خط quran-common بتاع QUL،
+   رخصة CC BY 4.0، والإسناد في «المصادر والحقوق») واسم السورة جوّاه من خط المجمع q4bs، والبسملة لو التحديد من أول السورة،
+   والآيات بخط المصحف نفسه (QCF4). من غير إطار حوالين الصورة ومن غير شعار — اسم التطبيق سطر صغير تحت لو المستخدم سايبه */
+const SHT={cream:{n:'كريمي',bg:'#faf3e6',ink:'#1b1b1b',orn:'#8a6a3e',sub:'#7a6a52'},
+  mushaf:{n:'مصحف',bg:'#fdfbf5',ink:'#1b1b1b',orn:'#2f6b4f',sub:'#5c6f64'},
+  green:{n:'أخضر أوبة',bg:'#0f3d2e',ink:'#f6eed8',orn:'#d4af37',sub:'#c9d6c8'},
+  night:{n:'ليلي',bg:'#121212',ink:'#f2f2f2',orn:'#a9a9a9',sub:'#9a9a9a'}};
+const SHZ={auto:{n:'تلقائي',w:1080,h:0},sq:{n:'مربع',w:1080,h:1080},story:{n:'ستوري',w:1080,h:1920}};// h:0 → the height follows the text
+let SHFR=null;// the frame font: true when it loaded
+function shFrameFont(){return SHFR||(SHFR=new FontFace('awfr','url(fonts/qul/surah-frame.woff2)').load().then(f=>{document.fonts.add(f);return true}).catch(()=>{SHFR=null;return false}))}
 let SHH=null;// surah → its name glyph in the mushaf's header font
 async function shHeadGlyph(s){if(!SHH){SHH={};await mLoad();if(!M.data)return null;for(let p=1;p<=604;p++){const P=M.data[p];if(!P)continue;let pend=null;
     for(const L of P.l){if(L[0]==='h'){pend=L[2];continue}if(L[0]==='b'||pend==null)continue;const t=L[1];for(let i=1;i<t.length;i+=3)if(t[i]){SHH[gs(t[i])]=pend;pend=null;break}}}}
   return SHH[s]!=null?SHH[s]:null}
+/* the basmala line printed before surah s (in the page font q41, as the mushaf page draws it); none for الفاتحة (it is its first ayah) and التوبة */
+async function shBasmala(s){if(s===1||s===9)return null;await mLoad();if(!M.data)return null;const g0=QM.SL[s][0],p0=gpage(g0);let last=null,any=null;
+  for(let p=Math.max(1,p0-1);p<=p0;p++){const P=M.data[p];if(!P)continue;for(const L of P.l){if(L[0]==='b'){last=L[1];any=any||L[1];continue}
+    if(L[0]==='h')continue;const t=L[1];for(let i=1;i<t.length;i+=3)if(t[i]===g0)return last||any}}
+  return any}
 async function shGlyphs(g1,g2){await mLoad();if(!M.data)return null;const out=[];let cur=0,done=false;
   for(let p=gpage(g1);p<=gpage(g2)&&!done;p++){const P=M.data[p];if(!P)return null;if(!await mFont(P.f))return null;
     for(const L of P.l){if(L[0]==='h'||L[0]==='b')continue;const t=L[1];
       for(let i=0;i<t.length;i+=3){const g=t[i+1];if(g)cur=g;if(cur<g1)continue;if(cur>g2){done=true;break}out.push({c:mch(t[i]),f:P.f,me:t[i+2]===1});if(cur===g2&&t[i+2]===1){done=true;break}}if(done)break}}
   return out.length?out:null}
-function shFrame(x,W,H,t){const m=48;x.strokeStyle=t.frame;x.lineWidth=3;x.strokeRect(m,m,W-2*m,H-2*m);x.strokeStyle=t.acc;x.lineWidth=1.5;x.strokeRect(m+14,m+14,W-2*m-28,H-2*m-28);
-  for(const[cx,cy]of[[m+7,m+7],[W-m-7,m+7],[m+7,H-m-7],[W-m-7,H-m-7]]){x.save();x.translate(cx,cy);x.rotate(Math.PI/4);x.fillStyle=t.acc;x.fillRect(-14,-14,28,28);x.fillStyle=t.bg;x.fillRect(-7,-7,14,14);x.restore()}}
-/* the «مصحف» look: a wide band with a double gold border and small medallions, like the surah titles of the printed mushaf */
-function shBand(x,W,cy,t){const w=W-150,h=112,x0=(W-w)/2,y0=cy-h/2,rr=(X,Y,a,b,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,a,b,r):x.rect(X,Y,a,b)};
-  x.fillStyle=t.ban;rr(x0,y0,w,h,22);x.fill();x.strokeStyle=t.acc;x.lineWidth=4;rr(x0,y0,w,h,22);x.stroke();x.lineWidth=1.5;rr(x0+10,y0+10,w-20,h-20,14);x.stroke();
-  for(const cx of[x0+70,x0+w-70]){x.save();x.translate(cx,cy);for(let k=0;k<8;k++){x.rotate(Math.PI/4);x.fillStyle=t.acc;x.beginPath();x.ellipse(0,-17,6,13,0,0,7);x.fill()}x.fillStyle=t.ban;x.beginPath();x.arc(0,0,8,0,7);x.fill();x.fillStyle=t.acc;x.beginPath();x.arc(0,0,4,0,7);x.fill();x.restore()}
-  x.strokeStyle=t.acc;x.lineWidth=1.5;for(const[a,b]of[[x0+100,x0+w*0.3],[x0+w*0.7,x0+w-100]]){x.beginPath();x.moveTo(a,cy);x.lineTo(b,cy);x.stroke()}}
-function shStar(x,cx,cy,r,col,bg){x.save();x.translate(cx,cy);for(let k=0;k<2;k++){x.save();x.rotate(k*Math.PI/4);x.fillStyle=col;x.fillRect(-r,-r,2*r,2*r);x.restore()}x.fillStyle=bg;x.beginPath();x.arc(0,0,r*.78,0,7);x.fill();x.restore()}
+/* the header: the frame, and the name centred in its middle cartouche (measured, so long names like «العنكبوت» stay inside) */
+async function shHead(x,W,top,t,o,isA){const FW=W-80,ch='\uE000';
+  if(await shFrameFont()){x.font='100px awfr';const m=x.measureText(ch);const fz=Math.floor(100*FW/m.width);x.font=fz+'px awfr';const q=x.measureText(ch),gh=q.actualBoundingBoxAscent+q.actualBoundingBoxDescent;
+    x.fillStyle=t.orn;x.textAlign='center';x.direction='ltr';x.fillText(ch,W/2,top+q.actualBoundingBoxAscent);
+    const cy=top+gh/2;let txt=null,fam=null;
+    if(isA){const hg=await shHeadGlyph(o.s);if(hg!=null&&await mFont('bs')){txt=mch(hg);fam='q4bs'}}
+    if(!txt){txt=isA?'سورة '+QM.N[o.s]:(o.title||'ذكر');fam='"Amiri"'}
+    x.font='100px '+fam;x.direction=fam==='q4bs'?'ltr':'rtl';const n=x.measureText(txt),nw=n.actualBoundingBoxLeft+n.actualBoundingBoxRight,nh=n.actualBoundingBoxAscent+n.actualBoundingBoxDescent;
+    // the cartouche is about 40% of the frame wide and 55% of it high inside: fit the name in 36% × 50%
+    const k=Math.min(FW*.36/nw,gh*.50/nh,1.2);x.font=(fam==='"Amiri"'?'bold ':'')+Math.floor(100*k)+'px '+fam;const r=x.measureText(txt);
+    x.fillStyle=t.ink;x.fillText(txt,W/2+(r.actualBoundingBoxLeft-r.actualBoundingBoxRight)/2,cy+(r.actualBoundingBoxAscent-r.actualBoundingBoxDescent)/2);
+    return gh}
+  // the frame font did not load: a plain double-ruled band, so the card still has its title
+  const h=110;x.strokeStyle=t.orn;x.lineWidth=3;x.strokeRect(40,top,FW,h);x.lineWidth=1.5;x.strokeRect(50,top+10,FW-20,h-20);
+  x.fillStyle=t.ink;x.textAlign='center';x.direction='rtl';x.font='bold 46px "Amiri"';x.fillText(isA?'سورة '+QM.N[o.s]:(o.title||'ذكر'),W/2,top+h/2+16);return h}
 async function shCanvas(o){
   o={...o};for(const f of ['body','ref','sub','taf','title'])if(typeof o[f]==='string')o[f]=NUM(o[f]);
-  // (build 109) «تلقائي»: the width stays 1080 and the height follows the text, from a square (1080) up to a story (1920);
-  // the fixed sizes shrink the text to fit. c.small tells the window the text came out small.
-  const t=SHT[SHC.th]||SHT.cream,Z=SHZ[SHC.sz]||SHZ.auto,auto=!Z.h,W=Z.w,HMIN=1080,HMAX=1920;let H=Z.h||HMAX;const tall=!auto&&H>W*1.5,wide=W>H;
-  try{await Promise.all([document.fonts.load('60px "Amiri"'),document.fonts.load('bold 44px "Amiri"')])}catch(e){}
-  const c=document.createElement('canvas');let x=c.getContext('2d');
-  const ded=String(SHC.ded||'').trim(),logo=SHC.brand?await shLogo():null;
-  const footH=80+(SHC.brand?38+(logo?100:0):0)+(ded?48:0);       // the footer (logo, «بواسطة…», dedication), measured from the bottom
-  const isA=o.kind==='ayah',by=auto?128:wide?124:Math.max(128,tall?H*0.12:H*0.1),top=by+70,maxW=W-(wide?280:220);
-  const room=()=>H-footH-20-top;
-  // 1) lay the text out (measuring needs no size), 2) pick the height, 3) draw
-  let L=null;const GL=isA?await shGlyphs(o.g,o.g2||o.g):null;
-  if(GL){let fs=tall?96:wide?78:88,lines,lh,tlines,tf,tlh;const taf=SHC.taf&&o.taf?o.taf:'';
-    for(;;){const gap=fs*0.12;lines=[];let cur=[],cw=0;for(const g of GL){x.font=fs+'px q4'+g.f;const w=x.measureText(g.c).width;if(cw+w>maxW&&cur.length){lines.push({g:cur,w:cw-gap});cur=[];cw=0}cur.push({...g,w});cw+=w+gap}if(cur.length)lines.push({g:cur,w:cw-gap});
-      lh=Math.round(fs*1.62);tf=Math.max(28,Math.round(fs*0.4));tlh=Math.round(tf*1.6);x.font=tf+'px "Amiri"';tlines=taf?shWrap(x,taf,maxW):[];
-      const need=lines.length*lh+(tlines.length?tlines.length*tlh+60:0)+110;if(need<=room()||fs<=40){L={k:'g',fs,lines,lh,tlines,tf,tlh,need};break}fs-=4}}
-  else{const fam=isA?'"Amiri Quran","Amiri",serif':'"Amiri",serif',body=isA?'﴿'+o.body+'﴾':o.body,sub=o.sub||'';let fs=tall?100:wide?84:90,lines,lh,slines;
-    for(;;){x.font=fs+'px '+fam;lines=shWrap(x,body,maxW);lh=Math.round(fs*1.8);x.font='32px "Amiri"';slines=sub?shWrap(x,sub,maxW):[];
-      const need=lines.length*lh+slines.length*48+150;if(need<=room()||fs<=36){L={k:'t',fs,fam,lines,lh,slines,need};break}fs-=3}}
-  if(auto)H=Math.max(HMIN,Math.min(HMAX,Math.ceil(top+L.need+20+footH+30)));
+  // «تلقائي»: width 1080, the height follows the text (640 up to 1920); the fixed sizes shrink the text to fit and centre it.
+  // c.small tells the window the text came out small.
+  const t=SHT[SHC.th]||SHT.cream,Z=SHZ[SHC.sz]||SHZ.auto,auto=!Z.h,W=Z.w,HMIN=640,HMAX=1920,H0=Z.h||HMAX;
+  try{await Promise.all([document.fonts.load('60px "Amiri"'),document.fonts.load('bold 44px "Amiri"'),shFrameFont()])}catch(e){}
+  let c=document.createElement('canvas');let x=c.getContext('2d');
+  const ded=String(SHC.ded||'').trim(),isA=o.kind==='ayah',maxW=W-150,top=50;
+  const headH=Math.round((W-80)*0.125);   // the frame's height at full width (its glyph is 8:1); the real one is measured when drawing
+  const footH=44+(SHC.brand?44:0)+(ded?54:0);
+  const GL=isA?await shGlyphs(o.g,o.g2||o.g):null,bsm=isA&&GL&&(o.g-QM.SL[o.s][0]===0)?await shBasmala(o.s):null;
+  const taf=isA&&SHC.taf&&o.taf?o.taf:'';
+  // lay the text out, shrinking until it fits the tallest allowed card
+  let L=null;
+  for(let fs=isA&&GL?86:72;;fs-=4){
+    const room=H0-top-headH-footH-40;let need=0,R={fs};
+    if(GL){const gap=fs*.12,lines=[];let cur=[],cw=0;for(const g of GL){x.font=fs+'px q4'+g.f;const w=x.measureText(g.c).width;if(cw+w>maxW&&cur.length&&!(g.me&&cw+w<=maxW+fs*1.2)){lines.push({g:cur,w:cw-gap});cur=[];cw=0}cur.push({...g,w});cw+=w+gap}if(cur.length)lines.push({g:cur,w:cw-gap});
+      R.k='g';R.gap=gap;R.lines=lines;R.lh=Math.round(fs*1.7);R.bs=bsm?Math.round(fs*.95):0;need+=lines.length*R.lh+R.lh*.4+(bsm?R.bs*2.1:0)}
+    else{const fam=isA?'"Amiri Quran","Amiri",serif':'"Amiri",serif',body=isA?'﴿'+o.body+'﴾':o.body;x.font=fs+'px '+fam;R.k='t';R.fam=fam;R.lines=shWrap(x,body,maxW);R.lh=Math.round(fs*1.85);need+=R.lines.length*R.lh+fs*.55}
+    R.rf=isA?36:34;need+=o.ref?R.rf*1.9:0;
+    R.tf=Math.max(28,Math.round(fs*.4));R.tlh=Math.round(R.tf*1.6);x.font=R.tf+'px "Amiri"';R.tl=taf?shWrap(x,taf,maxW):[];need+=R.tl.length?R.tl.length*R.tlh+16:0;
+    x.font='32px "Amiri"';R.sl=!isA&&o.sub?shWrap(x,o.sub,maxW):[];need+=R.sl.length*48+(R.sl.length?10:0);
+    R.need=need+40;if(R.need<=room||fs<=(GL?40:36)){L=R;break}}
+  const H=auto?Math.max(HMIN,Math.min(HMAX,Math.ceil(top+headH+30+L.need+footH+20))):H0;
   c.width=W;c.height=H;x=c.getContext('2d');c.small=L.fs<(L.k==='g'?60:56);
   x.fillStyle=t.bg;x.fillRect(0,0,W,H);
-  const MS=SHC.th==='mushaf';   // (Islam, 9 Dec) like a printed mushaf: no pattern, no frame, the surah name in a decorated band, the ayah mark ends the text
-  if(!MS){x.save();x.globalAlpha=SHC.th==='cream'?0.05:0.07;x.strokeStyle=t.acc;x.lineWidth=1;for(let i=-H;i<W;i+=44){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();x.beginPath();x.moveTo(i+H,0);x.lineTo(i,H);x.stroke()}x.restore();
-  shFrame(x,W,H,t)}x.textAlign='center';x.direction='rtl';
-  // footer first (bottom up), so nothing ever runs over it
-  let foot=H-80;
-  if(SHC.brand){x.fillStyle=t.sub;x.font='28px "Amiri"';x.fillText(SHBR,W/2,foot);foot-=38;
-    if(logo){const bs=76,bx=(W-bs)/2,by=foot-bs;x.fillStyle=t.badge;x.beginPath();x.roundRect?x.roundRect(bx,by,bs,bs,18):x.rect(bx,by,bs,bs);x.fill();
-      const oc=document.createElement('canvas');oc.width=logo.width;oc.height=logo.height;const ox=oc.getContext('2d');ox.drawImage(logo,0,0);ox.globalCompositeOperation='source-in';ox.fillStyle=t.bInk;ox.fillRect(0,0,oc.width,oc.height);
-      const lw=56,lh=Math.round(lw*logo.height/logo.width);x.drawImage(oc,bx+(bs-lw)/2,by+(bs-lh)/2,lw,lh);foot=by-24}}
-  c.lg=SHC.brand?{x1:(W/2-190)/W,x2:(W/2+190)/W,y1:(H-215)/H,y2:(H-40)/H}:null;   // where the logo sits: a tap there hides it
-  if(ded){x.fillStyle=t.acc;x.font='bold 32px "Amiri"';x.fillText(ded,W/2,foot);foot-=48}
-  // header banner
-  const bw=Math.min(560,W*0.5);
-  if(MS)shBand(x,W,by,t);else{x.fillStyle=t.ban;x.beginPath();x.moveTo(W/2-bw/2,by-38);x.lineTo(W/2+bw/2,by-38);x.lineTo(W/2+bw/2+30,by);x.lineTo(W/2+bw/2,by+38);x.lineTo(W/2-bw/2,by+38);x.lineTo(W/2-bw/2-30,by);x.closePath();x.fill()}
-  x.fillStyle=t.banInk;let hdDone=false;
-  if(isA){const hg=await shHeadGlyph(o.s);if(hg!=null&&await mFont('bs')){x.font='60px q4bs';x.fillText(mch(hg),W/2,by+10);hdDone=true}}
-  if(!hdDone){x.font='bold 42px "Amiri"';x.fillText(isA?'سورة '+QM.N[o.s]:(o.title||'ذكر'),W/2,by+14)}
-  const bottom=foot-20;let y;
-  if(L.k==='g'){const{fs,lines,lh,tlines,tf,tlh}=L,gap=fs*0.12,blockH=L.need;
-    y=top+Math.max(0,(bottom-top-blockH)/2)+lh*0.8;x.fillStyle=t.ink;x.textAlign='right';x.direction='ltr';
-    for(const R of lines){let cx=W/2+R.w/2;for(const g of R.g){x.font=fs+'px q4'+g.f;x.fillText(g.c,cx,y);cx-=g.w+gap}y+=lh}
-    x.textAlign='center';x.direction='rtl';y-=lh*0.35;
-    if(MS){if(tlines.length){y+=24;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}return c}
-    shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
-    y+=58;x.fillStyle=t.acc;x.font='bold 36px "Amiri"';x.fillText(o.ref.replace(/^سورة /,''),W/2,y);
-    if(tlines.length){y+=tlh+8;x.fillStyle=t.sub;x.font=tf+'px "Amiri"';for(const l of tlines){x.fillText(l,W/2,y);y+=tlh}}
-    return c}
-  // dhikr (or the mushaf glyphs could not load): clear Arabic text
-  const{fs,fam,lines,lh,slines}=L,blockH=L.need;
-  y=top+Math.max(0,(bottom-top-blockH)/2)+fs*0.8;x.fillStyle=t.ink;x.font=fs+'px '+fam;for(const l of lines){x.fillText(l,W/2,y);y+=lh}
-  y-=lh*0.45;shStar(x,W/2,y,12,t.acc,t.bg);x.strokeStyle=t.acc;x.lineWidth=2;x.beginPath();x.moveTo(W/2-200,y);x.lineTo(W/2-28,y);x.moveTo(W/2+28,y);x.lineTo(W/2+200,y);x.stroke();
-  if(o.ref){y+=58;x.fillStyle=t.acc;x.font='bold 34px "Amiri"';x.fillText(o.ref,W/2,y)}
-  if(slines.length){y+=52;x.fillStyle=t.sub;x.font='32px "Amiri"';for(const l of slines){x.fillText(l,W/2,y);y+=48}}
+  const hh=await shHead(x,W,top,t,o,isA);
+  // the footer, bottom up: the app's name, then the dedication
+  let foot=H-44;x.textAlign='center';x.direction='rtl';
+  if(SHC.brand){x.fillStyle=t.sub;x.font='26px "Amiri"';x.fillText(SHBR,W/2,foot);foot-=44}
+  if(ded){x.fillStyle=t.orn;x.font='bold 32px "Amiri"';x.fillText(ded,W/2,foot);foot-=54}
+  // the body, centred between the header and the footer
+  const y0=top+hh+30,y1=foot-10;let y=y0+Math.max(0,(y1-y0-L.need)/2);
+  if(L.k==='g'){
+    if(bsm&&await mFont(1)){x.font=L.bs+'px q41';x.fillStyle=t.orn;x.textAlign='center';x.direction='ltr';y+=L.bs*1.05;x.fillText(bsm.map(mch).join(''),W/2,y);y+=L.bs*.95}
+    y+=L.lh*.68;x.fillStyle=t.ink;x.textAlign='right';x.direction='ltr';
+    for(const R of L.lines){let cx=W/2+R.w/2;for(const g of R.g){x.font=L.fs+'px q4'+g.f;x.fillText(g.c,cx,y);cx-=g.w+L.gap}y+=L.lh}
+    y-=L.lh*.32}
+  else{y+=L.fs*1.15;x.fillStyle=t.ink;x.font=L.fs+'px '+L.fam;x.textAlign='center';x.direction='rtl';for(const l of L.lines){x.fillText(l,W/2,y);y+=L.lh}y-=L.lh*.35}
+  x.textAlign='center';x.direction='rtl';
+  if(o.ref){y+=L.rf*1.5;x.fillStyle=t.orn;x.font='bold '+L.rf+'px "Amiri"';x.fillText(isA?o.ref.replace(/^سورة /,''):o.ref,W/2,y)}
+  if(L.tl.length){y+=16;x.fillStyle=t.sub;x.font=L.tf+'px "Amiri"';for(const l of L.tl){y+=L.tlh;x.fillText(l,W/2,y)}}
+  if(L.sl.length){y+=10;x.fillStyle=t.sub;x.font='32px "Amiri"';for(const l of L.sl){y+=48;x.fillText(l,W/2,y)}}
   return c}
-let SHPV=0,SHLG=null,SHCV=null;const shKey=()=>JSON.stringify([SHC.cur,SHC.th,SHC.sz,SHC.brand,SHC.ded,SHC.taf,UI.font]);
+let SHPV=0,SHCV=null;const shKey=()=>JSON.stringify([SHC.cur,SHC.th,SHC.sz,SHC.brand,SHC.ded,SHC.taf,UI.font]);
 // the full-size image is already drawn for the preview: keep it, and encode it in the background, so «مشاركة» answers at once
 const shEnc=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.93)).then(async blob=>({blob,b64:await blobB64(blob)}));
-async function shPreview(){if(SHC.kind!=='img'||!SHC.cur)return;const n=++SHPV,k=shKey();try{const c=await shCanvas(SHC.cur);if(n!==SHPV)return;$('#shPv').src=c.toDataURL('image/jpeg',0.82);SHLG=c.lg;SHCV={n,k,c,pre:null};setTimeout(()=>{if(SHCV&&SHCV.n===n&&!SHCV.pre)SHCV.pre=shEnc(c).catch(()=>null)},250);
+async function shPreview(){if(SHC.kind!=='img'||!SHC.cur)return;const n=++SHPV,k=shKey();try{const c=await shCanvas(SHC.cur);if(n!==SHPV)return;$('#shPv').src=c.toDataURL('image/jpeg',0.82);SHCV={n,k,c,pre:null};setTimeout(()=>{if(SHCV&&SHCV.n===n&&!SHCV.pre)SHCV.pre=shEnc(c).catch(()=>null)},250);
   const w=$('#shWarn');w.hidden=!c.small;if(c.small)w.textContent=SHC.cur.kind==='ayah'?'النص طويل فصغُر الخط؛ قلّل عدد الآيات أو ألغِ التفسير.':'النص طويل فصغُر الخط؛ مشاركته نصًّا أوضح.'}catch(e){console.warn('shPreview',e)}}
 async function shShareImage(){
   const o=SHC.cur;if(!o)return;const m=$('#shMsg'),g=$('#shGo');if(g.disabled)return;
@@ -4830,11 +4833,8 @@ lsScan().then(()=>{if(S.view==='listen')renderListen()});
 $('#qShL').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,0)};$('#qShS').onclick=()=>{if(Q.hi)shOpen(shAyah(Q.hi))};
 $('#shX').onclick=shClose;$('#shOv').addEventListener('click',e=>{if(e.target.id==='shOv')shClose()});
 $('#shGo').onclick=()=>{const o=SHC.cur;if(!o)return;if(SHC.kind==='img'){shShareImage();return}shClose();shareTxt(shText(o),o.title||'أوبة')};
-$('#shTaf').onchange=e=>{SHC.taf=e.target.checked?1:0;shSave();shPaint();shPreview()};
-$('#shDedB').onclick=()=>{$('#shDedB').hidden=true;$('#shDedL').hidden=false;$('#shDed').focus()};
-/* a tap on the logo in the preview hides it (as in «وحي»); the line under the preview brings it back */
-$('#shPv').addEventListener('click',e=>{const g=SHLG;if(!g)return;const r=e.currentTarget.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
-  if(fx>=g.x1&&fx<=g.x2&&fy>=g.y1&&fy<=g.y2){SHC.brand=0;shSave();shPaint();shPreview()}});
+$('#shTafL').onclick=()=>{SHC.taf=SHC.taf?0:1;shSave();shPaint();shPreview()};
+$('#shDedB').onclick=()=>{$('#shDedL').dataset.open='1';shPaint();$('#shDed').focus()};
 $('#shDed').addEventListener('input',e=>{SHC.ded=e.target.value;shSave();clearTimeout(shPreview.t);shPreview.t=setTimeout(shPreview,350)});
 $('#shTo').onchange=e=>{const o=SHC.cur;if(o&&o.kind==='ayah'){SHC.cur=shAyah(o.g,+e.target.value);shPaint();shPreview()}};
 $('#shFrom').onchange=e=>{const o=SHC.cur;if(o&&o.kind==='ayah'){const g=+e.target.value,n=(o.g2||o.g)-o.g;SHC.cur=shAyah(g,g+n);
