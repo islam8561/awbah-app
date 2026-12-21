@@ -889,7 +889,30 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .rdb{position:relative}.rdb::after{content:"";position:absolute;inset:-9px -2px;z-index:1}
 .phd{position:relative}.phd::after{content:"";position:absolute;inset:-12px 0;z-index:1}
 .cnt button{min-width:48px;height:48px}.cnt input{height:48px}
-#v-today .btn{min-height:48px}#v-today .btn.sm{min-height:48px}#v-today input[type=text],#v-today input:not([type]),#v-today input[type=number]{min-height:48px}
+/* التطبيق كله: الأزرار بتكبر فعلًا لـ٤٨، والـchip والأيقونات واللينكات مساحة ضغط بس (زي Material: الشكل ٤٠ ومساحة اللمس ٤٨) */
+.btn,.btn.sm,.lqb,.mqh{min-height:48px}
+.view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),.view select,.zfs input{min-height:48px}
+.zplay,[data-hcnav],[data-mtnav],.btn.sm{min-width:48px}
+.chips{row-gap:8px}
+label.row{min-height:48px}
+#nlOv .chip,#khOv .khpre .chip{min-height:40px}#nlOv .chips,#khOv .khpre{padding-top:5px;padding-bottom:9px}
+.shhd button{width:48px;height:48px;margin-inline-end:-12px}
+.lovx{min-height:48px;min-width:48px;padding:0 10px}.lqsh .tpl button,.hlcol button,.qbov .st button{min-height:48px}
+.lqsh input:not([type=checkbox]):not([type=radio]):not([type=range]),.lqsh select,.alov input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),.alov select{min-height:48px}
+/* نافذة الختمة: تفضل مضغوطة (طلب إسلام بعد ١٧٥) — الألوان ٤٠ ومساحة ضغط ٤٨، والباقي ٤٨ */
+#khOv .khcl button{width:40px;height:40px;position:relative}#khOv .khcl button::after{content:"";position:absolute;inset:-6px;z-index:1}
+#khOv .shseg button,.shck{min-height:48px}#khOv #khGo{min-height:48px!important}
+#khOv .khft label{flex-direction:row;align-items:center;gap:6px;padding:0 8px}#khOv .khft small{flex:none}#khOv .khft select{flex:1;min-width:0;min-height:46px}
+#khOv .khst .btn{min-width:40px;min-height:40px;position:relative}#khOv .khst .btn::after{content:"";position:absolute;inset:-5px;z-index:1}
+#khOv .khr{margin-top:4px}#khOv .shck{margin-top:2px}#khOv .khl{margin:6px 0 2px}#khOv .khcl{margin-bottom:4px}#khOv .khft{margin-top:4px}
+/* «قائمة المهام ♡» */
+.tkplus,.tkth{width:48px;height:48px}.tkcup{height:48px}.tkchk{display:flex;align-items:center;gap:8px;min-height:48px}
+.tkc,.tkrs{position:relative}.tkc::after{content:"";position:absolute;inset:-12px;z-index:1}.tkrs::after{content:"";position:absolute;inset:-6px 0;z-index:1}
+.lkx{position:relative;display:inline-block}.view a.lkx[href]::after{content:"";position:absolute;inset:-12px -16px;z-index:1}
+.chip,.zib,#dateBar .nav,.lnk,.sstg button,.view a[href]{position:relative}
+.chip::after,.sstg button::after{content:"";position:absolute;inset:-5px 0;z-index:1}
+.zib::after,#dateBar .nav::after{content:"";position:absolute;inset:-4px;z-index:1}
+.lnk::after,.view a[href]::after{content:"";position:absolute;inset:-11px -8px;z-index:1}
 </style>
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
@@ -3439,11 +3462,11 @@ setInterval(()=>{const P=document.getElementById('ptFull');if(document.hidden||!
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();PTLK=k;
   const chips=Object.keys(PN).map(p=>`<span class="pt${n&&n.k===k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b><span class="ptl" data-pt="${ptlAt(p,t,n)}">${(v=>v.replace(' ',' <b>')+'</b>')(ptlTxt(ptlAt(p,t,n)))}</span></span>`).join('');
   const iq=curIqama(),nx=iq?`<span class="iqc">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}`:`الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}`)+((()=>{const la=!iq&&pelOn()&&lastAdhan();return la?`<small class="pel">مضى على أذان ${pname(la.p,la.k)} ${left(new Date()-la.t)}</small>`:''})()):'';
-  const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
+  const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span>${nx}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" class="lkx">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}<div class="pts">${chips}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b></span><span class="sub">قبل الفجر بـ <input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> دقيقة</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · اضغط لفتح البوصلة</small></span></button>`;
   ptLine();
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)}${PR.gps?(PR.gpsAt?' · تحدّد '+esc(ptAgo(+PR.gpsAt)):''):' · مدينة مختارة يدويًا'} · <a href="#qibla" style="color:var(--teal2)">تغيير</a>`;
+  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)}${PR.gps?(PR.gpsAt?' · تحدّد '+esc(ptAgo(+PR.gpsAt)):''):' · مدينة مختارة يدويًا'} · <a href="#qibla" class="lkx" style="color:var(--teal2)">تغيير</a>`;
   const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&!inL;if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 موقعي الحالي (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
    <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="number" step="0.0001" id="ptLat" value="${PR.lat}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="number" step="0.0001" id="ptLng" value="${PR.lng}"></label></div>
    <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
