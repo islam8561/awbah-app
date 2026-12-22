@@ -21,6 +21,10 @@
 - [ ] تجربة Playwright للحاجة الجديدة + التجارب القديمة اللي بتلمس نفس الجزء.
 - [ ] لو Java اتلمس: يتجمّع هنا (`:app:compileReleaseJavaWithJavac` بـ`android-36`).
 - [ ] لو المواقيت اتلمست: `node tools/calc-parity.js <json.jar>` = صفر اختلاف.
+- [ ] **يوم تغيير التوقيت:** `node tools/dst.js` (صفر) و`node tools/dst-saved.js <json.jar>` (البيانات المحفوظة من نسخة قديمة بتتصلّح).
+- [ ] لو الأذان أو أي خدمة صوت اتلمست: `node tools/adhan-page.js` (صوت واحد بس)، و`ANDROID_HOME=… bash tools/native/run.sh` (Java الحقيقي على محاكاة أندرويد ٧ لـ١٦: مكالمات، تركيز الصوت، مواعيد أيام كاملة).
+- [ ] **الترقية:** `bash tools/upgrade/run.sh` (١٦٨ ← الحالي، مذكر ومؤنث). بعد كل إصدار رسمي زوّد تجربة من كوميته.
+- [ ] لو «ورد مشترك» أو القواعد اتلمسوا: `bash tools/grp/run.sh` = «كله تمام».
 - [ ] لو إشعارات الصلاة اتلمست: `node tools/notes-parity.js <json.jar>` = كله متطابق.
 - [ ] **متصفح قديم:** Chrome 113 و119 (`storage.googleapis.com/chrome-for-testing-public`): الألوان ومقاس الصفحة. أندرويد القديم بـWebView قديم بيبقى زيه.
 - [ ] حجم خط الواجهة ١٣٠٪: النوافذ الطويلة، والدوسة على سطر في PDF، والمصحف.

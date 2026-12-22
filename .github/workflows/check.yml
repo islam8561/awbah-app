@@ -25,5 +25,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: مواقيت يوم تغيير التوقيت
         run: node tools/dst.js
+      - name: صوت واحد للأذان والتطبيق مفتوح
+        run: node tools/adhan-page.js
       - name: فحص التطبيق
         run: node tools/check.js

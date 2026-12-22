@@ -4459,8 +4459,9 @@ async function grSync(){if(GR.busy){GR.more=true;return}if(!grOn())return;const 
 /* حذف كل اللي للمستخدم في السحابة من «ورد مشترك»: مستنداته m وtq (دفعة واحدة: كلها أو ولا حاجة) وبعدين الهوية المجهولة نفسها.
    المجموع بيفضل لأنه رقم مالوش صاحب. محتاج `allow delete` في firestore.rules؛ من غيرها بيقول «حدثت مشكلة» وما بيلمسش حاجة. */
 async function grWipe(b){if(GR.busy){toast('جارِ حفظ مشاركتك، حاول بعد لحظات');return}GR.busy=true;b.disabled=true;
-  try{const c=await wjFs();if(!c)throw new Error('net');const w=c.fs.batch();
-    GR.me.forEach(g=>{const r=c.fs.doc('grp/'+g.id);w.delete(r.collection('m').doc(c.u.uid));w.delete(r.collection('tq').doc(c.u.uid))});await w.commit();
+  try{const c=await wjFs();if(!c)throw new Error('net');
+    /* معاملة مش batch: من غير نت المعاملة بترجّع خطأ، لكن batch بيستنّى النت على طول والزرار بيفضل واقف */
+    await c.fs.runTransaction(async w=>{GR.me.forEach(g=>{const r=c.fs.doc('grp/'+g.id);w.delete(r.collection('m').doc(c.u.uid));w.delete(r.collection('tq').doc(c.u.uid))})});
     Object.keys(GR.subs).forEach(k=>{try{GR.subs[k]()}catch(e){}delete GR.subs[k]});
     try{await c.u.delete()}catch(e){try{await firebase.apps.find(x=>x.name==='grp').auth().signOut()}catch(x){}}
     wjC=null;GR.me=[];GR.doc={};grSave();toast('حُذفت مشاركتك في الورد المشترك')}
@@ -4515,7 +4516,7 @@ function grSheet(mode){const u=GR.ui=GR.ui||{mode:'new',pick:0,end:'',err:''};if
   const p=u.pick,oth=p===GRP0.length;let b=`<div class="grtabs"><button type="button" class="grt${u.mode==='new'?' on':''}" data-grm="new">ورد جديد</button><button type="button" class="grt${u.mode==='join'?' on':''}" data-grm="join">انضمام برمز</button></div>`;
   if(u.mode==='new'){b+=`<p class="sub" style="margin:10px 0 8px">${G('اختر الورد، ثم ادعُ أصحابك برمزه.','اختاري الورد، ثم ادعي صاحباتك برمزه.')} لا يظهر اسم أحد، والعدد فقط.</p>
     <div class="grpk">${GRP0.map((x,i)=>`<button type="button" class="grt${p===i?' on':''}" data-grpk="${i}">${esc(x[0])}</button>`).join('')}<button type="button" class="grt${oth?' on':''}" data-grpk="${GRP0.length}">ورد آخر</button></div>`;
-    if(oth)b+=`<input type="text" id="grT" maxlength="60" placeholder="اسم الورد" aria-label="اسم الورد" value="${esc(u.t||'')}" style="width:100%;margin-top:8px"><p class="sub" style="margin:6px 0 0">يرى هذا الاسمَ كلُّ من ينضم برمزك. وببدء الورد فأنت توافق على <a href="https://islam8561.github.io/awbah-app/privacy.html#terms" target="_blank" rel="noopener">شروط الاستخدام</a>: لا إساءة ولا أسماء أشخاص.</p><select id="grK" aria-label="نوع الورد" style="width:100%;margin-top:8px"><option value="done"${u.k!=='count'?' selected':''}>كل واحد يتمّه</option><option value="count"${u.k==='count'?' selected':''}>عدد نجمعه معًا</option></select>`;
+    if(oth)b+=`<input type="text" id="grT" maxlength="60" placeholder="اسم الورد" aria-label="اسم الورد" value="${esc(u.t||'')}" style="width:100%;margin-top:8px"><p class="sub" style="margin:6px 0 0">يرى هذا الاسمَ كلُّ من ينضم برمزك. وببدء الورد فأنت توافق على <a href="https://islam8561.github.io/awbah-app/privacy.html#terms" target="_blank" rel="noopener" style="color:var(--teal)">شروط الاستخدام</a>: لا إساءة ولا أسماء أشخاص.</p><select id="grK" aria-label="نوع الورد" style="width:100%;margin-top:8px"><option value="done"${u.k!=='count'?' selected':''}>كل واحد يتمّه</option><option value="count"${u.k==='count'?' selected':''}>عدد نجمعه معًا</option></select>`;
     const isC=oth?u.k==='count':GRP0[p][1]==='count';
     if(isC)b+=`<label class="f" style="margin-top:8px">العدد المطلوب معًا<input type="text" id="grN" inputmode="numeric" maxlength="7" value="${esc(u.n!=null?u.n:(oth?'':NUM(GRP0[p][2])))}"></label>`;
     b+=`<label class="f" style="margin-top:8px">المدة<select id="grE"><option value="">بلا موعد</option><option value="0"${u.end==='0'?' selected':''}>اليوم فقط</option><option value="6"${u.end==='6'?' selected':''}>أسبوع</option><option value="29"${u.end==='29'?' selected':''}>شهر</option></select></label>
