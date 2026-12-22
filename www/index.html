@@ -4342,7 +4342,7 @@ function wjTiers(c){const v=0.5*wjFx(c);let e=Math.floor(Math.log10(v)),i=0,best
 let wjFail=0;
 async function wjFs(){if(!window.FB_CFG||!navigator.onLine||Date.now()-wjFail<60000)return null;try{const fs=await fbLoad();let u=await authReady();
   if(!u)u=(await firebase.auth().signInAnonymously()).user;return u?{fs,u}:null}catch(e){wjFail=Date.now();return null}}
-const GR={me:[],doc:{},subs:{},busy:false,ui:null,amt:{},cur:false};
+const GR={me:[],doc:{},subs:{},busy:false,more:false,ui:null,amt:{},cur:false};
 try{GR.me=JSON.parse(localStorage.getItem('grpMe')||'[]');if(!Array.isArray(GR.me))GR.me=[]}catch(e){GR.me=[]}
 const grSave=()=>{try{localStorage.setItem('grpMe',JSON.stringify(GR.me.slice(-30)))}catch(e){}};
 const grOn=()=>UI.gr!==0;
@@ -4350,14 +4350,19 @@ const grLive=g=>!g.hid&&(!g.end||g.end>=today());
 const grName=()=>'ورد مشترك';
 function grWatch(){GR.me.filter(grLive).forEach(g=>{if(GR.subs[g.id])return;GR.subs[g.id]=1;
   wjFs().then(c=>{if(!c){delete GR.subs[g.id];return}GR.subs[g.id]=c.fs.doc('grp/'+g.id).onSnapshot(s=>{if(s.exists)GR.doc[g.id]=s.data();renderGr()},()=>{})}).catch(()=>{delete GR.subs[g.id]})})}
+/* عضوية الورد بهوية المستخدم الحالية. الهوية بتتغيّر لما الزائر يدخل بجوجل أو يخرج منه، فلو مش عضو بيها بينضم الأول،
+   وإلا اللي بيتبعت بعدها كان بيترفض في صمت */
+async function grMem(c,ref){const me=ref.collection('m').doc(c.u.uid),x=await me.get();if(x.exists)return x.data();
+  const F=firebase.firestore.FieldValue,b=c.fs.batch();b.set(me,{at:F.serverTimestamp(),d:0,c:0,a:0});b.update(ref,{m:F.increment(1)});await b.commit();return{d:0,c:0,a:0}}
 /* بنبعت اللي اتسجّل على الجهاز ولسه ما اتبعتش، ولو فشل بيفضل مستني للفتحة الجاية */
-async function grSync(){if(GR.busy)return;const P=GR.me.filter(g=>(g.d&&!g.sd)||(g.c>(g.sc||0))||(g.tq&&!g.ts));if(!P.length)return;
+async function grSync(){if(GR.busy){GR.more=true;return}const P=GR.me.filter(g=>(g.d&&!g.sd)||(g.c>(g.sc||0))||(g.tq&&!g.ts));if(!P.length)return;
   GR.busy=true;try{const c=await wjFs();if(!c)return;const inc=firebase.firestore.FieldValue.increment,ts=firebase.firestore.FieldValue.serverTimestamp;
-    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);
-      try{if(g.d&&!g.sd){const b=c.fs.batch();b.update(me,{d:1,a:g.a|0});b.update(ref,{d:inc(1),amt:inc(g.a|0)});await b.commit();g.sd=1;grSave()}}catch(e){}
-      try{while(g.c>(g.sc||0)){const x=Math.min(g.c-(g.sc||0),10000),b=c.fs.batch();b.update(me,{c:inc(x)});b.update(ref,{c:inc(x)});await b.commit();g.sc=(g.sc||0)+x;grSave()}}catch(e){}
+    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);let M=null;
+      if((g.d&&!g.sd)||g.c>(g.sc||0))try{M=await grMem(c,ref)}catch(e){}
+      try{if(M&&g.d&&!g.sd){if(!M.d){const b=c.fs.batch();b.update(me,{d:1,a:g.a|0});b.update(ref,{d:inc(1),amt:inc(g.a|0)});await b.commit()}g.sd=1;grSave()}}catch(e){}
+      try{while(M&&g.c>(g.sc||0)){const x=Math.min(g.c-(g.sc||0),10000),b=c.fs.batch();b.update(me,{c:inc(x)});b.update(ref,{c:inc(x)});await b.commit();g.sc=(g.sc||0)+x;grSave()}}catch(e){}
       try{if(g.tq&&!g.ts){const b=c.fs.batch();b.set(ref.collection('tq').doc(c.u.uid),{at:ts()});b.update(ref,{enc:inc(1)});await b.commit();g.ts=1;grSave()}}catch(e){}}
-  }finally{GR.busy=false;renderGr()}}
+  }finally{GR.busy=false;renderGr();if(GR.more){GR.more=false;grSync()}}}
 async function grCreate(t,k,n,end){const c=await wjFs();if(!c)throw new Error('net');const ts=firebase.firestore.FieldValue.serverTimestamp;
   for(let tr=0;tr<5;tr++){const r=crypto.getRandomValues(new Uint8Array(6));let id='';r.forEach(x=>id+=GRAB[x%GRAB.length]);
     const ref=c.fs.doc('grp/'+id),b=c.fs.batch();
@@ -4365,8 +4370,7 @@ async function grCreate(t,k,n,end){const c=await wjFs();if(!c)throw new Error('n
     try{await b.commit();GR.me.push({id,t,k,n,end,d:0,c:0,a:0});grSave();return id}catch(e){if(e&&e.code!=='permission-denied')throw e}}
   throw new Error('code')}
 async function grJoin(id){const c=await wjFs();if(!c)throw new Error('net');const ref=c.fs.doc('grp/'+id),s=await ref.get();if(!s.exists)throw new Error('none');
-  const D=s.data(),me=ref.collection('m').doc(c.u.uid);let m=null;try{const x=await me.get();if(x.exists)m=x.data()}catch(e){}
-  if(!m){const ts=firebase.firestore.FieldValue.serverTimestamp,b=c.fs.batch();b.set(me,{at:ts(),d:0,c:0,a:0});b.update(ref,{m:firebase.firestore.FieldValue.increment(1)});await b.commit();m={d:0,c:0,a:0}}
+  const D=s.data(),m=await grMem(c,ref);
   const old=GR.me.find(g=>g.id===id);if(old){old.hid=0;old.d=Math.max(old.d|0,m.d|0)}
   else GR.me.push({id,t:D.t,k:D.k,n:D.n|0,end:D.end||'',d:m.d|0,c:m.c|0,a:m.a|0,sd:m.d|0,sc:m.c|0});
   GR.doc[id]=D;grSave();return D}

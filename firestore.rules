@@ -6,7 +6,8 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // «ورد مع أصحابك»: anyone with the code can read a group's counters (no names are stored);
+    // «ورد مشترك»: anyone with the code can read a group's counters (no names are stored), one group at a time:
+    // it must stay `get`, never `read` — `read` also allows listing every group, so its title would be seen without the code;
     // each counter moves only together with the person's own member doc, once per person
     match /grp/{g} {
       function nw(f) { return request.resource.data[f]; }
@@ -25,7 +26,7 @@ service cloud.firestore {
           && nw('c') - od('c') == getAfter(mp()).data.c - get(mp()).data.c;
       }
       function enc() { return only(['enc']) && nw('enc') == od('enc') + 1 && !exists(tp()) && existsAfter(tp()); }
-      allow read: if true;
+      allow get: if true;
       allow create: if request.auth != null && g.matches('^[A-HJ-KM-NP-Z2-9]{6}$')
         && request.resource.data.keys().hasOnly(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
         && request.resource.data.keys().hasAll(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
