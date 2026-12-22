@@ -14,8 +14,7 @@ for(const c of ['days','subs','alarms','notes','config']){await t('own list '+c,
 for(const p of P)await t('own delete '+p,assertSucceeds(A.doc('users/alice/'+p).delete()));
 await t('list all users',assertFails(A.collection('users').get()));
 await t('other collection',assertFails(A.doc('foo/x').set({a:1})));await t('other collection read',assertFails(A.doc('foo/x').get()));
-await A.doc('grp/ABC234').get();
 await t('guest cannot list wards',assertFails(U.collection('grp').get()));await t('signed cannot list wards',assertFails(A.collection('grp').get()));
-await t('signed cannot query wards',assertFails(A.collection('grp').where('t','>','').limit(1).get()));await t('cannot list members',assertFails(A.collection('grp/ABC234/m').get()));
-await t('missing ward get ok',assertSucceeds(A.doc('grp/ZZZ999').get()));
+await t('signed cannot query wards',assertFails(A.collection('grp').where('t','>','').limit(1).get()));await t('cannot list members',assertFails(A.collection('grp/ABCDE23456/m').get()));
+await t('missing ward get denied',assertFails(A.doc('grp/ZZZZZ99999').get()));
 console.log('168 paths: ok',ok,'bad',bad);await env.cleanup();process.exit(bad?1:0);

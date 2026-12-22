@@ -6,15 +6,19 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // «ورد مشترك»: anyone with the code can read a group's counters (no names are stored), one group at a time:
-    // it must stay `get`, never `read` — `read` also allows listing every group, so its title would be seen without the code;
-    // each counter moves only together with the person's own member doc, once per person
+    // «ورد مشترك»: only someone who joined a group can read it, one group at a time.
+    // - a read returns the whole document, so nothing private may be stored in it: no creator id and no member ids;
+    // - it must stay `get`, never `read`: `read` also allows listing every group;
+    // - the code is the invitation, so it is 10 random characters, too long to be guessed;
+    // - each counter moves only together with the person's own private document, once per person
     match /grp/{g} {
       function nw(f) { return request.resource.data[f]; }
       function od(f) { return resource.data[f]; }
       function only(L) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(L); }
+      function gp() { return /databases/$(database)/documents/grp/$(g); }
       function mp() { return /databases/$(database)/documents/grp/$(g)/m/$(request.auth.uid); }
       function tp() { return /databases/$(database)/documents/grp/$(g)/tq/$(request.auth.uid); }
+      function member() { return request.auth != null && exists(mp()); }
       function join() { return only(['m']) && nw('m') == od('m') + 1 && !exists(mp()) && existsAfter(mp()); }
       function done() {
         return only(['d', 'amt']) && nw('d') == od('d') + 1 && exists(mp())
@@ -25,22 +29,24 @@ service cloud.firestore {
         return only(['c']) && exists(mp())
           && nw('c') - od('c') == getAfter(mp()).data.c - get(mp()).data.c;
       }
-      function enc() { return only(['enc']) && nw('enc') == od('enc') + 1 && !exists(tp()) && existsAfter(tp()); }
-      allow get: if true;
-      allow create: if request.auth != null && g.matches('^[A-HJ-KM-NP-Z2-9]{6}$')
-        && request.resource.data.keys().hasOnly(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
-        && request.resource.data.keys().hasAll(['t', 'k', 'n', 'end', 'at', 'by', 'm', 'd', 'c', 'amt', 'enc'])
+      function enc() {
+        return only(['enc']) && nw('enc') == od('enc') + 1 && exists(mp())
+          && !exists(tp()) && existsAfter(tp());
+      }
+      allow get: if member();
+      allow create: if request.auth != null && g.matches('^[A-HJ-KM-NP-Z2-9]{10}$')
+        && request.resource.data.keys().hasOnly(['t', 'k', 'n', 'end', 'at', 'm', 'd', 'c', 'amt', 'enc'])
+        && request.resource.data.keys().hasAll(['t', 'k', 'n', 'end', 'at', 'm', 'd', 'c', 'amt', 'enc'])
         && nw('t') is string && nw('t').size() > 0 && nw('t').size() <= 60
         && nw('k') in ['done', 'count', 'sadaqa']
         && nw('n') is int && nw('n') >= 0 && nw('n') <= 1000000
         && nw('end') is string && (nw('end') == '' || nw('end').matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
-        && nw('at') == request.time && nw('by') == request.auth.uid
+        && nw('at') == request.time
         && nw('m') == 1 && nw('d') == 0 && nw('c') == 0 && nw('amt') == 0 && nw('enc') == 0
         && existsAfter(mp());
       allow update: if request.auth != null && (join() || done() || cnt() || enc());
 
       match /m/{u} {
-        function gp() { return /databases/$(database)/documents/grp/$(g); }
         allow read: if request.auth != null && request.auth.uid == u;
         allow create: if request.auth != null && request.auth.uid == u
           && request.resource.data.keys().hasOnly(['at', 'd', 'c', 'a'])
@@ -59,9 +65,10 @@ service cloud.firestore {
       }
       match /tq/{u} {
         allow read: if request.auth != null && request.auth.uid == u;
-        allow create: if request.auth != null && request.auth.uid == u
+        allow create: if member() && request.auth.uid == u
           && request.resource.data.keys().hasOnly(['at'])
-          && request.resource.data.at == request.time;
+          && request.resource.data.at == request.time
+          && getAfter(gp()).data.enc == get(gp()).data.enc + 1;
       }
     }
   }

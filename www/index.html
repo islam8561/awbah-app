@@ -4323,11 +4323,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 /* ---------- «ورد مشترك» (بعد ١٧١، طلب إسلام) ----------
    أي حد يبدأ ورد (البقرة، ختمة، الصلاة على النبي ﷺ بعدد للمجموعة، صدقة…) ويبعت رمزه لأصحابه، وكل واحد يسجّل «أتممتُ» أو يضيف عددًا.
    التطبيق نفسه ما بيحددش يوم ولا عدد (قرار إسلام: مش تقليد لحد، ومش تخصيص يوم من غير دليل)، ومفيش أسماء خالص: العدد بس.
-   السحابة: grp/<الرمز> = {t,k,n,end,at,by,m,d,c,amt,enc}، و grp/<الرمز>/m/<uid> = {at,d,c,a}، و grp/<الرمز>/tq/<uid>. القواعد في firestore.rules.
-   الجهاز: localStorage.grpMe = [{id,t,k,n,end,d,c,a,sd,sc,tq,ts,hid}] — d/c/tq اللي عمله المستخدم، وsd/sc/ts اللي اتبعت، فلو مفيش نت بيتبعت بعدين.
-   من غير حساب جوجل بندخل «مجهول» (signInAnonymously). */
+   السحابة: grp/<الرمز> = {t,k,n,end,at,m,d,c,amt,enc}، و grp/<الرمز>/m/<uid> = {at,d,c,a}، و grp/<الرمز>/tq/<uid>. القواعد في firestore.rules.
+   اللي بيقرا الورد لازم يكون منضم، والقراية بترجّع المستند كله، فممنوع يتحط فيه أي حاجة تدل على شخص (زي معرّف المنشئ).
+   الجهاز: localStorage.grpMe = [{id,t,k,n,end,d,c,a,sd,sc,tq,ts,hid,u}] — d/c/tq اللي عمله المستخدم، وsd/sc/ts اللي اتبعت، وu الهوية اللي انضم بيها، فلو مفيش نت بيتبعت بعدين.
+   الدخول «مجهول» دايمًا (signInAnonymously)، حتى لو المستخدم داخل بجوجل. */
 const GRP0=[['سورة البقرة','done',0],['ختمة القرآن','done',0],['سورة الكهف','done',0],['الصلاة على النبي ﷺ','count',10000],['الاستغفار','count',10000],['صدقة','sadaqa',0]];
 const GRAB='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+/* الرمز ١٠ حروف عشان ما يتخمّنش، وبيتعرض خمسة وخمسة. grCodeOf بتقراه من أي كتابة، حتى لو المستخدم لصق رسالة الدعوة كلها */
+const grFmt=id=>id.slice(0,5)+'-'+id.slice(5);
+const grCodeOf=v=>{const s=numParse(v).toUpperCase(),m=s.match(/[A-HJ-KM-NP-Z2-9]{5}-[A-HJ-KM-NP-Z2-9]{5}(?![A-Z0-9])/g);
+  if(m)return m[m.length-1].replace('-','');const x=s.replace(/[^A-Z0-9]/g,'');return x.length===10?x:''};
 /* العملات للصدقة: [الكود، الاسم، كام وحدة = دولار] — تقريبي */
 const WJCUR=[['EGP','جنيه مصري',50],['SAR','ريال سعودي',3.75],['AED','درهم إماراتي',3.67],['KWD','دينار كويتي',0.31],['QAR','ريال قطري',3.64],['BHD','دينار بحريني',0.376],['OMR','ريال عماني',0.385],['JOD','دينار أردني',0.709],['IQD','دينار عراقي',1310],['LYD','دينار ليبي',5.5],['TND','دينار تونسي',3],['DZD','دينار جزائري',135],['MAD','درهم مغربي',9.5],['SDG','جنيه سوداني',600],['TRY','ليرة تركية',42],['PKR','روبية باكستانية',280],['MYR','رينغيت ماليزي',4.3],['IDR','روبية إندونيسية',16500],['EUR','يورو',0.88],['GBP','جنيه إسترليني',0.76],['USD','دولار أمريكي',1]];
 const WJCC={eg:'EGP',sa:'SAR',ae:'AED',kw:'KWD',qa:'QAR',bh:'BHD',om:'OMR',jo:'JOD',iq:'IQD',ly:'LYD',tn:'TND',dz:'DZD',ma:'MAD',sd:'SDG',tr:'TRY',pk:'PKR',my:'MYR',id:'IDR',de:'EUR',fr:'EUR',be:'EUR',nl:'EUR',it:'EUR',es:'EUR',at:'EUR',ie:'EUR',gb:'GBP'};
@@ -4339,9 +4344,13 @@ function wjTiers(c){const v=0.5*wjFx(c);let e=Math.floor(Math.log10(v)),i=0,best
   [1,2,5,10].forEach((m,j)=>{const d=Math.abs(Math.log(m*Math.pow(10,e)/v));if(d<best){best=d;i=j}});if(i===3){i=0;e++}
   const o=[];for(let n=0;n<8;n++){o.push(+([1,2,5][i]*Math.pow(10,e)).toPrecision(2));if(++i===3){i=0;e++}}return o}
 /* لو الدخول فشل (مثلًا «Anonymous» مش مفعّل في Firebase) ما نعيدش المحاولة قبل دقيقة */
-let wjFail=0;
-async function wjFs(){if(!window.FB_CFG||!navigator.onLine||Date.now()-wjFail<60000)return null;try{const fs=await fbLoad();let u=await authReady();
-  if(!u)u=(await firebase.auth().signInAnonymously()).user;return u?{fs,u}:null}catch(e){wjFail=Date.now();return null}}
+let wjFail=0,wjC=null;
+/* الورد له هوية مجهولة لوحده على كل موبايل (نسخة Firebase اسمها grp)، مش حساب جوجل: فمعرّف الحساب ما بيتخزّنش في الورد،
+   والدخول بجوجل أو الخروج منه ما بيغيّرش العضوية ولا بيعدّ الشخص مرتين */
+async function wjFs(){if(!window.FB_CFG||!navigator.onLine||Date.now()-wjFail<60000)return null;
+  return wjC||(wjC=(async()=>{await fbLoad();const a=firebase.apps.find(x=>x.name==='grp')||firebase.initializeApp(window.FB_CFG,'grp'),A=a.auth();
+    const u=await new Promise(ok=>{const off=A.onAuthStateChanged(x=>{off();ok(x)})})||(await A.signInAnonymously()).user;return{fs:a.firestore(),u}})()
+    .catch(()=>{wjC=null;wjFail=Date.now();return null}))}
 const GR={me:[],doc:{},subs:{},busy:false,more:false,ui:null,amt:{},cur:false};
 try{GR.me=JSON.parse(localStorage.getItem('grpMe')||'[]');if(!Array.isArray(GR.me))GR.me=[]}catch(e){GR.me=[]}
 const grSave=()=>{try{localStorage.setItem('grpMe',JSON.stringify(GR.me.slice(-30)))}catch(e){}};
@@ -4349,33 +4358,36 @@ const grOn=()=>UI.gr!==0;
 const grLive=g=>!g.hid&&(!g.end||g.end>=today());
 const grName=()=>'ورد مشترك';
 function grWatch(){GR.me.filter(grLive).forEach(g=>{if(GR.subs[g.id])return;GR.subs[g.id]=1;
-  wjFs().then(c=>{if(!c){delete GR.subs[g.id];return}GR.subs[g.id]=c.fs.doc('grp/'+g.id).onSnapshot(s=>{if(s.exists)GR.doc[g.id]=s.data();renderGr()},()=>{})}).catch(()=>{delete GR.subs[g.id]})})}
-/* عضوية الورد بهوية المستخدم الحالية. الهوية بتتغيّر لما الزائر يدخل بجوجل أو يخرج منه، فلو مش عضو بيها بينضم الأول،
-   وإلا اللي بيتبعت بعدها كان بيترفض في صمت */
-async function grMem(c,ref){const me=ref.collection('m').doc(c.u.uid),x=await me.get();if(x.exists)return x.data();
-  const F=firebase.firestore.FieldValue,b=c.fs.batch();b.set(me,{at:F.serverTimestamp(),d:0,c:0,a:0});b.update(ref,{m:F.increment(1)});await b.commit();return{d:0,c:0,a:0}}
+  wjFs().then(async c=>{if(!c){delete GR.subs[g.id];return}const ref=c.fs.doc('grp/'+g.id);
+    if(g.u!==c.u.uid){await grMem(c,ref);g.u=c.u.uid;grSave()}   // القراية للأعضاء بس
+    GR.subs[g.id]=ref.onSnapshot(s=>{if(s.exists)GR.doc[g.id]=s.data();renderGr()},()=>{})}).catch(e=>{if(!e||e.code!=='permission-denied')delete GR.subs[g.id]})})}
+/* عضوية الورد: بتقرا سطر المستخدم، ولو مش عضو بينضم الأول، وإلا القراية والإرسال بيترفضوا */
+async function grMem(c,ref){const me=ref.collection('m').doc(c.u.uid);let x=await me.get();if(x.exists)return x.data();
+  const F=firebase.firestore.FieldValue,b=c.fs.batch();b.set(me,{at:F.serverTimestamp(),d:0,c:0,a:0});b.update(ref,{m:F.increment(1)});
+  try{await b.commit()}catch(e){x=await me.get();if(x.exists)return x.data();throw e}return{d:0,c:0,a:0}}
 /* بنبعت اللي اتسجّل على الجهاز ولسه ما اتبعتش، ولو فشل بيفضل مستني للفتحة الجاية */
 async function grSync(){if(GR.busy){GR.more=true;return}const P=GR.me.filter(g=>(g.d&&!g.sd)||(g.c>(g.sc||0))||(g.tq&&!g.ts));if(!P.length)return;
   GR.busy=true;try{const c=await wjFs();if(!c)return;const inc=firebase.firestore.FieldValue.increment,ts=firebase.firestore.FieldValue.serverTimestamp;
-    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);let M=null;
-      if((g.d&&!g.sd)||g.c>(g.sc||0))try{M=await grMem(c,ref)}catch(e){}
+    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);let M=null;try{M=await grMem(c,ref)}catch(e){}
       try{if(M&&g.d&&!g.sd){if(!M.d){const b=c.fs.batch();b.update(me,{d:1,a:g.a|0});b.update(ref,{d:inc(1),amt:inc(g.a|0)});await b.commit()}g.sd=1;grSave()}}catch(e){}
       try{while(M&&g.c>(g.sc||0)){const x=Math.min(g.c-(g.sc||0),10000),b=c.fs.batch();b.update(me,{c:inc(x)});b.update(ref,{c:inc(x)});await b.commit();g.sc=(g.sc||0)+x;grSave()}}catch(e){}
-      try{if(g.tq&&!g.ts){const b=c.fs.batch();b.set(ref.collection('tq').doc(c.u.uid),{at:ts()});b.update(ref,{enc:inc(1)});await b.commit();g.ts=1;grSave()}}catch(e){}}
+      try{if(M&&g.tq&&!g.ts){const b=c.fs.batch();b.set(ref.collection('tq').doc(c.u.uid),{at:ts()});b.update(ref,{enc:inc(1)});await b.commit();g.ts=1;grSave()}}catch(e){}}
   }finally{GR.busy=false;renderGr();if(GR.more){GR.more=false;grSync()}}}
 async function grCreate(t,k,n,end){const c=await wjFs();if(!c)throw new Error('net');const ts=firebase.firestore.FieldValue.serverTimestamp;
-  for(let tr=0;tr<5;tr++){const r=crypto.getRandomValues(new Uint8Array(6));let id='';r.forEach(x=>id+=GRAB[x%GRAB.length]);
+  for(let tr=0;tr<3;tr++){let id='';while(id.length<10){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)id+=GRAB[x%31]}
     const ref=c.fs.doc('grp/'+id),b=c.fs.batch();
-    b.set(ref,{t,k,n,end,at:ts(),by:c.u.uid,m:1,d:0,c:0,amt:0,enc:0});b.set(ref.collection('m').doc(c.u.uid),{at:ts(),d:0,c:0,a:0});
-    try{await b.commit();GR.me.push({id,t,k,n,end,d:0,c:0,a:0});grSave();return id}catch(e){if(e&&e.code!=='permission-denied')throw e}}
+    b.set(ref,{t,k,n,end,at:ts(),m:1,d:0,c:0,amt:0,enc:0});b.set(ref.collection('m').doc(c.u.uid),{at:ts(),d:0,c:0,a:0});
+    try{await b.commit();GR.me.push({id,t,k,n,end,d:0,c:0,a:0,u:c.u.uid});grSave();return id}catch(e){if(e&&e.code!=='permission-denied')throw e}}
   throw new Error('code')}
-async function grJoin(id){const c=await wjFs();if(!c)throw new Error('net');const ref=c.fs.doc('grp/'+id),s=await ref.get();if(!s.exists)throw new Error('none');
-  const D=s.data(),m=await grMem(c,ref);
-  const old=GR.me.find(g=>g.id===id);if(old){old.hid=0;old.d=Math.max(old.d|0,m.d|0)}
-  else GR.me.push({id,t:D.t,k:D.k,n:D.n|0,end:D.end||'',d:m.d|0,c:m.c|0,a:m.a|0,sd:m.d|0,sc:m.c|0});
+async function grJoin(id){const c=await wjFs();if(!c)throw new Error('net');const ref=c.fs.doc('grp/'+id);let m;
+  /* الانضمام الأول وبعده القراية: القواعد ما بتقولش لغير العضو إن الورد موجود، فالرفض هنا معناه رمز غلط */
+  try{m=await grMem(c,ref)}catch(e){throw e&&(e.code==='permission-denied'||e.code==='not-found')?new Error('none'):e}
+  const D=(await ref.get()).data();
+  const old=GR.me.find(g=>g.id===id);if(old){old.hid=0;old.d=Math.max(old.d|0,m.d|0);old.u=c.u.uid}
+  else GR.me.push({id,t:D.t,k:D.k,n:D.n|0,end:D.end||'',d:m.d|0,c:m.c|0,a:m.a|0,sd:m.d|0,sc:m.c|0,u:c.u.uid});
   GR.doc[id]=D;grSave();return D}
 function grShare(g){const t=`دعوة إلى وردٍ نقوم به معًا: «${g.t}»${g.k==='count'&&g.n?' — '+tnf(g.n)+' مرة معًا':''}${g.end?'، حتى '+fmtS.format(pk(g.end)):''}.\n`+
-  `افتح تطبيق «${SHBR}» ← «المحاسبة» ← «${grName()}» ← «انضمام برمز»، واكتب الرمز: ${g.id}\nولا يظهر اسم أحد، والعدد فقط.\nhttps://play.google.com/store/apps/details?id=com.awbah.app`;
+  `افتح تطبيق «${SHBR}» ← «المحاسبة» ← «${grName()}» ← «انضمام برمز»، واكتب الرمز: ${grFmt(g.id)}\nولا يظهر اسم أحد، والعدد فقط.\nhttps://play.google.com/store/apps/details?id=com.awbah.app`;
   if(SHP()&&SHP().share)SHP().share({text:t,dialogTitle:G('ادعُ أصحابك','ادعي صاحباتك')}).catch(()=>{});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('تم نسخ الدعوة')}catch(x){}}}
 function grItem(g){const D=GR.doc[g.id],cur=wjCurNow(),m=D?(+D.m||0):0,dn=D?(+D.d||0):0,tot=D?(+D.c||0):0;
   let h=`<div class="grg"><div class="grh"><b>${esc(g.t)}</b><button class="x" data-grx="${esc(g.id)}" aria-label="إخفاء">×</button></div>`;
@@ -4393,12 +4405,16 @@ function grItem(g){const D=GR.doc[g.id],cur=wjCurNow(),m=D?(+D.m||0):0,dn=D?(+D.
       <div class="grcur">${GR.cur?`<select id="grCurSel" aria-label="العملة">${WJCUR.map(x=>`<option value="${x[0]}"${x[0]===cur?' selected':''}>${x[1]}</option>`).join('')}</select>`:`العملة: ${esc(wjCurName(cur))} · <button type="button" class="lnk" data-grcur="1">تغيير</button>`}</div>`}
     h+=`<button type="button" class="btn" style="width:100%;margin-top:8px" data-grdone="${esc(g.id)}"${g.k==='sadaqa'&&!GR.amt[g.id]?' disabled':''}>أتممتُ</button>`}
   const enc=D?(+D.enc||0):0;
-  h+=`<div class="grft"><button type="button" class="lnk" data-grsh="${esc(g.id)}">${G('ادعُ أصحابك','ادعي صاحباتك')} · <bdi dir="ltr">${esc(g.id)}</bdi></button>`+
+  h+=`<div class="grft"><button type="button" class="lnk" data-grsh="${esc(g.id)}">${G('ادعُ أصحابك','ادعي صاحباتك')} · <bdi dir="ltr" style="white-space:nowrap">${esc(grFmt(g.id))}</bdi></button>`+
     `<button type="button" class="btn ghost sm" data-grtq="${esc(g.id)}"${g.tq?' disabled':''}>${g.tq?G('دعوتَ لهم بالقبول ✓','دعوتِ لهم بالقبول ✓'):'اللهم تقبّل منهم'}${enc?' · '+tnf(enc):''}</button></div></div>`;
   return h}
+/* التحديث الحي بيوصل والمستخدم بيكتب عددًا: خانته بتفضل مكانها زي ما هي، وكل اللي حواليها بيتحدّث */
+function grPaint(el,h){const f=[...el.querySelectorAll('.grcf')].find(x=>x.elements.x.value||x.contains(document.activeElement)),t=document.createElement('div');t.innerHTML=h;
+  const n=f&&t.querySelector(`.grcf[data-grid="${f.dataset.grid}"]`);if(!n){el.innerHTML=h;return}
+  for(let a=f,b=n;a!==el;a=a.parentNode,b=b.parentNode){const C=[...b.parentNode.childNodes],i=C.indexOf(b);[...a.parentNode.childNodes].forEach(x=>{if(x!==a)x.remove()});a.before(...C.slice(0,i));a.after(...C.slice(i+1))}}
 function renderGr(){const el=$('#grCard');if(!el)return;const L=GR.me.filter(grLive).slice(-10);
   if(!grOn()||S.cur!==today()||!L.length){el.hidden=true;return}
-  grWatch();el.hidden=false;el.innerHTML=`<div class="grhd"><strong>${grName()}</strong><button type="button" class="lnk" data-gropen="new">+ ورد جديد</button></div>`+L.map(grItem).join('')}
+  grWatch();el.hidden=false;grPaint(el,`<div class="grhd"><strong>${grName()}</strong><button type="button" class="lnk" data-gropen="new">+ ورد جديد</button></div>`+L.map(grItem).join(''))}
 function grSheet(mode){const u=GR.ui=GR.ui||{mode:'new',pick:0,end:'',err:''};if(mode)u.mode=mode;$('#grSheet').hidden=false;$('#grTtl').textContent=grName();
   const p=u.pick,oth=p===GRP0.length;let b=`<div class="grtabs"><button type="button" class="grt${u.mode==='new'?' on':''}" data-grm="new">ورد جديد</button><button type="button" class="grt${u.mode==='join'?' on':''}" data-grm="join">انضمام برمز</button></div>`;
   if(u.mode==='new'){b+=`<p class="sub" style="margin:10px 0 8px">${G('اختر الورد، ثم ادعُ أصحابك برمزه.','اختاري الورد، ثم ادعي صاحباتك برمزه.')} لا يظهر اسم أحد، والعدد فقط.</p>
@@ -4408,7 +4424,7 @@ function grSheet(mode){const u=GR.ui=GR.ui||{mode:'new',pick:0,end:'',err:''};if
     if(isC)b+=`<label class="f" style="margin-top:8px">العدد المطلوب معًا<input type="text" id="grN" inputmode="numeric" maxlength="7" value="${esc(u.n!=null?u.n:(oth?'':NUM(GRP0[p][2])))}"></label>`;
     b+=`<label class="f" style="margin-top:8px">المدة<select id="grE"><option value="">بلا موعد</option><option value="0"${u.end==='0'?' selected':''}>اليوم فقط</option><option value="6"${u.end==='6'?' selected':''}>أسبوع</option><option value="29"${u.end==='29'?' selected':''}>شهر</option></select></label>
       <button type="button" class="btn" id="grGo" style="width:100%;margin-top:12px">${G('ابدأ وادعُ أصحابك','ابدئي وادعي صاحباتك')}</button>`}
-  else b+=`<p class="sub" style="margin:10px 0 8px">${G('اكتب الرمز الذي وصلك في الدعوة.','اكتبي الرمز الذي وصلكِ في الدعوة.')}</p><input type="text" id="grCode" dir="ltr" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC234" aria-label="الرمز" value="${esc(u.code||'')}" style="width:100%;text-align:center;font-size:22px;letter-spacing:4px"><button type="button" class="btn" id="grJoinB" style="width:100%;margin-top:12px">انضمام</button>`;
+  else b+=`<p class="sub" style="margin:10px 0 8px">${G('اكتب الرمز الذي وصلك في الدعوة، أو الصق رسالة الدعوة كلها.','اكتبي الرمز الذي وصلكِ في الدعوة، أو الصقي رسالة الدعوة كلها.')}</p><input type="text" id="grCode" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="ABCDE-FGH23" aria-label="الرمز" value="${esc(u.code||'')}" style="width:100%;text-align:center;font-size:20px;letter-spacing:1px"><button type="button" class="btn" id="grJoinB" style="width:100%;margin-top:12px">انضمام</button>`;
   if(u.err)b+=`<p class="sub" style="color:var(--coral);margin:8px 0 0">${esc(u.err)}</p>`;
   $('#grBody').innerHTML=b}
 const grClose=()=>{$('#grSheet').hidden=true;GR.ui=null};
@@ -4426,7 +4442,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.id==='grX'||t.
         let n=0;if(k==='count'){n=parseInt(numParse(u.n||''))||0;if(n<1||n>1000000){u.err='العدد من ١ إلى مليون.';grSheet();return}}
         const end=u.end===''||u.end==null?'':addD(today(),+u.end);b.disabled=true;b.textContent='جارٍ الإنشاء…';
         const id=await grCreate(tt.slice(0,60),k,n,end);grClose();renderGr();grShare(GR.me.find(g=>g.id===id))}
-      else{const id=(u.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(id.length!==6){u.err='الرمز ستة أحرف.';grSheet();return}
+      else{const id=grCodeOf(u.code);if(!id){u.err='الرمز عشرة أحرف وأرقام.';grSheet();return}
         b.disabled=true;b.textContent='جارٍ الانضمام…';const D=await grJoin(id);grClose();renderGr();toast(G('انضممتَ إلى «','انضممتِ إلى «')+D.t+'»')}}
     catch(x){u.err=grErr(x);grSheet()}return}
   if(b.dataset.gram){GR.amt[b.dataset.grid]=+b.dataset.gram;renderGr();return}
@@ -4439,10 +4455,12 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.id==='grX'||t.
     /* الصدقة بتتخزّن بسنتات الدولار، وأقصاها ١٠٠٠ دولار للشخص */
     g.a=g.k==='sadaqa'?Math.max(1,Math.min(100000,Math.round(GR.amt[g.id]/wjFx(wjCurNow())*100))):0;g.d=1;delete GR.amt[g.id];grSave();toast(G('تقبّل الله منك','تقبّل الله منكِ'));renderGr();grSync()}});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList||!f.classList.contains('grcf'))return;e.preventDefault();
-  const g=GR.me.find(x=>x.id===f.dataset.grid),x=parseInt(numParse(f.elements.x.value))||0;if(!g||x<1)return;g.c=(g.c|0)+Math.min(x,100000);grSave();renderGr();grSync()});
+  const g=GR.me.find(x=>x.id===f.dataset.grid),x=parseInt(numParse(f.elements.x.value))||0;if(!g||x<1)return;g.c=(g.c|0)+Math.min(x,100000);grSave();f.reset();f.elements.x.blur();renderGr();grSync()});
+/* لصق رسالة الدعوة كلها: الخانة بيفضل فيها الرمز بس */
+document.addEventListener('input',e=>{if(e.target.id==='grCode'&&e.target.value.length>11){const id=grCodeOf(e.target.value);if(id)e.target.value=grFmt(id)}});
 document.addEventListener('change',e=>{if(e.target.id==='grCurSel'){UI.wcur=e.target.value;GR.cur=false;GR.amt={};saveUI();renderGr()}
   else if(e.target.id==='grK'||e.target.id==='grE'){grRead();if(e.target.id==='grK')grSheet()}});
-setTimeout(()=>{grSync();renderGr()},5000);addEventListener('online',()=>setTimeout(()=>{GR.subs={};grSync();renderGr()},3000));
+setTimeout(()=>{grSync();renderGr()},5000);addEventListener('online',()=>setTimeout(()=>{Object.keys(GR.subs).forEach(k=>{if(typeof GR.subs[k]!=='function')delete GR.subs[k]});grSync();renderGr()},3000));
 try{renderGr()}catch(e){}
 /* ---------- vault ---------- */
 const V={key:null,cfg:null,t:0,shown:{},msg:''};
