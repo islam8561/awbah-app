@@ -51,8 +51,15 @@ const STUB = () => {
   // ١) كل ملفات JSON في www/data و docs لازم تتقري من غير غلط
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   for (const f of [...walk(ROOT + '/data'), ...walk(path.join(__dirname, '..', 'docs'))].filter(f => f.endsWith('.json'))) {
-    try { JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { problems.push(`ملف JSON بايظ: ${path.relative(path.join(__dirname, '..'), f)} — ${e.message}`); }
+    const rel = path.relative(path.join(__dirname, '..'), f), raw = fs.readFileSync(f, 'utf8');
+    try { JSON.parse(raw); } catch (e) { problems.push(`ملف JSON بايظ: ${rel} — ${e.message}`); }
+    // حرف ضايع (U+FFFD) أو رمز مش من النص: ٧٦ حرف كانوا ضايعين في كتب الحديث من المصدر نفسه (تقرير الجاهزية، ٢٢ ديسمبر ٢٠٢٦)
+    const odd = raw.match(/[\uFFFD\uFFFC]|<br|\$\$|\\\\/g);
+    if (odd) problems.push(`رموز غريبة جوّه النص: ${rel} — ${odd.length} (${[...new Set(odd)].map(x => JSON.stringify(x)).join(' ')})`);
   }
+  // حجم كل كتاب في الفهرس لازم يساوي الملف (الحجم ده بيظهر للمستخدم قبل التنزيل)
+  const BD = path.join(__dirname, '..', 'docs', 'books');
+  for (const b of JSON.parse(fs.readFileSync(BD + '/index.json', 'utf8')).books) if (fs.statSync(path.join(BD, b.file)).size !== b.size) problems.push(`حجم الكتاب في docs/books/index.json مش مظبوط: ${b.id}`);
   if (SHOTS) fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
   for (const [w, zoom] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, locale: 'ar' });
