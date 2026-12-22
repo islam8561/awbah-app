@@ -1736,10 +1736,15 @@ async function flush(path){
   const w=W[path];if(w.run||!w.body)return;
   if(!S.db){clearTimeout(w.t);w.t=setTimeout(()=>flush(path),400);return}// still connecting: keep the change and try again shortly
   w.run=true;const b=w.body;w.body=null;busy++;
-  try{await S.db.doc(path).set(b);setSave(S.C&&navigator.onLine===false?'محفوظ على الجهاز ✓ — يتزامن عند الاتصال':'محفوظ ✓')}
+  try{await S.db.doc(path).set(typeof b==='function'?b():b);setSave(S.C&&navigator.onLine===false?'محفوظ على الجهاز ✓ — يتزامن عند الاتصال':'محفوظ ✓')}
   catch(e){setSave(e&&e.code==='quota_exceeded'?'المساحة امتلأت':'تعذّر الحفظ — حاول مرة أخرى')}
   busy--;w.run=false;if(w.body)flush(path);
 }
+/* اللي مستنّي يتكتب بيتكتب دلوقتي. لما التطبيق يروح للخلفية: أندرويد ممكن يجمّده أو يقفله قبل ما الوقت يخلص (صفحة الكتاب بتستنى ٢٠ ثانية) */
+const flushNow=()=>Object.keys(W).forEach(p=>{if(W[p].body){clearTimeout(W[p].t);flush(p)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNow()});
+/* وقت جديد أكبر من اللي قبله دايمًا، حتى لو ساعة الهاتف اترجعت لورا: المقارنة «الأحدث يكسب» بتعتمد عليه */
+const tNow=p=>Math.max(Date.now(),(+p||0)+1);
 async function del(path){if(!S.db){setTimeout(()=>del(path),400);return}try{await S.db.doc(path).delete();setSave('محفوظ ✓')}catch(e){setSave('تعذّر الحذف')}}
 const dirty=p=>{const w=W[p];return w&&(w.run||w.body)};
 
@@ -4252,7 +4257,7 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
   const mirror=()=>{clearTimeout(mT);mT=0;const at=lastAt;if(!at||!window.indexedDB)return;
     DBK.put(KEY,{at,store}).catch(()=>{if(warned===1)warn2()})};
   const warn2=()=>{warned=2;try{toast('تعذّر حفظ بياناتك على الجهاز — المساحة ممتلئة. احذف بعض الملفات أو الكتب ثم أعد المحاولة.',12000)}catch(e){}};
-  const persist=p=>{if(p)[].concat(p).forEach(x=>touched.add(x));lastAt=Date.now();let ok=1;
+  const persist=p=>{if(S.rl)return;if(p)[].concat(p).forEach(x=>touched.add(x));lastAt=Date.now();let ok=1;
     try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){ok=0}
     if(ok)try{localStorage.setItem(KEY+'-at',String(lastAt))}catch(e){}
     else warn('مساحة التخزين على الجهاز امتلأت — بياناتك محفوظة في نسخة بديلة داخل التطبيق، لكن احذف بعض الملفات لتحرير المساحة.');
@@ -4274,7 +4279,7 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
       get:async()=>{const d=list();return{docs:d,size:d.length,empty:!d.length,metadata:{fromCache:false}}},
       onSnapshot:(next)=>{const f=()=>{const d=list();next({docs:d,size:d.length,empty:!d.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};L.add(f);setTimeout(f,0);return()=>L.delete(f)},
       doc:id=>docRef(col+'/'+(id||Math.random().toString(36).slice(2))),add:async d=>{const r=docRef(col+'/'+Math.random().toString(36).slice(2));await r.set(d);return r}};return q};
-  return{doc:docRef,collection:c=>query(c),_raw:()=>store,_put:E=>{E.forEach(([p,d])=>{store[p]=d});persist(E.map(e=>e[0]))}}}
+  return{doc:docRef,collection:c=>query(c),_raw:()=>store,_put:E=>{E.forEach(([p,d])=>{store[p]=d});persist(E.map(e=>e[0]))},_del:P=>{P.forEach(p=>{delete store[p]});persist(P)}}}
 
 
 /* ---------- local-first: the phone always holds the records and works with no internet;
@@ -4285,19 +4290,38 @@ const tombSave=()=>{try{localStorage.setItem('dbDel',JSON.stringify(TOMB))}catch
 function cPush(p,d){if(S.C)S.C.doc(p).set(d).catch(()=>{})}
 function cDel(p){TOMB[p]=Date.now();tombSave();if(S.C)S.C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{})}
 function makeSyncDB(L){const wrap=r=>({...r,
-    set:async d=>{const x={...JSON.parse(JSON.stringify(d)),_t:Date.now()};await r.set(x);if(TOMB[r.path]){delete TOMB[r.path];tombSave()}cPush(r.path,x)},
-    update:async d=>{await r.update({...JSON.parse(JSON.stringify(d)),_t:Date.now()});cPush(r.path,L._raw()[r.path])},
+    set:async d=>{const x={...JSON.parse(JSON.stringify(d)),_t:tNow((L._raw()[r.path]||{})._t)};await r.set(x);if(TOMB[r.path]){delete TOMB[r.path];tombSave()}cPush(r.path,x)},
+    update:async d=>{await r.update({...JSON.parse(JSON.stringify(d)),_t:tNow((L._raw()[r.path]||{})._t)});cPush(r.path,L._raw()[r.path])},
     delete:async()=>{await r.delete();cDel(r.path)}});
   return{L,doc:p=>wrap(L.doc(p)),collection:c=>{const q=L.collection(c);return{...q,doc:id=>wrap(q.doc(id))}}}}
+/* إيقاف المتابعة: قبل الخروج وحذف الحساب (اللي بيتمسح كان بيترفع تاني)، أو لما الحساب يتحذف من جهاز تاني */
+function syncOff(){(S.un||[]).forEach(f=>{try{f()}catch(e){}});S.un=[];S.C=null}
+/* حاجة كانت في الحساب واختفت: اتحذفت من جهاز تاني، فبتتحذف هنا كمان (قبل كده كانت بتترفع تاني وترجع للجهازين).
+   الأيام والإعدادات مالهاش حذف في التطبيق، فبترجع للحساب. ولو الحساب كله فاضي يبقى اتحذف: البيانات بتفضل هنا والمزامنة بتقف */
+const GONE=new Set();
+async function syncGone(C,P){P.forEach(p=>GONE.add(p));
+  try{const q=await C.collection('config').limit(1).get({source:'server'});if(S.C!==C)return;
+    if(q.empty){syncOff();SY.user=null;localStorage.removeItem('syncUid');renderSync();toast('حُذف حسابك من جهاز آخر، وبياناتك باقية على هذا الهاتف',6000);firebase.auth().signOut().catch(()=>{});return}
+    const L=S.db.L,st=L._raw(),del=P.filter(p=>st[p]&&/^(subs|alarms|notes)\/|^config\/vault$/.test(p));
+    P.forEach(p=>{GONE.delete(p);if(st[p]&&!del.includes(p))C.doc(p).set(st[p]).catch(()=>{})});
+    if(del.length)L._del(del)}catch(e){}}
 function syncStart(C){S.C=C;const L=S.db.L;
   Object.keys(TOMB).forEach(p=>C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{}));
-  COLS.forEach(col=>C.collection(col).onSnapshot(s=>{const st=L._raw(),seen=new Set(),pull=[];
-    s.docs.forEach(x=>{const p=col+'/'+x.id;seen.add(p);if(TOMB[p])return;const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;
+  /* lost = اختفى من الحساب ومستنّيين اللقطة الكاملة · sent = اترفع في الفتحة دي ولسه ما ظهرش (من غيرها كل لقطة كانت بترفع كل الناقص من الأول).
+     الحذف الجماعي بيوصل على لقطات fromCache وآخرها بس من السيرفر، فالاختفاء بيتجمّع منهم كلهم، وincludeMetadataChanges بتضمن إن اللقطة الكاملة توصل */
+  S.un=COLS.map(col=>{const lost=new Map(),sent=new Set();return C.collection(col).onSnapshot({includeMetadataChanges:true},s=>{const st=L._raw(),seen=new Set(),pull=[];
+    s.docs.forEach(x=>{const p=col+'/'+x.id;seen.add(p);if(TOMB[p])return;const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;if(lt&&lt===rt)return;
       if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else C.doc(p).set(l).catch(()=>{})});
+    s.docChanges().forEach(x=>{if(x.type==='removed')lost.set(col+'/'+x.doc.id,x.doc.data()._t||0)});
     if(pull.length)L._put(pull);
+    if(s.metadata.fromCache)return;
+    // نسخة اتعدّلت هنا بعد اللي اتحذفت بتفضل وبتترفع
+    const gone=[...lost].filter(([p,t])=>!seen.has(p)&&st[p]&&!TOMB[p]&&(st[p]._t||0)<=t).map(x=>x[0]);lost.clear();
+    if(gone.length)syncGone(C,gone);
     // records made on this phone while offline go up once the account answers
-    if(!s.metadata.fromCache)Object.keys(st).forEach(p=>{if(p.startsWith(col+'/')&&p.split('/').length===2&&!seen.has(p)&&!TOMB[p]&&st[p]&&st[p]._t)C.doc(p).set(st[p]).catch(()=>{})})
-  },()=>{}))}
+    Object.keys(st).forEach(p=>{if(!p.startsWith(col+'/')||p.split('/').length!==2)return;if(seen.has(p)){sent.delete(p);return}
+      if(!TOMB[p]&&!GONE.has(p)&&!sent.has(p)&&st[p]&&st[p]._t){sent.add(p);C.doc(p).set(st[p]).catch(()=>{})}})
+  },()=>{})})}
 
 /* ---------- optional Google sync (Firebase) ---------- */
 const SY={user:null,busy:false,msg:''};
@@ -4316,12 +4340,14 @@ async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجي
     else{u=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user}
     SY.msg='جارِ رفع بياناتك…';renderSync();
     // first time on this phone: send what's on the device without overwriting what's already in the account
-    const base='users/'+u.uid+'/';let L=dbNow();
+    const base='users/'+u.uid+'/';flushNow();let L=dbNow();
     // the account wins: what's already saved in it comes down to this phone (fresh-install defaults never overwrite it);
     // only what the account doesn't have yet goes up
-    const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(x.exists)L[p]=x.data();else await r.set(d)}))}
+    // والتذكيرات الجاهزة (rm_…) اللي صاحب الحساب حذفها قبل كده ما ترجعش لمجرد إن الموبايل الجديد ضافها لنفسه أول ما اتفتح
+    const cp=await fs.doc(base+'config/prayer').get(),rm1=cp.exists&&cp.data().rm1,dflt=(p,d)=>RM_ALS.some(r=>'alarms/'+r.id===p&&d.on!==false&&d.time===r.time&&d.label===r.label);
+    const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(x.exists)L[p]=x.data();else if(rm1&&dflt(p,d))delete L[p];else await r.set(d)}))}
     for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{L[c+'/'+d.id]=d.data()})}
-    dbLsWrite(L);
+    dbLsWrite(L);S.rl=1;/* من هنا لحد ما الصفحة تتحمّل من جديد: النسخة اللي في الذاكرة من قبل الحساب، وممنوع تتكتب فوقه */
     // deletions made before this account was attached belong to this phone only
     TOMB={};tombSave();localStorage.setItem('lf1','1');
     localStorage.setItem('syncUid',u.uid);location.reload()}
@@ -4330,16 +4356,22 @@ async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+
   for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{const p=c+'/'+d.id,r=d.data(),l=st[p];if(!l||(r._t||0)>=(l._t||0))st[p]=r})}
   dbLsWrite(st);return st}
 async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جارِ حذف حسابك…':'جارِ تسجيل الخروج…';renderSync();
-  try{const st=await cloudToLocal();
-    if(wipe){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';const K=Object.keys(st);for(let i=0;i<K.length;i+=40)await Promise.all(K.slice(i,i+40).map(k=>fs.doc(base+k).delete()));
-      try{await firebase.auth().currentUser.delete()}catch(e){if(FA()){const r=await FA().signInWithGoogle();await firebase.auth().currentUser.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken));await firebase.auth().currentUser.delete()}else throw e}}
+  try{flushNow();const fs=await fbLoad(),base='users/'+SY.user.uid+'/',U=firebase.auth().currentUser,
+      re=async()=>{const r=await FA().signInWithGoogle();await U.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))};
+    /* جوجل بتطلب دخول قريب (٥ دقايق) قبل حذف الحساب. بنعمله الأول: لو المستخدم رجع في كلامه أو النت مقطوع ما يكونش اتمسح حاجة */
+    if(wipe){await fs.collection(base+'config').limit(1).get({source:'server'});if(FA()&&!(Date.now()-Date.parse(U.metadata.lastSignInTime)<4*60000))await re()}
+    await cloudToLocal();syncOff();
+    if(wipe){const rm=async c=>{const D=(await fs.collection(base+c).get({source:'server'})).docs;for(let i=0;i<D.length;i+=400){const b=fs.batch();D.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}};
+      /* الإعدادات الأول ومرة واحدة: جهاز تاني مفتوح على الحساب بيعرف منها إن الحساب اتحذف (syncGone). ولفّة تانية للي ممكن يكون اترفع في النص */
+      for(let k=0;k<2;k++)for(const c of ['config','days','subs','alarms','notes'])await rm(c);
+      try{await U.delete()}catch(e){if(!FA())throw e;await re();await U.delete()}}
     try{FA()&&await FA().signOut()}catch(e){}try{await firebase.auth().signOut()}catch(e){}
     /* (بناء ١٥٣) الاسم اللي جاء من الحساب يتمسح مع الخروج ويرجع «أخي/أختي»؛
        والاسم اللي كتبه المستخدم بإيده (nms='u') يفضل زي ما هو */
     try{if(UI.nms!=='u'&&(UI.nm||UI.nn)){UI.nm='';UI.nn=0;delete UI.nms;
       /* الصياغة (مذكر/مؤنث) بتاعة الموبايل مش الحساب، فبتفضل: كانت بتتمسح، فاللي اختارت «أنثى» بترجع مذكر بعد الخروج */
       localStorage.setItem('ui',JSON.stringify(UI))}}catch(e){}
-    localStorage.removeItem('syncUid');location.reload()}
+    S.rl=1;localStorage.removeItem('syncUid');location.reload()}
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
   const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
@@ -5172,7 +5204,7 @@ async function lbRender(anchor){
   $('#libPrev').disabled=LB.page<=1;$('#libNext').disabled=LB.page>=LB.pages;
   const pf=$('#libProgF');if(pf)pf.style.width=Math.round((LB.page/Math.max(1,LB.pages))*100)+'%';
   try{lbCropApply();lbBackBtn();lbBmBtn()}catch(e){}
-  const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;lbSave()}}
+  const b=LB.books.find(x=>x.id===LB.id);if(b&&b.page!==LB.page){b.page=LB.page;b.pt=tNow(b.pt);lbSave()}}
 async function lbOpen(id,goPg){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
   LB.id=id;LB.pages=0;LB.page=Math.max(1,+goPg||+b.page||1);LB.rtok=(LB.rtok||0)+1;
@@ -5193,7 +5225,7 @@ function lbClose(){LB.rtok=(LB.rtok||0)+1;   // أي رسم لسه شغال يق
   if(LB.pdf){try{LB.pdf.destroy()}catch(e){}}LB.pdf=null;LB.id=null;LB.pages=0;LB.page=1;LB.back=null;LB.toc=null;
   $('#libReader').hidden=true;document.body.classList.remove('libread');
   lbFlowTear();
-  $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary()}
+  $('#libText').innerHTML='';lbCropMode(false);lbQuoteClose();renderLibrary();libSoon()}
 function lbStep(d){if(!LB.pdf)return;const n=LB.page+d;if(n<1||n>LB.pages)return;LB.page=n;lbSelHide();
   /* (بعد ١٦٥، قرار إسلام ١٣ ديسمبر) الصفحة الجديدة بتفتح بنفس التكبير ونفس الموضع اللي كان المستخدم
      ظابطه (مش scrollLeft=0 اللي في RTL معناه طرف الصفحة، ولا رجوع لأول الصفحة)، ومن غير حركة زحف */
@@ -5440,6 +5472,9 @@ function lbInfoOpen(){const b=LB.books.find(x=>x.id===LB.id);if(!b)return;const 
 document.addEventListener('click',e=>{if(e.target.closest('#libName'))lbInfoOpen();else if(e.target.closest('#lbInfoX')||e.target.id==='lbInfo')$('#lbInfo').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='libName')lbInfoOpen()});
 function lbAddBook(b){if(!b.added)b.added=Date.now();
+  /* نفس الملف كان في المكتبة، أو في الحساب والموبايل جديد: يكمّل من مكانه وبعلاماته */
+  const K=[...LB.books,...libNorm(libDoc()).books],o=K.find(x=>lbSame(x,b))||(b.size>0&&K.find(x=>+x.size===b.size)); /* الحجم بالبايت: الملف اتنزّل تاني باسم مختلف أو المستخدم كان مغيّر الاسم */
+  if(o){b.page=+o.page||1;b.pt=+o.pt||0;if(o.crop)b.crop=o.crop;b.cropOn=!!o.cropOn;if(+o.z>0)b.z=+o.z;if(Array.isArray(o.bm)){b.bm=o.bm.slice();b.bmAt=+o.bmAt||0}}
   LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();lbOpen(b.id)}
 async function lbAdd(){
   const msg=$('#libMsg');msg.textContent='';
@@ -5459,7 +5494,7 @@ async function lbAdd(){
 function lbDel(id){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
   if(!confirm(b.local?'حذف هذا الكتاب من المكتبة؟ سيُحذف من التطبيق وستُفرَّغ المساحة. الملف الأصلي على هاتفك لن يتأثر.':'حذف هذا الكتاب من المكتبة؟ الملف الأصلي على هاتفك لا يتأثر.'))return;
-  LB.books=LB.books.filter(x=>x.id!==id);lbSave();
+  LB.books=LB.books.filter(x=>x.id!==id);lbSave();libForget(b);
   if(LB.id===id)lbClose();else renderLibrary();
   if(b.uri&&b.uri.indexOf('idb:')===0)lbIdb('readwrite',s=>s.delete(b.uri.slice(4)));
   else{const P=lbNative();if(P&&b.uri){
@@ -5518,7 +5553,7 @@ function lbRenameSave(id){
   if(!v){toast('اكتب اسمًا للكتاب');return}
   const old=String(b.name||''),oldN=lbNice(old);
   if(v===old||v===oldN&&old===oldN){renderLibrary();return}
-  b.name=v;lbSave();
+  const was={name:b.name,size:b.size};b.name=v;lbSave();libForget(was);
   try{let ch=false;
     (LQ.list||[]).forEach(q=>{if(q&&q.bookId===id&&(String(q.book||'')===old||String(q.book||'')===oldN)){q.book=v;ch=true}});
     if(ch)lbQSave()}catch(e){}
@@ -5818,7 +5853,7 @@ $('#ntMode').addEventListener('click',e=>{const b=e.target.closest('[data-ntm]')
    فمش محتاج تنزيل. أي كتاب تاني بيتنزّل مرة واحدة من صفحة المشروع (GitHub Pages) وبيتخزن نصًّا في
    قاعدة بيانات المتصفح (store 'b')، فبيشتغل بلا إنترنت. الموضع اللي وقف عنده بيتحفظ لكل كتاب. */
 const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/');
-const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer',BKBMKEY='libAwbahBm';
+const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer',BKBMKEY='libAwbahBm',BKTIME='libAwbahPt';
 /* إخفاء التشكيل (اختيار القارئ): نص الآيات نفسه ما بيتلمسش، والباقي بيتعرض من غير حركات */
 const bkTkOff=()=>{try{return localStorage.getItem(BKTKEY)==='0'}catch(e){return false}};
 const bkNoTk=t=>String(t||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
@@ -5847,6 +5882,7 @@ async function bkCat(force){
     const ids=new Set(BUILTIN.map(b=>b.id)),remote=j.books.filter(b=>b&&b.id&&!ids.has(b.id));
     BKC.cat={books:BUILTIN.concat(remote)};
     try{localStorage.setItem(BKCKEY,JSON.stringify({v:j.v||1,books:remote}))}catch(e){}
+    try{if(LB.st)libCloudMerge(libDoc())}catch(e){} /* موبايل جديد: أماكن الكتب جت من الحساب قبل الفهرس */
     if(LBM==='awbah')renderAwbah();return true}catch(e){return false}}
 async function bkHaveAll(){try{const k=await lbIdb('readonly',s=>s.getAllKeys(),'b');BKC.have=new Set(k||[])}catch(e){BKC.have=new Set()}}
 function renderAwbah(){
@@ -5904,19 +5940,27 @@ async function bkBuiltin(){
     chs.push({n:s,title:'سورة '+(QM.N[s]||(''+s)),items});k+=c}
   return {id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',chapters:chs};
 }
-/* (بعد ١٦٨) علامات «مكتبة أوبة»: {id:[{c:فصل,i:فقرة,at}]}، والتاريخ الكلي في libAwbahBmAt للمزامنة */
+/* (بعد ١٦٨) علامات «مكتبة أوبة»: {id:[{c:فصل,i:فقرة,at}]}، ووقت آخر تعديل لكل كتاب في libAwbahBmAt = {id: وقت} للمزامنة
+   (نسخة الاختبار ١٨١ كانت بتكتب رقم واحد للكل) */
 const bkBm=()=>{try{return JSON.parse(localStorage.getItem(BKBMKEY)||'{}')||{}}catch(e){return{}}};
-function bkBmSave(m){try{localStorage.setItem(BKBMKEY,JSON.stringify(m));localStorage.setItem(BKBMKEY+'At',String(Date.now()))}catch(e){}try{libCloudPush(8000)}catch(e){}}
+const bkBmT=()=>{let v=null;try{v=JSON.parse(localStorage.getItem(BKBMKEY+'At')||'{}')}catch(e){}
+  return v&&typeof v==='object'?v:Object.fromEntries(Object.keys(bkBm()).map(id=>[id,+v||0]))};
+function bkBmSave(m,id){const t=bkBmT();t[id]=tNow(t[id]);
+  try{localStorage.setItem(BKBMKEY,JSON.stringify(m));localStorage.setItem(BKBMKEY+'At',JSON.stringify(t))}catch(e){}try{libCloudPush(8000)}catch(e){}}
 function bkBmOf(){return (BKC.book&&bkBm()[BKC.book.id])||[]}
 function bkBmHas(c,i){return bkBmOf().some(x=>x.c===c&&x.i===i)}
 function bkBmToggle(){if(!BKC.book||BKC.pick<0)return;
   const m=bkBm(),id=BKC.book.id,L=(m[id]||[]).slice(),c=BKC.ch,i=BKC.pick,k=L.findIndex(x=>x.c===c&&x.i===i);
   if(k>=0){L.splice(k,1);toast('أُزيلت العلامة')}
   else{L.push({c,i,at:Date.now()});L.sort((a,b)=>a.c-b.c||a.i-b.i);toast('أُضيفت علامة. تجد علاماتك في أول «الفهرس»')}
-  if(L.length)m[id]=L;else delete m[id];bkBmSave(m);
+  if(L.length)m[id]=L;else delete m[id];bkBmSave(m,id);
   const p=$('#bkView').children[i+1];if(p)p.classList.toggle('bkbm',k<0);bkSelHide()}
 const bkPos=()=>{try{return JSON.parse(localStorage.getItem(BKPKEY)||'{}')||{}}catch(e){return{}}};
-const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos();p[BKC.book.id]=BKC.ch;try{localStorage.setItem(BKPKEY,JSON.stringify(p));localStorage.setItem('libAwbahLast',BKC.book.id)}catch(e){}};
+/* {id: وقت آخر مرة الفصل اتغيّر}، عشان الأحدث يكسب بين الجهاز والحساب. فتح كتاب لأول مرة على أول فصل مش مكان قراءة، فمالوش وقت */
+const bkPt=()=>{try{return JSON.parse(localStorage.getItem(BKTIME)||'{}')||{}}catch(e){return{}}};
+const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos(),id=BKC.book.id,mv=p[id]!==BKC.ch&&(id in p||BKC.ch>0);p[id]=BKC.ch;
+  try{localStorage.setItem(BKPKEY,JSON.stringify(p));localStorage.setItem('libAwbahLast',id);if(mv){const t=bkPt();t[id]=tNow(t[id]);localStorage.setItem(BKTIME,JSON.stringify(t))}}catch(e){}
+  if(mv)libCloudPush(20000)};
 /* مكان القراءة جوّه الفصل (نسبة التمرير) لكل كتاب: {id:{c:فصل,y:نسبة}} */
 const BKYKEY='libAwbahY';
 const bkY=()=>{try{return JSON.parse(localStorage.getItem(BKYKEY)||'{}')||{}}catch(e){return{}}};
@@ -5969,7 +6013,7 @@ function bkToc(){
   $('#bkToc').innerHTML=bh+b.chapters.map((c,i)=>`<button data-bkch="${i}" class="${i===BKC.ch?'on':''}">${esc(c.title)}</button>`).join('');
 }
 function bkClose(){BKC.book=null;const r=$('#bookReader');if(r)r.hidden=true;document.body.classList.remove('libread');
-  const t=$('#bkToc');if(t)t.hidden=true;BKC.tocOn=false;if(S.view==='library')renderAwbah();}
+  const t=$('#bkToc');if(t)t.hidden=true;BKC.tocOn=false;if(S.view==='library')renderAwbah();libSoon()}
 function bkStep(d){const b=BKC.book;if(!b)return;const n=b.chapters.length;const c=BKC.ch+d;
   if(c<0||c>=n)return;BKC.ch=c;bkRender();$('#bkView').scrollTop=0}
 function bkFont(d){BKC.sz=Math.max(0,Math.min(BKSZ.length-1,BKC.sz+d));
@@ -6608,10 +6652,13 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
   db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
   /* (بناء ١٤٣) المكتبة: قائمة الكتب ومواضع القراءة والاقتباسات تتابع الحساب زي باقي البيانات */
-  db.doc('config/library').onSnapshot(s=>{
+  db.doc('config/library').onSnapshot(s=>{const c=s.exists?s.data():null;
+    if(!LB.st){LB.st=1;try{libStamp(c)}catch(e){}}
     if(dirty('config/library'))return;
-    if(!s.exists){try{if((LB.books||[]).length||(LQ.list||[]).length)libCloudPush()}catch(e){}return}
-    try{libCloudMerge(s.data())}catch(e){}
+    if(!c){try{if((LB.books||[]).length||(LQ.list||[]).length)libCloudPush()}catch(e){}return}
+    try{libCloudMerge(c)}catch(e){}
+    /* مرة لكل نسخة من المستند، و١٠ مرات بحد أقصى في الفتحة الواحدة، فمفيش جهازين يفضلوا يردّوا على بعض */
+    if(LB.dt!==c._t&&!(LB.up>9)){LB.dt=c._t;try{if(libMore(c)){LB.up=(LB.up||0)+1;libCloudPush()}}catch(e){}}
   },err);
   setInterval(()=>{const t=today();if(t!==S._t){S._t=t;renderMineBar();applyUI();renderToday(true);renderSubs();renderStrip();natPrayer()}},60000);
 })();
@@ -6635,7 +6682,7 @@ const rdfVal=()=>{const v=Math.round((+localStorage.rdf||100)/5)*5;return Math.m
 function lbFszApply(save){const v=rdfVal();
   if(save){try{localStorage.rdf=String(v)}catch(e){}
     const b=(LB.books||[]).find(x=>x.id===LB.id);
-    if(b){b.z=v/100;try{lbSave()}catch(e){}}}
+    if(b){b.z=v/100;b.pt=tNow(b.pt);try{lbSave()}catch(e){}}}
   const r=$('#libFszR');if(r)r.value=String(v);
   const lv=$('#libFszV');if(lv)lv.textContent=AR(v)+'٪';
   const c=$('#libFszChips');
@@ -6663,7 +6710,7 @@ function lbBmToggle(){const b=(LB.books||[]).find(x=>x.id===LB.id);if(!b||!LB.pd
   const L=lbBmList().slice(),i=L.indexOf(LB.page);
   if(i>=0){L.splice(i,1);toast('أُزيلت العلامة من صفحة '+AR(LB.page))}
   else{L.push(LB.page);L.sort((a,c)=>a-c);toast('أُضيفت علامة على صفحة '+AR(LB.page)+'. تجد علاماتك بالضغط على شريط التقدّم أسفل الصفحة')}
-  b.bm=L;b.bmAt=Date.now();lbSave();lbBmBtn()}
+  b.bm=L;b.bmAt=tNow(b.bmAt);lbSave();lbBmBtn()}
 function lbSkimBm(){const box=$('#skimBm');if(!box)return;const L=lbBmList().filter(p=>p>=1&&p<=LB.pages);
   box.hidden=!L.length;box.innerHTML=L.length?'<b>علاماتك:</b>'+L.map(p=>`<button type="button" data-bmgo="${p}">صفحة ${AR(p)}</button>`).join(''):''}
 /* ---------- لوحة التنقل ---------- */
@@ -6736,10 +6783,10 @@ function lbCropApply(){
 }
 function lbCropToggle(){
   const bk=LB.books.find(x=>x.id===LB.id);if(!bk)return;
-  if(bk.cropOn){bk.cropOn=false;lbSave();lbCropApply();toast('عرض الصفحة كاملة');return}
+  if(bk.cropOn){bk.cropOn=false;bk.pt=tNow(bk.pt);lbSave();lbCropApply();toast('عرض الصفحة كاملة');return}
   const c=lbCropDetect();
   if(!c){toast('هذه الصفحة ليس لها هوامش تُقصّ');return}
-  bk.crop=c;bk.cropOn=true;lbSave();lbCropApply();toast('قُصَّت الهوامش وامتلأ العرض ✓');
+  bk.crop=c;bk.cropOn=true;bk.pt=tNow(bk.pt);lbSave();lbCropApply();toast('قُصَّت الهوامش وامتلأ العرض ✓');
 }
 /* ---------- وضع ليلي دافي ---------- */
 function lbNightSet(on){
@@ -7321,13 +7368,8 @@ async function libBackupData(){
     }
     qs.push(o);
   }
-  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,
-    crop:b.crop||null,cropOn:!!b.cropOn,bm:Array.isArray(b.bm)?b.bm:[],bmAt:+b.bmAt||0}));
-  const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
-  Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
-  const BB=bkBmByTitle();
-  return {app:'awbah',kind:'library-backup',v:1,at:new Date().toISOString(),
-    quotes:qs,books:books,awbahPos:pos,awbahBm:BB.bm,awbahBmAt:BB.at,night:(()=>{try{return localStorage.getItem('libNight')||'0'}catch(e){return '0'}})()};
+  const {books,awbahPos,awbahPt,awbahBm,awbahBmAt,night}=libCloudData();
+  return {app:'awbah',kind:'library-backup',v:1,at:new Date().toISOString(),quotes:qs,books,awbahPos,awbahPt,awbahBm,awbahBmAt,night};
 }
 function libBackupCounts(){
   const q=(LQ.list||[]).length,b=(LB.books||[]).length;
@@ -7383,24 +7425,11 @@ async function libBackupImport(file){
   }
   if(qdelCh)lqDelSet(qdel);
   lbQSave();try{hlRefresh()}catch(e){}
-  let posHits=0;
-  if(Array.isArray(d.books)){
-    for(const nb of d.books){
-      const b=(LB.books||[]).find(x=>lbNice(x.name)===lbNice(nb.name)&&(+x.size||0)===(+nb.size||0));
-      if(!b)continue;
-      if(+nb.page>0)b.page=+nb.page;
-      if(nb.crop)b.crop=nb.crop;
-      b.cropOn=!!nb.cropOn;posHits++;
-      lbBmMerge(b,nb);
-    }
-    lbSave();
-  }
-  if(d.awbahPos&&typeof d.awbahPos==='object'){
-    const raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
-    Object.keys(d.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=d.awbahPos[t]});
-    try{localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
-  }
-  try{bkBmMerge(d.awbahBm,d.awbahBmAt)}catch(e){}
+  /* المواضع والعلامات: زي نسخة جاية من الحساب، ووقت المواضع دلوقتي لأن المستخدم هو اللي طلب يرجّعها.
+     واللي ملفه أو فهرسه مش على الموبايل لسه بيفضل في المستند، فلما الكتاب يتضاف يكمّل من مكانه */
+  const n=libNorm(d,Date.now()),posHits=(LB.books||[]).filter(b=>n.books.some(x=>lbSame(x,b))).length;
+  libCloudMerge(n);
+  try{const R=S.db.L._raw(),D=R['config/library']||{};R['config/library']={...D,...libJoin(libNorm(D),n)};libCloudPush(1)}catch(e){}
   try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
   if(st)st.textContent='أُضيف '+AR(added)+' اقتباس جديد، وحُدّث '+AR(updated)+'، ومعها '+AR(imgs)+' صورة و'+AR(posHits)+' موضع قراءة.';
   toast('تم استيراد النسخة ✓');
@@ -7413,36 +7442,68 @@ try{libBackupRender()}catch(e){}
 /* ================= (بناء ١٤٣) المكتبة تدخل المزامنة السحابية =================
    اللي بيتزامن: قائمة الكتب وموضع القراءة لكل كتاب، والاقتباسات (نصها ووسمها)، ومواضع «مكتبة أوبة».
    اللي ما بيتزامنش ويفضل على الجهاز: ملفات PDF نفسها (التطبيق بيقرأها من مكانها على الموبايل)، وصور الاقتباسات. */
+/* (مراجعة ٢٢ ديسمبر ٢٠٢٦) المستند بيتكتب كله كل مرة، فقاعدتين:
+   ١) الأحدث يكسب لكل كتاب لوحده (pt = وقت آخر تغيير في مكانه، bmAt = في علاماته). قبل كده النسخة المحفوظة كانت بتكسب دايمًا،
+      فالقارئ كان بيرجع لصفحة أو فصل قديم بعد أي حفظ في التطبيق أو بعد فتحه من جديد.
+   ٢) اللي في المستند والجهاز ده ما يعرفوش (كتاب ملفه مش هنا، أو مش في الفهرس اللي متحمّل) بيفضل زي ما هو: الموبايل الجديد كان بيمسحه. */
+const libDoc=()=>{try{return S.db.L._raw()['config/library']||{}}catch(e){return{}}};
+const lbSame=(a,b)=>lbNice(a.name)===lbNice(b.name)&&(+a.size||0)===(+b.size||0);
+/* أي نسخة (مستند ١٦٨ أو الجديد أو ملف نسخة احتياطية) بشكل واحد: وقت لكل مكان ولكل علامات. ١٦٨ ما كانتش بتكتب وقت للمكان،
+   فوقته وقت المستند نفسه. t = وقت بيتفرض على الأماكن (استيراد نسخة) */
+function libNorm(c,t){c=c&&typeof c==='object'?c:{};
+  const at=t||+c.at||0,P=c.awbahPos||{},M=c.awbahBm||{},A=c.awbahBmAt,pt={},mt={};
+  Object.keys(P).forEach(k=>{pt[k]=!t&&c.awbahPt?+c.awbahPt[k]||0:at});
+  if(A&&typeof A==='object')Object.keys(A).forEach(k=>{mt[k]=+A[k]||0});else Object.keys(M).forEach(k=>{mt[k]=+A||0});
+  return{books:(Array.isArray(c.books)?c.books:[]).filter(Boolean).map(b=>({...b,pt:!t&&b.pt!=null?+b.pt||0:at})),awbahPos:P,awbahPt:pt,awbahBm:M,awbahBmAt:mt}}
+/* اللي على الجهاز ده بنفس الشكل. كتب «مكتبة أوبة» بالعنوان عشان تشتغل على جهاز تاني */
+function libLocal(){const P={},pt={},M={},mt={},rp=bkPos(),rt=bkPt(),rm=bkBm(),rb=bkBmT();
+  ((BKC.cat&&BKC.cat.books)||[]).forEach(({id,title:t})=>{if(!t)return;
+    if(rp[id]!=null){P[t]=rp[id];pt[t]=+rt[id]||0}
+    if(rm[id]||rb[id]){mt[t]=+rb[id]||0;if(rm[id])M[t]=rm[id]}});
+  return{books:(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,crop:b.crop||null,cropOn:!!b.cropOn,z:+b.z||0,bm:Array.isArray(b.bm)?b.bm:[],bmAt:+b.bmAt||0,pt:+b.pt||0})),
+    awbahPos:P,awbahPt:pt,awbahBm:M,awbahBmAt:mt}}
+/* نسختين في واحدة: الأحدث لكل كتاب (ولو زي بعض b)، واللي في واحدة بس بيفضل */
+function libJoin(a,b){
+  const r={books:b.books.map(x=>{const o=a.books.find(y=>lbSame(x,y));if(!o)return x;
+    const p=o.pt>x.pt?{...x,page:o.page,crop:o.crop||x.crop||null,cropOn:!!o.cropOn,z:o.z||x.z||0,pt:o.pt}:x;
+    return(+o.bmAt||0)>(+p.bmAt||0)?{...p,bm:o.bm,bmAt:o.bmAt}:p}).concat(a.books.filter(o=>!b.books.some(x=>lbSame(x,o))))};
+  [['awbahPos','awbahPt'],['awbahBm','awbahBmAt']].forEach(([v,t])=>{r[v]={...b[v]};r[t]={...b[t]};
+    Object.keys(a[t]).forEach(k=>{if(k in b[t]&&!(a[t][k]>b[t][k]))return;r[t][k]=a[t][k];if(k in a[v])r[v][k]=a[v][k];else delete r[v][k]})});
+  return r}
+/* على الجهاز حاجة المستند ما يعرفهاش؟ (التطبيق اتقفل قبل الكتابة، أو حساب فيه مكتبة من جهاز تاني) */
+function libMore(c){const D=libNorm(c),n=libCloudData(),Q=new Map((c.quotes||[]).filter(Boolean).map(q=>[q.id,lqT(q)]));
+  return n.quotes.some(q=>!(lqT(q)<=Q.get(q.id)))||n.books.some(b=>!D.books.some(o=>lbSame(o,b)&&o.pt>=b.pt&&(+o.bmAt||0)>=(+b.bmAt||0)))
+    ||['awbahPt','awbahBmAt'].some(k=>Object.keys(n[k]).some(t=>n[k][t]>(D[k][t]||0)))}
+/* أول فتح بعد التحديث: الأماكن اللي على الجهاز ما كانش ليها وقت. زي اللي في المستند بتاخد وقته، ومختلفة يبقى المستخدم كمّل بعده بشوية،
+   فبتكسبه هو بس، ونسخة أحدث من جهاز تاني تكسبها. وأول الكتاب مش مكان قراءة */
+function libStamp(c){const D=libNorm(c),at=+(c&&c.at)||0,w=(v,d,t,n0)=>d!=null&&+d===+v?t:+v>n0?(t||at)+1:0;let n=0,m=0;
+  (LB.books||[]).forEach(b=>{if(b.pt==null){const o=D.books.find(x=>lbSame(x,b))||{};b.pt=w(b.page,o.page,o.pt,1);n=1}});
+  const P=bkPos(),T=bkPt();
+  Object.keys(P).forEach(id=>{if(T[id]==null){const k=(((BKC.cat&&BKC.cat.books)||[]).find(x=>x.id===id)||{}).title;T[id]=w(P[id],D.awbahPos[k],D.awbahPt[k],0);m=1}});
+  try{if(n)localStorage.setItem(LBMK,JSON.stringify(LB.books));if(m)localStorage.setItem(BKTIME,JSON.stringify(T))}catch(e){}}
+/* المستخدم حذف الكتاب أو غيّر اسمه: سطره القديم ما يفضلش في المستند */
+function libForget(b){const D=libDoc();if(Array.isArray(D.books)){D.books=D.books.filter(o=>!(o&&lbSame(o,b)));libCloudPush(1)}}
 function libCloudData(){
-  const books=(LB.books||[]).map(b=>({name:b.name||'',size:+b.size||0,page:+b.page||1,crop:b.crop||null,cropOn:!!b.cropOn,z:+b.z||0,bm:Array.isArray(b.bm)?b.bm:[],bmAt:+b.bmAt||0}));
-  const quotes=(LQ.list||[]).map(q=>{const o={...q};delete o.inl;return o});
-  const pos={},raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
-  Object.keys(raw||{}).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)pos[bk.title]=raw[id]});
   let night='0';try{night=localStorage.getItem('libNight')||'0'}catch(e){}
-  const {bm:awbahBm,at:awbahBmAt}=bkBmByTitle();
-  return {books,quotes,qdel:lqDelGet(),awbahPos:pos,awbahBm,awbahBmAt,night,at:Date.now()};
-}
-/* تأجيل طويل لموضع القراءة: تقليب الصفحات ما يعملش كتابة سحابية كل صفحة */
-/* علامات «مكتبة أوبة» بالعنوان (زي awbahPos) عشان تشتغل على جهاز تاني، والدمج: الأحدث يكسب */
-function bkBmByTitle(){const out={},raw=bkBm(),cat=(BKC.cat&&BKC.cat.books)||[];
-  let miss=0;Object.keys(raw).forEach(id=>{const bk=cat.find(x=>x.id===id);if(bk&&bk.title)out[bk.title]=raw[id];else miss++});
-  /* لو الكتالوج لسه ما اتحمّلش (أو كتاب مش فيه) التاريخ صفر، فالنسخة الناقصة دي ما تغلبش النسخة الكاملة على جهاز تاني */
-  let at=0;try{at=+localStorage.getItem(BKBMKEY+'At')||0}catch(e){}
-  return {bm:out,at:miss?0:at}}
-function bkBmMerge(m,at){if(!m||typeof m!=='object')return 0;
-  let mine=0;try{mine=+localStorage.getItem(BKBMKEY+'At')||0}catch(e){}
-  if((+at||0)<=mine)return 0;
-  const raw={},cat=(BKC.cat&&BKC.cat.books)||[];if(!cat.length)return 0;
-  Object.keys(m).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk&&Array.isArray(m[t]))raw[bk.id]=m[t]});
-  /* كتب مش في الكتالوج هنا بتفضل زي ما هي */
-  const old=bkBm();Object.keys(old).forEach(id=>{if(!cat.find(x=>x.id===id))raw[id]=old[id]});
-  try{localStorage.setItem(BKBMKEY,JSON.stringify(raw));localStorage.setItem(BKBMKEY+'At',String(+at))}catch(e){}
-  return 1}
+  return{...libJoin(libNorm(libDoc()),libLocal()),quotes:(LQ.list||[]).map(q=>{const o={...q};delete o.inl;return o}),qdel:lqDelGet(),night,at:Date.now()}}
+/* علامات «مكتبة أوبة» من n (بعد libNorm) للجهاز. بترجّع ١ لو فيه علامة اتغيّرت فعلًا */
+function bkBmMerge(n){const raw=bkBm(),T=bkBmT(),cat=(BKC.cat&&BKC.cat.books)||[];let w=0,ch=0;
+  Object.keys(n.awbahBmAt).forEach(t=>{const bk=cat.find(x=>x.title===t),nt=n.awbahBmAt[t],a=Array.isArray(n.awbahBm[t])?n.awbahBm[t]:[];
+    if(!bk||!(nt>(+T[bk.id]||0)||(T[bk.id]==null&&a.length)))return;if(stab(a)!==stab(raw[bk.id]||[]))ch=1;
+    T[bk.id]=nt;w=1;if(a.length)raw[bk.id]=a;else delete raw[bk.id]});
+  if(w)try{localStorage.setItem(BKBMKEY,JSON.stringify(raw));localStorage.setItem(BKBMKEY+'At',JSON.stringify(T))}catch(e){}
+  return ch}
 function lbBmMerge(b,nb){if(!Array.isArray(nb.bm)||(+nb.bmAt||0)<=(+b.bmAt||0))return 0;
   b.bm=nb.bm.map(Number).filter(n=>n>0);b.bmAt=+nb.bmAt;return 1}
-function libCloudPush(delay){try{put('config/library',libCloudData(),delay||2000)}catch(e){}}
-function libCloudMerge(c){
-  if(!c||typeof c!=='object')return 0;
+/* المحتوى بيتحسب وقت الكتابة نفسها، وبعد دمج آخر نسخة وصلت من الحساب، فتغيير جه من جهاز تاني في وقت الانتظار ما بيضيعش */
+function libBody(){try{libCloudMerge(libDoc())}catch(e){}return libCloudData()}
+/* تأجيل طويل لموضع القراءة: تقليب الصفحات ما يعملش كتابة سحابية كل صفحة. ولما الكتاب يتقفل بيتكتب على طول (libSoon) */
+function libCloudPush(delay){if(!LB.mg)try{put('config/library',libBody,delay||2000)}catch(e){}}
+function libSoon(){const w=W['config/library'];if(w&&w.body)libCloudPush(300)}
+/* الدمج نفسه ما بيبعتش حاجة (LB.mg): اللي جه من الحساب مش محتاج يرجعله، ولو على الجهاز زيادة libMore بتبعتها.
+   قبل كده كل تغيير من جهاز كان بيرجع كتابة من التاني، وبيقفل استقبال الجديد ٢٠ ثانية */
+function libCloudMerge(c){if(!c||typeof c!=='object')return 0;LB.mg=1;try{return libMerge(c)}finally{LB.mg=0}}
+function libMerge(c){
   let ch=0;
   /* (بعد ١٧٢) المحذوف على جهاز تاني (اقتباس أو تظليل) بيتشال هنا كمان، إلا لو اتعدّل هنا بعد الحذف */
   const del=lqDelGet();let qch=0;
@@ -7462,24 +7523,24 @@ function libCloudMerge(c){
   }
   if(qch){try{lbQSave()}catch(e){}try{hlRefresh()}catch(e){}
   }
-  if(Array.isArray(c.books)){
-    for(const nb of c.books){
-      const b=(LB.books||[]).find(x=>lbNice(x.name)===lbNice(nb.name)&&(+x.size||0)===(+nb.size||0));
-      if(!b)continue;
-      if(+nb.page>0&&+nb.page!==+b.page){b.page=+nb.page;ch++}
+  const n=libNorm(c);
+  for(const nb of n.books){
+    const b=(LB.books||[]).find(x=>lbSame(x,nb));
+    if(!b)continue;
+    if(nb.pt>(+b.pt||0)){
+      if(+nb.page>0)b.page=+nb.page;
       if(nb.crop)b.crop=nb.crop;
       b.cropOn=!!nb.cropOn;
       if(+nb.z>0)b.z=+nb.z;
-      if(lbBmMerge(b,nb))ch++;
-    }
-    if(ch)try{lbSave()}catch(e){}
+      b.pt=nb.pt;ch++}
+    if(lbBmMerge(b,nb))ch++;
   }
-  if(c.awbahPos&&typeof c.awbahPos==='object'){
-    try{const raw=bkPos(),cat=(BKC.cat&&BKC.cat.books)||[];
-      Object.keys(c.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t);if(bk)raw[bk.id]=c.awbahPos[t]});
-      localStorage.setItem(BKPKEY,JSON.stringify(raw))}catch(e){}
-  }
-  try{if(bkBmMerge(c.awbahBm,c.awbahBmAt)&&BKC.book&&!$('#bookReader').hidden)bkRender()}catch(e){}
+  if(ch)try{lbSave()}catch(e){}
+  {const raw=bkPos(),rt=bkPt(),cat=(BKC.cat&&BKC.cat.books)||[];let w=0;
+    Object.keys(n.awbahPos).forEach(t=>{const bk=cat.find(x=>x.title===t),nt=n.awbahPt[t];
+      if(bk&&(raw[bk.id]==null||nt>(+rt[bk.id]||0))){raw[bk.id]=n.awbahPos[t];rt[bk.id]=nt;w=1}});
+    if(w)try{localStorage.setItem(BKPKEY,JSON.stringify(raw));localStorage.setItem(BKTIME,JSON.stringify(rt))}catch(e){}}
+  try{if(bkBmMerge(n)&&BKC.book&&!$('#bookReader').hidden)bkRender()}catch(e){}
   try{lbBmBtn()}catch(e){}
   if(ch)try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
   return ch;
