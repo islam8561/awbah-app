@@ -29,3 +29,20 @@ jobs:
         run: node tools/adhan-page.js
       - name: فحص التطبيق
         run: node tools/check.js
+  # ألوان المظاهر: كلام باهت، أو أخضر في مظهر مش أخضر، أو الودجت ما وصلوش اللون (كل الشاشات × كل مظهر × الفاتح والداكن)
+  looks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: فحص الألوان
+        env:
+          TMAX: '400'
+        run: node tools/looks.js
