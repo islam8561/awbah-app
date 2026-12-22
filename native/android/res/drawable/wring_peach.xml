@@ -2,5 +2,5 @@
 <!-- (build 115) a widget theme for women: peach -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
     <solid android:color="#00000000" />
-    <stroke android:width="4dp" android:color="#FFD06A3A" />
+    <stroke android:width="4dp" android:color="#FFB0521F" />
 </shape>

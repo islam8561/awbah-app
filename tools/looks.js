@@ -5,6 +5,7 @@
      ٤) أشرطة التقدّم لازم تبان على خلفيتها (٣:١)
      ٥) مظهر «السماء» في أوقاته الستة: الكلام فوق التدرّج والشمس، من الصورة نفسها (الهالة الغامقة جزء من الخلفية)
      ٦) أول رسم للصفحة (قبل ما كود التطبيق يشتغل) بنفس ألوان المظهر، مش أخضر أو فاتح لحظة
+     ٧) الودجت بيوصله المظهر الجديد على طول، من الإعدادات أو من حساب جوجل (ألوانه نفسها في tools/native/test/ColorTest.java)
    المقصود من الباهت والأخضر مكتوب في EXT وEXG وسببه جنبه، وأي إضافة هناك لازم يكون ليها سبب.
    node tools/looks.js [رقم الجزء ١–٤]     من غير رقم = الأربع أجزاء مع بعض (حوالي دقيقة)
    LOOK=rose  مظهر واحد بس (rose, paper, sky, أو لون: blue, slate…)     SHOTS=فولدر  يحفظ صور (ALLSHOTS=1 لكل المظاهر)     WWW=فولدر www تاني (نسخة قديمة للمقارنة)     RAW=1 كل النتايج من غير استثناءات */
@@ -166,18 +167,26 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
       if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)}catch(e){console.log(`! ${name}: ${String(e.message).split('\n')[0]}`)}};
   for(const[g,name,code,w,cl]of SC){if(g!==PART)continue;if(name==='كتاب أوبة'){await books(step);continue}await step(name,code,w,cl)}
   if(PART===1)for(const c of CB){await set(c);await p.ev(`(location.hash='#today',1)`);(await p.evaluate(()=>__states())).forEach(s=>ST.add(`${c.n}${c.m==='dark'?' غامق':' فاتح'} — ${s}`))}
-  const sky=PART===1&&(!ONLY||ONLY==='sky')?await skyCheck(p):[];if(PART===3)(await firstPaint(p)).forEach(s=>ST.add(s));
+  const sky=PART===1&&(!ONLY||ONLY==='sky')?await skyCheck(p):[];if(PART===3)(await firstPaint(p)).forEach(s=>ST.add(s));if(PART===4&&!ONLY)(await widgetSync(p)).forEach(s=>ST.add(s));
   if(errs.length)console.log('! أخطاء: '+[...new Set(errs)].slice(0,4).join(' | ').slice(0,600));
   fs.writeFileSync(`${OUT}/${PART}.json`,JSON.stringify({scenes:n,T,G,states:[...ST],sky}));await b.close();srv.close();
   if(!module.parent&&process.env.SOLO){report([{scenes:n,T,G,states:[...ST],sky}])}process.exit(0);
   /* أول رسم: نفس الصفحة من غير كود التطبيق (زي ما هي قبل ما السكربت الكبير يشتغل) لازم تطلع بنفس ألوان applyUI، بعد فتحة عادية، وفي أول فتحة بعد التحديث (من غير uiP) */
   async function firstPaint(p){const q=await p.context().newPage(),Z=[],look=`(()=>{const g=(e,s)=>getComputedStyle(e,s),t=document.createElement('i');t.style.color='var(--teal2)';document.body.append(t);const r=[g(document.querySelector('.top')).background.slice(0,160),g(document.body).backgroundColor,g(t).color];t.remove();return r})()`;
-    await q.addStyleTag({content:''}).catch(()=>{});const L=[...CB,...(ONLY?[]:[{n:'sky حسب الوقت',look:'sky',theme:'awbah',m:'time'},{n:'أزرق حسب الوقت',look:'awbah',theme:'blue',m:'time'},{n:'وردي حسب الهاتف',look:'rose',theme:'awbah',m:'auto'}])];
+    const L=[...CB,...(ONLY?[]:[{n:'sky حسب الوقت',look:'sky',theme:'awbah',m:'time'},{n:'أزرق حسب الوقت',look:'awbah',theme:'blue',m:'time'},{n:'وردي حسب الهاتف',look:'rose',theme:'awbah',m:'auto'}])];
     await p.ev(`(location.hash='#today',1)`);await H.sleep(200);
     for(const c of L){await p.ev(`(()=>{UI.look='${c.look}';UI.theme='${c.theme}';UI.mode='${c.m}';localStorage.setItem('ui',JSON.stringify(UI));applyUI();return 1})()`);const A=await p.evaluate(look),nm=c.n+(c.m==='dark'?' غامق':c.m==='light'?' فاتح':'');
       for(const old of [0,1]){if(old&&!(['rose','paper'].includes(c.look)&&c.m!=='time'))continue;if(old)await p.evaluate(()=>{window.__k=localStorage.uiP;delete localStorage.uiP});
         await q.goto(srv.url.replace('index.html','first.html'));const B=await q.evaluate(look);if(JSON.stringify(A)!==JSON.stringify(B))Z.push(`${nm} — أول رسم${old?' (أول فتحة بعد التحديث)':''}: ${B} بدل ${A}`)}}
     await q.close();return Z}
+  /* الودجت (بناخد اللي اتبعت لـAwbahNative.sync): كل تغيير بيتبعت في ساعته وباللون الصح.
+     بنبص في أول ٣٥٠ms بس: بعد الحفظ في المخزن (٦٠٠ms) كل المستمعين بيشتغلوا، وconfig/prayer بيبعت من نفسه */
+  async function widgetSync(p){const Z=[],sent=()=>p.evaluate(()=>window.__calls.splice(0).filter(c=>c[0]==='AwbahNative.sync').map(c=>{const d=JSON.parse(c[1].data);return[d.look,d.theme,d.wg.m,d.wg.sc].join('/')}));
+    const row=async(id,v)=>{await p.ev(`(document.querySelector('[data-srow="${id}"]').click(),1)`);await p.click(`#ssOv [data-sso="${v}"]`);await p.click('#ssOk')};
+    await p.ev(`(UI.look='awbah',UI.theme='awbah',UI.mode='light',UI.wgm='auto',saveUI(),location.hash='#settings',1)`);await H.sleep(900);await sent();
+    const L=[['وردي ناعم من الإعدادات',()=>row('look','rose'),'rose/awbah/auto/1'],['حجم الخط (مالوش دعوة بالودجت)',()=>row('sc','110'),''],['ورق كريمي',()=>row('look','paper'),'paper/awbah/auto/1'],['رجوع لأوبة',()=>row('look','awbah'),'awbah/awbah/auto/1'],['اللون عنابي',()=>row('theme','maroon'),'awbah/maroon/auto/1'],
+      ['الودجت داكن',()=>row('wgm','dark'),'awbah/maroon/dark/1'],['من غير أزرار',()=>row('wgsc','0'),'awbah/maroon/dark/0'],['مظهر جاي من الحساب',()=>p.ev(`S.db.doc('config/ui').set({...UI,look:'rose',wgm:'auto',wgsc:1}).then(()=>1)`),'rose/maroon/auto/1']];
+    for(const[n,f,w]of L){await f();await H.sleep(350);const g=await sent();await H.sleep(900);await sent();if([...new Set(g)].join(' ')!==w)Z.push(`الودجت بعد «${n}»: اتبعت «${g.join(' ')||'ولا حاجة'}» بدل «${w||'ولا حاجة'}»`)}return Z}
   /* «السماء»: كل كلمة في الشريط بتتصوّر مرتين (بالكلام، ومن غيره والهالة باقية)، والتباين بيتحسب بين الحبر واللي حواليه بنقطة أو اتنين */
   async function skyCheck(p){const PH={dawn:[[.08,.05]],day:[[.15,.3],[.45,.95]],asr:[[.65,.6],[.8,.35]],sunset:[[.9,.15]],dusk:[[.5,.5]],night:[[.5,.5]]},O={};
     for(const pg of ['today','settings']){await p.ev(`(location.hash='#${pg}',scrollTo(0,0),1)`);await H.sleep(150);

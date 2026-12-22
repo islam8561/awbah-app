@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (بعد ١٨٣) لون التطبيق في الودجت: بني و«ورق كريمي» -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#00000000" />
+    <stroke android:width="4dp" android:color="#FF85591F" />
+</shape>

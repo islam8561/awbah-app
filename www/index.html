@@ -2746,7 +2746,9 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   try{if(window.numSweep)window.numSweep()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}try{renderBnav()}catch(e){}
-  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}uiSnap()}
+  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}uiSnap();
+  /* (بعد ١٨٣) الودجت بياخد لون التطبيق (WidgetUi.hue): أي تغيير فيه يوصل للهاتف على طول، من هنا أو من حساب جوجل */
+  const wk=[UI.look,UI.theme,UI.wgm,UI.wgsc].join();if(applyUI.wk!=null&&applyUI.wk!==wk)natPrayer();applyUI.wk=wk}
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 /* first launch (or first launch after this update): ask once how to address the user; the answer never leaves the device */
@@ -2892,11 +2894,11 @@ function stNotDefs(){return[
   read:v=>{const i=$('#ssDmT');return i?{...v,t:i.value||v.t}:v},
   set:v=>{UI.dyw=v.w==='time'?'time':'open';UI.dy=v.w==='open'?1:0;UI.dm=v.w==='time'?1:0;UI.dmt=v.t||'09:00'},save:uiS(renderDm,natSched)}]}
 function wgDefs(){return[
- {id:'wgm',ico:'palette',t:'مظهر الودجت',x:'ألوان الودجت على الشاشة الرئيسية.',sx:'ألوان الودجت على الشاشة الرئيسية.',
-  get:()=>UI.wgm||'auto',set:v=>{UI.wgm=v},val:()=>(WGM.find(x=>x[0]===(UI.wgm||'auto'))||WGM[0])[1],opts:()=>WGM.map(([v,l])=>({v,l,d:v==='auto'?'(الافتراضي)':''})),save:uiS(natPrayer)},
+ {id:'wgm',ico:'palette',t:'مظهر الودجت',x:'يأخذ الودجت لون التطبيق ومظهره، فاتحًا في النهار وداكنًا في الليل. ويمكنك تثبيته على شكل واحد.',sx:'يتبع لون التطبيق، أو شكل ثابت.',
+  get:()=>UI.wgm||'auto',set:v=>{UI.wgm=v},val:()=>(WGM.find(x=>x[0]===(UI.wgm||'auto'))||WGM[0])[1],opts:()=>WGM.map(([v,l],i)=>({v,l,d:i<3?'بلون التطبيق'+(i?'':' (الافتراضي)'):'لون ثابت'})),save:uiS()},
  {id:'wgsc',ico:'grid',t:'أزرار الودجت',x:'إظهار أزرار الأذكار والمصحف والصلاة والسبحة في الودجت.',sx:'الأذكار والمصحف والصلاة والسبحة.',
   get:()=>UI.wgsc!==0?1:0,set:v=>{UI.wgsc=v?1:0},val:()=>UI.wgsc!==0?'ظاهرة':'مخفية',off:()=>UI.wgsc===0,
-  opts:()=>[{v:1,l:'ظاهرة',d:'(الافتراضي)'},{v:0,l:'مخفية'}],save:uiS(natPrayer)}]}
+  opts:()=>[{v:1,l:'ظاهرة',d:'(الافتراضي)'},{v:0,l:'مخفية'}],save:uiS()}]}
 const WGM=[['auto','تلقائي حسب الوقت'],['light','فاتح'],['dark','داكن'],['rose','وردي'],['lilac','بنفسجي'],['peach','خوخي']];
 const LOOKS=[['awbah','أوبة (الأساسي)'],['paper','ورق كريمي'],['sky','سماء حسب الوقت ☾'],['rose','وردي ناعم ♡']];
 const MODES=[['auto','حسب الهاتف'],['time','حسب الوقت'],['light','فاتح'],['dark','داكن']];

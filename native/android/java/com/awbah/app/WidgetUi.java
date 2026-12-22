@@ -29,7 +29,8 @@ import org.json.JSONObject;
  * run by themselves (TextClock, Chronometer), so the widgets cost no battery in between.
  *
  * Extra data from the web app (see natPrayerData in index.html):
- *   wg: { m: "auto" | "light" | "dark", sc: 1 | 0 (shortcuts) }, fxv: vibration on taps,
+ *   look: "awbah" | "paper" | "sky" | "rose", theme: the app's colour (THEMES) — the widget takes its colour from them,
+ *   wg: { m: "auto" | "light" | "dark" | "rose" | "lilac" | "peach", sc: 1 | 0 (shortcuts) }, fxv: vibration on taps,
  *   days[i].g / days[i].h: the day's Gregorian / Hijri line,
  *   tb: { d: "yyyy-MM-dd", l: [ { id, t, n (today's count in the app), g (goal) }, … ] }
  */
@@ -59,32 +60,59 @@ final class WidgetUi {
 
     // ---------- colours: by day (light), after maghrib (dusk), after isha until sunrise (night),
     //            or one of three light themes for women (build 115): rose, lilac, peach ----------
+    // (بعد ١٨٣، بلاغ إسلام) اللون بياخده من مظهر التطبيق ولونه: اللي مختارة «وردي ناعم» كان الودجت عندها أخضر بالنهار.
+    // «أوبة» زي ما هو: أخضر بالنهار، وبعد المغرب بنفسجي وكحلي بذهبي. وكل كلام في الودجت ≥ ٤٫٥ على أي خلفية هاتف
+    // (كان العداد ٢٫٩ في الخوخي و٣٫٧ في الوردي). WidgetTest بيقيس الألوان من الرسمة نفسها.
     static final class Pal {
+        /** acc: the coloured words (city, countdown); the coloured shapes are cellOn, pill and ring, with accText on them */
         int bg, text, dim, acc, accText, cellOn, cellOff, pill, ring, btn;
+
+        Pal colour(int acc, int accText, int cellOn, int pill, int ring) {
+            this.acc = acc; this.accText = accText; this.cellOn = cellOn; this.pill = pill; this.ring = ring;
+            return this;
+        }
     }
 
-    static Pal pal(int phase) {
+    /** the app's colour: its look first (the rose and paper looks leave out «اللون», like applyUI in the page), then «اللون» */
+    static String hue(JSONObject d) {
+        String look = d == null ? "" : d.optString("look");
+        return "rose".equals(look) ? "rosy" : "paper".equals(look) ? "sand" : d == null ? "" : d.optString("theme");
+    }
+
+    static Pal pal(JSONObject d, long now) { return pal(phase(d, now), hue(d)); }
+
+    static Pal pal(int phase, String hue) {
         Pal p = new Pal();
-        if (phase == 0) {
-            p.bg = R.drawable.wbg_day; p.text = 0xFF1B2A21; p.dim = 0xB31B2A21; p.acc = 0xFF1F7A4F; p.accText = 0xFFFFFFFF;
-            p.cellOn = R.drawable.wcell_green; p.cellOff = R.drawable.wcell_light; p.pill = R.drawable.wpill_green;
-            p.ring = R.drawable.wring_green; p.btn = R.drawable.wbtn_light;
-        } else if (phase >= 3) {
-            p.text = phase == 3 ? 0xFF4A1D2C : phase == 4 ? 0xFF2E2146 : 0xFF4A2B1A;
-            p.dim = (p.text & 0x00FFFFFF) | 0xB3000000;
-            p.acc = phase == 3 ? 0xFFC2456E : phase == 4 ? 0xFF7B4FC0 : 0xFFD06A3A;
-            p.accText = 0xFFFFFFFF;
-            p.bg = phase == 3 ? R.drawable.wbg_rose : phase == 4 ? R.drawable.wbg_lilac : R.drawable.wbg_peach;
-            p.cellOn = phase == 3 ? R.drawable.wcellon_rose : phase == 4 ? R.drawable.wcellon_lilac : R.drawable.wcellon_peach;
-            p.cellOff = phase == 3 ? R.drawable.wcell_rose : phase == 4 ? R.drawable.wcell_lilac : R.drawable.wcell_peach;
-            p.pill = phase == 3 ? R.drawable.wpill_rose : phase == 4 ? R.drawable.wpill_lilac : R.drawable.wpill_peach;
-            p.ring = phase == 3 ? R.drawable.wring_rose : phase == 4 ? R.drawable.wring_lilac : R.drawable.wring_peach;
-            p.btn = phase == 3 ? R.drawable.wbtn_rose : phase == 4 ? R.drawable.wbtn_lilac : R.drawable.wbtn_peach;
-        } else {
-            p.bg = phase == 1 ? R.drawable.wbg_dusk : R.drawable.wbg_night; p.text = 0xFFFFFFFF; p.dim = 0xB3FFFFFF;
-            p.acc = 0xFFE2BD5B; p.accText = 0xFF1D1708; p.cellOn = R.drawable.wcell_gold; p.cellOff = R.drawable.wcell_dark;
-            p.pill = R.drawable.wpill_gold; p.ring = R.drawable.wring_gold; p.btn = R.drawable.wbtn_dark;
+        final int white = 0xFFFFFFFF;
+        if (phase == 1 || phase == 2) {
+            boolean rose = "rosy".equals(hue) || "rose".equals(hue), plum = rose || "maroon".equals(hue), brown = "sand".equals(hue), dusk = phase == 1;
+            p.bg = plum ? (dusk ? R.drawable.wbg_dusk_rose : R.drawable.wbg_night_rose)
+                : brown ? (dusk ? R.drawable.wbg_dusk_brown : R.drawable.wbg_night_brown)
+                : dusk ? R.drawable.wbg_dusk : R.drawable.wbg_night;
+            p.text = white; p.dim = 0xB3FFFFFF; p.cellOff = R.drawable.wcell_dark; p.btn = R.drawable.wbtn_dark;
+            return rose ? p.colour(0xFFF2A4BD, 0xFF2A1720, R.drawable.wcellon_pink, R.drawable.wpill_pink, R.drawable.wring_pink)
+                : p.colour(0xFFE2BD5B, 0xFF1D1708, R.drawable.wcell_gold, R.drawable.wpill_gold, R.drawable.wring_gold);
         }
+        p.bg = R.drawable.wbg_day; p.cellOff = R.drawable.wcell_light; p.btn = R.drawable.wbtn_light;
+        if (phase == 3 || (phase == 0 && "rosy".equals(hue))) {
+            p.bg = R.drawable.wbg_rose; p.cellOff = R.drawable.wcell_rose; p.btn = R.drawable.wbtn_rose; p.text = 0xFF4A1D2C;
+            p.colour(0xFFA53A62, white, R.drawable.wcellon_rose, R.drawable.wpill_rose, R.drawable.wring_rose);
+        } else if (phase == 4) {
+            p.bg = R.drawable.wbg_lilac; p.cellOff = R.drawable.wcell_lilac; p.btn = R.drawable.wbtn_lilac; p.text = 0xFF2E2146;
+            p.colour(0xFF6B40AE, white, R.drawable.wcellon_lilac, R.drawable.wpill_lilac, R.drawable.wring_lilac);
+        } else if (phase == 5) {
+            p.bg = R.drawable.wbg_peach; p.cellOff = R.drawable.wcell_peach; p.btn = R.drawable.wbtn_peach; p.text = 0xFF4A2B1A;
+            p.colour(0xFF9A4519, white, R.drawable.wcellon_peach, R.drawable.wpill_peach, R.drawable.wring_peach);
+        } else switch (hue) {
+            case "teal": p.text = 0xFF1B2A21; p.colour(0xFF1D6B66, white, R.drawable.wcellon_teal, R.drawable.wpill_teal, R.drawable.wring_teal); break;
+            case "blue": p.text = 0xFF1D2330; p.colour(0xFF2F5FB3, white, R.drawable.wcellon_blue, R.drawable.wpill_blue, R.drawable.wring_blue); break;
+            case "rose": p.text = 0xFF2D1F24; p.colour(0xFFA3405F, white, R.drawable.wcellon_rose, R.drawable.wpill_rose, R.drawable.wring_rose); break;
+            case "sand": p.text = 0xFF3A2A18; p.colour(0xFF7A5326, white, R.drawable.wcellon_brown, R.drawable.wpill_brown, R.drawable.wring_brown); break;
+            case "slate": p.text = 0xFF1F2328; p.colour(0xFF4D6677, white, R.drawable.wcellon_slate, R.drawable.wpill_slate, R.drawable.wring_slate); break;
+            case "maroon": p.text = 0xFF2E1F1F; p.colour(0xFF9B3A40, white, R.drawable.wcellon_maroon, R.drawable.wpill_maroon, R.drawable.wring_maroon); break;
+            default: p.text = 0xFF1B2A21; p.colour(0xFF1B6E47, white, R.drawable.wcell_green, R.drawable.wpill_green, R.drawable.wring_green);
+        }
+        p.dim = (p.text & 0x00FFFFFF) | 0xBF000000;
         return p;
     }
 
@@ -197,7 +225,7 @@ final class WidgetUi {
     /** the full widget for a given height in dp (0: unknown); split out so the widget can be drawn off the phone too */
     static RemoteViews full(Context c, JSONObject d, PrayerCore.State st, long now, int id, int h) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
-        Pal p = pal(phase(d, now));
+        Pal p = pal(d, now);
         v.setInt(R.id.w_root, "setBackgroundResource", p.bg);
         v.setOnClickPendingIntent(R.id.w_root, open(c, ""));
         v.setTextColor(R.id.w_clock, p.text);
@@ -280,7 +308,7 @@ final class WidgetUi {
 
     static RemoteViews small(Context c, JSONObject d, PrayerCore.State st, long now) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_small);
-        Pal p = pal(phase(d, now));
+        Pal p = pal(d, now);
         v.setInt(R.id.s_root, "setBackgroundResource", p.bg);
         v.setOnClickPendingIntent(R.id.s_root, open(c, "times"));
         v.setTextColor(R.id.s_label, p.dim);
@@ -348,7 +376,7 @@ final class WidgetUi {
 
     static RemoteViews tasbih(Context c, JSONObject d, int id, long now) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_tasbih);
-        Pal p = pal(phase(d, now));
+        Pal p = pal(d, now);
         SharedPreferences sp = c.getSharedPreferences(P, Context.MODE_PRIVATE);
         Dhikr[] l = list(d, now);
         int sel = Math.floorMod(sp.getInt("sel", 0), l.length);

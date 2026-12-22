@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (بعد ١٨٣) لون التطبيق في الودجت: بني و«ورق كريمي»، بعد العشاء -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#F5332716" android:endColor="#F5161009" />
+    <corners android:radius="22dp" />
+</shape>

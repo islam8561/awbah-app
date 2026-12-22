@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- (بعد ١٨٣) لون التطبيق في الودجت: عنابي -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF9B3A40" />
+    <corners android:radius="12dp" />
+</shape>

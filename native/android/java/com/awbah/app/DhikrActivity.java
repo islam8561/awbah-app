@@ -56,6 +56,19 @@ public class DhikrActivity extends Activity {
         } catch (Throwable e) { return false; }
     }
 
+    /** (بعد ١٨٣) الخلفية بلون رأس التطبيق الغامق (THEMES.b في الصفحة)؛ كانت خضرا مع المظهر الوردي. «أوبة» زي ما هي. */
+    static int back(org.json.JSONObject d) {
+        switch (WidgetUi.hue(d)) {
+            case "teal": return 0xFF124A47;
+            case "blue": return 0xFF1B2F5A;
+            case "rosy": case "rose": return 0xFF6B2741;
+            case "sand": return 0xFF4F3A22;
+            case "slate": return 0xFF2B3640;
+            case "maroon": return 0xFF5A1F24;
+            default: return 0xFF0F3D2E;
+        }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (Build.VERSION.SDK_INT >= 27) {
@@ -74,14 +87,15 @@ public class DhikrActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(0xFF0F3D2E);
+        final int back = back(PrayerCore.load(this)), gold = 0xFFD4A950;   // الذهبي القديم B8912A كان ٤٫١ على الأخضر و٣٫٤ على الزمردي
+        root.setBackgroundColor(back);
         int p = dp(28);
         root.setPadding(p, p, p, p);
         root.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
 
         TextView brand = new TextView(this);
         brand.setText("أوبة");
-        brand.setTextColor(0xFFB8912A);
+        brand.setTextColor(gold);
         brand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         brand.setGravity(Gravity.CENTER);
         root.addView(brand);
@@ -105,7 +119,7 @@ public class DhikrActivity extends Activity {
             root.addView(tx);
         }
 
-        Button open = btn("افتح", 0xFFB8912A, 0xFF0F3D2E);
+        Button open = btn("افتح", gold, back);
         open.setOnClickListener(v -> {
             Intent o = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             if (go != null && !go.isEmpty()) o.putExtra(WidgetUi.GO, go);
