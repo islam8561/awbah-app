@@ -56,6 +56,7 @@ public final class PrayerCore {
             if (s == null) return null;
             JSONObject o = new JSONObject(s);
             // (بعد ١٧٧) لو الصفحة ما اتفتحتش من ١٤ يوم: الموبايل بيكمّل المواقيت بنفسه (في الذاكرة بس) — كل اللي بيقرا من هنا بيشوفها
+            PrayerCalc.repair(o);   // (بعد ١٨٢) قبل extend: مواقيت يوم تغيير التوقيت من نسخة قديمة
             PrayerCalc.extend(o, System.currentTimeMillis());
             return o;
         } catch (Exception e) { return null; }
@@ -132,13 +133,16 @@ public final class PrayerCore {
     static void refresh(Context c) { refresh(c, null); }
 
     /** done: the receiver's async result, finished once any spoken reminder is over (null outside a receiver). */
-    static void refresh(Context c, BroadcastReceiver.PendingResult done) {
+    static void refresh(Context c, BroadcastReceiver.PendingResult done) { refresh(c, done, false); }
+
+    /** boot: جايين من BOOT_COMPLETED */
+    static void refresh(Context c, BroadcastReceiver.PendingResult done, boolean boot) {
         JSONObject d = load(c);
         long now = System.currentTimeMillis();
         State st = state(d, now);
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
         try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
-        try { adhanIfDue(c, d, now); } catch (Exception ignored) {}
+        try { adhanIfDue(c, d, now, boot); } catch (Exception ignored) {}
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}
         try { scheduleAzkar(c, d, now); } catch (Exception ignored) {}
@@ -243,7 +247,23 @@ public final class PrayerCore {
     }
 
     /** at the adhan time: play the chosen voice (AdhanService) unless the page is showing and plays it itself */
-    static void adhanIfDue(Context c, JSONObject d, long now) {
+    static void adhanIfDue(Context c, JSONObject d, long now) { adhanIfDue(c, d, now, false); }
+
+    /** (بعد ١٨٢) الموبايل اتفتح في دقايق الأذان: أندرويد ١٥+ بيمنع خدمة mediaPlayback تبدأ من BOOT_COMPLETED (وثيقة Behavior changes,
+     *  Android 15). فبدل ما نشغّلها من هنا بنحط منبّه (setAlarmClock) بعد شوية، والمنبّه من الحالات المسموحة. */
+    static final long BOOT_WAIT = 25000L;
+    private static boolean adhanAfterBoot(Context c, String voice, String name, boolean fajr, long at, long cut, long now) {
+        if (Build.VERSION.SDK_INT < 35 || now + BOOT_WAIT > at + 230000L) return false;
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            Intent x = new Intent(c, AdhanService.class).putExtra("file", voice).putExtra("name", name).putExtra("at", at).putExtra("fajr", fajr).putExtra("cut", cut);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(now + BOOT_WAIT, openApp(c)),
+                PendingIntent.getForegroundService(c, 7431, x, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    static void adhanIfDue(Context c, JSONObject d, long now, boolean boot) {
         if (d == null || !d.optBoolean("adhan", true)) return;
         JSONArray ev = d.optJSONArray("ev");
         if (ev == null) return;
@@ -263,6 +283,7 @@ public final class PrayerCore {
             String voice = voiceOf(d, e, fajr);
             // (بعد ١٧٧) نفس مسار AdhanService.play بالظبط، ومعاه قصة الأذان المختصر. (مراجعة ٢٢ ديسمبر) ومعاه وقت الصلاة (t):
             // منبّه الأذان نفسه بييجي في نفس اللحظة، ومن غيره الخدمة كانت بتعيد الأذان من أوله لو الطلب ده وصل بعده
+            if (boot && adhanAfterBoot(c, voice, e.optString("n", ""), fajr, t, e.optLong("cut", 0), now)) return;
             startAdhan(c, voice, e.optString("n", ""), "", false, 0, fajr, t, e.optLong("cut", 0));
             return;
         }
@@ -446,16 +467,18 @@ public final class PrayerCore {
         startAdhan(c, file, name, title, test, sched, fajr, at, 0L);
     }
 
-    /** cut: (بعد ١٧٧) «الأذان المختصر» بالملّي ثانية، ٠ = كامل */
-    static void startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at, long cut) {
+    /** cut: (بعد ١٧٧) «الأذان المختصر» بالملّي ثانية، ٠ = كامل. بترجع false لو أندرويد رفض الخدمة واتبعت الإشعار بدالها */
+    static boolean startAdhan(Context c, String file, String name, String title, boolean test, long sched, boolean fajr, long at, long cut) {
         Intent i = new Intent(c, AdhanService.class)
             .putExtra("file", file).putExtra("name", name).putExtra("title", title)
             .putExtra("test", test).putExtra("sched", sched).putExtra("fajr", fajr).putExtra("at", at).putExtra("cut", cut);
         try {
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
             else c.startService(i);
+            return true;
         } catch (Exception e) {
             adhanFallback(c, name, fajr);
+            return false;
         }
     }
 
@@ -476,11 +499,15 @@ public final class PrayerCore {
 
     static synchronized boolean adhanFocusHeld() { return adhanFocusL != null; }
 
+    /** (بعد ١٨٢) نتيجة الطلب كانت بتتساب: لو أندرويد رفض (REQUEST_FAILED) كنا بنفتكر إن الصوت معانا، فالتلاوة تفضل شغالة فوق الأذان
+     *  ومفيش محاولة تانية. دلوقتي الرفض = مش ماسكين، وAdhanService بيعيد الطلب. وأندرويد ١٥+ بيرفض أي طلب من تطبيق في الخلفية
+     *  من غير خدمة في المقدمة (developer.android.com: Behavior changes, Android 15 · Audio focus)، فالطلب لازم ييجي بعد startForeground. */
     static synchronized void adhanFocus(Context c, boolean on) {
         try {
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) return;
             if (on) {
+                int got;
                 if (adhanFocusL != null) return;          // already held: a second adhan keeps the same hold
                 adhanDuck = false;
                 adhanFocusL = focus -> {
@@ -499,10 +526,11 @@ public final class PrayerCore {
                         .setOnAudioFocusChangeListener(adhanFocusL)
                         .build();
                     adhanFocusReq = req;
-                    am.requestAudioFocus(req);
+                    got = am.requestAudioFocus(req);
                 } else {
-                    am.requestAudioFocus(adhanFocusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+                    got = am.requestAudioFocus(adhanFocusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
                 }
+                if (got != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { adhanFocusL = null; adhanFocusReq = null; }
             } else {
                 adhanDuck = false;
                 AudioManager.OnAudioFocusChangeListener l = adhanFocusL;
@@ -516,6 +544,17 @@ public final class PrayerCore {
                 }
             }
         } catch (Exception ignored) { }
+    }
+
+    /** (بعد ١٨٢) التذكيرات (أذكار، ذكر متكرر، إقامة): رفض الصوت والموبايل بيرنّ أو في مكالمة = نسكت. أي رفض تاني ما بيسكّتهاش.
+     *  MODE_RINGTONE لوحده مش كفاية: بيظهر لحاجات تانية (شوف AdhanService.inCall). */
+    static boolean callHolds(Context c, int focusResult) {
+        if (AdhanService.inCall(c)) return true;
+        if (focusResult == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false;
+        try {
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            return am != null && am.getMode() != AudioManager.MODE_NORMAL;
+        } catch (Exception e) { return false; }
     }
 
     /** the last adhan line for the settings: which voice, was it the test, when, and why it stopped */
@@ -608,7 +647,8 @@ public final class PrayerCore {
      */
     static void speak(Context c, String clips, BroadcastReceiver.PendingResult done) {
         final Context app = c.getApplicationContext();
-        if (silentMode(app) || muted(app)) { if (done != null) try { done.finish(); } catch (Exception ignored) { } return; }
+        if (silentMode(app) || muted(app) || AdhanService.inCall(app)) {   // (بعد ١٨٢) ولا كلمة جوّه مكالمة
+            if (done != null) try { done.finish(); } catch (Exception ignored) { } return; }
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] over = {false};
         final Runnable finish = () -> {
@@ -626,7 +666,7 @@ public final class PrayerCore {
         final Runnable[] next = new Runnable[1];
         next[0] = () -> {
             if (over[0]) return;
-            if (i[0] >= list.length) { finish.run(); return; }
+            if (i[0] >= list.length || AdhanService.inCall(app)) { finish.run(); return; }
             try {
                 if (mp != null) mp.release();
                 AssetFileDescriptor f = app.getAssets().openFd("public/audio/left/" + list[i[0]++] + ".mp3");

@@ -1,0 +1,3 @@
+def fix = { repos -> repos.all { r -> if (r instanceof MavenArtifactRepository) { def u=r.url.toString(); if (u.contains('repo.maven.apache.org')||u.contains('repo1.maven.org')) { r.url = 'https://maven-central.storage-download.googleapis.com/maven2/' } } } }
+settingsEvaluated { s -> fix(s.pluginManagement.repositories); fix(s.dependencyResolutionManagement.repositories) }
+allprojects { fix(buildscript.repositories); fix(repositories) }

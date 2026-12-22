@@ -55,6 +55,8 @@ service cloud.firestore {
           && request.resource.data.d == 0 && request.resource.data.c == 0 && request.resource.data.a == 0
           && existsAfter(gp())
           && getAfter(gp()).data.m == (exists(gp()) ? get(gp()).data.m + 1 : 1);
+        // the person can erase their own record; the group's totals stay, they belong to nobody
+        allow delete: if request.auth != null && request.auth.uid == u;
         allow update: if request.auth != null && request.auth.uid == u && (
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d', 'a'])
             && resource.data.d == 0 && request.resource.data.d == 1
@@ -69,6 +71,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['at'])
           && request.resource.data.at == request.time
           && getAfter(gp()).data.enc == get(gp()).data.enc + 1;
+        allow delete: if request.auth != null && request.auth.uid == u;
       }
     }
   }

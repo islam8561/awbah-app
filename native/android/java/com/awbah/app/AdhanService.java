@@ -66,6 +66,8 @@ public class AdhanService extends Service {
     int ignoredScreenOff = 0;
     String file = "", name = "", title = "";
     boolean test = false;
+    long myAt = 0;                // وقت الصلاة بتاعة الأذان ده (playingAt بيتصفّر في release)
+    int focusTry = 0;             // (بعد ١٨٢) محاولات إعادة طلب الصوت بعد رفض
     int[] volBase = null;
     long startWall = 0;
     long sched = 0;               // when the alarm was meant to fire (test only), to show a late or lost alarm
@@ -97,12 +99,16 @@ public class AdhanService extends Service {
             android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
             if (playing && playingAt > 0) return START_NOT_STICKY;                       // already sounding: never cut it (a test, playingAt 0, gives way)
             if (System.currentTimeMillis() > at + 240000L) { quietExit(); return START_NOT_STICKY; }   // too late to be the adhan
+            // (بعد ١٨٢) الأذان ده خلص أو المستخدم أوقفه: طلب متأخر لنفس الصلاة (الصفحة أو منبّه تاني) ما بيعيدوش من الأول
+            if (sp.getLong("adhanEnd", 0) == at) { quietExit(); return START_NOT_STICKY; }
             sp.edit().putLong("adhanAt", at).apply();
         }
         DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers
         playingAt = at;         // after release(): it resets the mark
+        myAt = test ? 0 : at;
+        focusTry = 0;
         finished = false;
         // (بعد ١٧٧) بعد release(): أذان تاني جه والأول شغال ما يغيّرش قصّة الأول قبل ما يتقفل
         cut = intent == null ? 0 : Math.max(0, intent.getLongExtra("cut", 0));
@@ -121,11 +127,12 @@ public class AdhanService extends Service {
         boolean fajrDnd = fajrX && !test && PrayerCore.dndOnly(this) && (cfg == null || cfg.optBoolean("fdnd", true));
         if (PrayerCore.muted(this) && !test) { startFg(build()); stop("muted"); return START_NOT_STICKY; }
         if (PrayerCore.silentMode(this) && !fajrDnd) { startFg(build()); stop("silent"); return START_NOT_STICKY; }
+        // (بعد ١٨٢) الترتيب مهم: خدمة في المقدمة ← طلب الصوت ← التشغيل. قبل كده الطلب كان بيسبق startForeground فأندرويد ١٥+ بيرفضه
+        startFg(build());
         watchVolume();
         watchScreen();
-        if (!start(file)) { startFg(build()); stop("startfail"); return START_NOT_STICKY; }
+        if (!start(file)) { stop("startfail"); return START_NOT_STICKY; }
         armCut();
-        startFg(build());
         writeLog("");            // «بدأ الآن» — replaced with the reason when it stops
         return START_NOT_STICKY;
     }
@@ -159,6 +166,7 @@ public class AdhanService extends Service {
                 @Override public void run() {
                     if (!armed) return;
                     if (inCall(AdhanService.this)) { stop("call"); return; }
+                    if (!PrayerCore.adhanFocusHeld() && focusTry < 20) { focusTry++; PrayerCore.adhanFocus(AdhanService.this, true); }
                     MediaPlayer m = mp;
                     if (m != null) { try { float v = (PrayerCore.adhanDuck ? 0.2f : 1f) * fadeK; m.setVolume(v, v); } catch (Exception ignored) { } }
                     volumeChanged();
@@ -289,12 +297,13 @@ public class AdhanService extends Service {
             mp.setOnCompletionListener(x -> stop("end"));
             mp.setOnErrorListener((x, w, e) -> { stop("error"); return true; });
             mp.prepare();
+            PrayerCore.adhanFocus(this, true);   // a notification's sound lowers the adhan, never stops it. مرفوض؟ الأذان بيشتغل برضه
             mp.start();
             playing = true;
-            PrayerCore.adhanFocus(this, true);   // a notification's sound lowers the adhan, never stops it
             return true;
         } catch (Exception e) {
             stopPlayback();
+            PrayerCore.adhanFocus(this, false);
             return false;
         }
     }
@@ -371,6 +380,7 @@ public class AdhanService extends Service {
             o.put("ignored", ignoredScreenOff);
             o.put("locked", screenOffAtStart);
             o.put("sched", sched);
+            o.put("focus", PrayerCore.adhanFocusHeld());
             try {
                 AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 o.put("exact", am == null || Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
@@ -390,7 +400,13 @@ public class AdhanService extends Service {
     /** stop the adhan now and remember why */
     void stop(String why) {
         // a stop that arrives with no adhan of our own (the button pressed twice) must not erase the last line
-        if (!finished) { finished = true; if (startWall > 0) writeLog(why); }
+        if (!finished) {
+            finished = true;
+            if (startWall > 0) writeLog(why);
+            // خطأ في التشغيل مش «انتهى»: الصفحة لسه ليها تشغّله. والصامت والإسكات ما اتأذّنش أصلًا: الصفحة بتعرض شاشة الأذان من غير صوت
+            if (myAt > 0 && !java.util.Arrays.asList("startfail", "error", "silent", "muted").contains(why))
+                getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE).edit().putLong("adhanEnd", myAt).apply();
+        }
         release();
         try { stopForeground(true); } catch (Exception ignored) { }
         try { getSystemService(NotificationManager.class).cancel(ID); } catch (Exception ignored) { }

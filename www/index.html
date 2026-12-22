@@ -2904,7 +2904,7 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
  {id:'hv',ico:'list',t:'حصاد الأسبوع',x:'ملخص أسبوعك من السبت إلى الجمعة: الصلوات والأذكار والورد والتسبيح والقراءة. يظهر في «المحاسبة» يومي الجمعة والسبت، ويُفتح أي يوم من «عرض الأسبوع كاملًا».',sx:'ملخص الأسبوع يوم الجمعة والسبت.',
   get:()=>UI.hv!==0?1:0,set:v=>{UI.hv=v?1:0},val:()=>UI.hv!==0?'يظهر':'مخفي',off:()=>UI.hv===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderHv();renderWeek()}catch(e){}})},
  {id:'gr',ico:'list',t:'ورد مشترك',x:'ابدأ وردًا (سورة البقرة، ختمة، الصلاة على النبي ﷺ بعدد تجمعونه معًا، صدقة…) وادعُ أصحابك برمزه، فيسجّل كلٌّ ما أتمّه. يظهر العدد فقط، ولا يظهر اسم أحد.',sx:'ورد مشترك بالرمز، بلا أسماء.',
-  get:()=>UI.gr!==0?1:0,set:v=>{UI.gr=v?1:0},val:()=>UI.gr!==0?'يظهر':'مخفي',off:()=>UI.gr===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderGr();renderToday(true)}catch(e){}})}]}
+  get:()=>UI.gr!==0?1:0,set:v=>{UI.gr=v?1:0},val:()=>UI.gr!==0?'يظهر':'مخفي',off:()=>UI.gr===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{grSync();renderGr();renderToday(true)}catch(e){}})}]}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ssNm'){e.preventDefault();$('#ssOk').click()}});
 function renderSettings(){const F=(id,defs)=>{const el=$(id);if(el)el.innerHTML=srowsHtml(defs)};
   F('#stNotR',stNotDefs());F('#stLookR',stLookDefs());F('#stFontR',stFontDefs().filter(d=>d.id!=='zf'&&d.id!=='zs'));F('#stAzR',[...stAzDefs(),...stFontDefs().filter(d=>d.id==='zf'||d.id==='zs')]);F('#stNumR',stNumDefs());F('#stGenR',stGenDefs());
@@ -3067,7 +3067,7 @@ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
 function jd(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function sun(j){const D=j-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D;
   const RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);return{dec:asin(sin(e)*sin(L)),eqt:q/15-RA}}
-return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5,tz=o.tz??-new Date(date.getFullYear(),date.getMonth(),date.getDate(),12).getTimezoneOffset()/60;
+return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5;
   const J=jd(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
   const mid=t=>fix(12-sun(J+t).eqt,24);
   const ang=(a,t,ccw)=>{const s=sun(J+t),n=mid(t),T=acos((-sin(a)-sin(s.dec)*sin(lat))/(cos(s.dec)*cos(lat)))/15;return n+(ccw?-T:T)};
@@ -3079,7 +3079,10 @@ return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5,tz=o.tz
   const night=24-(t.maghrib-t.sunrise);if(o.ishaMin)t.isha=t.maghrib+o.ishaMin/60;
   if(!isFinite(t.fajr)||t.sunrise-t.fajr>night*fa/60)t.fajr=t.sunrise-night*fa/60;
   if(!o.ishaMin&&(!isFinite(t.isha)||t.isha-t.maghrib>night*ia/60))t.isha=t.maghrib+night*ia/60;
-  const out={};for(const k in t){let h=t[k]+tz-lng/15+((o.adj||{})[k]||0)/60;const d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),0,0,0);d.setTime(d.getTime()+Math.round(h*60)*60000);out[k]=d}return out}})();
+  /* (بعد ١٨٢) الدقايق بتتحسب من منتصف الليل UTC لنفس التاريخ، مش من منتصف الليل المحلي + فرق توقيت الظهر: يوم تغيير التوقيت الفرقين
+     مختلفين (وفي القاهرة منتصف الليل نفسه مش موجود)، فكل المواقيت كانت بتطلع ساعة غلط. الاختبار: tools/dst.js */
+  const base=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()),out={};
+  for(const k in t){const h=t[k]-lng/15+((o.adj||{})[k]||0)/60;out[k]=new Date(base+Math.round(h*60)*60000)}return out}})();
 const qibla=(lat,lng)=>{const R=Math.PI/180,k=[21.4225,39.8262];const y=Math.sin((k[1]-lng)*R),x=Math.cos(lat*R)*Math.tan(k[0]*R)-Math.sin(lat*R)*Math.cos((k[1]-lng)*R);return(Math.atan2(y,x)/R+360)%360};
 /* (build 106) cities of the whole Muslim world and the main cities where Muslims live abroad, chosen as country → city.
    [code, name, automatic calculation method of that country, [[city, lat, lng]…]]; a country's first city is its default */
@@ -3198,13 +3201,17 @@ function watchAdhan(P){
 async function prayerAdhan(p,k,t){
   const P=AN(),at=t&&t[p]?t[p].getTime():0;
   let st=null;if(P&&P.adhanState){try{st=await P.adhanState()}catch(e){}}
-  if(st&&st.call)return;                    // a call is running: no adhan starts under it
+  if(st&&(st.call||(at&&st.done===at)))return;   // a call is running, or this adhan has already ended or been stopped
   showAlert(`حان الآن موعد أذان ${pname(p,k)}`,t12(hm(t[p])),'adhan');
   if(st&&st.playing)return;                 // the phone is already playing it: one voice only
   if(await isSilent(p==='fajr'))return;     // silent / vibrate / Do Not Disturb: the screen shows it, no sound (Fajr still plays under DND)
   /* (بناء ١٣٨) الأذان بيتشغّل من خدمة أندرويد دايمًا، حتى والتطبيق مفتوح: صوت الـWebView كان بيتوقف لما
      الشاشة تقفل أو التطبيق يروح للخلفية، والأذان كان بيسكت في نصّه. الصفحة بتعرض الشاشة بس. */
-  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr',voice:vOf(p),cut:Math.round(cutFor(p)*1000)});if(r&&r.playing)return}catch(e){}}
+  if(P&&P.adhanPlay){try{const r=await P.adhanPlay({at:at,k:p,fajr:p==='fajr',voice:vOf(p),cut:Math.round(cutFor(p)*1000)});if(r&&r.playing)return;
+    /* (بعد ١٨٢) الخدمة بتبدأ بعد لحظة، فبنستنى ردها: شغّالة، أو أندرويد ردّ بالإشعار (fb)، أو الأذان ده خلص أو المستخدم أوقفه (done).
+       الصفحة بتشغّل صوتها بس لو الخدمة ما قامتش خالص، ولو شاشة الأذان لسه مفتوحة */
+    for(let i=0;i<10;i++){if(r&&r.fb)return;const s=await P.adhanState();if(s&&(s.playing||s.call||(at&&s.done===at)))return;await new Promise(z=>setTimeout(z,300))}
+    if($('#alOv').hidden)return}catch(e){}}
   if(at&&P&&P.adhanMark){try{P.adhanMark({at})}catch(e){}}
   playAdhan(vOf(p),null,cutFor(p));
   watchAdhan(P)}
@@ -3701,7 +3708,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}
 function natPrayerData(){const ev=[],days=[];for(let i=0;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''});
   P5.forEach(p=>ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}))}
-  return{on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
+  return{tv:2,on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'qatami',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),rx:natRules(),
@@ -3882,7 +3889,7 @@ function renderAzk(){const el=$('#azSet');if(!el)return;
    ${AN()&&AN().testAzkar?`<div class="stact"><button type="button" class="btn ghost sm" data-aztest="1">▶ ${G('جرّب','جرّبي')} التذكير بعد دقيقة</button></div><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
-const AZKWHY={play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'لم يعمل: كان الأذان يعمل',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
+const AZKWHY={play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'توقّف أو لم يعمل: كان الأذان يعمل',call:'لم يعمل: كانت هناك مكالمة هاتفية',focus:'أوقفته مكالمة أو صوت تطبيق آخر',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
 async function azkLogFetch(){const P=AN();if(!P||!P.azkLog)return;let r;try{r=await P.azkLog()}catch(e){return}const m=$('#azkLog');if(!m||!r)return;
   let o=null;try{o=r.log?JSON.parse(r.log):null}catch(e){}
   const parts=[];if(o&&o.t)parts.push(`آخر تذكير ${t12(hm(new Date(o.at||o.t)))}: ${AZKWHY[o.why]||o.why}`);
@@ -4380,14 +4387,16 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
       localStorage.setItem('ui',JSON.stringify(UI))}}catch(e){}
     S.rl=1;localStorage.removeItem('syncUid');location.reload()}
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
+/* (بعد ١٨٢) «ورد مشترك» بهوية مجهولة مالهاش علاقة بحساب جوجل، فليه حذف لوحده هنا، سواء المستخدم داخل بحساب أو لأ */
+function grDelH(){let n=0;try{n=GR.me.length}catch(e){}return n?`<details class="mt"><summary class="sub">حذف مشاركتي في الورد المشترك</summary><p class="sub">مشاركتك في الورد المشترك محفوظة في السحابة بمعرّف مجهول منفصل عن حساب جوجل. سيُحذف سجلّك والمعرّف نهائيًّا، ويختفي الورد من هاتفك، ويبقى المجموع وحده بلا أي صلة بك.</p><button class="btn warn sm" data-grwipe="1">${G('احذف مشاركتي','احذفي مشاركتي')}</button></details>`:''}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
   const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
-  if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرت الهاتف أو حذفت التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك كلها على جهازك فقط.','اختياري. سجّلي الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرتِ الهاتف أو حذفتِ التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك كلها على جهازك فقط.')}</p>
-    <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}<p style="margin:10px 0 0">${pv}</p>`;return}
+  if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرت الهاتف أو حذفت التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّله في «ورد مشترك» إن استخدمته.','اختياري. سجّلي الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرتِ الهاتف أو حذفتِ التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّلينه في «ورد مشترك» إن استخدمتِه.')}</p>
+    <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
   el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ <bdi dir="ltr">${esc(SY.user.email||'حساب جوجل')}</bdi>. يُحفظ كل تغيير تلقائيًّا، وإن انقطع الإنترنت يُحفظ على الجهاز ثم يُرفع فور عودته.</p>
     <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
-    <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">سيُحذف حسابك وجميع بياناتك من السحابة نهائيًّا، وتبقى نسخة منها على هذا الهاتف فقط.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details><p style="margin:10px 0 0">${pv}</p>`}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true))});
+    <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">سيُحذف حسابك وكل ما ارتبط به من بيانات في السحابة نهائيًّا، وتبقى نسخة منها على هذا الهاتف فقط.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details>${grDelH()}<p style="margin:10px 0 0">${pv}</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true));else if(b.dataset.grwipe)askSure(b,()=>grWipe(b))});
 /* ---------- «ورد مشترك» (بعد ١٧١، طلب إسلام) ----------
    أي حد يبدأ ورد (البقرة، ختمة، الصلاة على النبي ﷺ بعدد للمجموعة، صدقة…) ويبعت رمزه لأصحابه، وكل واحد يسجّل «أتممتُ» أو يضيف عددًا.
    التطبيق نفسه ما بيحددش يوم ولا عدد (قرار إسلام: مش تقليد لحد، ومش تخصيص يوم من غير دليل)، ومفيش أسماء خالص: العدد بس.
@@ -4427,36 +4436,55 @@ const grLive=g=>!g.hid&&(!g.end||g.end>=today());
 const grName=()=>'ورد مشترك';
 function grWatch(){GR.me.filter(grLive).forEach(g=>{if(GR.subs[g.id])return;GR.subs[g.id]=1;
   wjFs().then(async c=>{if(!c){delete GR.subs[g.id];return}const ref=c.fs.doc('grp/'+g.id);
-    if(g.u!==c.u.uid){await grMem(c,ref);g.u=c.u.uid;grSave()}   // القراية للأعضاء بس
+    if(g.u!==c.u.uid){await grMem(c,ref);grId(g,c.u.uid);grSave()}   // القراية للأعضاء بس
     GR.subs[g.id]=ref.onSnapshot(s=>{if(s.exists)GR.doc[g.id]=s.data();renderGr()},()=>{})}).catch(e=>{if(!e||e.code!=='permission-denied')delete GR.subs[g.id]})})}
 /* عضوية الورد: بتقرا سطر المستخدم، ولو مش عضو بينضم الأول، وإلا القراية والإرسال بيترفضوا */
 async function grMem(c,ref){const me=ref.collection('m').doc(c.u.uid);let x=await me.get();if(x.exists)return x.data();
   const F=firebase.firestore.FieldValue,b=c.fs.batch();b.set(me,{at:F.serverTimestamp(),d:0,c:0,a:0});b.update(ref,{m:F.increment(1)});
   try{await b.commit()}catch(e){x=await me.get();if(x.exists)return x.data();throw e}return{d:0,c:0,a:0}}
-/* بنبعت اللي اتسجّل على الجهاز ولسه ما اتبعتش، ولو فشل بيفضل مستني للفتحة الجاية */
-async function grSync(){if(GR.busy){GR.more=true;return}const P=GR.me.filter(g=>(g.d&&!g.sd)||(g.c>(g.sc||0))||(g.tq&&!g.ts));if(!P.length)return;
+/* الهوية المجهولة اتغيّرت: اللي اتأكد بالهوية القديمة (sc) بقى أساس (b)، والعضو الجديد عدّاده بيبدأ من صفر */
+const grId=(g,u)=>{if(g.u!==u)g.b=g.sc||0;g.u=u};
+/* بنبعت اللي اتسجّل على الجهاز ولسه ما اتبعتش، ولو فشل بيفضل مستني للفتحة الجاية.
+   (بعد ١٨٢) العدد = (اللي على الجهاز − اللي السيرفر عدّه لنفس العضو)، في معاملة واحدة بتقرا وتكتب: لو التطبيق اتقفل قبل ما يعرف إن
+   الدفعة وصلت، المرة الجاية بيلاقيها محسوبة فما بتتبعتش تاني. ممنوع نرجع نحسب الزيادة من sc لوحدها. الاختبار: tools/grp (lost).
+   والميزة لو مقفولة أو الورد مخفي ما بيتبعتش حاجة. */
+async function grSync(){if(GR.busy){GR.more=true;return}if(!grOn())return;const P=GR.me.filter(g=>!g.hid).filter(g=>(g.d&&!g.sd)||(g.c>(g.sc||0))||(g.tq&&!g.ts));if(!P.length)return;
   GR.busy=true;try{const c=await wjFs();if(!c)return;const inc=firebase.firestore.FieldValue.increment,ts=firebase.firestore.FieldValue.serverTimestamp;
-    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);let M=null;try{M=await grMem(c,ref)}catch(e){}
+    for(const g of P){const ref=c.fs.doc('grp/'+g.id),me=ref.collection('m').doc(c.u.uid);let M=null;try{M=await grMem(c,ref);grId(g,c.u.uid)}catch(e){}
       try{if(M&&g.d&&!g.sd){if(!M.d){const b=c.fs.batch();b.update(me,{d:1,a:g.a|0});b.update(ref,{d:inc(1),amt:inc(g.a|0)});await b.commit()}g.sd=1;grSave()}}catch(e){}
-      try{while(M&&g.c>(g.sc||0)){const x=Math.min(g.c-(g.sc||0),10000),b=c.fs.batch();b.update(me,{c:inc(x)});b.update(ref,{c:inc(x)});await b.commit();g.sc=(g.sc||0)+x;grSave()}}catch(e){}
-      try{if(M&&g.tq&&!g.ts){const b=c.fs.batch();b.set(ref.collection('tq').doc(c.u.uid),{at:ts()});b.update(ref,{enc:inc(1)});await b.commit();g.ts=1;grSave()}}catch(e){}}
+      try{while(M&&g.c>(g.sc||0)){const w=g.c-(g.b||0),h=await c.fs.runTransaction(async t=>{const h=+((await t.get(me)).data()||{}).c||0,x=Math.min(w-h,10000);if(x<=0)return h;t.update(me,{c:h+x});t.update(ref,{c:inc(x)});return h+x});
+        g.sc=(g.b||0)+h;if(g.c<g.sc)g.c=g.sc;grSave()}}catch(e){}
+      try{if(M&&g.tq&&!g.ts){const q=ref.collection('tq').doc(c.u.uid);if(!(await q.get()).exists){const b=c.fs.batch();b.set(q,{at:ts()});b.update(ref,{enc:inc(1)});await b.commit()}g.ts=1;grSave()}}catch(e){}}
   }finally{GR.busy=false;renderGr();if(GR.more){GR.more=false;grSync()}}}
+/* حذف كل اللي للمستخدم في السحابة من «ورد مشترك»: مستنداته m وtq (دفعة واحدة: كلها أو ولا حاجة) وبعدين الهوية المجهولة نفسها.
+   المجموع بيفضل لأنه رقم مالوش صاحب. محتاج `allow delete` في firestore.rules؛ من غيرها بيقول «حدثت مشكلة» وما بيلمسش حاجة. */
+async function grWipe(b){if(GR.busy){toast('جارِ حفظ مشاركتك، حاول بعد لحظات');return}GR.busy=true;b.disabled=true;
+  try{const c=await wjFs();if(!c)throw new Error('net');const w=c.fs.batch();
+    GR.me.forEach(g=>{const r=c.fs.doc('grp/'+g.id);w.delete(r.collection('m').doc(c.u.uid));w.delete(r.collection('tq').doc(c.u.uid))});await w.commit();
+    Object.keys(GR.subs).forEach(k=>{try{GR.subs[k]()}catch(e){}delete GR.subs[k]});
+    try{await c.u.delete()}catch(e){try{await firebase.apps.find(x=>x.name==='grp').auth().signOut()}catch(x){}}
+    wjC=null;GR.me=[];GR.doc={};grSave();toast('حُذفت مشاركتك في الورد المشترك')}
+  catch(e){b.disabled=false;toast(grErr(e))}
+  finally{GR.busy=false;GR.more=false;renderGr();renderSync()}}
 async function grCreate(t,k,n,end){const c=await wjFs();if(!c)throw new Error('net');const ts=firebase.firestore.FieldValue.serverTimestamp;
   for(let tr=0;tr<3;tr++){let id='';while(id.length<10){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<248)id+=GRAB[x%31]}
     const ref=c.fs.doc('grp/'+id),b=c.fs.batch();
     b.set(ref,{t,k,n,end,at:ts(),m:1,d:0,c:0,amt:0,enc:0});b.set(ref.collection('m').doc(c.u.uid),{at:ts(),d:0,c:0,a:0});
-    try{await b.commit();GR.me.push({id,t,k,n,end,d:0,c:0,a:0,u:c.u.uid});grSave();return id}catch(e){if(e&&e.code!=='permission-denied')throw e}}
+    try{await b.commit();GR.me.push({id,t,k,n,end,d:0,c:0,a:0,u:c.u.uid,own:1});grSave();renderSync();return id}catch(e){if(e&&e.code!=='permission-denied')throw e}}
   throw new Error('code')}
 async function grJoin(id){const c=await wjFs();if(!c)throw new Error('net');const ref=c.fs.doc('grp/'+id);let m;
   /* الانضمام الأول وبعده القراية: القواعد ما بتقولش لغير العضو إن الورد موجود، فالرفض هنا معناه رمز غلط */
   try{m=await grMem(c,ref)}catch(e){throw e&&(e.code==='permission-denied'||e.code==='not-found')?new Error('none'):e}
   const D=(await ref.get()).data();
-  const old=GR.me.find(g=>g.id===id);if(old){old.hid=0;old.d=Math.max(old.d|0,m.d|0);old.u=c.u.uid}
+  const old=GR.me.find(g=>g.id===id);if(old){old.hid=0;old.d=Math.max(old.d|0,m.d|0);grId(old,c.u.uid)}
   else GR.me.push({id,t:D.t,k:D.k,n:D.n|0,end:D.end||'',d:m.d|0,c:m.c|0,a:m.a|0,sd:m.d|0,sc:m.c|0,u:c.u.uid});
-  GR.doc[id]=D;grSave();return D}
+  GR.doc[id]=D;grSave();renderSync();grSync();return D}
 function grShare(g){const t=`دعوة إلى وردٍ نقوم به معًا: «${g.t}»${g.k==='count'&&g.n?' — '+tnf(g.n)+' مرة معًا':''}${g.end?'، حتى '+fmtS.format(pk(g.end)):''}.\n`+
   `افتح تطبيق «${SHBR}» ← «المحاسبة» ← «${grName()}» ← «انضمام برمز»، واكتب الرمز: ${grFmt(g.id)}\nولا يظهر اسم أحد، والعدد فقط.\nhttps://play.google.com/store/apps/details?id=com.awbah.app`;
   if(SHP()&&SHP().share)SHP().share({text:t,dialogTitle:G('ادعُ أصحابك','ادعي صاحباتك')}).catch(()=>{});else if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('تم نسخ الدعوة')}catch(x){}}}
+/* (بعد ١٨٢) اسم كتبه حد تاني بإيده = محتوى من المستخدمين عند جوجل بلاي (سياسة User-generated content: شروط قبل الكتابة + إبلاغ من جوّه التطبيق).
+   الأسماء الجاهزة وأورادي أنا مالهاش إبلاغ. «×» بيخفي الورد. */
+const grCust=g=>!g.own&&!GRP0.some(x=>x[0]===g.t);
 function grItem(g){const D=GR.doc[g.id],cur=wjCurNow(),m=D?(+D.m||0):0,dn=D?(+D.d||0):0,tot=D?(+D.c||0):0;
   let h=`<div class="grg"><div class="grit"><b>${esc(g.t)}</b><button class="x" data-grx="${esc(g.id)}" aria-label="إخفاء">×</button></div>`;
   const st=[];if(D){st.push('المشاركون: '+tnf(m));if(g.k!=='count')st.push((g.k==='sadaqa'?'تصدّق: ':'أتمّه: ')+tnf(dn));
@@ -4474,7 +4502,7 @@ function grItem(g){const D=GR.doc[g.id],cur=wjCurNow(),m=D?(+D.m||0):0,dn=D?(+D.
     h+=`<button type="button" class="btn" style="width:100%;margin-top:8px" data-grdone="${esc(g.id)}"${g.k==='sadaqa'&&!GR.amt[g.id]?' disabled':''}>أتممتُ</button>`}
   const enc=D?(+D.enc||0):0;
   h+=`<div class="grft"><button type="button" class="lnk" data-grsh="${esc(g.id)}">${G('ادعُ أصحابك','ادعي صاحباتك')} · <bdi dir="ltr" style="white-space:nowrap">${esc(grFmt(g.id))}</bdi></button>`+
-    `<button type="button" class="btn ghost sm" data-grtq="${esc(g.id)}"${g.tq?' disabled':''}>${g.tq?G('دعوتَ لهم بالقبول ✓','دعوتِ لهم بالقبول ✓'):'اللهم تقبّل منهم'}${enc?' · '+tnf(enc):''}</button></div></div>`;
+    `<button type="button" class="btn ghost sm" data-grtq="${esc(g.id)}"${g.tq?' disabled':''}>${g.tq?G('دعوتَ لهم بالقبول ✓','دعوتِ لهم بالقبول ✓'):'اللهم تقبّل منهم'}${enc?' · '+tnf(enc):''}</button></div>${grCust(g)?`<button type="button" class="lnk" data-grrep="${esc(g.id)}">إبلاغ عن اسم غير لائق</button>`:''}</div>`;
   return h}
 /* التحديث الحي بيوصل والمستخدم بيكتب عددًا: خانته بتفضل مكانها زي ما هي، وكل اللي حواليها بيتحدّث */
 function grPaint(el,h){const f=[...el.querySelectorAll('.grcf')].find(x=>x.elements.x.value||x.contains(document.activeElement)),t=document.createElement('div');t.innerHTML=h;
@@ -4487,7 +4515,7 @@ function grSheet(mode){const u=GR.ui=GR.ui||{mode:'new',pick:0,end:'',err:''};if
   const p=u.pick,oth=p===GRP0.length;let b=`<div class="grtabs"><button type="button" class="grt${u.mode==='new'?' on':''}" data-grm="new">ورد جديد</button><button type="button" class="grt${u.mode==='join'?' on':''}" data-grm="join">انضمام برمز</button></div>`;
   if(u.mode==='new'){b+=`<p class="sub" style="margin:10px 0 8px">${G('اختر الورد، ثم ادعُ أصحابك برمزه.','اختاري الورد، ثم ادعي صاحباتك برمزه.')} لا يظهر اسم أحد، والعدد فقط.</p>
     <div class="grpk">${GRP0.map((x,i)=>`<button type="button" class="grt${p===i?' on':''}" data-grpk="${i}">${esc(x[0])}</button>`).join('')}<button type="button" class="grt${oth?' on':''}" data-grpk="${GRP0.length}">ورد آخر</button></div>`;
-    if(oth)b+=`<input type="text" id="grT" maxlength="60" placeholder="اسم الورد" aria-label="اسم الورد" value="${esc(u.t||'')}" style="width:100%;margin-top:8px"><select id="grK" aria-label="نوع الورد" style="width:100%;margin-top:8px"><option value="done"${u.k!=='count'?' selected':''}>كل واحد يتمّه</option><option value="count"${u.k==='count'?' selected':''}>عدد نجمعه معًا</option></select>`;
+    if(oth)b+=`<input type="text" id="grT" maxlength="60" placeholder="اسم الورد" aria-label="اسم الورد" value="${esc(u.t||'')}" style="width:100%;margin-top:8px"><p class="sub" style="margin:6px 0 0">يرى هذا الاسمَ كلُّ من ينضم برمزك. وببدء الورد فأنت توافق على <a href="https://islam8561.github.io/awbah-app/privacy.html#terms" target="_blank" rel="noopener">شروط الاستخدام</a>: لا إساءة ولا أسماء أشخاص.</p><select id="grK" aria-label="نوع الورد" style="width:100%;margin-top:8px"><option value="done"${u.k!=='count'?' selected':''}>كل واحد يتمّه</option><option value="count"${u.k==='count'?' selected':''}>عدد نجمعه معًا</option></select>`;
     const isC=oth?u.k==='count':GRP0[p][1]==='count';
     if(isC)b+=`<label class="f" style="margin-top:8px">العدد المطلوب معًا<input type="text" id="grN" inputmode="numeric" maxlength="7" value="${esc(u.n!=null?u.n:(oth?'':NUM(GRP0[p][2])))}"></label>`;
     b+=`<label class="f" style="margin-top:8px">المدة<select id="grE"><option value="">بلا موعد</option><option value="0"${u.end==='0'?' selected':''}>اليوم فقط</option><option value="6"${u.end==='6'?' selected':''}>أسبوع</option><option value="29"${u.end==='29'?' selected':''}>شهر</option></select></label>
@@ -4500,7 +4528,8 @@ function grRead(){const u=GR.ui;if(!u)return;const v=id=>{const e=document.getEl
   if(v('grT')!=null)u.t=v('grT');if(v('grK')!=null)u.k=v('grK');if(v('grN')!=null)u.n=v('grN');if(v('grE')!=null)u.end=v('grE');if(v('grCode')!=null)u.code=v('grCode')}
 const grErr=e=>{const m=String(e&&e.message);return m==='net'?'تحتاج إلى الاتصال بالإنترنت، ثم حاول مرة أخرى.':m==='none'?'لم نجد وردًا بهذا الرمز. تأكّد منه وحاول مرة أخرى.':'حدثت مشكلة، حاول مرة أخرى.'};
 document.addEventListener('click',async e=>{const t=e.target;if(t.id==='grX'||t.id==='grSheet'){grClose();return}
-  const b=t.closest&&t.closest('[data-gropen],[data-grm],[data-grpk],#grGo,#grJoinB,[data-grdone],[data-gram],[data-grcur],[data-grtq],[data-grx],[data-grsh]');if(!b)return;
+  const b=t.closest&&t.closest('[data-gropen],[data-grm],[data-grpk],#grGo,#grJoinB,[data-grdone],[data-gram],[data-grcur],[data-grtq],[data-grx],[data-grsh],[data-grrep]');if(!b)return;
+  if(b.dataset.grrep){const g=GR.me.find(x=>x.id===b.dataset.grrep);if(g)openOut('mailto:'+APPI.mail+'?subject='+encodeURIComponent('إبلاغ عن ورد مشترك '+grFmt(g.id))+'&body='+encodeURIComponent('اسم الورد: '+g.t+'\nالرمز: '+grFmt(g.id)+'\nسبب الإبلاغ: '));return}
   if(b.dataset.gropen){GR.ui=null;grSheet(b.dataset.gropen);return}
   if(b.dataset.grm){grRead();GR.ui.err='';grSheet(b.dataset.grm);return}
   if(b.dataset.grpk){grRead();GR.ui.pick=+b.dataset.grpk;GR.ui.n=null;GR.ui.err='';grSheet();return}

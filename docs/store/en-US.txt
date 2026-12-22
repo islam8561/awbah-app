@@ -35,7 +35,7 @@ Daily Self-Review
 • "My Follow-up": a notebook, a subscription tracker, a gratitude log, a Ramadan section in its season, and an optional women's corner (shown only if you choose it).
 
 Privacy and Control
-• Your data stays on your device unless you turn on Google sync (optional). You can also back up and restore with a text that you keep yourself.
+• Your data stays on your device unless you turn on Google sync or join a shared wird (both optional). You can also back up and restore with a text that you keep yourself.
 • No ads, no analytics, no tracking.
 • Colors and display modes, adjustable font size, and the option to hide sections you don't need.
 

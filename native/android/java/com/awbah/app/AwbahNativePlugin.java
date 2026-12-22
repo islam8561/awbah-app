@@ -184,6 +184,8 @@ public class AwbahNativePlugin extends Plugin {
         r.put("at", AdhanService.playingAt);
         r.put("call", AdhanService.inCall(getContext()));
         r.put("duck", PrayerCore.adhanDuck);
+        // (بعد ١٨٢) وقت آخر أذان خلص أو اتوقف، عشان الصفحة ما تعيدوش
+        r.put("done", getContext().getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE).getLong("adhanEnd", 0));
         call.resolve(r);
     }
 
@@ -213,7 +215,9 @@ public class AwbahNativePlugin extends Plugin {
         if (vo != null && !vo.isEmpty()) voice = vo;
         if (voice == null || voice.isEmpty()) voice = fajr ? "fajr-makkah" : "qatami";
         Long cut = call.getLong("cut", 0L);   // (بعد ١٧٧) الأذان المختصر
-        PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at, cut == null ? 0L : cut);
+        boolean ok = PrayerCore.startAdhan(getContext(), voice, "", "", false, 0L, fajr, at, cut == null ? 0L : cut);
+        // الخدمة اترفضت والإشعار (بصوت قناته) اتبعت بدالها: الصفحة ما تشغّلش صوت تاني
+        r.put("fb", !ok && androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
         r.put("playing", AdhanService.playing);
         call.resolve(r);
     }
@@ -232,7 +236,8 @@ public class AwbahNativePlugin extends Plugin {
     /** the page's adhan ended or was stopped: give the audio focus back */
     @PluginMethod
     public void adhanRelease(PluginCall call) {
-        PrayerCore.adhanFocus(getContext(), false);
+        // (بعد ١٨٢) الخدمة هي اللي بتأذّن دلوقتي: الصوت بتاعها، والصفحة ما تسيبوش من تحتها
+        if (!AdhanService.playing) PrayerCore.adhanFocus(getContext(), false);
         call.resolve();
     }
 

@@ -13,7 +13,9 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import org.json.JSONArray;
@@ -32,6 +34,7 @@ public class DhikrService extends Service {
     static DhikrService inst;
     MediaPlayer mp;
     AudioFocusRequest focus;
+    final Handler h = new Handler(Looper.getMainLooper());
 
     /** the adhan is about to start: the dhikr goes at once */
     static void stopNow() {
@@ -58,8 +61,12 @@ public class DhikrService extends Service {
             AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
             if (am != null && Build.VERSION.SDK_INT >= 26) {
-                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build();
-                am.requestAudioFocus(focus);
+                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa)
+                    // (بعد ١٨٢) مكالمة أو أذان أو صوت تاني: الذكر يقف
+                    .setOnAudioFocusChangeListener(fc -> {
+                        if (fc == AudioManager.AUDIOFOCUS_LOSS || fc == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) h.post(this::end);
+                    }, h).build();
+                if (PrayerCore.callHolds(this, am.requestAudioFocus(focus))) { end(); return START_NOT_STICKY; }
             }
             AssetFileDescriptor f = getAssets().openFd("public/audio/" + file + ".mp3");
             mp = new MediaPlayer();
@@ -78,6 +85,7 @@ public class DhikrService extends Service {
     private boolean skip(JSONObject d, long now) {
         if (PrayerCore.foreground || AdhanService.playing || MediaService.playing) return true;
         if (PrayerCore.silentMode(this)) return true;   // silent, vibrate or Do Not Disturb: no sound at all (the next turn is already armed)
+        if (AdhanService.inCall(this)) return true;     // (بعد ١٨٢) جوّه مكالمة: الدور ده بيفوت واللي بعده متجدول
         if (PrayerCore.muted(this)) return true;        // (build 98) «إسكات ٣٠ دقيقة»
         if (PrayerCore.prayerQuiet(d, now)) return true; // (build 98) from the adhan until after the iqama: the prayer is not interrupted
         JSONArray ev = d == null ? null : d.optJSONArray("ev");
@@ -118,6 +126,7 @@ public class DhikrService extends Service {
     }
 
     void end() {
+        h.removeCallbacksAndMessages(null);
         try { if (mp != null) { mp.stop(); } } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
@@ -132,8 +141,14 @@ public class DhikrService extends Service {
 
     @Override public void onDestroy() {
         if (inst == this) inst = null;
+        h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
+        } catch (Exception ignored) { }
+        focus = null;
         super.onDestroy();
     }
 }

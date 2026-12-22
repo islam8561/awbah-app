@@ -13,6 +13,7 @@ public class Notes {
         TimeZone z = TimeZone.getTimeZone(in.getString("tz"));
         JSONObject d = in.getJSONObject("data");
         long now = in.getLong("now");
+        PrayerCalc.repair(d, z);   // زي PrayerCore.load
         PrayerCalc.extend(d, now, z);
         JSONArray out = new JSONArray();
         for (PrayerNotes.Ev e : PrayerNotes.events(d, now + 5000, in.getLong("to"), z))

@@ -36,6 +36,6 @@ public class PrayerReceiver extends BroadcastReceiver {
             return;
         }
         // stays alive a few seconds when a spoken reminder is due
-        PrayerCore.refresh(context, goAsync());
+        PrayerCore.refresh(context, goAsync(), Intent.ACTION_BOOT_COMPLETED.equals(a));
     }
 }

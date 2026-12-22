@@ -69,7 +69,8 @@ public class IqamaService extends Service {
                     .setOnAudioFocusChangeListener(fc -> {
                         if (fc == AudioManager.AUDIOFOCUS_LOSS || fc == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) h.post(() -> end());
                     }, h).build();
-                am.requestAudioFocus(focus);
+                // (بعد ١٨٢) الموبايل بيرنّ أو في مكالمة: الإشعار بس
+                if (PrayerCore.callHolds(this, am.requestAudioFocus(focus))) { h.postDelayed(() -> end(), 12000L); return START_NOT_STICKY; }
             }
             mp = new MediaPlayer();
             mp.setAudioAttributes(aa);

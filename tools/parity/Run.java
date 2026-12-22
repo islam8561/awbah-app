@@ -14,6 +14,7 @@ public class Run {
         JSONArray nows = in.getJSONArray("nows"), out = new JSONArray();
         for (int i = 0; i < nows.length(); i++) {
             JSONObject d = new JSONObject(in.getJSONObject("data").toString());
+            PrayerCalc.repair(d, z);   // زي PrayerCore.load
             PrayerCalc.extend(d, nows.getLong(i), z);
             out.put(d);
         }

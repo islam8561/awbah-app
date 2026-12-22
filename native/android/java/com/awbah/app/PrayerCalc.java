@@ -53,12 +53,9 @@ final class PrayerCalc {
         return new double[]{asin(sin(e) * sin(L)), q / 15 - RA};
     }
 
-    /** المواقيت الست (epoch ms، أو Long.MIN_VALUE لو مش محسوبة) ليوم y/m(1..12)/d في منطقة الوقت tz.
+    /** المواقيت الست (epoch ms، أو Long.MIN_VALUE لو مش محسوبة) ليوم y/m(1..12)/d (لحظات مطلقة، فمش محتاجة منطقة وقت).
      *  fa/ia زوايا الفجر والعشاء، ishaMin عشاء بدقايق ثابتة بعد المغرب (٠ = بالزاوية)، asrF ١ أو ٢، adj دقايق لكل واحدة. */
-    static long[] times(int y, int m, int d, double lat, double lng, double fa, double ia, double ishaMin, int asrF, double[] adj, TimeZone zone) {
-        Calendar noon = Calendar.getInstance(zone);
-        noon.clear(); noon.set(y, m - 1, d, 12, 0, 0);
-        double tz = zone.getOffset(noon.getTimeInMillis()) / 3600000.0;
+    static long[] times(int y, int m, int d, double lat, double lng, double fa, double ia, double ishaMin, int asrF, double[] adj) {
         final double J = jd(y, m, d) - lng / (15 * 24);
         double[] t = {5, 6, 12, 13, 18, 18};
         for (int i = 0; i < 2; i++) {
@@ -71,12 +68,11 @@ final class PrayerCalc {
         if (ishaMin != 0) t[5] = t[4] + ishaMin / 60;
         if (!fin(t[0]) || t[1] - t[0] > night * fa / 60) t[0] = t[1] - night * fa / 60;
         if (ishaMin == 0 && (!fin(t[5]) || t[5] - t[4] > night * ia / 60)) t[5] = t[4] + night * ia / 60;
-        Calendar mn = Calendar.getInstance(zone);
-        mn.clear(); mn.set(y, m - 1, d, 0, 0, 0);
-        long m0 = mn.getTimeInMillis();
+        // (بعد ١٨٢) زي الصفحة: من منتصف الليل UTC لنفس التاريخ، فيوم تغيير التوقيت مظبوط
+        long m0 = utc0(y, m - 1, d);
         long[] out = new long[6];
         for (int k = 0; k < 6; k++) {
-            double h = t[k] + tz - lng / 15 + (adj == null ? 0 : adj[k]) / 60;
+            double h = t[k] - lng / 15 + (adj == null ? 0 : adj[k]) / 60;
             out[k] = fin(h) ? m0 + Math.round(h * 60) * 60000L : Long.MIN_VALUE;
         }
         return out;
@@ -134,9 +130,73 @@ final class PrayerCalc {
         return (int) Math.round((y - x) / (double) DAY);
     }
     private static long Date0(Calendar c) {
+        return utc0(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+    }
+    private static long utc0(int y, int m0, int d) {
         Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        u.clear(); u.set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH), 0, 0, 0);
+        u.clear(); u.set(y, m0, d, 0, 0, 0);
         return u.getTimeInMillis();
+    }
+
+    // ---------- بيانات محفوظة من نسخة قديمة ----------
+    /** (بعد ١٨٢) الصفحة لحد ١٨٢ كانت بتبعت يوم تغيير التوقيت بساعة غلط، والبيانات دي بتفضل محفوظة بعد التحديث لحد ما التطبيق يتفتح.
+     *  الغلط = فرق توقيت الظهر − فرق توقيت بداية اليوم، فبيتشال من مواقيت اليوم ده بس (باقي الأيام الفرق صفر).
+     *  البيانات الجديدة عليها tv ≥ 2 فما بتتلمسش. في الذاكرة بس، زي extend. */
+    static void repair(JSONObject d) { repair(d, TimeZone.getDefault()); }
+
+    static void repair(JSONObject d, TimeZone zone) {
+        try {
+            if (d == null || d.optInt("tv", 1) >= 2) return;
+            d.put("tv", 2);
+            JSONArray days = d.optJSONArray("days"), ev = d.optJSONArray("ev");
+            JSONObject az = d.optJSONObject("azk");
+            JSONArray ts = az == null ? null : az.optJSONArray("ts");
+            if (days == null) return;
+            for (int i = 0; i < days.length(); i++) {
+                JSONObject o = days.optJSONObject(i);
+                JSONArray p = o == null ? null : o.optJSONArray("p");
+                Calendar c = o == null ? null : parse(o.optString("d", ""), zone);
+                if (c == null || p == null || p.length() < 6) continue;
+                Calendar noon = (Calendar) c.clone();
+                noon.set(Calendar.HOUR_OF_DAY, 12);
+                long err = zone.getOffset(noon.getTimeInMillis()) - (Date0(c) - c.getTimeInMillis());
+                if (err == 0 || !shifted(days, i, err)) continue;
+                long a = p.optJSONArray(0).optLong(2), b = p.optJSONArray(5).optLong(2);
+                boolean ar = arabic(p.optJSONArray(0).optString(1));
+                for (int k = 0; k < p.length(); k++) {
+                    JSONArray r = p.optJSONArray(k);
+                    if (r == null) continue;
+                    long t = r.optLong(2) - err;
+                    r.put(1, t12(t, zone, ar)); r.put(2, t);
+                }
+                if (ev != null) for (int k = 0; k < ev.length(); k++) {
+                    JSONObject e = ev.optJSONObject(k);
+                    long t = e == null ? 0 : e.optLong("t");
+                    if (t < a || t > b) continue;
+                    e.put("t", t - err); e.put("s", t12(t - err, zone, ar));
+                }
+                // أذكار الصباح والمساء بعد فجر/عصر نفس اليوم بمدة أقل من ٣ ساعات
+                if (ts != null) for (int k = 0; k < ts.length(); k++) {
+                    JSONObject e = ts.optJSONObject(k);
+                    long t = e == null ? 0 : e.optLong("t");
+                    if (t >= a && t <= b) e.put("t", t - err);
+                }
+            }
+        } catch (Exception ignored) { }
+    }
+    /** المغرب بيتحرّك دقايق بس بين يوم واليوم اللي جنبه، فلو اليوم مش مزحزح فعلًا بنفس الغلط (بيانات اتحفظت في منطقة وقت تانية) ما بنلمسوش */
+    private static boolean shifted(JSONArray days, int i, long err) {
+        int n = i > 0 ? i - 1 : i + 1;
+        JSONObject a = days.optJSONObject(i), b = days.optJSONObject(n);
+        if (b == null) return true;
+        try {
+            long dev = a.getJSONArray("p").getJSONArray(4).getLong(2) - b.getJSONArray("p").getJSONArray(4).getLong(2) - (i - n) * DAY;
+            return Math.abs(dev - err) < 20 * 60000L;
+        } catch (Exception e) { return false; }
+    }
+    private static boolean arabic(String s) {
+        for (int i = 0; i < s.length(); i++) if (s.charAt(i) >= '٠' && s.charAt(i) <= '٩') return true;
+        return false;
     }
 
     // ---------- الزيادة ----------
@@ -191,7 +251,7 @@ final class PrayerCalc {
                     boolean inT = ci >= 0 && g != null && ci < g.length();
                     int hmon = inT && hm != null ? hm.optInt(ci, 0) : 0;
                     long[] t = times(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH),
-                        lat, lng, fa, ia, im != 0 ? im + (hmon == 9 ? 30 : 0) : 0, asrF, adj, zone);
+                        lat, lng, fa, ia, im != 0 ? im + (hmon == 9 ? 30 : 0) : 0, asrF, adj);
                     boolean fri = day.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
                     JSONArray p = new JSONArray();
                     for (int k = 0; k < 6; k++) {

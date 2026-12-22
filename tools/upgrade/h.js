@@ -1,0 +1,42 @@
+// بيئة مشتركة: سيرفر بيقدّم نسخة (قديمة/جديدة) على نفس الـorigin، وبيحقن __ev جوّه سكوب التطبيق
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff2':'font/woff2','.ttf':'font/ttf'};
+const OLD=process.env.OLD||'',NEW=path.join(__dirname,'../../www');   // OLD = فولدر www بتاع نسخة قديمة (run.sh بيطلّعه من git)
+exports.OLD=OLD;exports.NEW=NEW;
+exports.serve=(root,port=0,extra={})=>new Promise(res=>{const st={root};
+  const s=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
+    if(extra[p]){r.writeHead(200,{'Content-Type':MIME[path.extname(p)]||'application/octet-stream','Accept-Ranges':'none'});return r.end(extra[p])}
+    const f=path.join(st.root,p);if(!f.startsWith(st.root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+    if(p==='/index.html'){let h=fs.readFileSync(f,'utf8');const i=h.lastIndexOf('}\n</script>');if(i<0)throw Error('no end');
+      h=h.slice(0,i)+'\nwindow.__ev=s=>eval(s);\n'+h.slice(i);r.writeHead(200,{'Content-Type':MIME['.html']});return r.end(h)}
+    const b=fs.readFileSync(f),rg=q.headers.range&&/bytes=(\d+)-(\d*)/.exec(q.headers.range);
+    if(rg){const a=+rg[1],z=rg[2]?+rg[2]:b.length-1;r.writeHead(206,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Content-Range':`bytes ${a}-${z}/${b.length}`,'Accept-Ranges':'bytes','Content-Length':z-a+1});return r.end(b.slice(a,z+1))}
+    r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Accept-Ranges':'bytes','Content-Length':b.length});r.end(b)});
+  s.listen(port,()=>res({s,st,url:`http://127.0.0.1:${s.address().port}/index.html`,close:()=>s.close()}))});
+exports.STUB=(o)=>{o=o||{};const calls=window.__calls=[];const ok=()=>Promise.resolve({});const L=window.__L={};
+  const mk=name=>new Proxy({}, {get:(_,k)=>{if(k==='then')return undefined;if(typeof k!=='string')return undefined;
+    if(k==='addListener')return(ev,f)=>{(L[ev]=L[ev]||[]).push(f);return Promise.resolve({remove(){}})};
+    const R=(window.__R||{})[name+'.'+k];if(R!==undefined)return(a)=>{calls.push([name+'.'+k,a]);return typeof R==='function'?R(a):Promise.resolve(R)};
+    if(k==='getPending')return()=>Promise.resolve({notifications:[]});
+    if(k==='checkPermissions'||k==='requestPermissions')return()=>Promise.resolve({display:'granted',location:'granted'});
+    return a=>{calls.push([name+'.'+k,a]);return ok()}}});
+  const P={};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',isPluginAvailable:()=>true,
+    Plugins:new Proxy({}, {get:(_,n)=>typeof n==='string'?(P[n]=P[n]||mk(n)):undefined}),registerPlugin:n=>P[n]=P[n]||mk(n),convertFileSrc:s=>s};};
+exports.open=async(b,url,{w=390,h=800,native=true,ls={},init,tz='Africa/Cairo',net=false,ctx:oc,R}={})=>{
+  const ctx=oc||await b.newContext({viewport:{width:w,height:h},locale:'ar-EG',timezoneId:tz});
+  if(!oc&&!net)await ctx.route(u=>!/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname)&&/^http/.test(u.toString()),r=>r.abort());
+  const p=await ctx.newPage();p.setDefaultTimeout(6000);const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message+' '+(e.stack||'').split('\n')[1]));
+  p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|ERR_INTERNET|net::|404/.test(m.text()))errs.push('CE '+m.text().slice(0,300))});
+  if(native)await p.addInitScript(exports.STUB);
+  if(R)await p.addInitScript(r=>{window.__R=r},R);
+  await p.addInitScript(l=>{if(!sessionStorage.__ls){sessionStorage.__ls='1';for(const k in l)if(localStorage.getItem(k)===null)localStorage.setItem(k,typeof l[k]==='string'?l[k]:JSON.stringify(l[k]))}},ls);
+  if(init)await p.addInitScript(init);
+  await p.goto(url);await p.waitForFunction(()=>window.__ev);
+  p.ev=s=>p.evaluate(x=>window.__ev(x),s);return{ctx,p,errs}};
+exports.base={onb1:'1',bat1:'1',wfAt:'9999999999999',dySeen:'2099-01-01',wnSeen:'9999',upLater:'9999999999999',ui:{addr:'m',nm:'أحمد',dy:0,theme:'forest'},prayer:{asked:1,gps:0,city:'القاهرة',cc:'eg',lat:30.0444,lng:31.2357}};
+/*GLOBAL*/setTimeout(()=>{console.log('✗ TIMEOUT: التجربة عدّت الوقت');process.exit(2)},+(process.env.TMAX||75)*1000).unref();process.on('unhandledRejection',e=>{console.log('✗ CRASH '+String(e&&e.message||e).split('\n').slice(0,4).join(' | '));process.exit(3)});
+let pass=0,fail=0;exports.ok=(c,t,x)=>{if(c){pass++;console.log('✓ '+t)}else{fail++;console.log('✗ '+t+(x!==undefined?' → '+(typeof x==='string'?x:JSON.stringify(x)):''))}return !!c};
+exports.done=()=>{console.log(`== ${pass} ok · ${fail} fail`);process.exit(fail?1:0)};
+exports.chromium=chromium;exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ملف WAV صامت/نغمة بطول sec */
+exports.wav=(sec,hz=220)=>{const sr=8000,n=Math.round(sr*sec),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(2000*Math.sin(2*Math.PI*hz*i/sr)),44+i*2);return b};

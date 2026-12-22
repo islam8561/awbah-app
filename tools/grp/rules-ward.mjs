@@ -65,5 +65,8 @@ await t('member cannot list members',assertFails(C.collection(G+'/m').get()));aw
 await t('users own ok',assertSucceeds(A.doc('users/alice/days/x').set({a:1})));
 await t('users other fails',assertFails(A.doc('users/bob/days/x').get()));
 const r=async id=>JSON.stringify((await A.doc(id).get()).data(),(k,v)=>k==='at'?undefined:v);
+/* (بعد ١٨٢) كل واحد يحذف سجله هو بس، والأعداد ما تتغيّرش */
+await t('delete other member record fails',assertFails(A.doc(G+'/m/bob').delete()));await t('delete other tq fails',assertFails(A.doc(G+'/tq/bob').delete()));await t('guest delete fails',assertFails(U.doc(G+'/m/bob').delete()));
+{const n0=await r(G);await t('delete own m and tq',assertSucceeds((()=>{const b=B.batch();b.delete(B.doc(G+'/m/bob'));b.delete(B.doc(G+'/tq/bob'));return b.commit()})()));await t('totals unchanged',n0===await r(G)?Promise.resolve():Promise.reject(new Error('changed')));await t('no read after delete',assertFails(env.authenticatedContext('bob').firestore().doc(G).get()))}
 console.log('G',await r(G),'S',await r(S2),'C',await r(C2));
 console.log('ok',ok,'bad',bad);await env.cleanup();process.exit(bad?1:0);

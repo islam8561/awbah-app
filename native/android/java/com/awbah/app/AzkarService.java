@@ -91,7 +91,8 @@ public class AzkarService extends Service {
         if (test && az == null) az = new JSONObject();   // a test plays the sound even before the first sync, or with the reminder off
         if (!test && (az == null || !az.optBoolean("on", false))) { log(this, at, "off"); end(false); return START_NOT_STICKY; }
         if (at > 0 && now > at + 5 * 60000L) { log(this, at, "late"); end(false); return START_NOT_STICKY; }
-        String quiet = PrayerCore.silentMode(this) ? "silent" : PrayerCore.muted(this) ? "muted" : AdhanService.playing ? "adhan" : null;
+        String quiet = PrayerCore.silentMode(this) ? "silent" : PrayerCore.muted(this) ? "muted" : AdhanService.playing ? "adhan"
+            : AdhanService.inCall(this) ? "call" : null;   // (بعد ١٨٢)
         // the reminder still arrives: only the sound is skipped
         if (quiet != null) { log(this, at, quiet); end(true); return START_NOT_STICKY; }
         String snd = az.optString("snd", "rot");
@@ -101,8 +102,13 @@ public class AzkarService extends Service {
             AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
             if (am != null && Build.VERSION.SDK_INT >= 26) {
-                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa).build();
-                am.requestAudioFocus(focus);
+                focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(aa)
+                    // (بعد ١٨٢) مكالمة دخلت أو الأذان بدأ أو تطبيق تاني أخد الصوت: الصوت يقف والتذكير يفضل
+                    .setOnAudioFocusChangeListener(fc -> {
+                        if (fc == AudioManager.AUDIOFOCUS_LOSS || fc == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+                            h.post(() -> { if (mp != null) { log(this, at0, AdhanService.playing ? "adhan" : "focus"); end(true); } });
+                    }, h).build();
+                if (PrayerCore.callHolds(this, am.requestAudioFocus(focus))) { log(this, at, "call"); end(true); return START_NOT_STICKY; }
             }
             mp = new MediaPlayer();
             mp.setAudioAttributes(aa);
@@ -225,6 +231,11 @@ public class AzkarService extends Service {
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
+        } catch (Exception ignored) { }
+        focus = null;
         super.onDestroy();
     }
 }
