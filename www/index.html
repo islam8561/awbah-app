@@ -5367,7 +5367,8 @@ const lqT=q=>Math.max(+(q&&q.u)||0,+(q&&q.t)||0);
 const LQDK='libQDel';
 function lqDelGet(){try{const v=JSON.parse(localStorage.getItem(LQDK)||'{}');return(v&&typeof v==='object')?v:{}}catch(e){return{}}}
 function lqDelSet(m){const old=Date.now()-180*864e5;Object.keys(m).forEach(k=>{if(!(+m[k]>old))delete m[k]});try{localStorage.setItem(LQDK,JSON.stringify(m))}catch(e){}}
-function lqDelMark(id){const m=lqDelGet();m[id]=Date.now();lqDelSet(m)}
+/* وقت الحذف بعد آخر نسخة معروفة من الاقتباس دايمًا، حتى لو ساعة الهاتف اترجعت لورا، وإلا يرجع من المستند المحفوظ */
+function lqDelMark(id){const m=lqDelGet(),q=[...(LQ.list||[]),...(libDoc().quotes||[])].find(x=>x&&x.id===id);m[id]=tNow(lqT(q));lqDelSet(m)}
 /* تظليلات الصفحة الحالية في PDF: بالـid، ولو الكتاب اتضاف تاني على الجهاز ده (id مختلف) بالاسم */
 function lbHlFor(){
   const b=(LB.books||[]).find(x=>x.id===LB.id),nm=b?lbNice(b.name||''):'';
@@ -5419,7 +5420,7 @@ function hlOpen(d){d=d||{};const q=d.id?(LQ.list||[]).find(x=>x.id===d.id):null;
 function hlClose(){const o=$('#hlOv');if(o)o.hidden=true;HL.d=null}
 function hlSave(){const d=HL.d;if(!d)return;const note=$('#hlNote').value.trim().slice(0,500);
   HL.c=HL.sel;try{localStorage.setItem('libHlC',HL.c)}catch(e){}
-  if(d.id){const q=(LQ.list||[]).find(x=>x.id===d.id);if(!q){hlClose();return}q.hl=HL.sel;q.note=note;q.u=Date.now()}
+  if(d.id){const q=(LQ.list||[]).find(x=>x.id===d.id);if(!q){hlClose();return}q.hl=HL.sel;q.note=note;q.u=tNow(lqT(q))}
   else{const q=lqAdd({text:d.text,book:d.book,bookId:d.bookId,page:d.page,unit:d.unit,sec:d.sec,note});q.hl=HL.sel;
     if(Array.isArray(d.ln))q.ln=d.ln.slice(0,2);if(d.it>=0)q.it=d.it}
   lbQSave();hlClose();hlRefresh();toast(d.id?'حُفظ التعديل ✓':'حُفظ التظليل، وتجده في «مفكرتي» ✓')}
@@ -6161,7 +6162,7 @@ $('#lqList').addEventListener('click',async e=>{
   if(sh){lqShare(sh.dataset.lqsh);return}
   if(go){lqGoto(go.dataset.lqgo);return}
   const hb=e.target.closest('[data-lqhl]');if(hb){hlOpen({id:hb.dataset.lqhl});return}
-  if(fv){const x=LQ.list.find(y=>y.id===fv.dataset.lqfv);if(!x)return;x.fav=!x.fav;lbQSave();renderQuotes();return}
+  if(fv){const x=LQ.list.find(y=>y.id===fv.dataset.lqfv);if(!x)return;x.fav=!x.fav;x.u=tNow(lqT(x));lbQSave();renderQuotes();return} /* u: عشان النجمة توصل للجهاز التاني */
   if(c){const x=LQ.list.find(y=>y.id===c.dataset.lqcp);if(!x)return;copyQuote(x.text,x.book,x.page,x.unit,lqSecName(x));
     c.textContent='تم النسخ ✓';setTimeout(()=>{c.textContent='نسخ'},1500)}
   else if(d){const id=d.dataset.lqdl;if(!confirm('حذف هذا الاقتباس؟'))return;
