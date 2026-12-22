@@ -4287,7 +4287,9 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
 const stab=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 let TOMB={};try{TOMB=JSON.parse(localStorage.getItem('dbDel')||'{}')}catch(e){}// deletions waiting to reach the account
 const tombSave=()=>{try{localStorage.setItem('dbDel',JSON.stringify(TOMB))}catch(e){}};
-function cPush(p,d){if(S.C)S.C.doc(p).set(d).catch(()=>{})}
+const UPS=new Set();   // اللي الجهاز ده رفعه في الفتحة دي
+const cUp=(C,p,d)=>{UPS.add(p);C.doc(p).set(d).catch(()=>{})};
+function cPush(p,d){if(S.C)cUp(S.C,p,d)}
 function cDel(p){TOMB[p]=Date.now();tombSave();if(S.C)S.C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{})}
 function makeSyncDB(L){const wrap=r=>({...r,
     set:async d=>{const x={...JSON.parse(JSON.stringify(d)),_t:tNow((L._raw()[r.path]||{})._t)};await r.set(x);if(TOMB[r.path]){delete TOMB[r.path];tombSave()}cPush(r.path,x)},
@@ -4299,28 +4301,33 @@ function syncOff(){(S.un||[]).forEach(f=>{try{f()}catch(e){}});S.un=[];S.C=null}
 /* حاجة كانت في الحساب واختفت: اتحذفت من جهاز تاني، فبتتحذف هنا كمان (قبل كده كانت بتترفع تاني وترجع للجهازين).
    الأيام والإعدادات مالهاش حذف في التطبيق، فبترجع للحساب. ولو الحساب كله فاضي يبقى اتحذف: البيانات بتفضل هنا والمزامنة بتقف */
 const GONE=new Set();
-async function syncGone(C,P){P.forEach(p=>GONE.add(p));
-  try{const q=await C.collection('config').limit(1).get({source:'server'});if(S.C!==C)return;
-    if(q.empty){syncOff();SY.user=null;localStorage.removeItem('syncUid');renderSync();toast('حُذف حسابك من جهاز آخر، وبياناتك باقية على هذا الهاتف',6000);firebase.auth().signOut().catch(()=>{});return}
-    const L=S.db.L,st=L._raw(),del=P.filter(p=>st[p]&&/^(subs|alarms|notes)\/|^config\/vault$/.test(p));
-    P.forEach(p=>{GONE.delete(p);if(st[p]&&!del.includes(p))C.doc(p).set(st[p]).catch(()=>{})});
-    if(del.length)L._del(del)}catch(e){}}
+async function syncGone(C,P){if(S.C!==C)return;P.forEach(p=>GONE.add(p));let q;
+  try{q=await C.collection('config').limit(1).get({source:'server'})}catch(e){setTimeout(()=>syncGone(C,P),20000);return}   // النت قطع في النص: نسأل تاني
+  if(S.C!==C)return;
+  if(q.empty){syncOff();SY.user=null;localStorage.removeItem('syncUid');renderSync();toast('حُذف حسابك من جهاز آخر، وبياناتك باقية على هذا الهاتف',6000);
+    /* واللي الجهاز ده رفعه بعد حذف الحساب ما يفضلش في السحابة */
+    await Promise.all([...UPS].map(p=>C.doc(p).delete().catch(()=>{})));firebase.auth().signOut().catch(()=>{});return}
+  const L=S.db.L,st=L._raw(),del=P.filter(p=>st[p]&&/^(subs|alarms|notes)\/|^config\/vault$/.test(p));
+  P.forEach(p=>{GONE.delete(p);if(st[p]&&!del.includes(p))cUp(C,p,st[p])});
+  if(del.length)L._del(del)}
 function syncStart(C){S.C=C;const L=S.db.L;
   Object.keys(TOMB).forEach(p=>C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{}));
-  /* lost = اختفى من الحساب ومستنّيين اللقطة الكاملة · sent = اترفع في الفتحة دي ولسه ما ظهرش (من غيرها كل لقطة كانت بترفع كل الناقص من الأول).
-     الحذف الجماعي بيوصل على لقطات fromCache وآخرها بس من السيرفر، فالاختفاء بيتجمّع منهم كلهم، وincludeMetadataChanges بتضمن إن اللقطة الكاملة توصل */
-  S.un=COLS.map(col=>{const lost=new Map(),sent=new Set();return C.collection(col).onSnapshot({includeMetadataChanges:true},s=>{const st=L._raw(),seen=new Set(),pull=[];
-    s.docs.forEach(x=>{const p=col+'/'+x.id;seen.add(p);if(TOMB[p])return;const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;if(lt&&lt===rt)return;
-      if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else C.doc(p).set(l).catch(()=>{})});
-    s.docChanges().forEach(x=>{if(x.type==='removed')lost.set(col+'/'+x.doc.id,x.doc.data()._t||0)});
+  /* lost = اختفى من الحساب ومستنّيين اللقطة الكاملة · sent = اترفع من هنا والحساب لسه ما أكّدوش (من غيرها كل لقطة كانت بترفع كل الناقص من الأول،
+     والمستند اللي السيرفر بيرفضه، زي اللي أكبر من ١ ميجا، كان بيترفع ويترفض من غير نهاية) · pw = كتابة الجهاز ده لسه ما وصلتش:
+     لو اختفت يبقى السيرفر رفضها، مش حذف من جهاز تاني، فنسخة الهاتف ما بتتلمسش.
+     الحذف الجماعي بيوصل على لقطات fromCache وآخرها بس من السيرفر، فالاختفاء بيتجمّع منهم كلهم، وincludeMetadataChanges بتضمن إن التأكيد واللقطة الكاملة يوصلوا */
+  S.un=COLS.map(col=>{const lost=new Map(),sent=new Set(),pw=new Set();return C.collection(col).onSnapshot({includeMetadataChanges:true},s=>{const st=L._raw(),seen=new Set(),pull=[];
+    s.docChanges().forEach(x=>{const p=col+'/'+x.doc.id;if(x.type==='removed'&&!pw.delete(p))lost.set(p,x.doc.data()._t||0)});
+    s.docs.forEach(x=>{const p=col+'/'+x.id,w=x.metadata.hasPendingWrites;seen.add(p);if(w)pw.add(p);else pw.delete(p);if(TOMB[p])return;
+      const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;if(lt&&lt===rt){if(!w)sent.delete(p);return}
+      if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else if(!sent.has(p)){sent.add(p);cUp(C,p,l)}});
     if(pull.length)L._put(pull);
     if(s.metadata.fromCache)return;
     // نسخة اتعدّلت هنا بعد اللي اتحذفت بتفضل وبتترفع
     const gone=[...lost].filter(([p,t])=>!seen.has(p)&&st[p]&&!TOMB[p]&&(st[p]._t||0)<=t).map(x=>x[0]);lost.clear();
     if(gone.length)syncGone(C,gone);
     // records made on this phone while offline go up once the account answers
-    Object.keys(st).forEach(p=>{if(!p.startsWith(col+'/')||p.split('/').length!==2)return;if(seen.has(p)){sent.delete(p);return}
-      if(!TOMB[p]&&!GONE.has(p)&&!sent.has(p)&&st[p]&&st[p]._t){sent.add(p);C.doc(p).set(st[p]).catch(()=>{})}})
+    Object.keys(st).forEach(p=>{if(p.startsWith(col+'/')&&p.split('/').length===2&&!seen.has(p)&&!TOMB[p]&&!GONE.has(p)&&!sent.has(p)&&st[p]&&st[p]._t){sent.add(p);cUp(C,p,st[p])}})
   },()=>{})})}
 
 /* ---------- optional Google sync (Firebase) ---------- */
