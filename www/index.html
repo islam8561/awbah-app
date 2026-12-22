@@ -3588,7 +3588,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#wfOv','#nlOv','#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#wfOv','#nlOv','#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#kfSheet','#qsv','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -4336,7 +4336,8 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
     /* (بناء ١٥٣) الاسم اللي جاء من الحساب يتمسح مع الخروج ويرجع «أخي/أختي»؛
        والاسم اللي كتبه المستخدم بإيده (nms='u') يفضل زي ما هو */
     try{if(UI.nms!=='u'&&(UI.nm||UI.nn)){UI.nm='';UI.nn=0;delete UI.nms;
-      const u={...UI};delete u.addr;localStorage.setItem('ui',JSON.stringify(u))}}catch(e){}
+      /* الصياغة (مذكر/مؤنث) بتاعة الموبايل مش الحساب، فبتفضل: كانت بتتمسح، فاللي اختارت «أنثى» بترجع مذكر بعد الخروج */
+      localStorage.setItem('ui',JSON.stringify(UI))}}catch(e){}
     localStorage.removeItem('syncUid');location.reload()}
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
@@ -5544,6 +5545,9 @@ async function lbRestore(){
       LQ.list=q;try{localStorage.setItem(LQMK,JSON.stringify(q))}catch(e){};try{renderNoteMode();renderQuotes()}catch(e){}
     }
   }catch(e){}
+  /* نسخة اترجعت قبل كده وصورها لسه جوّه القايمة: تتنقل لمكانها وتفضّي مساحة التطبيق */
+  let mv=0;for(const x of LQ.list||[])if(x&&x.img&&x.inl){try{await lbIdb('readwrite',s=>s.put(x.inl,'q'+x.id));delete x.inl;mv=1}catch(e){}}
+  if(mv)lbQSave();
 }
 setTimeout(()=>{try{lbRestore()}catch(e){}},2500);
 /* (بناء ١٤٢) ترحيل الكتب القديمة: اللي اتضافت قبل النسخ كان بيتقرا من مكانه على الهاتف. بننسخه
@@ -7373,7 +7377,8 @@ async function libBackupImport(file){
     const old=byId.get(q.id);
     if(old){ if(lqT(q)>lqT(old)){Object.assign(old,q);updated++} }
     else{LQ.list.push(q);byId.set(q.id,q);added++}
-    if(q.img&&q.inl){try{await lbIdb('readwrite',s=>s.put(q.inl,'q'+q.id));imgs++}catch(e){}}
+    /* الصورة بتتحفظ في IndexedDB وتتشال من القايمة: القايمة بتتكتب في localStorage، ومساحته صغيرة ومشتركة مع باقي بيانات التطبيق */
+    if(q.img&&q.inl){try{await lbIdb('readwrite',s=>s.put(q.inl,'q'+q.id));imgs++;delete q.inl;if(old)delete old.inl}catch(e){}}
   }
   if(qdelCh)lqDelSet(qdel);
   lbQSave();try{hlRefresh()}catch(e){}
@@ -7593,9 +7598,11 @@ function lbSelBar(){
     const cv=$('#libCanvas'),cr=cv?cv.getBoundingClientRect():null;
     const yTop=cr?cr.top-wr.top+l.box.y0:40;
     const yBot=cr&&l2?cr.top-wr.top+l2.box.y1:yTop+20;
-    /* فوق التحديد، ولو التحديد قريب من أول الشاشة نحطها تحته عشان ما تغطيش العنوان */
-    const top=(yTop<110)?(yBot+8):(yTop-46);
-    b.style.top=Math.round(Math.max(6,Math.min(wr.height-56,top)))+'px';
+    /* فوق التحديد، ولو التحديد قريب من أول الصفحة نحطها تحته عشان ما تغطيش العنوان.
+       البار جوّه #libReader مش #libView، فلازم نزوّد ارتفاع الأشرطة اللي فوق (dy)، وإلا بيطلع بعيد فوق شريط الأدوات. */
+    const dy=wr.top-$('#libReader').getBoundingClientRect().top;
+    const top=(yTop<60)?(yBot+8):(yTop-46);
+    b.style.top=Math.round(dy+Math.max(6,Math.min(wr.height-56,top)))+'px';
   }
   const hb=b.querySelector('[data-sel="hl"]');if(hb)hb.textContent=lbHlAt(i0,i1)?'تعديل التظليل':'تظليل';
   b.hidden=false;
