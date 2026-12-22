@@ -62,7 +62,7 @@ final class WidgetUi {
     //            or one of three light themes for women (build 115): rose, lilac, peach ----------
     // (بعد ١٨٣، بلاغ إسلام) اللون بياخده من مظهر التطبيق ولونه: اللي مختارة «وردي ناعم» كان الودجت عندها أخضر بالنهار.
     // «أوبة» زي ما هو: أخضر بالنهار، وبعد المغرب بنفسجي وكحلي بذهبي. وكل كلام في الودجت ≥ ٤٫٥ على أي خلفية هاتف
-    // (كان العداد ٢٫٩ في الخوخي و٣٫٧ في الوردي). WidgetTest بيقيس الألوان من الرسمة نفسها.
+    // (كان العداد ٢٫٩ في الخوخي و٣٫٧ في الوردي). ColorTest بيقيس الألوان من الرسمة نفسها.
     static final class Pal {
         /** acc: the coloured words (city, countdown); the coloured shapes are cellOn, pill and ring, with accText on them */
         int bg, text, dim, acc, accText, cellOn, cellOff, pill, ring, btn;
