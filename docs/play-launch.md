@@ -1,6 +1,6 @@
 # نشر «أوبة» على Google Play — الحالة والخطوات
 
-آخر تحديث: 29 نوفمبر 2026
+آخر تحديث: 22 ديسمبر 2026 (نصوص صفحة المتجر والتصنيف؛ باقي الخطوات من 29 نوفمبر واتنفّذت)
 
 ## ما تم
 - حساب مطوّر شخصي على Play Console بحساب أوبة.
@@ -26,41 +26,19 @@
 
 **الفئة:** أسلوب الحياة (Lifestyle) — **البريد:** awbah.notes@gmail.com
 
-### العربية
-- **الاسم (30 حرفًا كحد أقصى):** أوبة: قرآن وأذكار ومواقيت الصلاة
-- **الوصف المختصر (80 حرفًا):** مصحف وأذكار ومواقيت الصلاة ومحاسبة النفس في تطبيق واحد بسيط بلا إعلانات
-- **الوصف الكامل:**
+**النصوص الحقيقية على المتجر (اتقرت من الصفحة نفسها ٢٢ ديسمبر ٢٠٢٦، نسخة ١٦٨):**
 
-«أوبة» رفيقك اليومي في طريق العودة إلى الله، بسيط وواضح وبلا إعلانات.
+| | العربية (الافتراضية) | الإنجليزية `en-US` (بتتضاف يدويًا) |
+|---|---|---|
+| **الاسم (٣٠)** | أوبة رفيق المسلم | Awbah: Muslim Companion |
+| **الوصف المختصر (٨٠)** | مصحف وأذكار ومواقيت الصلاة ومحاسبة النفس في تطبيق مجاني بسيط بلا إعلانات | Quran, adhkar, prayer times and daily self-review in one simple app. No ads. |
+| **الوصف الكامل (٤٠٠٠)** | [`docs/store/ar.txt`](store/ar.txt) | [`docs/store/en-US.txt`](store/en-US.txt) |
 
-• المصحف الشريف مع التفسير الميسر وتكبير الخط.
-• أذكار الصباح والمساء والنوم وغيرها من «حصن المسلم»، بعدّاد لكل ذكر.
-• مواقيت الصلاة حسب مدينتك وطريقة الحساب المعتمدة في بلدك، مع الأذان وإشعار الصلاة القادمة واتجاه القبلة.
-• محاسبة النفس اليومية: الصلوات والسنن والورد، بأسلوب لطيف يشجّعك دون لوم.
-• السبحة الإلكترونية، والورد اليومي، والرقية الشرعية.
-• ركن المرأة: أحاديث صحيحة في شؤون المرأة، وتسجيل خاص لأيامها يبقى سرًّا على جهازها.
-• متابعتي: رمضان، والامتنان، والمفكرة، وتذكير تجديد الاشتراكات.
-
-بياناتك على جهازك، والمزامنة مع حساب Google اختيارية. لا إعلانات ولا تتبّع.
-
-التطبيق صدقة جارية؛ نسألكم الدعاء لمن كان سببًا فيه.
-
-### English
-- **Title:** Awbah: Quran, Adhkar & Prayer
-- **Short description:** Quran, adhkar, prayer times and daily self-review in one simple app. No ads.
-- **Full description:**
-
-Awbah is a simple, ad-free daily companion for every Muslim.
-
-• The Holy Quran with Tafsir al-Muyassar and adjustable font size.
-• Morning, evening, sleep and other adhkar from Hisn al-Muslim, with a counter for each.
-• Prayer times for your city using your country's calculation method, adhan, next-prayer notification and qibla.
-• Daily self-review (muhasaba): prayers, sunan and daily wird, with gentle, blame-free tracking.
-• Digital tasbeeh, daily wird and ruqyah.
-• Women's corner: authentic hadiths on women's matters and a private cycle log kept on the device.
-• My follow-up: Ramadan, gratitude, notes and subscription renewal reminders.
-
-Your data stays on your device; Google sync is optional. No ads, no tracking.
+- **ليه ترجمة إنجليزية بإيدنا:** من غيرها جوجل بيترجم العربي آليًا، وعنوان «الاستماع» طلع «Adhesive Listening» (وفي الفارسي والأوردو والملايو «استماع لاصق»)، و«أوبة» طلعت «Ouba». بلاغ إسلام ٢٢ ديسمبر.
+- **`ar.txt` = النص المنشور + ٣ تعديلات** عشان باقي اللغات تتترجم صح: «أوبة (Awbah)» في أول سطر، و«الاستماع إلى القرآن الكريم» بدل «الاستماع»، وتصحيح سطر الصامت (أذان الفجر بيُسمَع مع «عدم الإزعاج» افتراضيًا: `PR.fdnd`).
+- الواجهة عربي بس، فالنص الإنجليزي بيقول كده صراحة في أوله.
+- **مع كل إصدار:** النصين يتراجعوا على اللي في الإصدار فعلًا. «بياناتك على جهازك فقط ما لم تفعّل المزامنة» لازم تتعدّل مع نسخة «ورد مشترك».
+- **قراية الصفحة من هنا:** `https://play.google.com/store/apps/details?id=com.awbah.app&hl=ar` (أو `en`، `fr`…) بـ`curl`، والوصف في `data-g-id="description"`.
 
 ## إجابات «أمان البيانات» (Data safety)
 - هل يجمع التطبيق بيانات أو يشاركها؟ **نعم يجمع (عند المزامنة فقط)، ولا يشارك.**
@@ -70,7 +48,7 @@ Your data stays on your device; Google sync is optional. No ads, no tracking.
 - لا إعلانات، لا تحليلات، لا مشاركة مع أطراف ثالثة.
 
 ## تصنيف المحتوى
-استبيان IARC: لا عنف ولا محتوى جنسي ولا مقامرة ولا تواصل بين المستخدمين ولا مشتريات → المتوقع «3+ / للجميع».
+استبيان IARC: لا عنف ولا محتوى جنسي ولا مقامرة ولا تواصل بين المستخدمين ولا مشتريات → **النتيجة «الجميع» (Everyone)** على صفحة المتجر من ٢٢ ديسمبر ٢٠٢٦.
 
 ## الجمهور المستهدف
 18+ (ليس «مصممًا للأطفال») حتى لا تنطبق سياسة تطبيقات الأطفال والعائلات.

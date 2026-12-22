@@ -1,0 +1,42 @@
+Awbah: your daily companion for prayer, Quran and adhkar, in one calm, ad-free app.
+
+The app's interface is in Arabic.
+
+Quran
+• The Madinah Mushaf in the Uthman Taha script (King Fahd Complex print), page by page, available offline.
+• Long-press any verse to read Tafsir al-Muyassar. Search the Quran and the tafsir, and browse by surah or page.
+• Auto-scroll, adjustable tafsir text size, an "I have read this page" button, and verse sharing.
+• Listen from any verse, repeat it to memorize, and use a dedicated memorization section.
+
+Quran Listening
+• Full surah recitations by around 29 reciters, including Al-Husary, Al-Minshawi, Abdul Basit, Alafasy, Al-Muaiqly, As-Sudais and Ash-Shuraim, in murattal and mujawwad styles.
+• A concise audio tafsir (from Tafsir al-Tabari) and Quran radio stations.
+• Save what you like for offline listening, set a sleep timer, and control playback from the lock screen and the notification.
+
+Prayer Times, Adhan and Qibla
+• Prayer times for your location or chosen city, with your calculation method and Asr school, the full month's times, and the Hijri calendar with its occasions.
+• Adhan in several voices (Abdul Basit, Al-Qatami, Al-Husary, Rifat, the Grand Mosque in Makkah) and a separate Fajr adhan (the Grand Mosque in Makkah, the Prophet's Mosque in Madinah, Alafasy, Al-Trabulsi), with an alert before the adhan and at iqamah time.
+• Qibla compass.
+• An ongoing notification for the next prayer, and a prayer times widget for your home screen.
+• No sound plays in silent or vibrate mode. The Fajr adhan can still sound during Do Not Disturb, and you can turn that off.
+
+Adhkar and Tasbih
+• Morning, evening, bedtime, waking, after-prayer and adhan adhkar, the Hisn al-Muslim library, and ruqyah.
+• Play adhkar aloud, add your own, and set daily goals.
+• A tasbih counter with vibration, a flash and a click, and room for your own adhkar.
+
+Reminders
+• Ready-made templates: daily Quran portion, Monday and Thursday fasting, the White Days, Surah Al-Kahf on Friday, night prayer and bedtime adhkar. You can also create a reminder with your own time and repeat.
+• A spoken dhikr that repeats at the interval you choose, from every 5 minutes to every hour.
+• Reminders are scheduled on your phone itself.
+
+Daily Self-Review
+• A daily muhasaba: what I did well, where I fell short and what I will improve tomorrow, with your prayers, adhkar and Quran portion, and a weekly view.
+• "My Follow-up": a notebook, a subscription tracker, a gratitude log, a Ramadan section in its season, and an optional women's corner (shown only if you choose it).
+
+Privacy and Control
+• Your data stays on your device unless you turn on Google sync (optional). You can also back up and restore with a text that you keep yourself.
+• No ads, no analytics, no tracking.
+• Colors and display modes, adjustable font size, and the option to hide sections you don't need.
+
+This app is an ongoing charity (sadaqah jariyah) on behalf of all deceased Muslims. Please pray for them and for everyone who helped make it possible.

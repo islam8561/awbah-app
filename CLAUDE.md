@@ -130,6 +130,7 @@
 
 ## النشر والتوقيع
 - التطبيق على Google Play باسم **«أوبة رفيق المسلم»** (`com.awbah.app`)، المطوّر **Wissam**، **منشور على الإنتاج من ٢٢ ديسمبر ٢٠٢٦** بنسخة ١٦٨ (كل البلدان، طرح كامل). التحديثات الجاية على الإنتاج: نشر على مراحل. **إسلام هو اللي بيرفع الـAAB ويملا الإقرارات بنفسه**؛ إحنا بنبني ونبعت اللينك ونص «الجديد» بس. بعد ما النسخة تنزل: `play.latest` في `docs/version.json`.
+- **نصوص صفحة المتجر:** `docs/store/ar.txt` و`en-US.txt` وجدولها في `docs/play-launch.md`. الصفحة نفسها بتتقري من هنا بـ`curl` (`play.google.com` مفتوح في البيئة).
 - إقرارات Play المطلوبة: `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (الأذان) و`USE_FULL_SCREEN_INTENT` (الذكر في شاشة كاملة).
 - توقيع Play بمفتاح Google (Play App Signing)، وليس awbah.jks كما في `docs/play-launch.md` القديم. ملف APK الموزّع خارج Play والـAAB موقّعين بـ awbah.jks عبر GitHub Secrets (مفتاح الرفع، SHA-1 فوق في «الحالة الحالية»).
 - **لا تكتب أي سر أو كلمة مرور أو مفتاح في الكود أو في commit.**
