@@ -9,12 +9,16 @@
    المقصود من الباهت والأخضر مكتوب في EXT وEXG وسببه جنبه، وأي إضافة هناك لازم يكون ليها سبب.
    node tools/looks.js [رقم الجزء ١–٤]     من غير رقم = الأربع أجزاء مع بعض (حوالي دقيقة)
    LOOK=rose  مظهر واحد بس (rose, paper, sky, أو لون: blue, slate…)     SHOTS=فولدر  يحفظ صور (ALLSHOTS=1 لكل المظاهر)     WWW=فولدر www تاني (نسخة قديمة للمقارنة)     RAW=1 كل النتايج من غير استثناءات
-   WV=122 أو WV=110  تقليد موبايل بـWebView قديم: من غير light-dark()، و١١٠ من غير color-mix() كمان */
+   WV=122 أو WV=110  تقليد موبايل بـWebView قديم: من غير light-dark()، و١١٠ من غير color-mix() كمان
+   SKYTINT=1  مظهر «سماء» مع باقي الألوان
+   CHROME=مسار  متصفح تاني (113 أو 119 من storage.googleapis.com/chrome-for-testing-public) */
 const H=require('./upgrade/h.js'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const PART=+process.argv[2]||0,ONLY=process.env.LOOK||'',SHOTS=process.env.SHOTS||'',RAW=!!process.env.RAW,OUT=process.env.LOOKS_OUT||path.join(require('os').tmpdir(),'awbah-looks');
 const WV=+process.env.WV||999,WVH=h=>{if(WV<123){const a="if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))";if(!h.includes(a))throw Error('شرط light-dark الاحتياطي اتغيّر');h=h.replace(a,'if(true)')}return WV<111?h.replace(/color-mix\(/g,'color-mixx('):h};
 const COMBOS=[];for(const m of ['light','dark']){for(const t of ['awbah','teal','blue','rose','sand','slate','maroon'])COMBOS.push({n:'لون '+t,look:'awbah',theme:t,m,k:t});
   for(const l of ['paper','rose','sky'])COMBOS.push({n:l,look:l,theme:'awbah',m,k:l==='rose'?'وردي':l})}
+/* «سماء» مع باقي الألوان: SKYTINT=1 (لوحدها، علشان الفحص العادي يفضل حوالي دقيقة) */
+if(process.env.SKYTINT){COMBOS.length=0;for(const m of ['light','dark'])for(const t of ['teal','blue','rose','sand','slate','maroon'])COMBOS.push({n:'سماء + '+t,look:'sky',theme:t,m,k:t})}
 const GREENISH=new Set(['awbah','teal','sky']);
 /* باهت عن قصد (المحدّد، السبب) */
 const EXT=[['[disabled],[aria-disabled=true]','زرار متوقّف: WCAG 1.4.3 بيستثنيه'],['.zk.done','ذكر اكتمل: بيبهت عشان العين تروح للي بعده'],['.hfopt.off','اختيار اتقفل بعد الإجابة'],
@@ -157,7 +161,7 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
   if(Object.keys(X).length)console.log('\nمقصود ومش محسوب: '+Object.entries(X).map(([k,n])=>k+' ('+n+')').join(' · '))}
 async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(bd))bk['/books/'+f]=fs.readFileSync(path.join(bd,f));
   const root=process.env.WWW||H.NEW,html=WVH(fs.readFileSync(path.join(root,'index.html'),'utf8')),cut=html.lastIndexOf('<script>'),end=html.lastIndexOf('}\n</script>');
-  const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch();
+  const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
   const day=new Date().toLocaleDateString('en-CA');const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
   await H.sleep(1200);await p.ev(SEED).catch(e=>console.log('! بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});await p.evaluate(PAGE,{EXT:RAW?[]:EXT,EXG:RAW?[]:EXG});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
@@ -184,7 +188,7 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
   /* الودجت (بناخد اللي اتبعت لـAwbahNative.sync): كل تغيير بيتبعت في ساعته وباللون الصح.
      بنبص في أول ٣٥٠ms بس: بعد الحفظ في المخزن (٦٠٠ms) كل المستمعين بيشتغلوا، وconfig/prayer بيبعت من نفسه */
   async function widgetSync(p){const Z=[],sent=()=>p.evaluate(()=>window.__calls.splice(0).filter(c=>c[0]==='AwbahNative.sync').map(c=>{const d=JSON.parse(c[1].data);return[d.look,d.theme,d.wg.m,d.wg.sc].join('/')}));
-    const row=async(id,v)=>{await p.ev(`(document.querySelector('[data-srow="${id}"]').click(),1)`);await p.click(`#ssOv [data-sso="${v}"]`);await p.click('#ssOk')};
+    const row=(id,v)=>p.ev(`(['[data-srow="${id}"]','#ssOv [data-sso="${v}"]','#ssOk'].forEach(q=>document.querySelector(q).click()),1)`);/* مش p.click: مع تكبير الخط على Chrome قبل ١٢٨ بلايرايت بيحسب المكان غلط */
     await p.ev(`(UI.look='awbah',UI.theme='awbah',UI.mode='light',UI.wgm='auto',saveUI(),location.hash='#settings',1)`);await H.sleep(900);await sent();
     const L=[['وردي ناعم من الإعدادات',()=>row('look','rose'),'rose/awbah/auto/1'],['حجم الخط (مالوش دعوة بالودجت)',()=>row('sc','110'),''],['ورق كريمي',()=>row('look','paper'),'paper/awbah/auto/1'],['رجوع لأوبة',()=>row('look','awbah'),'awbah/awbah/auto/1'],['اللون عنابي',()=>row('theme','maroon'),'awbah/maroon/auto/1'],
       ['الودجت داكن',()=>row('wgm','dark'),'awbah/maroon/dark/1'],['من غير أزرار',()=>row('wgsc','0'),'awbah/maroon/dark/0'],['مظهر جاي من الحساب',()=>p.ev(`S.db.doc('config/ui').set({...UI,look:'rose',wgm:'auto',wgsc:1}).then(()=>1)`),'rose/maroon/auto/1']];

@@ -2066,7 +2066,7 @@ function renderUdTrack(){const el=$('#udTrack');if(!el)return;const c=udCur(),T=
   h+=`<h3 class="mt">قضاء رمضان</h3>`;
   if(!ys.length)h+=`<p class="sub" style="margin:0">لا أيام عليكِ. أيام العذر التي تقع في رمضان تُحسب هنا تلقائيًّا، ويمكنكِ تعديل العدد.</p><button class="btn ghost sm mt" data-ud="qadd" data-y="${hYear(T)}">إضافة أيام من رمضان سابق</button>`;
   else h+=ys.map(y=>{const o=ow[y]||0,d=Math.min(o,+(UD.qd||{})[y]||0),r=o-d;return`<div class="udqd"><span>رمضان ${y}هـ:</span><b>${r}</b><span>${r===1?'يوم باقٍ':r===2?'يومان باقيان':'أيام باقية'} من ${o}</span><button class="btn sm" data-ud="qdone" data-y="${y}"${r?'':' disabled'}>قضيت يومًا ✓</button><button class="btn ghost sm" data-ud="qadd" data-y="${y}" aria-label="زيادة يوم">+</button><button class="btn ghost sm" data-ud="qsub" data-y="${y}" aria-label="إنقاص يوم">−</button></div>`}).join('')+(ys.every(y=>(ow[y]||0)<=(+(UD.qd||{})[y]||0))?'<p class="sub mt">تقبّل الله منكِ ✓</p>':'');
-  h+=`<p class="sub mt" style="margin-bottom:0">ما تسجّلينه هنا خاص بكِ، والإشعارات تظهر بنص عام: «تذكير من أوبة».</p><label class="sub mt" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-udhome="1" ${UI.udHome===0?'':'checked'}> إظهار سطر «لديكِ تذكير خاص» في الصفحة الرئيسية</label>`;
+  h+=`<p class="sub mt" style="margin-bottom:0">ما تسجّلينه هنا خاص بكِ، والإشعارات تظهر بنص عام: «تذكير من أوبة».</p><label class="sub mt" style="display:flex;gap:8px;align-items:center;min-height:48px"><input type="checkbox" data-udhome="1" ${UI.udHome===0?'':'checked'}> إظهار سطر «لديكِ تذكير خاص» في الصفحة الرئيسية</label>`;
   el.innerHTML=h}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.udhome){UI.udHome=e.target.checked?1:0;saveUI();renderToday(true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;const a=b.dataset.ud,T=today(),y=b.dataset.y;
@@ -2897,7 +2897,7 @@ function stNotDefs(){return[
   set:v=>{UI.dyw=v.w==='time'?'time':'open';UI.dy=v.w==='open'?1:0;UI.dm=v.w==='time'?1:0;UI.dmt=v.t||'09:00'},save:uiS(renderDm,natSched)}]}
 function wgDefs(){return[
  {id:'wgm',ico:'palette',t:'مظهر الودجت',x:'يأخذ الودجت لون التطبيق ومظهره، فاتحًا في النهار وداكنًا في الليل. ويمكنك تثبيته على شكل واحد.',sx:'يتبع لون التطبيق، أو شكل ثابت.',
-  get:()=>UI.wgm||'auto',set:v=>{UI.wgm=v},val:()=>(WGM.find(x=>x[0]===(UI.wgm||'auto'))||WGM[0])[1],opts:()=>WGM.map(([v,l],i)=>({v,l,d:i<3?'بلون التطبيق'+(i?'':' (الافتراضي)'):'لون ثابت'})),save:uiS()},
+  get:()=>UI.wgm||'auto',set:v=>{UI.wgm=v},val:()=>(WGM.find(x=>x[0]===(UI.wgm||'auto'))||WGM[0])[1],opts:()=>WGM.map(([v,l],i)=>({v,l,d:i<3?'بلون التطبيق'+(i?'':' (الافتراضي)'):''})),save:uiS()},
  {id:'wgsc',ico:'grid',t:'أزرار الودجت',x:'إظهار أزرار الأذكار والمصحف والصلاة والسبحة في الودجت.',sx:'الأذكار والمصحف والصلاة والسبحة.',
   get:()=>UI.wgsc!==0?1:0,set:v=>{UI.wgsc=v?1:0},val:()=>UI.wgsc!==0?'ظاهرة':'مخفية',off:()=>UI.wgsc===0,
   opts:()=>[{v:1,l:'ظاهرة',d:'(الافتراضي)'},{v:0,l:'مخفية'}],save:uiS()}]}

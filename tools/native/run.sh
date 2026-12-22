@@ -29,7 +29,7 @@ dependencies { testImplementation 'org.robolectric:robolectric:4.16'; testImplem
 G
   rm -rf "$A/src/test/java/com/getcapacitor" "$A/src/androidTest"; mkdir -p "$W/old" "$A/src/test/java/com/awbah/app"; git -C "$R" archive 0d7d9b7:www | tar -x -C "$W/old"; touch "$W/ready"; fi
 OLD=$W/old DATA=$W/data node "$D/data.js" > "$W/data.log" 2>&1 || { cat "$W/data.log"; exit 1; }
-J=$A/src/main/java/com/awbah/app; cp "$R"/native/android/java/com/awbah/app/*.java "$J/"; [ -z "$REF" ] || for f in "$J"/*.java; do git -C "$R" show "$REF:native/android/java/com/awbah/app/$(basename "$f")" > "$f.x" 2>/dev/null && mv "$f.x" "$f" || rm -f "$f.x"; done
+J=$A/src/main/java/com/awbah/app; cp -r "$R/native/android/res/." "$A/src/main/res/"; rm -f "$A/src/main/res/drawable-v24/ic_launcher_foreground.xml"; cp "$R"/native/android/java/com/awbah/app/*.java "$J/"; [ -z "$REF" ] || for f in "$J"/*.java; do git -C "$R" show "$REF:native/android/java/com/awbah/app/$(basename "$f")" > "$f.x" 2>/dev/null && mv "$f.x" "$f" || rm -f "$f.x"; done
 cp "$D"/test/*.java "$A/src/test/java/com/awbah/app/"; cp "$R/www/index.html" "$A/src/main/assets/public/index.html"
 cd "$W/p/android"; T=(); for t in "$@"; do T+=(--tests "*$t*"); done; r=0
 ./gradlew --init-script "$D/init.gradle" :app:testDebugUnitTest "${T[@]}" --console=plain > "$W/run.log" 2>&1 || r=1
