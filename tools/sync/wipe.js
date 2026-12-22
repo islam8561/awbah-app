@@ -1,0 +1,16 @@
+// حذف الحساب: السحابة تبقى فاضية والبيانات تفضل على الهاتفين، والرجوع في الكلام أو النت المقطوع ما يمسحش حاجة
+const {chromium,sleep,ok,done,until,serve,phone,docs,users,note,NEW}=require('./h.js');
+(async()=>{const url=await serve(NEW),b=await chromium.launch(),who='wipe';const A=await phone(b,url,who);const u=await A.signIn();
+ await A.ev(`(()=>{for(let i=1;i<4;i++){put('notes/n'+i,${note('ملاحظة')},0);put('alarms/a'+i,{label:'منبه '+i,time:'0'+i+':15',rep:'daily',days:[],on:true},0)}setV('p_fajr',2);S.alarms.filter(a=>a.id==='rm_qiyam').forEach(a=>del('alarms/'+a.id));const m=S.alarms.find(a=>a.id==='rm_kahf');m.time='11:11';put('alarms/rm_kahf',m,0)})()`);await sleep(1500);
+ const B=await phone(b,url,who);await B.signIn();const al=x=>x.ev(`S.alarms.map(a=>a.id+'@'+a.time).sort().join()`);ok(await al(A)===await al(B)&&!/rm_qiyam/.test(await al(B))&&/rm_kahf@11:11/.test(await al(B)),'تذكير جاهز اتحذف من الحساب ما رجعش من الموبايل الجديد',[await al(A),await al(B)]);
+ const n0=(await docs(u)).length,msg=()=>A.ev(`!SY.busy&&/مشكلة/.test(SY.msg)`);
+ await A.p.evaluate(()=>{window.__cancel=1});await A.ev(`(()=>{Object.defineProperty(firebase.auth().currentUser.metadata,'lastSignInTime',{value:'Mon, 01 Jan 2024 00:00:00 GMT',configurable:true});syncOut(true)})()`);ok(await until(msg)&&(await docs(u)).length===n0&&await A.ev(`!!S.C`),'رجع في كلامه وقت تأكيد جوجل: ما اتمسحش حاجة',[n0,(await docs(u)).length]);
+ await A.ev(`(()=>{put('notes/n9',${note('بعد الإلغاء')},0)})()`);ok(await until(()=>B.ev(`S.notes.some(n=>n.id==='n9')`)),'والمزامنة لسه شغالة');
+ await A.ctx.setOffline(true);await A.p.evaluate(()=>{window.__cancel=0});await A.ev(`(()=>{SY.msg='';syncOut(true)})()`);ok(await until(msg,20000),'من غير نت: رسالة');await A.ctx.setOffline(false);await sleep(1500);ok((await docs(u)).length>n0,'ومفيش حاجة اتمسحت');
+ // B من غير نت وبيسجّل، وC مفتوح
+ const C=await phone(b,url,who);await C.signIn();await B.ctx.setOffline(true);await B.ev(`(()=>{setV('p_isha',1);put('notes/offb',${note('من غير نت')},0)})()`);await sleep(600);const n=x=>x.ev(`[S.notes.length,S.alarms.length].join()`),nb=await n(B),nc=await n(C),na=await n(A);
+ await A.ev(`(()=>{syncOut(true)})()`);ok(await until(async()=>!(await A.uid()),25000),'الحذف خلص');await sleep(4000);let d=await docs(u);ok(!d.length,'السحابة فاضية والتاني مفتوح',d);ok(!(await users()).includes(u),'وحساب الدخول نفسه اتحذف');
+ ok(!(await C.uid())&&await C.ev(`!S.C&&!SY.user`)&&await n(C)===nc,'الجهاز المفتوح: المزامنة وقفت وبياناته فاضلة',[nc,await n(C)]);await A.p.waitForFunction(()=>window.__ev);await sleep(2000);ok(await n(A)===na&&await A.ev(`S.days[today()].v.p_fajr===2`),'اللي حذف: بياناته فاضلة',[na,await n(A)]);
+ await B.ctx.setOffline(false);ok(await until(async()=>!(await B.uid()),20000),'اللي كان من غير نت: المزامنة وقفت');await sleep(2500);d=await docs(u);ok(!d.length,'والسحابة لسه فاضية',d);ok(await n(B)===nb&&await B.ev(`S.days[today()].v.p_isha===1&&S.notes.some(n=>n.id==='offb')`),'وبياناته فاضلة',[nb,await n(B)]);
+ await B.reopen();ok(await B.ev(`S.notes.some(n=>n.id==='offb')&&!SY.user`),'وبعد قفل وفتح');const u2=await A.signIn();ok(u2&&u2!==u&&(await docs(u2)).length>5,'دخول من جديد: حساب جديد وبياناته اترفعت');
+ ok(![A,B,C].some(x=>x.errs.length),'مفيش أخطاء',[A,B,C].map(x=>x.errs));await b.close();done()})()
