@@ -4,6 +4,7 @@
      ٣) حالات الصلاة (صليت / جماعة / قضاء / فاضي) لازم ألوانها تتفرّق عن بعض
      ٤) أشرطة التقدّم لازم تبان على خلفيتها (٣:١)
      ٥) مظهر «السماء» في أوقاته الستة: الكلام فوق التدرّج والشمس، من الصورة نفسها (الهالة الغامقة جزء من الخلفية)
+     ٦) أول رسم للصفحة (قبل ما كود التطبيق يشتغل) بنفس ألوان المظهر، مش أخضر أو فاتح لحظة
    المقصود من الباهت والأخضر مكتوب في EXT وEXG وسببه جنبه، وأي إضافة هناك لازم يكون ليها سبب.
    node tools/looks.js [رقم الجزء ١–٤]     من غير رقم = الأربع أجزاء مع بعض (حوالي دقيقة)
    LOOK=rose  مظهر واحد بس (rose, paper, sky, أو لون: blue, slate…)     SHOTS=فولدر  يحفظ صور (ALLSHOTS=1 لكل المظاهر)     WWW=فولدر www تاني (نسخة قديمة للمقارنة)     RAW=1 كل النتايج من غير استثناءات */
@@ -152,7 +153,8 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
   if(SK.length){console.log('\nمظهر السماء (أضعف وقت لكل كلمة، والحد ٤٫٥):');SK.forEach(s=>{if(s.bad)R.n++;console.log((s.bad?'✗ ':'✓ ')+s.t)})}
   if(Object.keys(X).length)console.log('\nمقصود ومش محسوب: '+Object.entries(X).map(([k,n])=>k+' ('+n+')').join(' · '))}
 async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(bd))bk['/books/'+f]=fs.readFileSync(path.join(bd,f));
-  const srv=await H.serve(process.env.WWW||H.NEW,0,{'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch();
+  const root=process.env.WWW||H.NEW,html=fs.readFileSync(path.join(root,'index.html'),'utf8'),cut=html.lastIndexOf('<script>');
+  const srv=await H.serve(root,0,{'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch();
   const day=new Date().toLocaleDateString('en-CA');const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
   await H.sleep(1200);await p.ev(SEED).catch(e=>console.log('! بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});await p.evaluate(PAGE,{EXT:RAW?[]:EXT,EXG:RAW?[]:EXG});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
@@ -164,10 +166,18 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
       if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)}catch(e){console.log(`! ${name}: ${String(e.message).split('\n')[0]}`)}};
   for(const[g,name,code,w,cl]of SC){if(g!==PART)continue;if(name==='كتاب أوبة'){await books(step);continue}await step(name,code,w,cl)}
   if(PART===1)for(const c of CB){await set(c);await p.ev(`(location.hash='#today',1)`);(await p.evaluate(()=>__states())).forEach(s=>ST.add(`${c.n}${c.m==='dark'?' غامق':' فاتح'} — ${s}`))}
-  const sky=PART===1&&(!ONLY||ONLY==='sky')?await skyCheck(p):[];
+  const sky=PART===1&&(!ONLY||ONLY==='sky')?await skyCheck(p):[];if(PART===3)(await firstPaint(p)).forEach(s=>ST.add(s));
   if(errs.length)console.log('! أخطاء: '+[...new Set(errs)].slice(0,4).join(' | ').slice(0,600));
   fs.writeFileSync(`${OUT}/${PART}.json`,JSON.stringify({scenes:n,T,G,states:[...ST],sky}));await b.close();srv.close();
   if(!module.parent&&process.env.SOLO){report([{scenes:n,T,G,states:[...ST],sky}])}process.exit(0);
+  /* أول رسم: نفس الصفحة من غير كود التطبيق (زي ما هي قبل ما السكربت الكبير يشتغل) لازم تطلع بنفس ألوان applyUI، بعد فتحة عادية، وفي أول فتحة بعد التحديث (من غير uiP) */
+  async function firstPaint(p){const q=await p.context().newPage(),Z=[],look=`(()=>{const g=(e,s)=>getComputedStyle(e,s),t=document.createElement('i');t.style.color='var(--teal2)';document.body.append(t);const r=[g(document.querySelector('.top')).background.slice(0,160),g(document.body).backgroundColor,g(t).color];t.remove();return r})()`;
+    await q.addStyleTag({content:''}).catch(()=>{});const L=[...CB,...(ONLY?[]:[{n:'sky حسب الوقت',look:'sky',theme:'awbah',m:'time'},{n:'أزرق حسب الوقت',look:'awbah',theme:'blue',m:'time'},{n:'وردي حسب الهاتف',look:'rose',theme:'awbah',m:'auto'}])];
+    await p.ev(`(location.hash='#today',1)`);await H.sleep(200);
+    for(const c of L){await p.ev(`(()=>{UI.look='${c.look}';UI.theme='${c.theme}';UI.mode='${c.m}';localStorage.setItem('ui',JSON.stringify(UI));applyUI();return 1})()`);const A=await p.evaluate(look),nm=c.n+(c.m==='dark'?' غامق':c.m==='light'?' فاتح':'');
+      for(const old of [0,1]){if(old&&!(['rose','paper'].includes(c.look)&&c.m!=='time'))continue;if(old)await p.evaluate(()=>{window.__k=localStorage.uiP;delete localStorage.uiP});
+        await q.goto(srv.url.replace('index.html','first.html'));const B=await q.evaluate(look);if(JSON.stringify(A)!==JSON.stringify(B))Z.push(`${nm} — أول رسم${old?' (أول فتحة بعد التحديث)':''}: ${B} بدل ${A}`)}}
+    await q.close();return Z}
   /* «السماء»: كل كلمة في الشريط بتتصوّر مرتين (بالكلام، ومن غيره والهالة باقية)، والتباين بيتحسب بين الحبر واللي حواليه بنقطة أو اتنين */
   async function skyCheck(p){const PH={dawn:[[.08,.05]],day:[[.15,.3],[.45,.95]],asr:[[.65,.6],[.8,.35]],sunset:[[.9,.15]],dusk:[[.5,.5]],night:[[.5,.5]]},O={};
     for(const pg of ['today','settings']){await p.ev(`(location.hash='#${pg}',scrollTo(0,0),1)`);await H.sleep(150);

@@ -967,6 +967,22 @@ label.row{min-height:48px}
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
 <script>try{window.WN_OLD=!!(localStorage.getItem('daftari-db')||localStorage.getItem('ui')||localStorage.getItem('prayer'))}catch(e){window.WN_OLD=false}</script>
+<script>
+/* (بعد ١٨٣) أول رسم للصفحة بمظهر المستخدم. applyUI بتشتغل في آخر الملف، فعلى موبايل بطيء الشريط كان بيفضل أخضر حوالي ثانية قبل الوردي،
+   واللي مختار الداكن كانت بتفتح له شاشة فاتحة. uiP = نسخة من اللي applyUI حطّته على <html> (uiSnap)، وأول فتح بعد التحديث بناخد المظهر والوضع من ui.
+   T = [الفجر، الشروق، العصر، المغرب، العشاء] بالدقايق، عشان «السماء» و«حسب الوقت» يتحسبوا بساعة دلوقتي مش بآخر فتحة. وapplyUI بتأكّد كل ده بعدها. */
+/* وقت السماء: n الآن، والمواعيد بنفس وحدته، وm دقيقة بالوحدة دي (skyNow بتستخدمها بالمللي ثانية) */
+window.skyAt=(n,[f,s,a,g,i],m)=>{const x=Math.min(1,Math.max(0,(n-s)/(g-s)));
+  return{ph:n>=f&&n<s+20*m?'dawn':n>=s+20*m&&n<a?'day':n>=a&&n<g-25*m?'asr':n>=g-25*m&&n<g+20*m?'sunset':n>=g+20*m&&n<i+30*m?'dusk':'night',x,h:Math.sin(Math.PI*x)}};
+window.skySet=(k,sky,time)=>{const r=document.documentElement;
+  if(sky){r.dataset.sky=k.ph;r.style.setProperty('--sx',(1-k.x).toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
+  if(time)r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light'};
+try{const r=document.documentElement,J=k=>JSON.parse(localStorage.getItem(k)||'null'),q=J('uiP'),u=q?null:J('ui');
+  if(q){Object.assign(r.dataset,q.d);for(const k in q.s)r.style.setProperty(k,q.s[k]);
+    if(q.T){const D=new Date();skySet(skyAt(D.getHours()*60+D.getMinutes(),q.T,1),q.d.look==='sky',q.tm)}
+    else if(q.b){const P=(window.Capacitor&&Capacitor.Plugins||{}).AwbahNative,z=P&&P.bars&&P.bars(q.b);if(z&&z.catch)z.catch(()=>{})}}
+  else if(u){if(u.look==='rose'||u.look==='paper')r.dataset.look=u.look;if(u.mode==='light'||u.mode==='dark')r.dataset.mode=u.mode}}catch(e){}
+</script>
 <style>
 /* ===== (بناء ١٤٣) الأونبوردنج: افتتاح أخضر → ترحيب → الاسم → الودجت =====
    خلفية كريمي في كل الشاشات ما عدا الافتتاح، والكروت أفتح من الخلفية بحدود ناعمة
@@ -2699,12 +2715,12 @@ if(!UI.nisa1){UI.hideTabs=UI.hideTabs||[];if(UI.addr!=='f'&&!UI.hideTabs.include
 /* «سماء حسب الوقت»: the header is a sky that follows the day in the user's city — dawn behind the hill at Fajr, the sun crossing
    from sunrise to Maghrib, a red sunset, then night with a crescent and twinkling stars. «حسب الوقت» mode: light by day, dark at night */
 function skyNow(){let t;try{t=ptimes(today())}catch(e){t=null}const N=Date.now(),M=60000;
-  if(!t||!t.sunrise)return{ph:'day',x:.5,h:1};const fj=+t.fajr,sr=+t.sunrise,as=+t.asr,mg=+t.maghrib,is=+t.isha;
-  const ph=N>=fj&&N<sr+20*M?'dawn':N>=sr+20*M&&N<as?'day':N>=as&&N<mg-25*M?'asr':N>=mg-25*M&&N<mg+20*M?'sunset':N>=mg+20*M&&N<is+30*M?'dusk':'night';
-  const p=Math.min(1,Math.max(0,(N-sr)/(mg-sr)));return{ph,x:p,h:Math.sin(Math.PI*p)}}
-function skyUpdate(){const r=document.documentElement,k=skyNow();
-  if(UI.look==='sky'){r.dataset.sky=k.ph;r.style.setProperty('--sx',(1-k.x).toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
-  if(UI.mode==='time')r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light';try{barSync()}catch(e){}}
+  if(!t||!t.sunrise)return{ph:'day',x:.5,h:1};const T=[+t.fajr,+t.sunrise,+t.asr,+t.maghrib,+t.isha];return{...skyAt(N,T,M),T}}
+function skyUpdate(){skySet(skyNow(),UI.look==='sky',UI.mode==='time');try{barSync()}catch(e){}}
+/* نسخة من المظهر لأول رسم في الفتحة الجاية (السكربت اللي في <head>) */
+function uiSnap(){try{const r=document.documentElement,d={},s={},tm=UI.mode==='time',T=(tm||UI.look==='sky')&&skyNow().T,D0=new Date().setHours(0,0,0,0);
+  ['look','tint','mode'].forEach(k=>{if(r.dataset[k])d[k]=r.dataset[k]});['--teal','--teal2'].forEach(k=>{const v=r.style.getPropertyValue(k);if(v)s[k]=v});
+  localStorage.setItem('uiP',JSON.stringify({d,s,...(T?{T:T.map(x=>Math.round((x-D0)/6e4)),tm}:{}),b:barSync.b}))}catch(e){}}
 setInterval(skyUpdate,60000);
 /* (١٦ ديسمبر) ثيمات المواسم: زخرفة خفيفة في رأس الصفحة + سطر صغير، من غير ما يتغيّر لون المستخدم.
    رمضان (الشهر ٩) · العشر الأوائل من ذي الحجة (١–٩، والتاسع «يوم عرفة») · عيد الفطر (١–٣ شوال) · عيد الأضحى (١٠–١٣ ذي الحجة).
@@ -2730,7 +2746,7 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   try{if(window.numSweep)window.numSweep()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}try{renderBnav()}catch(e){}
-  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}}
+  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}uiSnap()}
 function applyAddr(){const f=UI.addr==='f';document.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});document.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
 function reAddr(){[renderToday,renderSubs,renderNotes,renderAlarms,renderPrayer,renderSebha,renderShukr,renderVault,renderSync].forEach(fn=>{try{fn()}catch(e){}});if(S.view==='adhkar')try{renderAdhkar()}catch(e){}}
 /* first launch (or first launch after this update): ask once how to address the user; the answer never leaves the device */
@@ -3737,7 +3753,7 @@ function barSync(){try{const P=AN();if(!P||!P.bars)return;
     return'#'+m.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v*f))).toString(16).padStart(2,'0')).join('')};
   const top=hex(getComputedStyle(document.body,'::before').backgroundColor),bn=document.querySelector('.bnav'),
     bs=bn&&getComputedStyle(bn).display!=='none'?getComputedStyle(bn):getComputedStyle(document.body),bottom=hex(bs.backgroundColor);
-  if(!top||!bottom)return;const k=top+bottom;if(barSync.k===k)return;barSync.k=k;
+  if(!top||!bottom)return;barSync.b={top,bottom};const k=top+bottom;if(barSync.k===k)return;barSync.k=k;
   const r=P.bars({top,bottom});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){barSync.k=null;barSync()}});
 /* the SystemBars plugin puts its own icon style back on every configuration change (phone dark mode, rotation…): apply ours again just after */
