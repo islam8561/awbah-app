@@ -4319,8 +4319,8 @@ function syncStart(C){S.C=C;const L=S.db.L;
   S.un=COLS.map(col=>{const lost=new Map(),sent=new Set(),pw=new Set();return C.collection(col).onSnapshot({includeMetadataChanges:true},s=>{const st=L._raw(),seen=new Set(),pull=[];
     s.docChanges().forEach(x=>{const p=col+'/'+x.doc.id;if(x.type==='removed'&&!pw.delete(p))lost.set(p,x.doc.data()._t||0)});
     s.docs.forEach(x=>{const p=col+'/'+x.id,w=x.metadata.hasPendingWrites;seen.add(p);if(w)pw.add(p);else pw.delete(p);if(TOMB[p])return;
-      const r=x.data(),l=st[p],lt=(l&&l._t)||0,rt=r._t||0;if(lt&&lt===rt){if(!w)sent.delete(p);return}
-      if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else if(!sent.has(p)){sent.add(p);cUp(C,p,l)}});
+      const l=st[p],lt=(l&&l._t)||0,rt=x.get('_t')||0;if(lt&&lt===rt){if(!w)sent.delete(p);return}
+      const r=x.data();if(!l||rt>=lt){if(!l||stab(l)!==stab(r))pull.push([p,r])}else if(!sent.has(p)){sent.add(p);cUp(C,p,l)}});
     if(pull.length)L._put(pull);
     if(s.metadata.fromCache)return;
     // نسخة اتعدّلت هنا بعد اللي اتحذفت بتفضل وبتترفع
