@@ -595,7 +595,8 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 .bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px;padding:2px 0}
 .bnav svg{width:24px;height:24px;padding:3px 10px;box-sizing:content-box;border-radius:99px}.bnav span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bnav .on{color:var(--teal2)}.bnav .on svg{background:color-mix(in srgb,var(--teal2) 16%,transparent)}
-body{padding-bottom:calc(66px + var(--sab));display:flex;flex-direction:column;min-height:calc(100vh / var(--uz,1));min-height:calc(100dvh / var(--uz,1))}
+body{padding-bottom:calc(66px + var(--sab));display:flex;flex-direction:column;min-height:calc(100vh / var(--uz,1))}
+@supports(height:100dvh){body{min-height:calc(100dvh / var(--uz,1))}}/* بـ@supports: سطر فيه var() بيتقبل حتى لو dvh مش معروفة، وبعدها يلغي اللي قبله */
 body.mqread .bnav{display:none}
 /* «المكتبة»: قارئ PDF */
 .libreader{position:fixed;inset:0;z-index:76;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}
