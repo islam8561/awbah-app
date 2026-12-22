@@ -60,6 +60,9 @@ const STUB = () => {
   // حجم كل كتاب في الفهرس لازم يساوي الملف (الحجم ده بيظهر للمستخدم قبل التنزيل)
   const BD = path.join(__dirname, '..', 'docs', 'books');
   for (const b of JSON.parse(fs.readFileSync(BD + '/index.json', 'utf8')).books) if (fs.statSync(path.join(BD, b.file)).size !== b.size) problems.push(`حجم الكتاب في docs/books/index.json مش مظبوط: ${b.id}`);
+  // كل فتح لملف PDF لازم ياخد إعداد الأمان بتاع pdf.js
+  const gd = fs.readFileSync(ROOT + '/index.html', 'utf8').match(/getDocument\(\{.{0,14}/g) || [];
+  if (gd.length < 2 || gd.some(x => !x.startsWith('getDocument({...PDFSAFE'))) problems.push('فتح PDF من غير PDFSAFE: ' + gd.join(' | '));
   if (SHOTS) fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
   for (const [w, zoom] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, locale: 'ar' });

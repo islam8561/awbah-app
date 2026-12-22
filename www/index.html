@@ -966,6 +966,44 @@ label.row{min-height:48px}
 </style>
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
+<script>
+/* (بعد ١٨٣) كل حساب جوجل ببياناته على الهاتف الواحد. syncIn بتكتب localStorage.swp وتعيد التحميل، والتبديل بيحصل هنا قبل ما كود التطبيق يشتغل
+   (السكربت الكبير بيقف على AWSWP)، فمفيش حاجة في الذاكرة من الأول تتكتب على التاني.
+   swp = {f: صاحب السجلات الظاهرة (معرّف حسابه أو guest:وقت)، t: اللي هيتفتح، q: ١ لو مفيش سجلات حقيقية، p: ١ بعد ما الحفظ يتم، n: المحاولات}
+   سجلات الأول بتتحفظ كاملة في IndexedDB (awbah-data ← 'own:'+f) وبترجع زي ما هي، ومفيش حاجة بتتمسح. swp-in = نسخة الحساب من السيرفر.
+   KEEP = اللي يخص الهاتف نفسه (الموقع والأذان والملفات المتنزّلة). أي مفتاح جديد مش فيها بيتحسب بتاع الشخص وبيتبدّل معاه.
+   لو التطبيق اتقفل في النص بيكمّل من بعد الحفظ، ولو فشل مرتين بترجع سجلات الأول. swpMsg = رسالة أول فتح بعده، وswpOld = نسخ خلص شغلها بتتمسح بعد دقيقة
+   (كتابة localStorage بتوصل القرص متأخرة، فلو الهاتف فصل قبلها يبقى فيه منين نعيد). التجربة: tools/sync/accounts.js */
+window.AWSWP=(()=>{const LS=localStorage,KEEP=/^(swp|swpMsg|swpOld|ownL|prayer|adhDl|natAdh|lsFiles|bat1|wnSeen|upLater|lrHint|libAwbahCat|libAwbahVer|libMigrated142)$|^fire(base|store)/;
+  const J=(k,d)=>{try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}},j=J('swp',0);if(!j||!j.t)return 0;
+  const css=document.createElement('style');css.textContent='html{background:#0f3d2e!important}body{visibility:hidden!important}';document.head.appendChild(css);
+  const n=v=>+v||0,O=s=>{try{return JSON.parse(s)||{}}catch(e){return{}}},mine=()=>Object.keys(LS).filter(k=>!KEEP.test(k)),
+    open=(name,v,S)=>new Promise((ok,no)=>{const r=indexedDB.open(name,v);setTimeout(()=>no(Error('idb')),9000);r.onerror=()=>no(r.error);r.onsuccess=()=>ok(r.result);
+      r.onupgradeneeded=()=>S.forEach(x=>{if(!r.result.objectStoreNames.contains(x))r.result.createObjectStore(x)})}),
+    tx=(d,o,m,f)=>new Promise((ok,no)=>{const t=d.transaction(o,m),q=f(t.objectStore(o));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)});
+  (async()=>{const D=await open('awbah-data',1,['k']),B=await open('awbah-lib',2,['f','b']),get=k=>tx(D,'k','readonly',o=>o.get(k)),put=(k,v)=>tx(D,'k','readwrite',o=>o.put(v,k)),lib=k=>tx(B,'b','readonly',o=>o.get(k));
+    if(!j.p){const ls={},at=Date.now(),m=await get('daftari-db');mine().forEach(k=>{ls[k]=LS.getItem(k)});
+      /* مساحة localStorage كانت مليانة: النسخة الأحدث في IndexedDB */
+      if(m&&m.store&&(!m.o||m.o===j.f)&&n(m.at)>n(ls['daftari-db-at'])){ls['daftari-db']=JSON.stringify(m.store);ls['daftari-db-at']=String(m.at)}
+      await put('own:'+j.f,{at,ls,b:await lib('__libBooks'),q:await lib('__libQuotes')});
+      if(/^guest:/.test(j.f)&&!j.q)LS.setItem('ownL',JSON.stringify(J('ownL',[]).filter(x=>x.k!==j.f).concat({k:j.f,at})));j.p=1}
+    j.n=n(j.n)+1;if(j.n>2&&!j.rv){j.rv=1;[j.f,j.t]=[j.t,j.f]}LS.setItem('swp',JSON.stringify(j));if(j.n>4)throw Error('swp');
+    const own=await get('own:'+j.t),inn=await get('swp-in'),acct=!j.rv&&inn&&inn.u===j.t,C=acct?inn.d:{},ls={...(own&&own.ls)},at=Date.now();if(!own&&!acct)throw Error('gone');
+    /* الأحدث يكسب، واللي كان في الحساب وقت الخروج (dbOwner.s) ومش فيه دلوقتي اتحذف من جهاز تاني */
+    const st=O(ls['daftari-db']),was=O(ls.dbOwner).s||{};if(acct)for(const p in was)if(!C[p]&&st[p]&&st[p]._t===was[p])delete st[p];
+    for(const p in C)if(!st[p]||n(C[p]._t)>=n(st[p]._t))st[p]=C[p];
+    /* أول مرة للحساب ده على الهاتف: شكله من حسابه، وشاشة الاسم والصياغة بتظهر، والتذكيرات الجاهزة بتتضاف لو حسابه جديد، وهوية لوحدها في «ورد مشترك» */
+    if(!own){if(C['config/ui'])ls.ui=JSON.stringify({...C['config/ui'],addr:'m'});ls.grpN='grp-'+at.toString(36);const P=J('prayer',0);if(P&&!C['config/prayer']){delete P.rm1;LS.setItem('prayer',JSON.stringify(P))}}
+    delete ls.syncUid;delete ls.uiP;Object.assign(ls,{'daftari-db':JSON.stringify(st),'daftari-db-at':String(at),dbDel:'{}'},acct?{syncUid:j.t,lf1:'1',dbOwner:JSON.stringify({u:j.t,e:inn.e||''})}:{});
+    mine().forEach(k=>LS.removeItem(k));for(const k in ls)if(!/^daftari-db/.test(k))LS.setItem(k,ls[k]);
+    await tx(B,'b','readwrite',o=>{[['__libBooks',own&&own.b],['__libQuotes',own&&own.q]].forEach(([k,v])=>v?o.put(v,k):o.delete(k))});
+    await put('daftari-db',{at,store:st,o:O(ls.dbOwner).u||''});
+    /* سجلات أكبر من مساحة localStorage: بتترجع من نسخة IndexedDB اللي فوق (makeLocalDB) */
+    try{LS.setItem('daftari-db',ls['daftari-db']);LS.setItem('daftari-db-at',String(at))}catch(e){LS.removeItem('daftari-db');LS.removeItem('daftari-db-at')}
+    LS.setItem('ownL',JSON.stringify(J('ownL',[]).filter(x=>x.k!==j.t)));LS.setItem('swpMsg',j.rv?'e':acct?'a':'g');LS.setItem('swpOld',JSON.stringify(['swp-in','own:'+j.t].concat(j.q&&!j.rv?['own:'+j.f]:[])));LS.removeItem('swp')
+  })().catch(()=>{if(!j.p||n(j.n)>4){LS.removeItem('swp');try{LS.setItem('swpMsg','e')}catch(e){}}}).then(()=>location.reload());
+  return 1})();
+</script>
 <script>try{window.WN_OLD=!!(localStorage.getItem('daftari-db')||localStorage.getItem('ui')||localStorage.getItem('prayer'))}catch(e){window.WN_OLD=false}</script>
 <script>
 /* (بعد ١٨٣) أول رسم للصفحة بمظهر المستخدم. applyUI بتشتغل في آخر الملف، فعلى موبايل بطيء الشريط كان بيفضل أخضر حوالي ثانية قبل الوردي،
@@ -1451,6 +1489,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="alov" id="lbInfo" hidden><div class="card"><h2 id="lbInfoT"></h2><div id="lbInfoB"></div><button class="btn mt" id="lbInfoX" style="width:100%">إغلاق</button></div></div>
 <div class="alov" id="ssOv" hidden><div class="card"><div class="ssh"><span class="si" id="ssIco"></span><h2 id="ssT"></h2></div><p class="ssx" id="ssX"></p><div class="ssex" id="ssEx"></div><div id="ssB"></div><div class="row ssf" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="ssOk" style="flex:1">حفظ وتفعيل</button><button class="btn ghost" id="ssNo">إلغاء</button></div></div></div>
 <div class="alov" id="batOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 12px">لتصل التنبيهات والأذان في وقتها</h2><div id="batBody"></div><div class="row mt"><button class="btn" id="batGo">فتح إعدادات البطارية</button><button class="btn ghost" id="batLater">لاحقًا</button></div></div></div>
+<div class="alov" id="acOv" hidden><div class="card" style="text-align:right"><h2 id="acT" style="font-size:24px;margin:0 0 10px"></h2><p id="acP" style="margin:0 0 16px;line-height:1.9"></p><div id="acB"></div></div></div>
 <div class="alov" id="geoOv" hidden><div class="card"><div style="font-size:40px;line-height:1">📍</div><h2 style="font-size:24px;margin:8px 0 10px">تحديد موقعك</h2><p style="margin:0 0 8px;line-height:1.9">تحتاج أوبة إلى موقعك التقريبي لتحسب مواقيت الصلاة واتجاه القبلة في مدينتك بدقة.</p><p class="sub" id="geoSub" style="margin:0 0 14px;line-height:1.8"></p><p id="geoSt" style="margin:0 0 12px;line-height:1.8" hidden></p>
   <div id="geoBtns"><button class="btn" id="geoGo" style="width:100%">📍 حدّد موقعي تلقائيًا</button><button class="btn ghost mt" id="geoMan" style="width:100%">اختيار الدولة والمدينة يدويًا</button></div>
   <div id="geoPick" hidden style="text-align:right"><label class="f">الدولة<select id="geoCC"></select></label><label class="f mt">المدينة<select id="geoCity"></select></label><button class="btn mt" id="geoSave" style="width:100%">حفظ</button><button class="btn ghost mt" id="geoAuto" style="width:100%">📍 حدّد موقعي تلقائيًا</button></div>
@@ -1634,7 +1673,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 
 
 <script>
-{
+if(!window.AWSWP){/* التبديل بين حسابين شغال فوق: الصفحة هتتحمّل تاني */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2624,7 +2663,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(!$('#libReader').hidden){lbClose();return}
     // close the topmost open window first (the one on top comes first); the address prompt, the name prompt, the location
     // prompt and a required update are not closed by back
-    const BK=[['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet'],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+    const BK=[['acOv',()=>acAsk.end&&acAsk.end(null)],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['alOv',()=>$('#alOk').click()],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet'],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
       ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
     for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return}}
     /* لو القسم اتفتح من زرار في صفحة تانية (إعدادات الصلاة من تبويب الصلاة)، الرجوع يرجّعك للصفحة دي */
@@ -2869,6 +2908,8 @@ function onbBoot(){
   if(done)return;
   onbWire();onbProbeWidget();
   ONB.addr=(UI.addr==='f')?'f':'m';
+  /* حساب ليه اسم محفوظ واتفتح على الهاتف ده أول مرة (AWSWP) */
+  if(UI.nm){ONB.nm=UI.nm;const i=$('#onbNm');if(i)i.value=UI.nm}
   onbShow('splash');
 }
 setTimeout(onbBoot,0);
@@ -3659,7 +3700,7 @@ function prayerTick(){const now=new Date(),cur=hm(now),k=today(),t=ptimes(k);
 
 /* ---------- native notifications (Android): alarms & adhan ring even when the app is closed ---------- */
 /* one dialog at a time: a startup question or permission prompt waits until no other dialog is open */
-const dlgOpen=()=>['#wfOv','#nlOv','#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#kfSheet','#qsv','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
+const dlgOpen=()=>['#acOv','#wfOv','#nlOv','#hlOv','#lbInfo','#ssOv','#khOv','#geoOv','#wnOv','#dyOv','#addrOv','#tkNm','#alOv','#batOv','#qySheet','#prSheet','#hvSheet','#grSheet','#frSheet','#kfSheet','#qsv','#qbOv','#shOv','#moreSheet','#upOv'].some(s=>{const e=document.querySelector(s);return e&&!e.hidden});
 const waitFree=()=>new Promise(ok=>{const f=()=>dlgOpen()?setTimeout(f,800):ok();f()});
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
 const NAT={ready:false};
@@ -3690,7 +3731,7 @@ async function natInit(){if(!LN)return;try{
   await LN.createChannel({id:'awbah-r-wird',name:'تذكير الختمة والورد (بصوت آية)',importance:5,visibility:1,vibration:true,sound:'wird_ayah.mp3'});
   try{const old=(await LN.getPending()).notifications.filter(n=>n.extra&&n.extra.go==='adhan');if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))})}catch(e){}
   LN.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra,gn=x&&x.go;if(!gn)return;if(gn==='adhan'){if(x.p)markFired('adh_'+x.p);const nid=a.notification&&a.notification.id;if(nid)try{LN.cancel({notifications:[{id:nid}]})}catch(e){}return}natGo(gn)});
-  if(document.visibilityState==='hidden')natSched()}catch(e){}}
+  if(document.visibilityState==='hidden')natSched();else if(NAT.sw)natClear()}catch(e){}}
 /* which adhans the phone's own notification will ring, so the page never plays a second one on top of it */
 let natAdh={};try{natAdh=JSON.parse(localStorage.getItem('natAdh')||'{}')}catch(e){}
 const natAdhSet=(k,p,t,id)=>{natAdh[k+'|'+p]={t,id};try{localStorage.setItem('natAdh',JSON.stringify(natAdh))}catch(e){}};
@@ -4311,16 +4352,23 @@ $('#qsf').addEventListener('submit',e=>{e.preventDefault();if(!Q.data){qLoad();r
    'daftari-db-at' = وقت آخر كتابة نجحت في localStorage، و{at,store} في IndexedDB = آخر حفظ؛ لو IndexedDB أحدث، localStorage فاته حاجة فنرجّع منها. */
 const DBK=(()=>{let P=null;const op=()=>P||(P=new Promise((res,rej)=>{const r=indexedDB.open('awbah-data',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('k')}catch(e){}};r.onsuccess=()=>res(r.result);r.onerror=()=>{P=null;rej(r.error)}}));
   const tx=(mode,fn)=>op().then(db=>new Promise((res,rej)=>{const t=db.transaction('k',mode);const q=fn(t.objectStore('k'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
-  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
+  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+/* (بعد ١٨٣) dbOwner = صاحب السجلات اللي على الهاتف: {u: معرّف حسابه، e: بريده مقنّع للعرض، s: {المستند: _t} اللي كان في الحساب وقت الخروج}.
+   بيفضل بعد الخروج عشان سجلات حساب ما تترفعش على حساب تاني، وبيتشال لما الحساب نفسه يتحذف. من غيره وsyncUid موجود (تحديث من ١٨٣) الصاحب هو syncUid */
+const ownNow=()=>{let o=null;try{o=JSON.parse(localStorage.getItem('dbOwner')||'null')}catch(e){}const u=localStorage.getItem('syncUid');return o&&o.u?o:u?{u,e:''}:null};
+const ownPut=o=>{try{o&&o.u?localStorage.setItem('dbOwner',JSON.stringify(o)):localStorage.removeItem('dbOwner')}catch(e){}};
+const mlMask=m=>{const[a,d]=String(m||'').split('@');return d?a.slice(0,2)+'•••@'+d:''};
+const ownSet=(u,s)=>ownPut({u:u.uid,e:mlMask(u.email),...(s?{s}:{})});
+const ownDel=()=>{const o=ownNow();ownPut(null);if(o)DBK.del('own:'+o.u).catch(()=>{})};
 /* البيانات الحالية: من الذاكرة لو المخزن اشتغل (ممكن تكون أحدث من localStorage لو الكتابة فشلت)، وإلا من localStorage */
 const dbNow=()=>{try{if(S.db&&S.db.L)return JSON.parse(JSON.stringify(S.db.L._raw()))}catch(e){}try{return JSON.parse(localStorage.getItem('daftari-db')||'{}')}catch(e){return{}}};
 const dbLsWrite=st=>{localStorage.setItem('daftari-db',JSON.stringify(st));try{localStorage.setItem('daftari-db-at',String(Date.now()))}catch(e){}};
 function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   let lsAt=0;try{lsAt=+localStorage.getItem(KEY+'-at')||0}catch(e){}
-  const L=new Set(),touched=new Set();let lastAt=0,mT=0,warned=0;
+  const L=new Set(),touched=new Set(),lost=!localStorage.getItem(KEY);let lastAt=0,mT=0,warned=0;
   const warn=t=>{if(warned)return;warned=1;try{toast(t,9000)}catch(e){}};
   const mirror=()=>{clearTimeout(mT);mT=0;const at=lastAt;if(!at||!window.indexedDB)return;
-    DBK.put(KEY,{at,store}).catch(()=>{if(warned===1)warn2()})};
+    DBK.put(KEY,{at,store,o:(ownNow()||{}).u||''}).catch(()=>{if(warned===1)warn2()})};
   const warn2=()=>{warned=2;try{toast('تعذّر حفظ بياناتك على الجهاز — المساحة ممتلئة. احذف بعض الملفات أو الكتب ثم أعد المحاولة.',12000)}catch(e){}};
   const persist=p=>{if(S.rl)return;if(p)[].concat(p).forEach(x=>touched.add(x));lastAt=Date.now();let ok=1;
     try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){ok=0}
@@ -4329,7 +4377,9 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
     clearTimeout(mT);mT=setTimeout(mirror,ok?1500:150);L.forEach(f=>{try{f()}catch(e){}})};
   try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&mT)mirror()})}catch(e){}
   /* الاسترجاع: مرة واحدة عند الفتح. اللي اتغيّر من ساعة الفتح (touched): المحذوف يفضل محذوف، وغيره الأحدث بـ_t يكسب */
-  if(window.indexedDB)DBK.get(KEY).then(r=>{if(!r||!r.store||typeof r.store!=='object'||!(+r.at>lsAt))return;
+  if(window.indexedDB)DBK.get(KEY).then(r=>{if(!r||!r.store||typeof r.store!=='object'||!(+r.at>lsAt))return;const o=(ownNow()||{}).u||'';
+    /* نسخة لصاحب تاني ما بتترجعش. ومن غير صاحب بتترجع بس لو localStorage نفسه ضاع */
+    if(r.o&&r.o!==o){if(o||!lost)return;ownPut({u:r.o,e:''})}
     const cur=store;store={...r.store};touched.forEach(p=>{if(!(p in cur)){delete store[p];return}const x=cur[p],y=store[p];if(!y||((x&&x._t)||0)>=((y&&y._t)||0))store[p]=x});persist()}).catch(()=>{});
   const snap=(path,data)=>({id:path.split('/').pop(),exists:data!==undefined,data:()=>data,metadata:{fromCache:false,hasPendingWrites:false}});
   const docRef=path=>({id:path.split('/').pop(),path,
@@ -4369,7 +4419,7 @@ const GONE=new Set();
 async function syncGone(C,P){if(S.C!==C)return;P.forEach(p=>GONE.add(p));let q;
   try{q=await C.collection('config').limit(1).get({source:'server'})}catch(e){setTimeout(()=>syncGone(C,P),20000);return}   // النت قطع في النص: نسأل تاني
   if(S.C!==C)return;
-  if(q.empty){syncOff();SY.user=null;localStorage.removeItem('syncUid');renderSync();toast('حُذف حسابك من جهاز آخر، وبياناتك باقية على هذا الهاتف',6000);
+  if(q.empty){syncOff();SY.user=null;ownDel();localStorage.removeItem('syncUid');renderSync();toast('حُذف حسابك من جهاز آخر، وبياناتك باقية على هذا الهاتف',6000);
     /* واللي الجهاز ده رفعه بعد حذف الحساب ما يفضلش في السحابة */
     await Promise.all([...UPS].map(p=>C.doc(p).delete().catch(()=>{})));firebase.auth().signOut().catch(()=>{});return}
   const L=S.db.L,st=L._raw(),del=P.filter(p=>st[p]&&/^(subs|alarms|notes)\/|^config\/vault$/.test(p));
@@ -4404,35 +4454,59 @@ function fbLoad(){if(fbP)return fbP;fbP=(async()=>{for(const f of ['app','auth',
   if(!firebase.apps.length)firebase.initializeApp(window.FB_CFG);const fs=firebase.firestore();try{await fs.enablePersistence()}catch(e){}return fs})();return fbP}
 const authReady=()=>new Promise(ok=>{const u=firebase.auth().onAuthStateChanged(x=>{u();ok(x)})});
 async function cloudDB(){if(!window.FB_CFG||!localStorage.getItem('syncUid'))return null;
-  try{const fs=await fbLoad();const u=await authReady();if(!u){localStorage.removeItem('syncUid');return null}SY.user=u;renderSync();try{if(S.view==='tasks')renderTasks()}catch(e){}
+  try{const fs=await fbLoad();const u=await authReady();
+    /* الجلسة انتهت، أو بقت لحساب تاني (دخول اتقطع في نصّه): نقف، وصاحب السجلات يفضل مكتوب */
+    if(!u||u.uid!==localStorage.getItem('syncUid')){ownPut(ownNow());localStorage.removeItem('syncUid');if(u)await firebase.auth().signOut();return null}ownSet(u);SY.user=u;renderSync();try{if(S.view==='tasks')renderTasks()}catch(e){}
     const base='users/'+u.uid+'/';return{doc:p=>fs.doc(base+p),collection:c=>fs.collection(base+c)}}catch(e){return null}}
+/* سجلات حقيقية كتبها حد، مش اللي التطبيق بيكتبه لوحده أول ما يتفتح */
+const ownFull=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.entries(v).some(([k,x])=>k[0]!=='_'&&k!=='d'&&k!=='id'&&ownFull(x)):!!v;
+const ownReal=L=>Object.entries(L).some(([p,d])=>!/^config\/(ui|prayer|quran)$|^alarms\/rm_/.test(p)&&ownFull(d))||(LB.books||[]).length>0||(LQ.list||[]).length>0;
+/* السؤال قبل ما أي سجل يطلع أو ينزل: السجلات دي بتاعة مين؟ بيرجّع merge (تتحفظ في الحساب ده) أو swap (بيانات الحساب ده لوحدها) أو null (إلغاء) */
+function acAsk(u,o){const v=$('#acOv'),bd=x=>x?` <bdi dir="ltr">${esc(x)}</bdi>`:'',B=(k,t,c)=>`<button class="btn${c||' ghost mt'}" data-ac="${k}" style="width:100%">${t}</button>`;
+  $('#acT').textContent=o?'على هذا الهاتف سجلات حساب آخر':'على هذا الهاتف سجلات محفوظة';
+  $('#acP').innerHTML=o?`السجلات الظاهرة الآن تخص حسابًا آخر${bd(o.e)}. يمكن فتح بيانات حسابك${bd(u.email)} وحدها، وتبقى تلك السجلات محفوظة على الهاتف وتعود كما هي عند تسجيل الدخول بحسابها.`
+    :`هل هذه السجلات لك؟ يمكن حفظها في حسابك${bd(u.email)} لتبقى معك إن تغيّر الهاتف. وإن كانت لشخص آخر فالأفضل فتح بيانات حسابك وحدها، وتبقى هي محفوظة على الهاتف.`;
+  $('#acB').innerHTML=(o?B('swap','افتح بيانات حسابي وحدها',' ')+B('merge','هذه السجلات لي، انقلها إلى حسابي'):B('merge','نعم، احفظها في حسابي',' ')+B('swap','لا، افتح بيانات حسابي وحدها'))+B('','إلغاء');
+  return new Promise(ok=>{acAsk.end=r=>{acAsk.end=null;v.hidden=true;ok(r)};v.hidden=false})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b&&acAsk.end)acAsk.end(b.dataset.ac||null)});
+/* فتح بيانات حد تاني محفوظة على الهاتف: التبديل نفسه في أول الصفحة (AWSWP) */
+function ownSwap(t){flushNow();const o=ownNow();if(o)ownPut(o);localStorage.setItem('swp',JSON.stringify({f:o?o.u:'guest:'+Date.now(),t,q:o||ownReal(dbNow())?0:1}));location.reload()}
 async function syncIn(){if(SY.busy)return;SY.busy=true;SY.msg='جارِ تسجيل الدخول…';renderSync();
   try{const fs=await fbLoad();let u;
     if(FA()){const r=await FA().signInWithGoogle();u=(await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))).user}
     else{u=(await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider())).user}
-    SY.msg='جارِ رفع بياناتك…';renderSync();
-    // first time on this phone: send what's on the device without overwriting what's already in the account
-    const base='users/'+u.uid+'/';flushNow();let L=dbNow();
-    // the account wins: what's already saved in it comes down to this phone (fresh-install defaults never overwrite it);
-    // only what the account doesn't have yet goes up
-    // والتذكيرات الجاهزة (rm_…) اللي صاحب الحساب حذفها قبل كده ما ترجعش لمجرد إن الموبايل الجديد ضافها لنفسه أول ما اتفتح
-    const cp=await fs.doc(base+'config/prayer').get(),rm1=cp.exists&&cp.data().rm1,dflt=(p,d)=>RM_ALS.some(r=>'alarms/'+r.id===p&&d.on!==false&&d.time===r.time&&d.label===r.label);
-    const E=Object.entries(L);for(let i=0;i<E.length;i+=40){await Promise.all(E.slice(i,i+40).map(async([p,d])=>{const r=fs.doc(base+p);const x=await r.get();if(x.exists)L[p]=x.data();else if(rm1&&dflt(p,d))delete L[p];else await r.set(d)}))}
-    for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{L[c+'/'+d.id]=d.data()})}
+    SY.msg='جارِ تجهيز بياناتك…';renderSync();
+    /* من السيرفر نفسه: من غير نت القراية بترجع فاضية، فالحساب كان هيبان كأنه جديد */
+    const base='users/'+u.uid+'/',C={},own=ownNow(),same=!!own&&own.u===u.uid,kept=same?null:await DBK.get('own:'+u.uid);
+    await Promise.all(COLS.map(async c=>{(await fs.collection(base+c).get({source:'server'})).docs.forEach(d=>{C[c+'/'+d.id]=d.data()})}));
+    flushNow();const real=ownReal(dbNow());let how=same?'merge':own?(kept||!real?'swap':0):real?0:kept||localStorage.getItem('lf1')?'swap':'merge';
+    if(!how)how=await acAsk(u,own);
+    if(!how){try{FA()&&await FA().signOut()}catch(e){}await firebase.auth().signOut();SY.busy=false;SY.msg='';renderSync();return}
+    if(how==='swap'){localStorage.removeItem('swpOld');await DBK.put('swp-in',{u:u.uid,e:mlMask(u.email),d:C});ownSwap(u.uid);return}
+    SY.msg='جارِ رفع بياناتك…';renderSync();flushNow();
+    /* the account wins: what's already saved in it comes down to this phone (fresh-install defaults never overwrite it); only what the account doesn't have yet goes up.
+       ونفس صاحب السجلات (خرج ودخل تاني): الأحدث يكسب، واللي كان في الحساب وقت الخروج ومش فيه دلوقتي اتحذف من جهاز تاني.
+       والتذكيرات الجاهزة (rm_…) اللي صاحب الحساب حذفها قبل كده ما ترجعش لمجرد إن الموبايل الجديد ضافها لنفسه أول ما اتفتح */
+    const L=dbNow(),up=[],n=d=>(d&&d._t)||0,was=(same&&own.s)||{},rm1=(C['config/prayer']||{}).rm1,dflt=(p,d)=>RM_ALS.some(r=>'alarms/'+r.id===p&&d.on!==false&&d.time===r.time&&d.label===r.label);
+    if(kept){let K={};try{K=JSON.parse(kept.ls['daftari-db'])||{}}catch(e){}for(const p in K)if(!C[p]||n(K[p])>n(C[p])){C[p]=K[p];up.push(p)}}
+    for(const p of Object.keys(L)){if(C[p]&&!(same&&n(L[p])>n(C[p])))L[p]=C[p];else if(!C[p]&&(n(L[p])&&was[p]===n(L[p])||rm1&&dflt(p,L[p])))delete L[p];else up.push(p)}
+    for(const p in C)if(!(p in L))L[p]=C[p];
+    for(let i=0;i<up.length;i+=40)await Promise.all(up.slice(i,i+40).map(p=>fs.doc(base+p).set(L[p])));
     dbLsWrite(L);S.rl=1;/* من هنا لحد ما الصفحة تتحمّل من جديد: النسخة اللي في الذاكرة من قبل الحساب، وممنوع تتكتب فوقه */
     // deletions made before this account was attached belong to this phone only
-    TOMB={};tombSave();localStorage.setItem('lf1','1');
-    localStorage.setItem('syncUid',u.uid);location.reload()}
+    TOMB={};tombSave();localStorage.setItem('lf1','1');ownSet(u);
+    localStorage.setItem('syncUid',u.uid);if(kept)await DBK.del('own:'+u.uid).catch(()=>{});location.reload()}
   catch(e){SY.busy=false;SY.msg=/cancel/i.test(String(e&&(e.message||e)))?'':'تعذّر تسجيل الدخول، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
-async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/';let st=dbNow();
-  for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{const p=c+'/'+d.id,r=d.data(),l=st[p];if(!l||(r._t||0)>=(l._t||0))st[p]=r})}
-  dbLsWrite(st);return st}
+async function cloudToLocal(){const fs=await fbLoad(),base='users/'+SY.user.uid+'/',on={};let st=dbNow();
+  for(const c of COLS){const q=await fs.collection(base+c).get();q.docs.forEach(d=>{const p=c+'/'+d.id,r=d.data(),l=st[p];if(!l||(r._t||0)>=(l._t||0))st[p]=r;
+    if(r._t&&!d.metadata.fromCache&&!d.metadata.hasPendingWrites&&/^(subs|alarms|notes)\/|^config\/vault$/.test(p))on[p]=r._t})}
+  dbLsWrite(st);return on/* اللي متأكدين إنه في الحساب دلوقتي، من اللي ليه حذف (dbOwner.s) */}
 async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جارِ حذف حسابك…':'جارِ تسجيل الخروج…';renderSync();
   try{flushNow();const fs=await fbLoad(),base='users/'+SY.user.uid+'/',U=firebase.auth().currentUser,
       re=async()=>{const r=await FA().signInWithGoogle();await U.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential.idToken))};
     /* جوجل بتطلب دخول قريب (٥ دقايق) قبل حذف الحساب. بنعمله الأول: لو المستخدم رجع في كلامه أو النت مقطوع ما يكونش اتمسح حاجة */
     if(wipe){await fs.collection(base+'config').limit(1).get({source:'server'});if(FA()&&!(Date.now()-Date.parse(U.metadata.lastSignInTime)<4*60000))await re()}
-    await cloudToLocal();syncOff();
+    const on=await cloudToLocal();syncOff();
     if(wipe){const rm=async c=>{const D=(await fs.collection(base+c).get({source:'server'})).docs;for(let i=0;i<D.length;i+=400){const b=fs.batch();D.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}};
       /* الإعدادات الأول ومرة واحدة: جهاز تاني مفتوح على الحساب بيعرف منها إن الحساب اتحذف (syncGone). ولفّة تانية للي ممكن يكون اترفع في النص */
       for(let k=0;k<2;k++)for(const c of ['config','days','subs','alarms','notes'])await rm(c);
@@ -4443,18 +4517,21 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
     try{if(UI.nms!=='u'&&(UI.nm||UI.nn)){UI.nm='';UI.nn=0;delete UI.nms;
       /* الصياغة (مذكر/مؤنث) بتاعة الموبايل مش الحساب، فبتفضل: كانت بتتمسح، فاللي اختارت «أنثى» بترجع مذكر بعد الخروج */
       localStorage.setItem('ui',JSON.stringify(UI))}}catch(e){}
-    S.rl=1;localStorage.removeItem('syncUid');location.reload()}
+    S.rl=1;if(wipe)ownDel();else ownSet(SY.user,on);localStorage.removeItem('syncUid');location.reload()}
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، تأكّد من اتصال الإنترنت وحاول مرة أخرى';renderSync()}}
 /* (بعد ١٨٢) «ورد مشترك» بهوية مجهولة مالهاش علاقة بحساب جوجل، فليه حذف لوحده هنا، سواء المستخدم داخل بحساب أو لأ */
 function grDelH(){let n=0;try{n=GR.me.length}catch(e){}return n?`<details class="mt"><summary class="sub">حذف مشاركتي في الورد المشترك</summary><p class="sub">مشاركتك في الورد المشترك محفوظة في السحابة بمعرّف مجهول منفصل عن حساب جوجل. سيُحذف سجلّك والمعرّف نهائيًّا، ويختفي الورد من هاتفك، ويبقى المجموع وحده بلا أي صلة بك.</p><button class="btn warn sm" data-grwipe="1">${G('احذف مشاركتي','احذفي مشاركتي')}</button></details>`:''}
 function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
-  const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
+  const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';let gl=[];try{gl=JSON.parse(localStorage.getItem('ownL')||'[]')}catch(e){}
+  /* سجلات كانت على الهاتف من غير حساب، واللي دخل بعدها اختار بيانات حسابه لوحدها */
+  const gs=!gl.length?'':SY.user?'<p class="sub">سجلات هذا الهاتف التي سبقت تسجيل الدخول ما زالت محفوظة عليه، ويمكن استعادتها من هنا بعد تسجيل الخروج.</p>'
+    :gl.map(x=>`<div class="mt"><p class="sub" style="margin:0 0 6px">سجلات محفوظة على هذا الهاتف من قبل تسجيل الدخول (${esc(fmtS.format(new Date(x.at)))})</p><button class="btn ghost sm" data-swg="${esc(x.k)}"${SY.busy?' disabled':''}>استعادة هذه السجلات</button></div>`).join('');const pv='<a class="sub" href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>';
   if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرت الهاتف أو حذفت التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّله في «ورد مشترك» إن استخدمته.','اختياري. سجّلي الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرتِ الهاتف أو حذفتِ التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّلينه في «ورد مشترك» إن استخدمتِه.')}</p>
-    <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
+    <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}${gs}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
   el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ <bdi dir="ltr">${esc(SY.user.email||'حساب جوجل')}</bdi>. يُحفظ كل تغيير تلقائيًّا، وإن انقطع الإنترنت يُحفظ على الجهاز ثم يُرفع فور عودته.</p>
-    <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}
+    <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}${gs}
     <details class="mt"><summary class="sub">حذف حسابي وبياناتي</summary><p class="sub">سيُحذف حسابك وكل ما ارتبط به من بيانات في السحابة نهائيًّا، وتبقى نسخة منها على هذا الهاتف فقط.</p><button class="btn warn sm" data-sydel="1"${SY.busy?' disabled':''}>احذف حسابي نهائيًا</button></details>${grDelH()}<p style="margin:10px 0 0">${pv}</p>`}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true));else if(b.dataset.grwipe)askSure(b,()=>grWipe(b))});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.syin)syncIn();else if(b.dataset.syout)syncOut(false);else if(b.dataset.sydel)askSure(b,()=>syncOut(true));else if(b.dataset.swg)ownSwap(b.dataset.swg);else if(b.dataset.grwipe)askSure(b,()=>grWipe(b))});
 /* ---------- «ورد مشترك» (بعد ١٧١، طلب إسلام) ----------
    أي حد يبدأ ورد (البقرة، ختمة، الصلاة على النبي ﷺ بعدد للمجموعة، صدقة…) ويبعت رمزه لأصحابه، وكل واحد يسجّل «أتممتُ» أو يضيف عددًا.
    التطبيق نفسه ما بيحددش يوم ولا عدد (قرار إسلام: مش تقليد لحد، ومش تخصيص يوم من غير دليل)، ومفيش أسماء خالص: العدد بس.
@@ -4481,9 +4558,9 @@ function wjTiers(c){const v=0.5*wjFx(c);let e=Math.floor(Math.log10(v)),i=0,best
 /* لو الدخول فشل (مثلًا «Anonymous» مش مفعّل في Firebase) ما نعيدش المحاولة قبل دقيقة */
 let wjFail=0,wjC=null;
 /* الورد له هوية مجهولة لوحده على كل موبايل (نسخة Firebase اسمها grp)، مش حساب جوجل: فمعرّف الحساب ما بيتخزّنش في الورد،
-   والدخول بجوجل أو الخروج منه ما بيغيّرش العضوية ولا بيعدّ الشخص مرتين */
+   والدخول بجوجل أو الخروج منه ما بيغيّرش العضوية ولا بيعدّ الشخص مرتين. (بعد ١٨٣) grpN = اسم تاني للهوية لو حساب تاني اتفتح على نفس الهاتف، فورد كل واحد لوحده */
 async function wjFs(){if(!window.FB_CFG||!navigator.onLine||Date.now()-wjFail<60000)return null;
-  return wjC||(wjC=(async()=>{await fbLoad();const a=firebase.apps.find(x=>x.name==='grp')||firebase.initializeApp(window.FB_CFG,'grp'),A=a.auth();
+  return wjC||(wjC=(async()=>{await fbLoad();const N=localStorage.getItem('grpN')||'grp',a=firebase.apps.find(x=>x.name===N)||firebase.initializeApp(window.FB_CFG,N),A=a.auth();
     const u=await new Promise(ok=>{const off=A.onAuthStateChanged(x=>{off();ok(x)})})||(await A.signInAnonymously()).user;return{fs:a.firestore(),u}})()
     .catch(()=>{wjC=null;wjFail=Date.now();return null}))}
 const GR={me:[],doc:{},subs:{},busy:false,more:false,ui:null,amt:{},cur:false};
@@ -4996,25 +5073,28 @@ const RCTH=()=>RCT.filter(r=>r[4]);
 // سور مالهاش توقيت آيات على mp3quran عند القارئ ده (اتفحصت ١٦ ديسمبر ٢٠٢٦) — بتستخبى من قايمة سور «الحفظ والتكرار»
 const HZX={minshawi_r3:[3],minshawi_r4:[22,34],refaat_r1:[10,11,12,17,18,19,20,48,56,69,77,78,81],tablawi_r2:[60],sobhi_r1:[37,39,40,45,65]};
 const hzSoar=rc=>(rc[5]||Array.from({length:114},(_,k)=>k+1)).filter(s=>!(HZX[rc[0]]||[]).includes(s));
+/* (بعد ١٨٣) السورة اللي المستخدم طلبها ما بتتغيّرش أبدًا: لو القارئ مالوش تسجيل ليها بيظهر اعتذار وزرار بقارئ تاني (نفس القارئ برواية تانية لو موجود)، ومفيش حاجة بتشتغل من نفسها */
+const hzHas=(r,s)=>hzSoar(lsRc(r)).includes(s);
+const hzAlt=()=>{const h=LS.h,n=lsRc(h.r)[1],L=RCTH().filter(r=>hzHas(r[0],h.s));return L.find(r=>r[1]===n)||L.find(r=>r[0]==='husary_r1')||L[0]};
 async function hzTiming(id,s){const k='tm:'+id+':'+s;try{const v=JSON.parse(localStorage.getItem(k));if(v)return v}catch(e){}
   const r=await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${id}`);if(!r.ok)throw 0;
   const v=(await r.json()).map(x=>[x.ayah,x.start_time,x.end_time]);if(!v.some(x=>x[0]>0))throw 'none';try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}return v}
 const hzCnt=s=>QM.SL[s][1];
-function hzFix(){const h=LS.h;if(!RCTH().some(r=>r[0]===h.r))h.r=RCTH().some(r=>r[0]===LS.r)?LS.r:'husary_r1';h.s=Math.min(114,Math.max(1,h.s|0));{const L=hzSoar(lsRc(h.r));if(!L.includes(h.s)){h.s=L.find(x=>x>=h.s)||L[0];h.a=1;h.b=Math.min(7,hzCnt(h.s))}}const n=hzCnt(h.s);h.a=Math.min(n,Math.max(1,h.a|0));h.b=Math.min(n,Math.max(h.a,h.b|0))}
-function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m==='h';
+function hzFix(){const h=LS.h;if(!RCTH().some(r=>r[0]===h.r))h.r=RCTH().some(r=>r[0]===LS.r)?LS.r:'husary_r1';h.s=Math.min(114,Math.max(1,h.s|0));const n=hzCnt(h.s);h.a=Math.min(n,Math.max(1,h.a|0));h.b=Math.min(n,Math.max(h.a,h.b|0))}
+function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m==='h',has=hzHas(h.r,h.s),al=has?null:hzAlt();
   $('#lsHead').innerHTML=`<label class="f">القارئ<select id="hzR">${RCTH().map(r=>`<option value="${r[0]}"${r[0]===h.r?' selected':''}>${r[1]} — ${r[2]}</option>`).join('')}</select></label>
-   <label class="f mt">السورة<select id="hzS">${hzSoar(lsRc(h.r)).map(i=>`<option value="${i}"${i===h.s?' selected':''}>${AR(i)}. ${QM.N[i]}</option>`).join('')}</select></label>
+   <label class="f mt">السورة<select id="hzS">${hzSoar(lsRc(h.r)).concat(has?[]:h.s).sort((a,b)=>a-b).map(i=>`<option value="${i}"${i===h.s?' selected':''}>${AR(i)}. ${QM.N[i]}${i===h.s&&!has?' (غير متوفرة)':''}</option>`).join('')}</select></label>
    <div class="hzab mt"><label class="f">من الآية<input type="number" id="hzA" min="1" max="${n}" value="${h.a}" inputmode="numeric"></label><label class="f">إلى الآية<input type="number" id="hzB" min="1" max="${n}" value="${h.b}" inputmode="numeric"></label></div>
    <div class="sub mt">تكرار كل آية</div><div class="chips">${[1,2,3,5,10,20].map(x=>`<button class="chip${h.ra===x?' on':''}" data-hza="${x}">${AR(x)}</button>`).join('')}</div>
    <div class="sub mt">تكرار المقطع كله</div><div class="chips">${[1,2,3,5,10,0].map(x=>`<button class="chip${h.rr===x?' on':''}" data-hzr="${x}">${x?AR(x):'بلا توقف'}</button>`).join('')}</div>
-   <div class="row mt"><button class="btn" data-hzgo="1">${on&&LP.el&&!LP.el.paused?'❚❚ إيقاف مؤقت':on?'▶ متابعة':'▶ ابدأ'}</button>${on?`<button class="btn ghost sm" data-hzgo="0">↺ من البداية</button>`:''}</div>
+   ${al?`<p class="mt" style="margin-bottom:0;line-height:1.9">سورة ${QM.N[h.s]} غير متوفرة هنا بصوت ${esc(lsRc(h.r)[1])}. ${G('اختر','اختاري')} قارئًا آخر من القائمة، أو:</p><div class="row mt"><button class="btn" data-hzalt="${al[0]}">▶ بصوت ${esc(al[1])} — ${esc(al[2])}</button></div>`:''}<div class="row mt"${al?' hidden':''}><button class="btn" data-hzgo="1">${on&&LP.el&&!LP.el.paused?'❚❚ إيقاف مؤقت':on?'▶ متابعة':'▶ ابدأ'}</button>${on?`<button class="btn ghost sm" data-hzgo="0">↺ من البداية</button>`:''}</div>
    ${LP.msg?`<p class="sub mt" style="margin-bottom:0;color:var(--coral)">${esc(LP.msg)}</p>`:''}`;
   if(!Q.data){$('#lsList').innerHTML='<p class="sub">جارِ تحميل الآيات…</p>';qLoad().then(()=>{if(Q.data&&S.view==='listen'&&LS.m==='h')renderHz()});}
   else{const g0=QM.SL[h.s][0],cur=on&&H&&H.s===h.s?H.cur:0;
     $('#lsList').innerHTML=`<div class="card hzl">${Array.from({length:h.b-h.a+1},(_,k)=>{const a=h.a+k;return`<p class="hza${a===cur?' on':''}" data-hzi="${a}">${esc(Q.data.t[g0+a-2])}</p>`}).join('')}</div>`;
     const c=$('#lsList .hza.on');if(c&&LP.hzScroll){LP.hzScroll=0;c.scrollIntoView({block:'center',behavior:'smooth'})}}
   $('#lsSrc').textContent='اضغط على أي آية لتبدأ منها.'}
-async function hzStart(from){hzFix();LP.pl=null;const h=LS.h,rc=lsRc(h.r),it0=LP.it,s0=h.s;LP.msg='';try{stopAU();stopAdhan()}catch(e){}
+async function hzStart(from){hzFix();if(!hzHas(LS.h.r,LS.h.s)){LP.msg='';if(S.view!=='listen'||LS.m!=='h'){LS.m='h';lsSave();location.hash='#listen'}renderListen();return}LP.pl=null;const h=LS.h,rc=lsRc(h.r),it0=LP.it,s0=h.s;LP.msg='';try{stopAU();stopAdhan()}catch(e){}
   /* لو المستخدم شغّل حاجة تانية أو غيّر السورة أو القارئ والتوقيت لسه بيتحمّل: ما نبدأش فوق اختياره الجديد */
   const moved=()=>LP.it!==it0||h.s!==s0||h.r!==rc[0];
   let tm;try{tm=await hzTiming(rc[4],s0)}catch(e){if(moved())return;LP.msg=e==='none'?'توقيت الآيات غير متوفر لهذه السورة بصوت هذا القارئ، فاختر قارئًا آخر.':navigator.onLine===false?'لا يوجد اتصال بالإنترنت. استمع للمقطع مرة وأنت متصل، أو احفظ السورة من «التلاوة».':'تعذّر تحميل توقيت الآيات، حاول بعد قليل.';renderListen();if(S.view!=='listen')toast(LP.msg);return}
@@ -5049,6 +5129,7 @@ $('#lsHead').onclick=async e=>{const b=e.target.closest('button');if(!b)return;c
   if(b.id==='lsClr'){if(!confirm('حذف كل التسجيلات المحفوظة في الهاتف؟'))return;try{await caches.delete(LCN)}catch(e){}const FS=lfsFS();if(FS)for(const u of Object.keys(LFS)){try{await FS.deleteFile({path:'listen/'+u.split('/').pop(),directory:'DATA'})}catch(e){}}LFS={};lfsSave();LP.saved=new Set();renderListen();return}
   if(ds.lsw){const W=LS.wird;if(!W)return;LS.r=W.r;const it=lsFind(W.s,W.r);LS.r=it.r;LS.pos={url:it.url,t:W.t};lsSave();lsPlay(it);return}
   if(ds.hza){h.ra=+ds.hza;if(LP.hz)LP.hz.ra=h.ra}if(ds.hzr!=null&&b.hasAttribute('data-hzr')){h.rr=+ds.hzr;if(LP.hz)LP.hz.rr=h.rr}
+  if(ds.hzalt){h.r=ds.hzalt;lsSave();hzStart();return}
   if(ds.hzgo!=null&&b.hasAttribute('data-hzgo')){const on=LP.it&&LP.it.m==='h'&&LP.hz&&LP.hz.s===h.s&&LP.hz.r===h.r;
     if(ds.hzgo==='1'&&on){if(LP.el.paused)lsGo();else lsPause();return}hzStart();return}
   lsSave();renderListen()};
@@ -5069,7 +5150,7 @@ $('#lsSeek').oninput=()=>{LP.drag=1;LP.dragT=Date.now()};
 $('#lsSeek').onchange=e=>{LP.drag=0;const el=LP.el,f=+e.target.value/1000;if(el&&isFinite(el.duration)&&el.duration>0)el.currentTime=f*el.duration;else LP.pend=f;lsBarSync(el?el.currentTime:0,el&&isFinite(el.duration)?el.duration:0)};
 ['pointerup','touchend','mouseup','pointercancel','touchcancel','blur'].forEach(ev=>$('#lsSeek').addEventListener(ev,()=>{LP.drag=0}));
 $('#lsMini').onclick=e=>{if(e.target.closest('[data-lsstop]')){lsStopAll();return}if(e.target.closest('[data-lsmp]')){const el=LP.el;if(el){if(el.paused)lsGo();else lsPause()}return}LP.min=0;if(S.view==='listen')lsBar();else location.hash='#listen'};
-$('#qListen').onclick=()=>{const s=gs(QM.PL[Q.page]);LS.m='q';lsSave();location.hash='#listen';const it=lsFind(s);if(!(LP.it&&LP.it.url===it.url&&LP.el&&!LP.el.paused))lsPlay(it)};
+$('#qListen').onclick=()=>{const s=gs(QM.PL[Q.page]);LS.m='q';lsSave();location.hash='#listen';const it=lsFind(s);if(it.r!==LS.r)toast(`سورة ${QM.N[s]} غير متوفرة بصوت ${lsRc(LS.r)[1]}، فتُسمع بصوت ${lsRc(it.r)[1]}`,5000);if(!(LP.it&&LP.it.url===it.url&&LP.el&&!LP.el.paused))lsPlay(it)};
 lsScan().then(()=>{if(S.view==='listen')renderListen()});
 $('#qShL').onclick=()=>{if(Q.hi)hzFromAyah(Q.hi,0)};$('#qShS').onclick=()=>{if(Q.hi)shOpen(shAyah(Q.hi))};
 $('#shX').onclick=shClose;$('#shOv').addEventListener('click',e=>{if(e.target.id==='shOv')shClose()});
@@ -5139,15 +5220,17 @@ let LBMW=null;
 const lbMainWorker=()=>LBMW||(LBMW=window.pdfjsWorker?Promise.resolve():new Promise((res,rej)=>{
   const sc=document.createElement('script');sc.src='vendor/pdfjs/pdf.worker.min.js';
   sc.onload=()=>res();sc.onerror=()=>{LBMW=null;rej(new Error('محرّك قراءة PDF لم يُحمَّل'))};document.head.appendChild(sc)}));
+/* محتوى الملف ما يتحوّلش لكود (new Function) أبدًا. أي getDocument جديدة لازم تاخد PDFSAFE (بيتفحص في tools/check.js) */
+const PDFSAFE={isEvalSupported:false};
 async function lbDoc(b){
   let data=await lbBytes(b);lbStatus('جارٍ تجهيز الكتاب…');
   const lib=lbPdf(),bad=e=>e&&/Password|InvalidPDF/.test(e.name||'');
   if(!window.pdfjsWorker){
-    const t=lib.getDocument({data:data.slice()});
+    const t=lib.getDocument({...PDFSAFE,data:data.slice()});
     try{return await lbTO(t.promise,12000,'w')}
     catch(e){try{t.destroy()}catch(_){}if(bad(e))throw e}
     await lbMainWorker()}
-  return await lbTO(lib.getDocument({data:data}).promise,60000,'تعذّر تجهيز الكتاب')}
+  return await lbTO(lib.getDocument({...PDFSAFE,data:data}).promise,60000,'تعذّر تجهيز الكتاب')}
 const lbErr=e=>e&&e.name==='PasswordException'?'هذا الملف محمي بكلمة مرور':
   e&&e.name==='InvalidPDFException'?'هذا الملف تالف أو ليس PDF':
   e&&e.message&&/[\u0600-\u06FF]/.test(e.message)?e.message:'تعذّر فتح هذا الملف';
@@ -6715,6 +6798,10 @@ qInit();renderPrayer();renderAzk();applyUI();renderSettings();renderSebha();rend
   window.numSweep=()=>{try{fix(document.body)}catch(e){}};
   try{fix(document.body);new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
+/* (بعد ١٨٣) أول فتح بعد تبديل الحساب (AWSWP): رسالة، ومنبهات الأول المتجدولة في أندرويد بتتلغي (بتتجدول لصاحبها تاني لما التطبيق يختفي) */
+{let m='';try{m=localStorage.getItem('swpMsg')||'';localStorage.removeItem('swpMsg')}catch(e){}
+  setTimeout(()=>{try{const L=JSON.parse(localStorage.getItem('swpOld')||'[]');localStorage.removeItem('swpOld');L.forEach(k=>DBK.del(k).catch(()=>{}))}catch(e){}},60000);
+  if(m){NAT.sw=1;if(localStorage.getItem('onb1'))setTimeout(()=>toast(m==='a'?'هذه بيانات حسابك وحدها، وسجلات الهاتف السابقة محفوظة لصاحبها':m==='g'?'عادت السجلات المحفوظة على الهاتف':'تعذّر فتح البيانات الأخرى، وبقيت سجلاتك كما هي. حاول مرة أخرى',7000),1200)}}
 sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit().then(natPrayer).then(batAsk).then(wnAsk).then(dyAsk).then(wfAsk).then(upCheck);
 (async()=>{const P=AN();if(!P||!P.fontScale||UI.scSys)return;try{const r=await P.fontScale();const raw=Math.min(135,Math.max(85,Math.round((+r.pct||100)/5)*5));const v=SCS.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a,SCS[0]);
   UI.scSys=1;if(v!==100&&(+UI.sc||100)===100)UI.sc=v;saveUI()}catch(e){}})();

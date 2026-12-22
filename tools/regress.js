@@ -1,0 +1,17 @@
+// أخطاء اتصلّحت قبل كده وما ينفعش ترجع (مراجعة ٢٢ ديسمبر ٢٠٢٦ وما بعدها). كل قسم لوحده وبيشتغلوا مع بعض: node tools/regress.js [أقسام]
+const H=require('./upgrade/h.js'),{ok,sleep}=H,P={};
+/* الاستماع من آية أو تكرارها: السورة المطلوبة ما بتتغيّرش، ومن غير تسجيل ليها اعتذار بلا تشغيل */
+P.listen=async(b,url)=>{const x=await H.open(b,url,{ls:H.base}),p=x.p;await p.ev('qLoad()');await p.ev(`(()=>{location.hash='#listen'})()`);await sleep(500);
+ const r=await p.ev(`(async()=>{const F={paused:true,currentTime:0,play:async()=>{F.paused=false},pause(){F.paused=true},addEventListener(){}},R=[renderListen,renderHz,lsEl,lsSrc,hzTiming,lsBar,lsMeta];LP.el=F;lsEl=()=>F;lsSrc=async u=>u;hzTiming=async(id,s)=>Array.from({length:hzCnt(s)+1},(_,a)=>[a,a*1000,a*1000+900]);renderListen=renderHz=lsBar=lsMeta=()=>{};
+  const bad=[];let n=0,no=0;for(const rc of RCTH())for(let s=1;s<115;s++)for(const mem of[0,1]){n++;const c=hzCnt(s),a=1+(s*7)%c;LS.h.r=rc[0];LP.it=LP.hz=null;hzFromAyah(QM.SL[s][0]+a-1,mem);for(let i=0;i<14;i++)await 0;const has=hzHas(rc[0],s);if(!has)no++;
+    if(LS.h.s!==s||LS.h.a!==a||LS.h.r!==rc[0]||(has?!(LP.it&&LP.it.s===s&&LP.hz.s===s&&LP.hz.cur===a&&LP.it.r===rc[0]&&F.src.endsWith('/'+String(s).padStart(3,'0')+'.mp3')):LP.it))bad.push([rc[0],s,mem,LS.h.s,LP.it&&LP.it.s])}
+  /* توقيت أول طلب اتأخر والمستخدم غيّر القارئ */
+  let go;hzTiming=(id,s)=>new Promise(k=>{go=go||(()=>k([[1,0,900],[2,1000,1900]]))});LS.h.r='husary_r1';LP.it=LP.hz=null;hzFromAyah(8,0);for(let i=0;i<9;i++)await 0;LS.h.r='afasy_r1';go();for(let i=0;i<9;i++)await 0;const late=!LP.it;
+  [renderListen,renderHz,lsEl,lsSrc,hzTiming,lsBar,lsMeta]=R;LP.it=LP.hz=null;LP.el=null;return{n,no,bad:bad.slice(0,5),late}})()`);
+ ok(r.n===2*114*await p.ev('RCTH().length')&&r.no>200&&!r.bad.length,`${r.n} طلب (كل القرّاء × كل السور × استماع وتكرار): السورة والآية زي ما هم، و${r.no} منهم اعتذار بلا تشغيل`,r);ok(r.late,'تغيير القارئ والتوقيت بيتحمّل: مفيش تشغيل فوق الاختيار الجديد');
+ await p.ev(`(()=>{hzTiming=async(id,s)=>Array.from({length:hzCnt(s)+1},(_,a)=>[a,a*1000,a*1000+900]);LS.h.r='minshawi_r3';LS.m='q';location.hash='#quran'})()`);await sleep(600);await p.ev(`hzFromAyah(QM.SL[3][0]+1,0)`);await sleep(700);
+ const t=()=>p.evaluate(()=>[location.hash,document.getElementById('lsHead').innerText,(document.querySelector('[data-hzalt]')||{}).innerText||'',document.getElementById('hzS').value,!!document.querySelector('[data-hzgo]').offsetParent]);let v=await t();ok(v[0]==='#listen'&&/سورة آل عمران غير متوفرة هنا بصوت محمد صديق المنشاوي/.test(v[1])&&/المنشاوي/.test(v[2])&&v[3]==='3'&&!v[4],'من المصحف: اعتذار وزرار بنفس القارئ برواية تانية',v);
+ await p.click('[data-hzalt]');await sleep(500);ok(await p.ev(`LP.it&&LP.it.s===3&&LP.hz.cur===2&&LP.it.r!=='minshawi_r3'&&/المنشاوي/.test(LP.it.sub)`)&&!await p.$('[data-hzalt]'),'والزرار شغّل نفس الآية');
+ await p.selectOption('#hzR','refaat_r1');await sleep(400);v=await t();ok(v[3]==='3'&&/غير متوفرة/.test(v[1])&&await p.ev('!LP.it'),'تغيير القارئ: السورة ثابتة والصوت وقف',v);await p.selectOption('#hzR','afasy_r1');await sleep(400);v=await t();ok(v[3]==='3'&&!/غير متوفرة/.test(v[1])&&v[4],'وقارئ عنده السورة: زرار البدء رجع',v);ok(!x.errs.length,'مفيش أخطاء',x.errs);await x.ctx.close()};
+(async()=>{const sv=await H.serve(process.env.WWW||H.NEW,0),b=await H.chromium.launch(),L=(process.argv[2]||Object.keys(P).join()).split(',');
+ await Promise.all(L.map(k=>P[k](b,sv.url,sv).catch(e=>ok(0,k,String(e&&e.stack||e).slice(0,600)))));await b.close();H.done()})();
