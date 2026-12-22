@@ -331,7 +331,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .qbov .st{position:absolute;top:max(14px,var(--sat));inset-inline-start:14px}.qbov .st button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--onbrand) 35%,transparent);background:color-mix(in srgb,var(--onbrand) 10%,transparent);color:var(--onbrand)}
 .qbov .meta{opacity:.92;margin:0}.qbov .hint2{opacity:.88;font-size:15px;margin:auto 0 0}
 .qbc{position:relative;width:max(150px,min(calc(78vw / var(--uz,1)),calc(100vh / var(--uz,1) - 300px),320px));flex:none;aspect-ratio:1;margin:16px 0}
-.qbdial{position:absolute;inset:0;border-radius:50%;border:3px solid color-mix(in srgb,var(--onbrand) 40%,transparent);transition:transform .15s linear}
+.qbdial{position:absolute;inset:0;border-radius:50%;border:3px solid;border-color:color-mix(in srgb,var(--onbrand) 40%,transparent);transition:transform .15s linear}
 .qbdial span{position:absolute;font-weight:700;font-size:18px}.qbdial .n{top:6px;left:50%;transform:translateX(-50%);color:var(--gold)}.qbdial .s{bottom:6px;left:50%;transform:translateX(-50%)}.qbdial .e{right:10px;top:50%;transform:translateY(-50%)}.qbdial .w{left:10px;top:50%;transform:translateY(-50%)}
 .qbneedle{position:absolute;inset:0;transition:transform .15s linear}.qbneedle::before{content:"";position:absolute;left:50%;top:14%;bottom:50%;width:6px;margin-left:-3px;border-radius:3px;background:var(--gold)}
 .qbneedle i{position:absolute;left:50%;top:4%;transform:translateX(-50%);font-style:normal;font-size:34px}
@@ -716,7 +716,7 @@ body.libread .bnav{display:none}
 .skimticks .tick.us{background:light-dark(#2f7a4d,#6fbf86);height:6px;top:4px}
 .skimticks .tick.bm{background:var(--coral);height:12px;top:-1px}
 .skimbm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:0 0 auto}.skimbm[hidden]{display:none}
-.skimbm b{font-size:13px;color:var(--coral)}.skimbm button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--coral) 45%,transparent);background:var(--soft);color:inherit;cursor:pointer}
+.skimbm b{font-size:13px;color:var(--coral)}.skimbm button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid;border-color:color-mix(in srgb,var(--coral) 45%,transparent);background:var(--soft);color:inherit;cursor:pointer}
 .libtools .ltb.on.bmk{background:var(--coral);border-color:var(--coral);color:var(--onaccent)}.libtools .ltb.on.bmk svg path{fill:currentColor}
 .skimrow{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:nowrap;flex:0 0 auto}
 #libSkim .lovcard{max-height:74%;height:auto}
@@ -735,7 +735,7 @@ body.libread .bnav{display:none}
 /* (بعد ١٨٣) «قراءة ليلية» خلفيتها غامقة حتى والتطبيق فاتح، والأزرار كانت بتفضل بلون كلام الوضع الفاتح (١٫٢:١، ما بتتشافش):
    المتغيّرات كلها هنا بدرجاتها الدافئة، وcolor-scheme لخانات الأرقام والشريط */
 #libReader.warm{color-scheme:dark;color:var(--ink);background:#191411;--bg:#191411;--card:#221b16;--ink:#ece3d4;--mute:#b9ab95;--line:#3a3128;--soft:#2a221b;--teal2:#d9b06a;--done:#d9b06a;--act:#d9b06a;--gold:#e3bd6c;--goldt:#e3bd6c;--coral:#f08a70;--onaccent:#1d1609}
-#libReader.warm #libView{background:#191411}
+#libReader.warm #libView{background:#191411}#libReader.warm .tick.us{background:#6fbf86}
 #libReader.warm #libCanvas{filter:brightness(.8) sepia(.45) contrast(1.03)}/* (بعد ١٨٣) السبيا على أبيض كامل بتتقصّ فالورقة كانت رمادي مخضر؛ الإضاءة تنزل الأول */
 #libText,#libText *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}
 #libText{touch-action:pan-x pan-y}
@@ -1034,6 +1034,8 @@ body.onb1.onbsp{--band:#0f3d2e}
 /* (بناء ١٤٣) اسم المستخدم في رأس الوجهة الرئيسية */
 .nmhdr{font-size:14px;opacity:.85;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nmhdr[hidden]{display:none}
+/* (بعد ١٨٣) color-mix() موجودة من Chrome 111. على WebView أقدم الأشرطة الثابتة كانت بتبقى شفافة والكلام يعدّي من تحتها، وكارت رمضان كلامه ما بيبانش */
+@supports not (color:color-mix(in srgb,red,blue)){.bnav{background:var(--card)}.mauto,.mqbar,.lsbar{background:var(--bg)}.ramc{background:var(--teal)}}
 </style>
 <script>
 /* (بعد ١٨١) light-dark() موجودة من Chrome 123. على WebView أقدم (موبايل ما بيتحدّثش) كل الألوان كانت بتختفي: كروت ومربعات وأزرار من غير لون.

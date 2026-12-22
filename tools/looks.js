@@ -8,9 +8,11 @@
      ٧) الودجت بيوصله المظهر الجديد على طول، من الإعدادات أو من حساب جوجل (ألوانه نفسها في tools/native/test/ColorTest.java)
    المقصود من الباهت والأخضر مكتوب في EXT وEXG وسببه جنبه، وأي إضافة هناك لازم يكون ليها سبب.
    node tools/looks.js [رقم الجزء ١–٤]     من غير رقم = الأربع أجزاء مع بعض (حوالي دقيقة)
-   LOOK=rose  مظهر واحد بس (rose, paper, sky, أو لون: blue, slate…)     SHOTS=فولدر  يحفظ صور (ALLSHOTS=1 لكل المظاهر)     WWW=فولدر www تاني (نسخة قديمة للمقارنة)     RAW=1 كل النتايج من غير استثناءات */
+   LOOK=rose  مظهر واحد بس (rose, paper, sky, أو لون: blue, slate…)     SHOTS=فولدر  يحفظ صور (ALLSHOTS=1 لكل المظاهر)     WWW=فولدر www تاني (نسخة قديمة للمقارنة)     RAW=1 كل النتايج من غير استثناءات
+   WV=122 أو WV=110  تقليد موبايل بـWebView قديم: من غير light-dark()، و١١٠ من غير color-mix() كمان */
 const H=require('./upgrade/h.js'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const PART=+process.argv[2]||0,ONLY=process.env.LOOK||'',SHOTS=process.env.SHOTS||'',RAW=!!process.env.RAW,OUT=process.env.LOOKS_OUT||path.join(require('os').tmpdir(),'awbah-looks');
+const WV=+process.env.WV||999,WVH=h=>{if(WV<123){const a="if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))";if(!h.includes(a))throw Error('شرط light-dark الاحتياطي اتغيّر');h=h.replace(a,'if(true)')}return WV<111?h.replace(/color-mix\(/g,'color-mixx('):h};
 const COMBOS=[];for(const m of ['light','dark']){for(const t of ['awbah','teal','blue','rose','sand','slate','maroon'])COMBOS.push({n:'لون '+t,look:'awbah',theme:t,m,k:t});
   for(const l of ['paper','rose','sky'])COMBOS.push({n:l,look:l,theme:'awbah',m,k:l==='rose'?'وردي':l})}
 const GREENISH=new Set(['awbah','teal','sky']);
@@ -154,8 +156,8 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
   if(SK.length){console.log('\nمظهر السماء (أضعف وقت لكل كلمة، والحد ٤٫٥):');SK.forEach(s=>{if(s.bad)R.n++;console.log((s.bad?'✗ ':'✓ ')+s.t)})}
   if(Object.keys(X).length)console.log('\nمقصود ومش محسوب: '+Object.entries(X).map(([k,n])=>k+' ('+n+')').join(' · '))}
 async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(bd))bk['/books/'+f]=fs.readFileSync(path.join(bd,f));
-  const root=process.env.WWW||H.NEW,html=fs.readFileSync(path.join(root,'index.html'),'utf8'),cut=html.lastIndexOf('<script>');
-  const srv=await H.serve(root,0,{'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch();
+  const root=process.env.WWW||H.NEW,html=WVH(fs.readFileSync(path.join(root,'index.html'),'utf8')),cut=html.lastIndexOf('<script>'),end=html.lastIndexOf('}\n</script>');
+  const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch();
   const day=new Date().toLocaleDateString('en-CA');const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
   await H.sleep(1200);await p.ev(SEED).catch(e=>console.log('! بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});await p.evaluate(PAGE,{EXT:RAW?[]:EXT,EXG:RAW?[]:EXG});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
