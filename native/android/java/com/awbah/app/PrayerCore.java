@@ -261,8 +261,9 @@ public final class PrayerCore {
             String k = e.optString("k", "");
             boolean fajr = "fajr".equals(k);
             String voice = voiceOf(d, e, fajr);
-            // (بعد ١٧٧) نفس مسار AdhanService.play بالظبط، ومعاه قصة الأذان المختصر
-            startAdhan(c, voice, e.optString("n", ""), "", false, 0, fajr, 0L, e.optLong("cut", 0));
+            // (بعد ١٧٧) نفس مسار AdhanService.play بالظبط، ومعاه قصة الأذان المختصر. (مراجعة ٢٢ ديسمبر) ومعاه وقت الصلاة (t):
+            // منبّه الأذان نفسه بييجي في نفس اللحظة، ومن غيره الخدمة كانت بتعيد الأذان من أوله لو الطلب ده وصل بعده
+            startAdhan(c, voice, e.optString("n", ""), "", false, 0, fajr, t, e.optLong("cut", 0));
             return;
         }
     }
@@ -279,6 +280,8 @@ public final class PrayerCore {
             JSONObject e = ts.optJSONObject(i);
             if (e == null) continue;
             long t = e.optLong("t");
+            // (مراجعة ٢٢ ديسمبر) refresh في آخر ثانية قبل التذكير: منبّهه محطوط خلاص، فما نستبدلوش باللي بعده (كان بيضيع)
+            if (t > from && t <= from + 1000) return;
             if (t > from + 1000 && (best == 0 || t < best)) { best = t; k = e.optString("k", "s"); }
         }
         Intent x = new Intent(c, AzkarService.class);
@@ -313,7 +316,8 @@ public final class PrayerCore {
             if (e == null) continue;
             int iq = e.optInt("iq", 0);
             long t = e.optLong("t") + iq * 60000L;
-            if (iq <= 0 || t <= now + 1000) continue;
+            if (iq <= 0 || t <= now) continue;
+            if (t <= now + 1000) return;   // (مراجعة ٢٢ ديسمبر) آخر ثانية: منبّه الإقامة دي محطوط خلاص، وما نستبدلوش باللي بعدها
             Intent x = new Intent(c, IqamaService.class).putExtra("name", e.optString("n", "")).putExtra("at", t);
             PendingIntent px = Build.VERSION.SDK_INT >= 26
                 ? PendingIntent.getForegroundService(c, 7407, x, fl) : PendingIntent.getService(c, 7407, x, fl);
@@ -347,7 +351,8 @@ public final class PrayerCore {
         long ev = rp.optInt("ev") * 60000L;
         String sig = rp.optString("a") + "|" + rp.optInt("ev");
         long next = p.getLong("rpNext", 0);
-        if (!sig.equals(p.getString("rpSig", "")) || next <= now + 1000) {
+        // next أبعد من فترة كاملة = ساعة الموبايل كانت سابقة واتظبطت: نبدأ عدّ جديد بدل ما الذكر يقف
+        if (!sig.equals(p.getString("rpSig", "")) || next <= now + 1000 || next > now + ev + 1000) {
             next = now + ev;
             p.edit().putString("rpSig", sig).putLong("rpNext", next).apply();
         }

@@ -166,6 +166,7 @@ public class AzkarService extends Service {
             .setContentText("اضغط لتقرأ " + t)
             .setShowWhen(false)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(!withStop)   // the sound ended: only the button goes, no second vibration or pop-up
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(openIt)      // tapping the reminder opens the adhkar themselves
             .setDeleteIntent(stopIt);      // swiped away: the sound stops too
@@ -205,9 +206,12 @@ public class AzkarService extends Service {
         focus = null;
         try {
             if (keep) {
+                // (مراجعة ٢٢ ديسمبر ٢٠٢٦) DETACH مش false: مع false الإشعار بيفضل مربوط بالخدمة، فأندرويد بيشيله أول ما تتقفل
+                // (AOSP ActiveServices.bringDownServiceLocked ← cancelForegroundNotificationLocked). فالتذكير كان بيختفي مع آخر
+                // الصوت، وعلى طول لو الموبايل صامت أو «اهتزاز فقط».
+                stopForeground(STOP_FOREGROUND_DETACH);      // leave it in the shade; the service itself stops
                 NotificationManager m = getSystemService(NotificationManager.class);
                 if (m != null) m.notify(ID, build(false));   // the same notification, no stop button any more
-                stopForeground(false);                       // leave it in the shade; the service itself stops
             } else {
                 stopForeground(true);
                 NotificationManager m = getSystemService(NotificationManager.class);

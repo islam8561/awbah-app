@@ -120,13 +120,34 @@ final class PrayerNotes {
         return PendingIntent.getBroadcast(c, 7015, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** منبّه واحد للإشعار الجاي. بيتنادى من PrayerCore.refresh وبعد كل رنّة */
+    static final long LATE = 10 * 60000L;
+
+    /** أول لحظة لسه ما اتنشرش اللي بعدها: بعد آخر إشعار اتنشر (noteLast)، ومش أقدم من ١٠ دقايق */
+    private static long from(SharedPreferences sp, long now) {
+        long last = sp.getLong("noteLast", 0);
+        // أول مرة (تحديث من نسخة كانت إشعاراتها من Capacitor)، أو ساعة الموبايل كانت سابقة واتظبطت: نبدأ من دلوقتي،
+        // وإلا كل الإشعارات كانت هتقف لحد ما الوقت الغلط ده ييجي
+        if (last <= 0 || last > now + 60000L) { last = now; sp.edit().putLong("noteLast", now).apply(); }
+        return Math.max(now - LATE, last + 1);
+    }
+
+    /** الصفحة مفتوحة وبتعمل مزامنة: اللي وقته عدّى لحد دلوقتي ظهر جوّه التطبيق (أو الإعداد لسه متغيّر)، فما يتنشرش متأخر */
+    static void seen(Context c, long now) {
+        SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
+        long last = sp.getLong("noteLast", 0);
+        if (last < now || last > now + 60000L) sp.edit().putLong("noteLast", now).apply();
+    }
+
+    /** منبّه واحد للإشعار الجاي. بيتنادى من PrayerCore.refresh وبعد كل رنّة.
+     *  (مراجعة ٢٢ ديسمبر ٢٠٢٦) كان بيدوّر من «دلوقتي + ٥ ثواني»: أي refresh في آخر ٥ ثواني قبل إشعار (صحيان الربع ساعة، أو
+     *  فتح التطبيق) كان بيعدّيه ويحط منبّه اللي بعده مكانه، فيضيع. دلوقتي بيبدأ من بعد آخر واحد اتنشر، واللي وقته عدّى ولسه
+     *  ما رنّش منبّهه بيرن على طول (AlarmManager بيشغّل المنبّه اللي وقته فات فورًا). */
     static void schedule(Context c, JSONObject d, long now) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent p = pi(c);
-        long last = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE).getLong("noteLast", 0);
-        List<Ev> L = events(d, Math.max(now + 5000, last + 1), now + 15 * DAY, java.util.TimeZone.getDefault());
+        SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
+        List<Ev> L = events(d, from(sp, now), now + 15 * DAY, java.util.TimeZone.getDefault());
         if (L.isEmpty()) { am.cancel(p); return; }
         long at = L.get(0).at;
         // نفس نوع منبّه Capacitor اللي كان بيستخدمه للإشعارات دي (setExactAndAllowWhileIdle لو مسموح، وإلا غير دقيق)
@@ -143,9 +164,8 @@ final class PrayerNotes {
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(c);
         SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
-        long last = sp.getLong("noteLast", 0);
-        List<Ev> L = events(d, Math.max(now - 10 * 60000L, last + 1), now + 30000L, java.util.TimeZone.getDefault());
-        long mx = last;
+        List<Ev> L = events(d, from(sp, now), now + 30000L, java.util.TimeZone.getDefault());
+        long last = sp.getLong("noteLast", 0), mx = last;
         for (Ev e : L) {
             mx = Math.max(mx, e.at);
             if (!PrayerCore.foreground) post(c, e);

@@ -144,6 +144,7 @@ public class AwbahNativePlugin extends Plugin {
         String data = call.getString("data");
         if (data == null) { call.reject("no data"); return; }
         PrayerCore.save(getContext(), data);
+        if (PrayerCore.foreground) PrayerNotes.seen(getContext(), System.currentTimeMillis());
         PrayerCore.refresh(getContext());
         JSObject r = new JSObject();
         r.put("widgets", PrayerCore.widgetCount(getContext()));

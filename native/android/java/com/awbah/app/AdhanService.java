@@ -95,7 +95,7 @@ public class AdhanService extends Service {
             // (build 138) one adhan per prayer time, whoever asks first (the page or the alarm) — and that one is
             // always this service: the page no longer plays the adhan itself, it only shows the screen.
             android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
-            if (playing) return START_NOT_STICKY;                                        // already sounding: never cut it
+            if (playing && playingAt > 0) return START_NOT_STICKY;                       // already sounding: never cut it (a test, playingAt 0, gives way)
             if (System.currentTimeMillis() > at + 240000L) { quietExit(); return START_NOT_STICKY; }   // too late to be the adhan
             sp.edit().putLong("adhanAt", at).apply();
         }
