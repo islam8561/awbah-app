@@ -150,8 +150,7 @@ public final class PrayerCore {
         boolean watching = (d != null && d.optBoolean("on", false)) || widgetCount(c) > 0;
         boolean tick = false;   // (بعد ١٧٧) الصحيان ده لتحديث العدّاد على الشاشة بس
         if (watching && next > now + 15 * 60000L) { next = now + 15 * 60000L; tick = true; }
-        long sp = nextSpeak(d, now + 1000);
-        if (sp > 0 && sp < next) { next = sp; tick = false; }
+        try { scheduleSpeak(c, nextSpeak(d, now + 1000)); } catch (Exception ignored) {}
         long mu = muteUntil(c);
         if (mu > now && mu < next) { next = mu + 1000; tick = false; }
         if (tick) scheduleTick(c, next);
@@ -813,6 +812,23 @@ public final class PrayerCore {
         PendingIntent pi = PendingIntent.getBroadcast(c, 7002, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         try { am.setWindow(AlarmManager.RTC, at, 60000L, pi); }
         catch (Exception e) { schedule(c, at); }
+    }
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «تنبيه صوتي بالوقت المتبقي» ليه منبّه لوحده (٠ = إلغاء). كان راكب على صحيان كل ١٥ دقيقة: بيتجدول
+     *  بس لما يبقى فاضل عليه أقل من ربع ساعة. ولما الصحيان ده بقى من غير ما يصحّي الموبايل (scheduleTick) كان بيفوت والشاشة مقفولة.
+     *  نفس نوع المنبّه اللي كان له في ١٦٨ (setExactAndAllowWhileIdle)، وdueSpeech بيمنع إنه يتقال مرتين. */
+    static void scheduleSpeak(Context c, long at) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, PrayerReceiver.class).setAction(ACTION);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 7008, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (at <= 0) { am.cancel(pi); return; }
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.set(AlarmManager.RTC_WAKEUP, at, pi);
+        }
     }
 
     static void schedule(Context c, long at) {

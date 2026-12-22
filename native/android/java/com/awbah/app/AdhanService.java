@@ -350,6 +350,7 @@ public class AdhanService extends Service {
 
     /** (بعد ١٧١) خروج من غير ما نلمس الصوت ولا سطر «آخر أذان»: بس الإشعار اللي أندرويد مستنيه، وبعدين يتقفل */
     void quietExit() {
+        finished = true;   // وإلا onDestroy هيكتب «النظام أوقفه» من غير وقت بداية ويمسح سطر آخر أذان الحقيقي
         startFg(build());
         try { stopForeground(true); } catch (Exception ignored) { }
         try { getSystemService(NotificationManager.class).cancel(ID); } catch (Exception ignored) { }
