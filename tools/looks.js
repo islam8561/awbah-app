@@ -102,7 +102,7 @@ const SEED=`(()=>{const w=()=>{const t=Date.now();while(Date.now()-t<3);};
  khNew();$('#khN').value='ختمة رجب';$('#khGo').click();w();khNew();KF.c=1;$('#khN').value='ختمة تانية';$('#khGo').click();
  LB.books=[{id:'b1',name:'رياض_الصالحين.pdf',size:4321,uri:'file:///b1.pdf',page:2,t:Date.now(),bm:[{p:2,t:1}]}];lbSave();
  for(const [t,x] of [['إنما الأعمال بالنيات',{hl:'y',kind:'حديث',fav:1}],['نص أخضر',{hl:'g'}],['نص أزرق',{hl:'b'}],['خاطرة عن الصبر',{note:'ملاحظتي',tag:'تزكية'}]]){lqAdd({text:t,book:'رياض الصالحين',bookId:'b1',page:2,...x});w()}
- grSet(['الصحة','الأهل']);try{RP.on=true;RP.id='istg';saveRp()}catch(e){}
+ grSet(['الصحة','الأهل']);try{RP.on=true;RP.id='istg';saveRp();renderRp()}catch(e){}
  try{GR.me=[{id:'ABCDE12345',t:'سورة البقرة',k:'count',n:100,d:0,c:0,at:Date.now(),my:3,sum:40,m:2}]}catch(e){}
  return 1})()`;
 const go=h=>`(location.hash='#${h}',1)`,OPEN=`document.querySelectorAll('.view.on details').forEach(d=>d.open=true);1`;

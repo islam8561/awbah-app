@@ -118,7 +118,7 @@ main{width:100%;flex:1 0 auto;max-width:1240px;margin:0 auto;padding:20px max(4v
 .score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
 .ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--done) calc(var(--p)*1%),var(--soft) 0)}
 .ring span{width:118px;height:118px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:36px}
-.strip{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr)) 34px;gap:6px;margin:18px 0;align-items:stretch}
+.strip{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr)) 34px;gap:6px;margin:18px 0;align-items:stretch}/* الرقم سطر واحد دايمًا؛ وعلى الشاشة الضيقة المسافات هي اللي بتصغر */.dcell b,.dcell small,.wk th{white-space:nowrap}.tight .strip{grid-template-columns:30px repeat(7,minmax(0,1fr)) 30px;gap:3px}.tight .dcell{padding-inline:0}.tight .wk th{font-size:12.5px;padding-inline:0}
 .dnav{border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--ink);font-size:16px;padding:0}.dnav:disabled{opacity:.3}
 .dcell.tdy{color:var(--ink)}.dcell small,.dcell b{display:block;line-height:1.3}.dcell small{font-size:13px}.dcell b{font-size:15px}
 .dcell{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;text-align:center;font-size:14px;color:var(--mute)}
@@ -194,7 +194,7 @@ html.ovl,html.ovl body{overflow:hidden!important;overscroll-behavior:none}
 .wk th,.wk td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}
 .wk th:first-child,.wk td:first-child{text-align:start;padding-inline-start:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wk th{font-weight:700;color:var(--mute)}.wk th.tdy{color:var(--teal2)}
-.wk td i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--soft);font-style:normal;font-weight:700;color:var(--onaccent)}
+.wk td i{display:inline-grid;place-items:center;vertical-align:middle;width:24px;max-width:100%;height:24px;border-radius:8px;background:var(--soft);font-style:normal;font-weight:700;color:var(--onaccent)}
 .wk td i.y{background:var(--done)}.wk td i.g{background:var(--gold);color:#1d1606}.wk td i.q{background:var(--qada);color:var(--onqada)}.wk td i.h{background:color-mix(in srgb,var(--teal2) 45%,var(--soft))}.wk td i.f{background:transparent}
 /* (بعد ١٧٨) --onaccent بقى غامق في الوضع الليلي (الأبيض على الأخضر الفاتح كان ٢٫٠٨:١)، فاليوم الفاضي على --soft ياخد لون النص */
 .wk td i:not(.y):not(.g):not(.q):not(.h){color:var(--ink)}
@@ -951,7 +951,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),.view select,.zfs input{min-height:48px}
 .zplay,[data-hcnav],[data-mtnav],.btn.sm{min-width:48px}
 .chips{row-gap:8px}
-label.row{min-height:48px}
+/* الكلام الطويل يتلف جنب المربع، مش تحته */label.row{min-height:48px;flex-wrap:nowrap}label.row>input[type=checkbox]{flex:none}
 #nlOv .chip,#khOv .khpre .chip{min-height:40px}#nlOv .chips,#khOv .khpre{padding-top:5px;padding-bottom:9px}
 .shhd button{width:48px;height:48px;margin-inline-end:-12px}
 .lovx{min-height:48px;min-width:48px;padding:0 10px}.lqsh .tpl button,.hlcol button,.qbov .st button{min-height:48px}

@@ -4,7 +4,7 @@
      ٣) الصفحة ما بتتمددش بالعرض
    ٤) الكلام في نص الزرار (زرار «افتح المصحف» في الحفظ كان كلامه طالع لفوق وتحته خط، لأنه لينك مش button)
    المسموح مكتوب في OK وسببه جنبه، وأي حاجة تانية = فشل. لشاشة واحدة بالتفصيل: tools/touch.js وtools/a11y.js.
-   ٥) مفيش كلمة مقسومة على سطرين (عمود ضيق: «أذكار الصباح» كانت بتنزل حرف حرف على ٣٢٠ مع ١٣٠٪)
+   ٥) مفيش كلمة ولا رقم مقسوم على سطرين (عمود ضيق: «أذكار الصباح» كانت بتنزل حرف حرف على ٣٢٠ مع ١٣٠٪، و«٢٣» في أيام الأسبوع رقم تحت رقم)
    شاشة ما فتحتش أو خطأ في الكود = فشل كمان.
    node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   RAW=1 من غير المسموح */
 const H=require('./upgrade/h.js'),{SC,SEED,PHONE,books,extras}=require('./looks.js'),W=+process.argv[2]||390,ONLY=process.env.ONLY||'',RAW=!!process.env.RAW;
@@ -31,9 +31,9 @@ const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
       /* على حافة الشاشة: النص الخارج عن الشاشة مش محسوب */
       const p=(x,y)=>x<1||x>innerWidth-1||y<1||y>innerHeight-1||hit(e,x,y),hw=q.width>=47.5||p(cx-23,cy)&&p(cx+23,cy),hh=q.height>=47.5||p(cx,cy-23)&&p(cx,cy+23);
       if(!hw||!hh)out.push({k:'أصغر من ٤٨'+(hw?'':' [عرض]')+(hh?'':' [طول]'),w,d:Math.round(q.width)+'×'+Math.round(q.height)+' «'+n.slice(0,16)+'»'})}
-    /* كلمة عربي (٣ حروف لـ١٨) نصها على سطر ونصها على السطر اللي بعده. الأطول من كده كلام مستخدم من غير مسافات، وده مسموح يتقسم */
-    const bw=new Set(),tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let t;(t=tw.nextNode());){const e=t.parentElement;if(!e||/^(SCRIPT|STYLE|OPTION|SELECT|TEXTAREA)$/.test(e.tagName)||!/[\u0621-\u064A]{3}/.test(t.nodeValue)||!e.getClientRects().length||pop.length&&!pop.some(p=>p.contains(e)))continue;
-      for(const m of t.nodeValue.matchAll(/\S+/g)){if(!/^[^A-Za-z0-9]*[\u0621-\u0652\u0670-\u06D3]{3,30}[^A-Za-z0-9]*$/.test(m[0])||m[0].replace(/[^\u0621-\u064A]/g,'').length>18)continue;const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const R=[...g.getClientRects()].filter(r=>r.width>1);if(R.length<2)continue;if(Math.max(...R.map(r=>r.top))-Math.min(...R.map(r=>r.top))>R[0].height*.6){const w=where(e);if(!bw.has(w)){bw.add(w);out.push({k:'كلمة مقسومة على سطرين',w,d:'«'+m[0].slice(0,18)+'»'})}}}}
+    /* كلمة عربي (٣ حروف لـ١٨) أو رقم (خانتين لـ١٢) نصه على سطر ونصه على السطر اللي بعده. الأطول من كده كلام مستخدم من غير مسافات، وده مسموح يتقسم */
+    const bw=new Set(),tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let t;(t=tw.nextNode());){const e=t.parentElement;if(!e||/^(SCRIPT|STYLE|OPTION|SELECT|TEXTAREA)$/.test(e.tagName)||!/[\u0621-\u064A]{3}|[0-9\u0660-\u0669]{2}/.test(t.nodeValue)||!e.getClientRects().length||pop.length&&!pop.some(p=>p.contains(e)))continue;
+      for(const m of t.nodeValue.matchAll(/[0-9\u0660-\u0669]{2,12}|[^\s0-9\u0660-\u0669]+/g)){if(!/^[0-9\u0660-\u0669]/.test(m[0])&&(!/^[^A-Za-z0-9]*[\u0621-\u0652\u0670-\u06D3]{3,30}[^A-Za-z0-9]*$/.test(m[0])||m[0].replace(/[^\u0621-\u064A]/g,'').length>18))continue;const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const R=[...g.getClientRects()].filter(r=>r.width>1);if(R.length<2)continue;if(Math.max(...R.map(r=>r.top))-Math.min(...R.map(r=>r.top))>R[0].height*.6){const w=where(e);if(!bw.has(w)){bw.add(w);out.push({k:'كلمة أو رقم مقسوم على سطرين',w,d:'«'+m[0].slice(0,18)+'»'})}}}}
     return out}};
 (async()=>{const t0=Date.now(),b=await H.chromium.launch(),G=new Map();let n=0,bad=0;const parts=[1,2,3,4],oops=t=>{bad++;console.log('! '+t)};
   const one=async part=>{const sv=await H.serve(process.env.WWW||H.NEW,0,extras()),{p,errs,ctx}=await H.open(b,sv.url,{w:W,h:900,init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1,sc:+process.env.UISC||100},dySeen:'2099-01-01',geoLater:'9999999999999'}});
