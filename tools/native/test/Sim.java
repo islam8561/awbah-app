@@ -17,8 +17,8 @@ abstract class Sim{
   static String read(String n)throws Exception{return new String(Files.readAllBytes(Paths.get(System.getProperty("sim.data"),n)),"UTF-8");}
   long now(){return System.currentTimeMillis();}
   static JSONObject J(String s)throws Exception{return new JSONObject(s);}
-  /** أول يوم في البيانات الساعة ٠٩:٠٠ (أو الوقت المطلوب) */
-  static long day0(JSONObject d,int h,int m)throws Exception{long f=d.getJSONArray("ev").getJSONObject(0).getLong("t");Calendar c=Calendar.getInstance();c.setTimeInMillis(f);c.set(Calendar.HOUR_OF_DAY,h);c.set(Calendar.MINUTE,m);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);return c.getTimeInMillis();}
+  /** يوم المزامنة (tb.d، لأن البيانات بقت تبدأ من امبارح) الساعة ٠٩:٠٠ أو الوقت المطلوب */
+  static long day0(JSONObject d,int h,int m)throws Exception{Calendar c=PrayerCalc.parse(d.getJSONObject("tb").getString("d"),TimeZone.getDefault());c.set(Calendar.HOUR_OF_DAY,h);c.set(Calendar.MINUTE,m);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);return c.getTimeInMillis();}
   void boot(long t0){
     TimeZone.setDefault(TimeZone.getTimeZone("Africa/Cairo"));app=(Application)RuntimeEnvironment.getApplication();
     assertTrue(SystemClock.setCurrentTimeMillis(t0));am=(AlarmManager)app.getSystemService(Context.ALARM_SERVICE);sa=shadowOf(am);nm=(NotificationManager)app.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -31,9 +31,11 @@ abstract class Sim{
     IntentFilter f=new IntentFilter();for(String a:new String[]{Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_MY_PACKAGE_REPLACED,"android.intent.action.TIME_SET",Intent.ACTION_TIMEZONE_CHANGED,Intent.ACTION_DATE_CHANGED})f.addAction(a);
     androidx.core.content.ContextCompat.registerReceiver(app,new PrayerReceiver(),f,androidx.core.content.ContextCompat.RECEIVER_EXPORTED);}
   /** قنوات الصفحة (awbah-pre…) اللي natCh بيعملها من الـJS */
-  void channels(){if(Build.VERSION.SDK_INT<26)return;for(String k:new String[]{"awbah-pre","awbah-alarm","awbah-salat","awbah-r-duha","awbah-r-qiyam","awbah-fajr","awbah-adhan"})for(String x:new String[]{"","-snd","-vib","-mute"})nm.createNotificationChannel(new NotificationChannel(k+x,k,NotificationManager.IMPORTANCE_HIGH));}
+  void channels(){if(Build.VERSION.SDK_INT<26)return;for(String k:new String[]{"awbah-pre","awbah-alarm","awbah-salat","awbah-r-duha","awbah-r-qiyam","awbah-r-kahf","awbah-r-wird","awbah-daily","awbah-sub","awbah-fajr","awbah-adhan"})for(String x:new String[]{"","-snd","-vib","-mute"})nm.createNotificationChannel(new NotificationChannel(k+x,k,NotificationManager.IMPORTANCE_HIGH));}
   /** زي AwbahNativePlugin.sync بالحرف */
-  void sync(String data){PrayerCore.save(app,data);if(PrayerCore.foreground)PrayerNotes.seen(app,now());PrayerCore.refresh(app);after();}
+  void sync(String data){PrayerNotes.settle(app,now());PrayerCore.save(app,data);PrayerCore.refresh(app);after();}
+  /** زي MainActivity.onPause */
+  void pause(){PrayerNotes.seen(app,now());PrayerCore.setForeground(false);}
   void after(){ShadowLooper.idleMainLooper();pump();notes();statusOk();}
   SharedPreferences sp(){return app.getSharedPreferences(PrayerCore.PREFS,0);}
   void advance(long t){long d=t-now();if(d>0)ShadowLooper.idleMainLooper(d,TimeUnit.MILLISECONDS);else ShadowLooper.idleMainLooper();pump();notes();}
@@ -70,8 +72,9 @@ abstract class Sim{
     else if(s instanceof IqamaService){if(((IqamaService)s).mp!=null)log.add(new Rec("IQAMA",at,now(),((IqamaService)s).name));}
     else if(s instanceof AzkarService){if(((AzkarService)s).mp!=null)log.add(new Rec("AZK",at,now(),i.getStringExtra("k")));}
     else if(s instanceof DhikrService){if(((DhikrService)s).mp!=null)log.add(new Rec("DHIKR",at,now(),i.getStringExtra("file")));}}
-  void notes(){for(int id=7101;id<=7108;id++){Notification n=shadowOf(nm).getNotification(id);if(n==null)continue;
-      log.add(new Rec("NOTE",n.when,now(),PrayerNotes.KINDS[id-7101]+"|"+n.extras.getCharSequence(Notification.EXTRA_TITLE)+"|"+n.extras.getCharSequence(Notification.EXTRA_TEXT)+"|"+(Build.VERSION.SDK_INT>=26?n.getChannelId():"")));nm.cancel(id);}}
+  /** إشعارات الصلاة (٧١٠١–٧١٠٨) والمواعيد الثابتة (٠x١٠٠٠٠٠٠٠ وفوق): بتتسجّل وتتشال، كأن المستخدم شافها */
+  void notes(){for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications()){int id=x.getId();boolean fx=id>=0x10000000;if(!fx&&(id<7101||id>7108))continue;Notification n=x.getNotification();
+      log.add(new Rec("NOTE",n.when,now(),(fx?PrayerNotes.FX:PrayerNotes.KINDS[id-7101])+"|"+n.extras.getCharSequence(Notification.EXTRA_TITLE)+"|"+n.extras.getCharSequence(Notification.EXTRA_TEXT)+"|"+(Build.VERSION.SDK_INT>=26?n.getChannelId():"")));nm.cancel(id);}}
   /** الإشعار الثابت لازم يطابق الحالة الحقيقية دلوقتي */
   void statusOk(){JSONObject d=PrayerCore.load(app);PrayerCore.State st=PrayerCore.state(d,now());Notification n=shadowOf(nm).getNotification(PrayerCore.NOTIF_ID);
     boolean on=d!=null&&d.optBoolean("on",false)&&st.target>0;
@@ -101,7 +104,7 @@ abstract class Sim{
     String r="ناقص "+miss+" مكرر "+dup+" وقت غلط "+late+" زيادة "+extra+" · حصل "+cnt+" · صحيان "+wakes+" · مشاكل "+bad.size();for(int i=0;i<Math.min(6,bad.size());i++)b.append("\n  "+bad.get(i));
     boolean ok=miss+dup+late+extra+bad.size()==0;System.out.println((ok?"✓ ":"✗ ")+getClass().getSimpleName()+" API "+Build.VERSION.SDK_INT+" · "+name+": "+r+b);return ok?"":r+b;}
   String name="";
-  void sleep(String f,int days)throws Exception{String raw=read("new_"+f+".json");long t0=day0(J(raw),9,0);boot(t0);name=f+" "+days+" يوم";sync(raw);runUntil(t0+days*DAY,true);
+  void sleep(String f,int days)throws Exception{String raw=read("new_"+f+".json");long t0=day0(J(raw),9,0);boot(t0);name=f+" "+days+" يوم";sync(raw);runUntil(t0+days*DAY-10*MIN-1,true);
     String r=compare(expected(raw,t0+1000,t0+days*DAY-10*MIN),1000,new ArrayList<>(),new HashSet<>());int dh=0;for(Rec x:log)if(x.kind.equals("DHIKR"))dh++;if(dh>0)System.out.println("✓   ذكر متكرر اتشغّل "+dh);assertEquals("",r);}
 
   @org.robolectric.annotation.Implements(Service.class) public static class FgShadow extends ShadowService{static int n=0;

@@ -23,6 +23,10 @@ public class AwbahNativePlugin extends Plugin {
     @Override
     public void load() { INST = this; }
 
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) الشاشة اتقفلت: المرجع الثابت كان بيمسك الصفحة القديمة كلها في الذاكرة لحد ما واحدة جديدة تتفتح */
+    @Override
+    protected void handleOnDestroy() { if (INST == this) INST = null; super.handleOnDestroy(); }
+
     /** a button of the media notification was pressed: tell the page */
     static void emit(String a) {
         AwbahNativePlugin p = INST;
@@ -67,7 +71,7 @@ public class AwbahNativePlugin extends Plugin {
     public void mute(PluginCall call) {
         int min = call.getInt("min", 30);
         PrayerCore.setMute(getContext(), min > 0 ? System.currentTimeMillis() + min * 60000L : 0);
-        if (min > 0) DhikrService.stopNow();
+        if (min > 0) PrayerCore.hush(getContext());
         PrayerCore.refresh(getContext());
         JSObject r = new JSObject();
         r.put("muteUntil", PrayerCore.muteUntil(getContext()));
@@ -143,8 +147,8 @@ public class AwbahNativePlugin extends Plugin {
     public void sync(PluginCall call) {
         String data = call.getString("data");
         if (data == null) { call.reject("no data"); return; }
+        PrayerNotes.settle(getContext(), System.currentTimeMillis());   // بالقواعد القديمة، قبل ما الجديدة تتحفظ
         PrayerCore.save(getContext(), data);
-        if (PrayerCore.foreground) PrayerNotes.seen(getContext(), System.currentTimeMillis());
         PrayerCore.refresh(getContext());
         JSObject r = new JSObject();
         r.put("widgets", PrayerCore.widgetCount(getContext()));
@@ -383,6 +387,10 @@ public class AwbahNativePlugin extends Plugin {
         r.put("silent", v);
         try { r.put("dnd", PrayerCore.dndOnly(getContext())); } catch (Throwable ignored) { }
         try { r.put("muteUntil", PrayerCore.muteUntil(getContext())); } catch (Throwable ignored) { }
+        Boolean al = PrayerCore.alarmsHeard(getContext());
+        if (al != null) r.put("al", (boolean) al);
+        int av = PrayerCore.alarmVolume(getContext());
+        if (av >= 0) r.put("av", av);
         call.resolve(r);
     }
 

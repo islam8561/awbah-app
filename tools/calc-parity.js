@@ -20,6 +20,10 @@ const CASES=[
  {name:'نيويورك · ISNA',tz:'America/New_York',pr:{city:'نيويورك',lat:40.7128,lng:-74.006,method:'isna'},num:'ar'},
  {name:'جاكرتا · سنغافورة وماليزيا',tz:'Asia/Jakarta',pr:{city:'جاكرتا',lat:-6.2088,lng:106.8456,method:'sea'},num:'ar'},
  {name:'كراتشي · حنفي · +٦٠ صيفي يدوي',tz:'Asia/Karachi',pr:{city:'كراتشي',lat:24.8607,lng:67.0011,method:'karachi',hanafi:true,dst:60},num:'ar'},
+ /* (مراجعة ٢٢ ديسمبر ٢٠٢٦) فوق الدايرة القطبية: شمس ما بتغربش وليل ما بيطلعش، فالأوقات اللي ما اتحسبتش «—» وصفر في الاتنين */
+ {name:'ترومسو · شمس منتصف الليل',tz:'Europe/Oslo',pr:{city:'مكاني',lat:69.6492,lng:18.9553,method:'mwl'},num:'ar',gap:1},
+ {name:'سفالبارد · ليل قطبي طويل',tz:'Arctic/Longyearbyen',pr:{city:'مكاني',lat:78.2232,lng:15.6267,method:'mwl',hanafi:true},num:'lat',gap:1},
+ {name:'القطب الجنوبي · ٩٠ درجة',tz:'Antarctica/McMurdo',pr:{city:'مكاني',lat:-90,lng:180,method:'makkah'},num:'ar',gap:1},
  {name:'الدوحة · قطر (عشاء ٩٠) · صلوات مقفولة وأصوات خاصة',tz:'Asia/Qatar',pr:{city:'الدوحة',lat:25.2854,lng:51.531,method:'qatar',list:{fajr:1,dhuhr:0,asr:1,maghrib:1,isha:0},pv:{asr:'abdulbasit'},short:{fajr:1},iq:{fajr:25,dhuhr:10,asr:15,maghrib:5,isha:15}},num:'ar'},
 ];
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(WWW,p);
@@ -38,13 +42,16 @@ const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='ob
   // المتوقّع = نفس سطور natPrayerData و azNat، بس لـ٤٠٠ يوم بدل ١٤ و٨
   const J=await pg.evaluate(([n])=>__T(`(()=>{const data=natPrayerData(),X={days:{},ev:{},az:[]};const a=azCfg(),o=a.off*60000;
     for(let i=0;i<${n};i++){const k=addD(today(),i),t=ptimes(k);
-      X.days[k]={d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''};
-      X.ev[k]=P5.map(p=>({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}));
-      if(a.on){if(a.s)X.az.push({t:t.fajr.getTime()+o,k:'s'});if(a.m)X.az.push({t:t.asr.getTime()+o,k:'m'})}}
+      X.days[k]={d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()||0]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''};
+      X.ev[k]=P5.filter(p=>isFinite(+t[p])).map(p=>({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}));
+      if(a.on){if(a.s&&isFinite(+t.fajr))X.az.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))X.az.push({t:t.asr.getTime()+o,k:'m'})}if(i===13)X.az14=X.az.length}
     const noon=pk(today());noon.setHours(12);return JSON.stringify({data,X,noon:noon.getTime(),t0:today()})})()`),[N]);
   const {data,X,noon}=JSON.parse(J);await ctx.close();
   // الموبايل بيبدأ من يوم واحد بس (كأن الصفحة اتفتحت آخر مرة النهارده) وبعدين بيتسأل في أيام قدّام لحد ٤٠٠
-  const d1=JSON.parse(JSON.stringify(data));d1.days=d1.days.slice(0,1);d1.ev=d1.ev.filter(e=>e.t<d1.days[0].p[5][2]+1);d1.azk.ts=d1.azk.ts.slice(0,(d1.azk.ts.length&&d1.azk.ts[1]&&d1.azk.ts[1].t<d1.days[0].p[5][2])?2:1);
+  // (الصفحة بتبعت امبارح كمان من مراجعة ٢٢ ديسمبر، فالنهارده هو التاني)
+  const d1=JSON.parse(JSON.stringify(data));const T0=Object.keys(X.days)[0];
+  if(data.days.length!==15||data.days[1].d!==T0||!C.gap&&data.ev.length!==75)throw Error('المتوقع ١٥ يوم من امبارح');d1.days=d1.days.slice(1,2);
+  d1.ev=d1.ev.filter(e=>X.ev[T0].some(y=>y.t===e.t));const day1=Math.max(...d1.days[0].p.map(r=>r[2]));d1.azk.ts=d1.azk.ts.filter(x=>x.t<day1||x.k==='m'&&x.t<day1+36e5);
   const nows=[];for(let j=0;j<N-14;j+=7)nows.push(noon+j*864e5);nows.push(noon+(N-14)*864e5);
   const inF=path.join(TMP,'in.json'),outF=path.join(TMP,'out.json');
   // + نسخة كاملة (١٤ يوم) بنفس اللحظة: لازم ترجع زي ما هي بالظبط (الصفحة مرجع)
@@ -54,17 +61,17 @@ const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='ob
   const full=JSON.parse(fs.readFileSync(outF,'utf8'))[0],a0=data.azk.ts.length;
   /* الـ١٤ يوم من الصفحة ما يتلمسوش خالص، والأذكار (٨ أيام من الصفحة) تتكمّل لـ١٤ من غير ما يتغيّر اللي جه منها */
   const same=canon(full.ev)===canon(data.ev)&&canon(full.days)===canon(data.days)&&canon(full.azk.ts.slice(0,a0))===canon(data.azk.ts)
-    &&full.azk.ts.slice(a0).every(x=>x.x&&X.az.some(y=>y.t===x.t&&y.k===x.k))&&full.azk.ts.length===2*14;
-  let days=0,evs=0,azs=0,diff=[];const seen=new Set(),azSeen=new Set();
+    &&full.azk.ts.slice(a0).every(x=>x.x&&X.az.some(y=>y.t===x.t&&y.k===x.k))&&full.azk.ts.length===X.az14;
+  let days=0,evs=0,azs=0,gaps=0,diff=[];const seen=new Set(),azSeen=new Set();
   const strip=o=>{const c={...o};delete c.x;return c};
   outs.forEach(o=>{o.days.filter(x=>x.x).forEach(x=>{if(seen.has(x.d))return;seen.add(x.d);days++;const e=X.days[x.d];
       if(!e){diff.push('يوم زيادة '+x.d);return}if(canon(strip(x))!==canon(e))diff.push('days '+x.d+'\n  java '+JSON.stringify(strip(x))+'\n  js   '+JSON.stringify(e));
-      const je=o.ev.filter(v=>v.x&&v.t>=x.p[0][2]&&v.t<=x.p[5][2]).map(strip);evs+=je.length;
+      const q=x.p.map(r=>r[2]).filter(Boolean),je=o.ev.filter(v=>v.x&&v.t>=Math.min(...q)&&v.t<=Math.max(...q)).map(strip);evs+=je.length;if(q.length<6)gaps++;
       if(canon(je)!==canon(X.ev[x.d]))diff.push('ev '+x.d+'\n  java '+JSON.stringify(je)+'\n  js   '+JSON.stringify(X.ev[x.d]))});
     o.azk.ts.filter(x=>x.x).forEach(x=>{const k=x.t+x.k;if(azSeen.has(k))return;azSeen.add(k);azs++;if(!X.az.some(y=>y.t===x.t&&y.k===x.k))diff.push('ذكر مش متوقع '+JSON.stringify(x))})});
   const expDays=Object.keys(X.days).length-1;const miss=Object.keys(X.days).slice(1).filter(k=>!seen.has(k));if(miss.length)diff.push('أيام ناقصة: '+miss.slice(0,5).join(' '));
-  const ok=!diff.length&&same&&days===expDays;if(!ok)bad++;
-  console.log(`${ok?'✓':'✗'} ${C.name}: ${days}/${expDays} يوم، ${evs} صلاة، ${azs} ذكر${same?'':' — بيانات الصفحة (١٤ يوم) اتغيّرت أو الأذكار ما اتكمّلتش!'}`);
+  if(!!C.gap!==gaps>0)diff.push('أيام ناقصة المواقيت: '+gaps);const ok=!diff.length&&same&&days===expDays;if(!ok)bad++;
+  console.log(`${ok?'✓':'✗'} ${C.name}: ${days}/${expDays} يوم، ${evs} صلاة، ${azs} ذكر${gaps?`، ${gaps} يوم فيه «—»`:''}${same?'':' — بيانات الصفحة (١٤ يوم) اتغيّرت أو الأذكار ما اتكمّلتش!'}`);
   diff.slice(0,4).forEach(x=>console.log('   '+x));if(diff.length>4)console.log(`   … و${diff.length-4} اختلاف كمان`)}
  await br.close();srv.close();fs.rmSync(TMP,{recursive:true,force:true});
  console.log(bad?`\n✗ ${bad} حالة فيها اختلاف`:'\n✓ التطابق كامل: صفر دقيقة وصفر حرف في كل الحالات');process.exit(bad?1:0)})();

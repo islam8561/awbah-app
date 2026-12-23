@@ -6,6 +6,8 @@ const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);
   if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
   r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream'});
+  /* __ev = نداء دوال التطبيق من التجربة (زي tools/upgrade/h.js) */
+  if(p==='/index.html'){const h=fs.readFileSync(f,'utf8'),i=h.lastIndexOf('}\n</script>');r.end(h.slice(0,i)+'\nwindow.__ev=s=>eval(s);\n'+h.slice(i));return}
   if(p==='/vendor/firebase-firestore-compat.js'){r.end(fs.readFileSync(f,'utf8')+`\n;{const o=firebase.initializeApp.bind(firebase);firebase.initializeApp=(c,n)=>{const a=n?o({...c,projectId:'demo-awbah'},n):o({...c,projectId:'demo-awbah'});a.auth().useEmulator('http://127.0.0.1:${AU}',{disableWarnings:true});a.firestore().useEmulator('127.0.0.1',${FS});return a}}`);return}
   fs.createReadStream(f).pipe(r)});
 const STUB=()=>{const ok=()=>Promise.resolve({});const plug=new Proxy({},{get:(_,k)=>k==='addListener'?()=>Promise.resolve({remove(){}}):k==='getPending'?()=>Promise.resolve({notifications:[]}):k==='then'?undefined:ok});
@@ -33,6 +35,20 @@ const srvDoc=async id=>{const r=await fetch(`http://127.0.0.1:${FS}/v1/projects/
   const ADD={c:''},add=(p,x)=>p.evaluate(([c,x])=>{const f=document.querySelector(`form[data-grid="${c}"]`);f.elements.x.value=x;f.querySelector('button').click()},[ADD.c,x]);
   if(MODE==='anonoff'||MODE==='oldrules'){const p=await user('u1',MODE==='anonoff');await open(p);await p.click('#grGo');const m=await until(()=>err(p),20000);console.log('  رسالة:',m);
     T(MODE==='anonoff'?'خطوة ١ ناقصة ← رسالة الإنترنت':'خطوة ٢ ناقصة ← «حدثت مشكلة»',MODE==='anonoff'?/الاتصال بالإنترنت/.test(m||''):/حدثت مشكلة/.test(m||''),m)}
+  /* (مراجعة ٢٢ ديسمبر ٢٠٢٦، M09) ورد اتخفى أو خلص أو الميزة اتقفلت: متابعته الحيّة لازم تقف، حتى لو طلبها لسه في السكة */
+  else if(MODE==='watch'){const a=await user('ahmad'),ev=s=>a.evaluate(s=>window.__ev(s),s),live=()=>a.evaluate(()=>window.__live),st=async n=>{await until(async()=>await live()===n,5000);await zz(500);return live()};
+    const ids=[await ev(`grCreate('واحد','count',100,'')`),await ev(`grCreate('اتنين','count',100,'')`)];
+    await ev(`(()=>{window.__live=0;const P=Object.getPrototypeOf(firebase.apps.find(x=>x.name==='grp').firestore().doc('grp/x')),o=P.onSnapshot;P.onSnapshot=function(...a){const f=o.apply(this,a);let on=1;window.__live++;return()=>{if(on){on=0;window.__live--}f()}};
+      window.__re=()=>{Object.values(GR.subs).forEach(f=>{if(typeof f==='function')f()});GR.subs={};renderGr()};window.__w=wjFs;window.__m=grMem;__re()})()`);
+    T('وردين ظاهرين = متابعتين',await st(2)===2,await live());await today(a);await a.evaluate(()=>document.querySelector('[data-grx]').click());T('واحد اتخفى: متابعته وقفت',await st(1)===1,await live());
+    await ev(`(()=>{UI.gr=0;saveUI();renderGr()})()`);T('الميزة اتقفلت: مفيش متابعة',await st(0)===0,await live());await ev(`(()=>{UI.gr=1;saveUI();renderGr()})()`);T('واتفتحت: رجعت',await st(1)===1,await live());
+    await ev(`(()=>{S.cur=addD(today(),-1);renderToday(true)})()`);T('واقف على يوم تاني: الكارت مخفي والمتابعة زي ما هي',await st(1)===1&&await a.evaluate(()=>document.querySelector('#grCard').hidden));await ev(`(()=>{S.cur=today();renderToday(true)})()`);T('ورجع لليوم: متابعة واحدة مش اتنين',await st(1)===1,await live());
+    await ev(`(()=>{GR.me.forEach(g=>{g.end=addD(today(),-1)});renderGr()})()`);T('الورد خلص: مفيش متابعة',await st(0)===0,await live());await ev(`(()=>{GR.me.forEach(g=>{g.end='';g.hid=0})})()`);
+    /* الطلب لسه في السكة والورد اتخفى */
+    for(const[n,s]of[['الاتصال',`wjFs=async()=>{await new Promise(r=>setTimeout(r,900));return window.__w()}`],['العضوية',`(()=>{wjFs=window.__w;grMem=async(c,r)=>{await new Promise(z=>setTimeout(z,900));return window.__m(c,r)};GR.me.forEach(g=>{g.u=''})})()`]]){
+      await ev(s);await ev(`(()=>{GR.me.forEach(g=>{g.hid=0});__re()})()`);await zz(250);await ev(`(()=>{GR.me.forEach(g=>{g.hid=1});renderGr()})()`);await zz(2200);T('اتخفى و'+n+' لسه ما ردّش: مفيش متابعة بتبدأ بعدها',await live()===0&&await ev(`Object.keys(GR.subs).length`)===0,[await live(),await ev(`Object.keys(GR.subs).length`)]);
+      await ev(`(()=>{GR.me.forEach(g=>{g.hid=0});renderGr()})()`);await zz(200);await ev(`(()=>{GR.me.forEach(g=>{g.hid=1});renderGr();GR.me.forEach(g=>{g.hid=0});renderGr()})()`);T('واتخفى ورجع بسرعة: متابعة واحدة لكل ورد',await st(2)===2,await live())}
+    T('والكارت فيه الوردين',/واحد/.test(await card(a))&&/اتنين/.test(await card(a)),await card(a));T('مفيش أخطاء في الصفحة',!a.errs.length,a.errs)}
   else if(MODE==='typing'){const a=await user('ahmad');await open(a);await a.click('[data-grpk="3"]');await a.click('#grGo');const g=await until(async()=>{const x=await me(a);return x.length?x:null}),id=g[0].id;
     const b=await user('sara');await open(b);await b.click('[data-grm="join"]');await b.fill('#grCode',id);await b.click('#grJoinB');await until(async()=>(await me(b)).length);await until(async()=>/المشاركون: ٢/.test(await card(a)));await a.waitForTimeout(500);
     const I=`form[data-grid="${id}"] input`;await a.click(I);await a.keyboard.type('12');await b.evaluate(()=>{const f=document.querySelector('.grcf');f.elements.x.value='5';f.querySelector('button').click()});
@@ -102,6 +118,25 @@ const srvDoc=async id=>{const r=await fetch(`http://127.0.0.1:${FS}/v1/projects/
     T('زرار الحذف اختفى والكارت كمان',await b.evaluate(()=>!document.querySelector('[data-grwipe]')&&document.querySelector('#grCard').hidden));T('صاحب الورد ما اتأثرش',(await me(a)).length===1);
     await today(b);await open(b);await b.click('[data-grm="join"]');await b.fill('#grCode',id);await b.click('#grJoinB');await until(async()=>(await me(b)).length);await add(b,'5');await until(async()=>(await D(id)).c===75);T('يقدر ينضم من جديد بهوية جديدة',(await D(id)).c===75&&await uid(b)!==u,await err(b));
     T('مفيش أخطاء في الصفحة',!a.errs.length&&!b.errs.length,[a.errs,b.errs])}
+  else if(MODE==='many'){
+    /* عضويات كتير، وحذف الهوية بيفشل بعد ما السجلات اتمسحت (النت قطع في النص) */
+    const b=await user('sara'),ev=(p,s)=>p.evaluate(x=>window.__ev(x),s),N=35,ids=[...Array(N)].map((_,i)=>'MANY'+'ABCDEFGHJK'[i/10|0]+'ABCDEFGHJK'[i%10]+'2345'),V=v=>typeof v==='number'?{integerValue:v}:{stringValue:v};
+    const mk=id=>fetch(REST+'grp/'+id,{method:'PATCH',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({fields:{t:V('سورة الكهف'),k:V('done'),n:V(0),end:V(''),at:{timestampValue:new Date().toISOString()},m:V(1),d:V(0),c:V(0),amt:V(0),enc:V(0)}})});
+    const has=async u=>(await(await fetch(`http://127.0.0.1:${AU}/identitytoolkit.googleapis.com/v1/projects/demo-awbah/accounts:query`,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:'{}'})).json()).userInfo.some(x=>x.localId===u);
+    const left=async(L,u)=>(await Promise.all(L.map(i=>srvDoc(`grp/${i}/m/${u}`)))).filter(Boolean).length,press=async p=>{await p.evaluate(()=>{location.hash='#settings'});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[data-grwipe]').click());await p.waitForTimeout(300);await p.evaluate(()=>{const x=document.querySelector('[data-grwipe]');x&&x.click()})};
+    const flag=p=>p.evaluate(()=>localStorage.getItem('grpDel')),deny=p=>p.context().route(/accounts:delete/,r=>r.abort()),allow=p=>p.context().unroute(/accounts:delete/);
+    await Promise.all(ids.map(mk));for(const i of ids)await ev(b,`grJoin('${i}')`);await ev(b,`GR.me.slice(0,3).forEach(g=>{g.hid=1});grSave();renderGr()`);await b.waitForTimeout(500);const u=(await me(b))[0].u;
+    T(N+' عضوية: الفهرس كامل، والمعروض ١٠ بس',(await me(b)).length===N&&await b.evaluate(()=>document.querySelectorAll('#grCard .grg').length)===10&&await left(ids,u)===N,[(await me(b)).length]);
+    await deny(b);await press(b);await until(async()=>!(await me(b)).length,12000);await b.waitForTimeout(800);const tx=await b.evaluate(()=>[(document.querySelector('#toast')||{}).textContent,document.querySelector('#syncCard').innerText]);
+    T('كل السجلات اتمسحت، حتى المخفي',await left(ids,u)===0&&!(await me(b)).length,await left(ids,u));T('الهوية لسه: الرسالة بتقول الحقيقة، وما قالتش «حُذفت مشاركتك»',await has(u)&&await flag(b)==='1'&&/يُستكمل/.test(tx[0])&&/يُستكمل/.test(tx[1])&&!/^حُذفت مشاركتك/.test(tx[0]),tx);
+    await b.reload();await b.waitForTimeout(7500);T('فتحة تانية والنت لسه بيقطع: الطلب محفوظ',await flag(b)==='1'&&await has(u));
+    await allow(b);await b.evaluate(()=>dispatchEvent(new Event('online')));await until(async()=>!(await flag(b)),12000);T('النت رجع: الهوية اتحذفت لوحدها والطلب خلص',!(await has(u))&&!(await flag(b))&&await b.evaluate(()=>!document.querySelector('[data-grwipe]')));
+    /* حذف ما كملش وبعده انضمام جديد */
+    const c=await user('omar');await ev(c,`grJoin('${ids[0]}')`);const u1=(await me(c))[0].u;await deny(c);await press(c);await until(()=>flag(c),12000);await until(async()=>!(await me(c)).length);await allow(c);await ev(c,`grJoin('${ids[1]}')`);const m=await me(c);
+    T('انضمام بعد حذف ما كملش: القديمة اتحذفت الأول والجديد بهوية جديدة',m.length===1&&m[0].u!==u1&&!(await has(u1))&&!(await flag(c))&&await left([ids[1]],m[0].u)===1,m);
+    await deny(c);await press(c);await until(()=>flag(c),12000);await until(async()=>!(await me(c)).length);await ev(c,`grJoin('${ids[2]}')`);const m2=await me(c);await allow(c);T('ولو لسه مش راضي يتحذف: الانضمام بيكمّل وطلب الحذف بيتلغي',m2.length===1&&m2[0].u===m[0].u&&!(await flag(c)),m2);
+    await c.reload();await c.waitForTimeout(7000);T('فتحة بعدها: العضوية الجديدة سليمة وما اتحذفتش',(await me(c)).length===1&&await has(m2[0].u)&&await left([ids[2]],m2[0].u)===1);
+    T('مفيش أخطاء في الصفحة',!b.errs.length&&!c.errs.length,[b.errs,c.errs])}
   else if(MODE==='ident'){
     const a=await user('ahmad'),b=await user('sara');await open(a);await a.click('#grGo');let g=await until(async()=>{const x=await me(a);return x.length?x:null});const id=g[0].id;
     await open(b);await b.click('[data-grm="join"]');await b.fill('#grCode',id);await b.click('#grJoinB');await until(async()=>(await me(b)).length);

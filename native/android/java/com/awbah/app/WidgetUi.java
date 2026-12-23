@@ -143,6 +143,7 @@ final class WidgetUi {
         JSONArray p = t == null ? null : t.optJSONArray("p");
         if (p == null || p.length() < 6) return 0;
         long sunrise = p.optJSONArray(1).optLong(2), maghrib = p.optJSONArray(4).optLong(2), isha = p.optJSONArray(5).optLong(2);
+        if (sunrise <= 0 || maghrib <= 0) return 0;   // الشمس ما بتغربش أو ما بتشرقش (أقصى الشمال): الشكل العادي
         if (now >= sunrise && now < maghrib) return 0;
         if (now >= maghrib && now < isha) return 1;
         return 2;
@@ -287,8 +288,9 @@ final class WidgetUi {
                 JSONObject o = days.optJSONObject(i);
                 JSONArray pr = o == null ? null : o.optJSONArray("p");
                 if (pr == null || pr.length() == 0) continue;
-                long isha = pr.optJSONArray(pr.length() - 1).optLong(2);
-                if (isha + 30 * 60000L > now) day = pr;
+                long end = 0;   // آخر وقت محسوب في اليوم: العشاء، أو العصر لو المغرب والعشاء ما اتحسبوش (أقصى الشمال)
+                for (int k = 0; k < pr.length(); k++) { JSONArray r = pr.optJSONArray(k); if (r != null) end = Math.max(end, r.optLong(2)); }
+                if (end + 30 * 60000L > now) day = pr;
             }
         }
         for (int i = 0; i < NAME.length; i++) {

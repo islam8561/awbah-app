@@ -26,12 +26,7 @@ public class PrayerReceiver extends BroadcastReceiver {
         if (PrayerCore.ACTION_MUTE.equals(a) || PrayerCore.ACTION_UNMUTE.equals(a)) {
             boolean mute = PrayerCore.ACTION_MUTE.equals(a);
             PrayerCore.setMute(context, mute ? System.currentTimeMillis() + 30 * 60000L : 0);
-            if (mute) {
-                DhikrService.stopNow();
-                if (AdhanService.playing) {
-                    try { context.startService(new Intent(context, AdhanService.class).setAction(AdhanService.A_STOP)); } catch (Exception ignored) { }
-                }
-            }
+            if (mute) PrayerCore.hush(context);
             PrayerCore.refresh(context);
             return;
         }

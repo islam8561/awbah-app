@@ -46,8 +46,24 @@ public final class PrayerCore {
 
     private PrayerCore() {}
 
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) في أول لحظات من فتح التطبيق الصفحة لسه ما قرتش المنبهات، فبتبعت القواعد من غير fx: المواعيد اللي عندنا
+     *  بتفضل زي ما هي لحد ما تبعتها كاملة. لو اتقفل قبلها ما يضيعش منبه. */
     static void save(Context c, String json) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("data", json).apply();
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        try {
+            JSONObject n = new JSONObject(json), rx = n.optJSONObject("rx");
+            if (rx != null && !rx.has("fx")) {
+                String old = sp.getString("data", null);
+                JSONObject o = old == null ? null : new JSONObject(old).optJSONObject("rx");
+                JSONArray fx = o == null ? null : o.optJSONArray("fx");
+                if (fx != null) {
+                    rx.put("fx", fx);
+                    rx.put("fc0", o.optString("fc0", o.optString("c0")));   // أرقام أيامها محسوبة من أول الجدول القديم
+                    json = n.toString();
+                }
+            }
+        } catch (Exception ignored) { }
+        sp.edit().putString("data", json).apply();
     }
 
     static JSONObject load(Context c) {
@@ -335,6 +351,7 @@ public final class PrayerCore {
         for (int k = 0; k < ev.length(); k++) {
             JSONObject e = ev.optJSONObject(k);
             if (e == null) continue;
+            if (e.optInt("v", 1) == 0) continue;   // (مراجعة ٢٢ ديسمبر ٢٠٢٦) الصلاة المقفولة في الإعدادات: لا أذان ولا إقامة
             int iq = e.optInt("iq", 0);
             long t = e.optLong("t") + iq * 60000L;
             if (iq <= 0 || t <= now) continue;
@@ -572,6 +589,7 @@ public final class PrayerCore {
                 .setContentTitle("حان الآن موعد أذان " + name)
                 .setContentText("اضغط لإيقافه")
                 .setAutoCancel(true)
+                .setSilent(muted(c))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(openApp(c));
             NotificationManagerCompat.from(c).notify(7003, b.build());
@@ -635,6 +653,22 @@ public final class PrayerCore {
     }
 
     private static MediaPlayer mp;
+    private static Runnable speaking;   // بيوقف «بقي على الصلاة» وهو شغال
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «إسكات ٣٠ دقيقة» من أي زرار (جوّه التطبيق أو في الإشعار الثابت): كل صوت شغال دلوقتي بيسكت، والتذكيرات
+     *  نفسها بتفضل. قبل كده زرار التطبيق كان بيوقف الذكر المتكرر بس، وزرار الإشعار كان بيسيب الإقامة والأذكار شغالين. */
+    static void hush(Context c) {
+        final Context app = c.getApplicationContext();
+        if (Looper.myLooper() != Looper.getMainLooper()) { new Handler(Looper.getMainLooper()).post(() -> hush(app)); return; }
+        DhikrService.stopNow();
+        IqamaService.stopNow();
+        AzkarService.hush();
+        Runnable r = speaking;
+        if (r != null) r.run();
+        if (AdhanService.playing) {
+            try { app.startService(new Intent(app, AdhanService.class).setAction(AdhanService.A_STOP)); } catch (Exception ignored) { }
+        }
+    }
 
     static boolean hasClip(Context c, String name) {
         try { AssetFileDescriptor f = c.getAssets().openFd("public/audio/left/" + name + ".mp3"); f.close(); return true; }
@@ -654,6 +688,7 @@ public final class PrayerCore {
         final Runnable finish = () -> {
             if (over[0]) return;
             over[0] = true;
+            speaking = null;
             try { if (mp != null) mp.release(); } catch (Exception ignored) {}
             mp = null;
             if (done != null) try { done.finish(); } catch (Exception ignored) {}
@@ -661,6 +696,7 @@ public final class PrayerCore {
         final String[] list = clips == null ? new String[0] : clips.split(",");
         for (String n : list) if (!hasClip(app, n)) { finish.run(); return; }
         if (list.length == 0) { finish.run(); return; }
+        speaking = finish;
         h.postDelayed(finish, 9000); // a receiver may not stay awake longer than ~10 s
         final int[] i = {0};
         final Runnable[] next = new Runnable[1];
@@ -733,6 +769,29 @@ public final class PrayerCore {
             }
         } catch (Throwable ignored) { }
         return false;
+    }
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «عدم الإزعاج» سايب المنبهات (والأذان صوته على قناتها) تتسمع؟ null = الهاتف ما قالش.
+     *  «كتم كامل» بيمنعها، و«المنبهات فقط» بيسيبها، و«الأولوية» حسب اختيار المستخدم من أندرويد ٩، وقبله كانت دايمًا مسموحة.
+     *  من ١١: getConsolidatedNotificationPolicy هي السياسة الشغالة فعلًا، لأن getNotificationPolicy بقت ترجّع قاعدة التطبيق نفسه
+     *  (NotificationManagerService في مصدر أندرويد). */
+    static Boolean alarmsHeard(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            int f = nm.getCurrentInterruptionFilter();
+            if (f == android.app.NotificationManager.INTERRUPTION_FILTER_NONE) return false;
+            if (f == android.app.NotificationManager.INTERRUPTION_FILTER_ALL || f == android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS) return true;
+            if (f != android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY) return null;
+            if (Build.VERSION.SDK_INT < 28) return true;
+            android.app.NotificationManager.Policy p = Build.VERSION.SDK_INT >= 30 ? nm.getConsolidatedNotificationPolicy() : nm.getNotificationPolicy();
+            return p == null ? null : (p.priorityCategories & android.app.NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS) != 0;
+        } catch (Throwable e) { return null; }
+    }
+
+    /** مستوى صوت المنبه (قناة الأذان)، أو −1 لو الهاتف ما قالش */
+    static int alarmVolume(Context c) {
+        try { return ((AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).getStreamVolume(AudioManager.STREAM_ALARM); } catch (Throwable e) { return -1; }
     }
 
     /** (build 98) from the adhan until a while after the iqama («dq» minutes, 15 by default) the repeated dhikr keeps quiet:

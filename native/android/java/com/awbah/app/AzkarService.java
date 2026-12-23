@@ -50,6 +50,10 @@ public class AzkarService extends Service {
     final Handler h = new Handler(Looper.getMainLooper());
     long at0 = 0, start0 = 0;
     boolean evening = false;
+    static AzkarService inst;
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «إسكات ٣٠ دقيقة» والأذكار شغالة: الصوت بيقف والتذكير بيفضل */
+    static void hush() { AzkarService s = inst; if (s != null && s.mp != null) { log(s, s.at0, "muted"); s.end(true); } }
 
     /** the last reminder: { at (its time), t (now), why, nv / nm (notification volume / max) } */
     static void log(Context c, long at, String why) {
@@ -78,6 +82,7 @@ public class AzkarService extends Service {
             end(false);
             return START_NOT_STICKY;
         }
+        inst = this;
         evening = intent != null && "m".equals(intent.getStringExtra("k"));
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
         at0 = at;
@@ -201,6 +206,7 @@ public class AzkarService extends Service {
      * keep = false: the reminder is over or the user dismissed it, so the notification goes too.
      */
     void end(boolean keep) {
+        if (inst == this) inst = null;
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
@@ -228,6 +234,7 @@ public class AzkarService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (inst == this) inst = null;
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;

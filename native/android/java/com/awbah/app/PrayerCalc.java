@@ -88,7 +88,8 @@ final class PrayerCalc {
 
     private static double asr(double J, double lat, double f, double t) {
         double[] s = sun(J + t);
-        return ang(J, lat, -acot(f + tan(Math.abs(lat - s[0]))), t, false);
+        double z = Math.abs(lat - s[0]);
+        return z < 90 ? ang(J, lat, -acot(f + tan(z)), t, false) : Double.NaN;   // الشمس تحت الأفق حتى الظهر: مفيش ظل يتقاس
     }
 
     // ---------- النصوص (t12 / NUM / pname في www/index.html) ----------
@@ -136,6 +137,15 @@ final class PrayerCalc {
         Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         u.clear(); u.set(y, m0, d, 0, 0, 0);
         return u.getTimeInMillis();
+    }
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) الساعة h:mi في يوم محلي ← لحظة مطلقة، زي setHours في JavaScript بالظبط: الساعة اللي ما بتجيش يوم
+     *  تقديم التوقيت، أو اللي بتيجي مرتين يوم تأخيره، بتتحسب بفرق التوقيت اللي قبل التغيير (ECMA-262، LocalTime). Calendar في
+     *  Java بياخد المرة التانية، فكان هيفرق ساعة يوم واحد في السنة. */
+    static long wall(Calendar day, int h, int mi, TimeZone zone) {
+        long w = Date0(day) + h * 3600000L + mi * 60000L;
+        long a = w - zone.getOffset(w - DAY), b = w - zone.getOffset(w + DAY);
+        if (zone.getOffset(a) == w - a) return a;
+        return zone.getOffset(b) == w - b ? b : a;
     }
 
     // ---------- بيانات محفوظة من نسخة قديمة ----------
@@ -255,11 +265,10 @@ final class PrayerCalc {
                     boolean fri = day.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
                     JSONArray p = new JSONArray();
                     for (int k = 0; k < 6; k++) {
-                        if (t[k] == Long.MIN_VALUE) { p = null; break; }
+                        boolean no = t[k] == Long.MIN_VALUE;   // ما اتحسبش (أقصى الشمال): «—» وصفر زي الصفحة، أحسن من وقت غلط
                         String n = k == 2 && fri ? "الجمعة" : N6[k];
-                        p.put(new JSONArray().put(n).put(t12(t[k], zone, ar)).put(t[k]));
+                        p.put(new JSONArray().put(n).put(no ? "—" : t12(t[k], zone, ar)).put(no ? 0L : t[k]));
                     }
-                    if (p == null) continue;   // يوم ما اتحسبش (أقصى الشمال): أحسن من وقت غلط
                     JSONObject o = new JSONObject();
                     o.put("d", key(day)); o.put("p", p);
                     o.put("g", inT ? g.optString(ci, "") : ""); o.put("h", inT && h != null ? h.optString(ci, "") : "");
@@ -267,6 +276,7 @@ final class PrayerCalc {
                     days2.put(o);
                     for (int j = 0; j < 5; j++) {
                         int k = P5I[j];
+                        if (t[k] == Long.MIN_VALUE) continue;
                         JSONObject e = new JSONObject();
                         e.put("n", k == 2 && fri ? "الجمعة" : N6[k]);
                         e.put("k", k == 2 && fri ? "jumua" : P6[k]);
@@ -310,8 +320,8 @@ final class PrayerCalc {
             if (p == null || p.length() < 4) continue;
             long fj = p.optJSONArray(0).optLong(2), as = p.optJSONArray(3).optLong(2);
             // أول يوم بعد آخر ذكر من الصفحة بس، بنفس ترتيب azNat (الصباح ثم المساء)
-            if (s && fj + o > mx) { ts.put(new JSONObject().put("t", fj + o).put("k", "s").put("x", 1)); }
-            if (m && as + o > mx) { ts.put(new JSONObject().put("t", as + o).put("k", "m").put("x", 1)); }
+            if (s && fj > 0 && fj + o > mx) { ts.put(new JSONObject().put("t", fj + o).put("k", "s").put("x", 1)); }
+            if (m && as > 0 && as + o > mx) { ts.put(new JSONObject().put("t", as + o).put("k", "m").put("x", 1)); }
         }
     }
 }

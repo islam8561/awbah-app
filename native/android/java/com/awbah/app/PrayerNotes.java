@@ -21,9 +21,12 @@ import java.util.List;
  * الضحى، الثلث الأخير، الإمساك والإفطار. كانت إشعارات Capacitor من natSched لـ٧ أيام وأول ١٠٠ بس، فكانت بتقف لو التطبيق
  * ما اتفتحش. دلوقتي بتتحسب من نفس المواقيت (days بعد PrayerCalc.extend) بالقواعد rx.nr اللي الصفحة بتبعتها (natNotes).
  *
+ * (مراجعة ٢٢ ديسمبر ٢٠٢٦) ومعاهم المواعيد الثابتة (rx.fx ← natFixed): منبهات المستخدم، رسالة اليوم، ورد الختمة، الاشتراكات، وتذكير
+ * ركن المرأة. كانت لسه على Capacitor، فكانت بتقف بعد أسبوع من غير فتح، أو بعد ١٠٠ إشعار، وبتتلغي كل ما التطبيق يتفتح.
+ *
  * - منبّه واحد للإشعار الجاي (زي الأذان)، ولما يرن بننشر كل اللي جه وقته وبنجدول اللي بعده.
  * - طول ما التطبيق مفتوح ما بننشرش حاجة — زي Capacitor بالظبط (natClear كان بيلغيهم أول ما الصفحة تظهر).
- * - إشعار واحد لكل حدث (قرار ١٢٨): رقم ثابت لكل نوع، فالجديد من نفس النوع بيحل محل القديم.
+ * - إشعار واحد لكل حدث (قرار ١٢٨): رقم ثابت لكل نوع (وفي المواعيد الثابتة لكل منبه)، فالجديد من نفس النوع بيحل محل القديم.
  * - events() من غير Android خالص، علشان tools/notes-parity.js يقارنها بـnatSched القديمة.
  */
 final class PrayerNotes {
@@ -31,10 +34,11 @@ final class PrayerNotes {
 
     static final String ACTION = "com.awbah.app.PRAYER_NOTE";
     static final String[] KINDS = {"pre", "post", "iq", "sl", "duha", "third", "imsak", "iftar"};
+    static final String FX = "fx";
     static final long DAY = 86400000L;
 
     static final class Ev {
-        long at; String kind, title, body, ch, go;
+        long at; String kind, title, body, ch, go, id = "";   // id: اسم الموعد الثابت (al-…، dm، kh-…، sub-…، gh)، وفاضي لإشعارات الصلاة
         Ev(long at, String kind, String title, String body, String ch, String go) {
             this.at = at; this.kind = kind; this.title = title; this.body = body; this.ch = ch; this.go = go;
         }
@@ -44,8 +48,17 @@ final class PrayerNotes {
     static List<Ev> events(JSONObject d, long from, long to, java.util.TimeZone zone) {
         List<Ev> out = new ArrayList<>();
         JSONObject rx = d == null ? null : d.optJSONObject("rx");
-        JSONArray nr = rx == null ? null : rx.optJSONArray("nr"), days = d == null ? null : d.optJSONArray("days");
-        if (nr == null || days == null || nr.length() == 0) return out;
+        if (rx == null) return out;
+        prayer(out, d, rx, from, to, zone);
+        fixed(out, rx, from, to, zone);
+        java.util.Collections.sort(out, (a, b) -> Long.compare(a.at, b.at));
+        return out;
+    }
+
+    /** إشعارات الصلاة (rx.nr) */
+    private static void prayer(List<Ev> out, JSONObject d, JSONObject rx, long from, long to, java.util.TimeZone zone) {
+        JSONArray nr = rx.optJSONArray("nr"), days = d.optJSONArray("days");
+        if (nr == null || days == null || nr.length() == 0) return;
         boolean ar = rx.optBoolean("nar", true);
         JSONArray iq = rx.optJSONArray("iq"), hm = rx.optJSONArray("m");
         java.util.Calendar c0 = PrayerCalc.parse(rx.optString("c0", ""), zone);
@@ -55,8 +68,15 @@ final class PrayerNotes {
             if (p == null || p.length() < 6) continue;
             long[] t6 = new long[6];
             String[] n6 = new String[6];
-            for (int k = 0; k < 6; k++) { JSONArray r = p.optJSONArray(k); t6[k] = r == null ? 0 : r.optLong(2); n6[k] = r == null ? "" : r.optString(0, ""); }
-            if (t6[5] + 6 * 3600000L < from || t6[0] - 6 * 3600000L > to) continue;   // يوم بعيد: ولا إشعار منه يقع في المدى
+            long lo = Long.MAX_VALUE, hi = 0;   // صفر = وقت ما اتحسبش (أقصى الشمال)، فمالوش إشعارات
+            for (int k = 0; k < 6; k++) {
+                JSONArray r = p.optJSONArray(k);
+                t6[k] = r == null ? 0 : r.optLong(2); n6[k] = r == null ? "" : r.optString(0, "");
+                if (t6[k] > 0) { lo = Math.min(lo, t6[k]); hi = Math.max(hi, t6[k]); }
+            }
+            // يوم بعيد: ولا إشعار منه يقع في المدى. (مراجعة ٢٢ ديسمبر ٢٠٢٦) النهاية يوم كامل بعد العشاء، مش ٦ ساعات: «الثلث الأخير» محسوب
+            // لحد فجر اليوم اللي بعده، وفي ليالي الشتا الطويلة بييجي بعد العشاء بأكتر من ٦ ساعات فكان بيضيع
+            if (hi == 0 || hi + DAY < from || lo - 6 * 3600000L > to) continue;
             long[] t5 = {t6[0], t6[2], t6[3], t6[4], t6[5]};
             String[] n5 = {n6[0], n6[2], n6[3], n6[4], n6[5]};
             java.util.Calendar day = PrayerCalc.parse(dy.optString("d", ""), zone);
@@ -72,7 +92,7 @@ final class PrayerNotes {
                     JSONArray ps = r.optJSONArray("ps");
                     long M = r.optLong("m", 60) * 60000L;
                     for (int j = 0; j < 5; j++) {
-                        if (ps == null || ps.optInt(j, 0) != 1) continue;
+                        if (ps == null || ps.optInt(j, 0) != 1 || t5[j] <= 0) continue;
                         long x = t5[j] + M;
                         for (int g = 0; g < 3; g++) {
                             boolean moved = false;
@@ -92,20 +112,81 @@ final class PrayerNotes {
                     JSONArray np = nx == null ? null : nx.optJSONArray("p");
                     if (np == null || np.optJSONArray(0) == null) continue;
                     long f = np.optJSONArray(0).optLong(2), m = t6[4], n = f - m;
+                    if (f <= 0 || m <= 0) continue;
                     add(out, from, to, (long) (f - n / 3.0), k, ti, b, ch, go, "", zone, ar);   // new Date(f - n/3) بيقطع الكسور زي (long)
                 } else {
                     JSONArray o = r.optJSONArray("o");
                     if (o == null) continue;
                     for (int j = 0; j < 5; j++) {
-                        if (o.isNull(j)) continue;
+                        if (o.isNull(j) || t5[j] <= 0) continue;
                         long at = t5[j] + Math.round(o.optDouble(j, 0) * 60000.0);
                         add(out, from, to, at, k, ti, b, ch, go, n5[j], zone, ar);
                     }
                 }
             }
         }
-        java.util.Collections.sort(out, (a, b) -> Long.compare(a.at, b.at));
-        return out;
+    }
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) المواعيد الثابتة: {id, h, m, ti, b, ch, go} واليوم واحد من دول:
+     *  w = أيام الأسبوع (٧ خانات، الأحد أولًا) · q = جدول من c0 (الأيام البيض) · d = يوم بعينه · at = لحظة بعينها. وf = أول يوم.
+     *  النص b، أو bl[(bi + رقم اليوم) % الطول] (رسالة اليوم)، أو bp[0] + رقم الورد + bp[1] لحد n (الختمة). الساعة محلية، فلو
+     *  المستخدم سافر المنبه بيرن بساعة المكان الجديد. */
+    private static void fixed(List<Ev> out, JSONObject rx, long from, long to, java.util.TimeZone zone) {
+        JSONArray fx = rx.optJSONArray("fx");
+        if (fx == null || fx.length() == 0 || to <= from) return;
+        boolean ar = rx.optBoolean("nar", true);
+        java.util.Calendar c0 = PrayerCalc.parse(rx.optString("fc0", rx.optString("c0", "")), zone), c = java.util.Calendar.getInstance(zone);
+        c.setTimeInMillis(from);
+        java.util.Calendar first = PrayerCalc.parse(PrayerCalc.key(c), zone);
+        c.setTimeInMillis(to);
+        int n = PrayerCalc.daysBetween(first, PrayerCalc.parse(PrayerCalc.key(c), zone));
+        if (c0 == null) c0 = first;
+        // جدول الأيام مرة واحدة لكل القواعد: ci = رقم اليوم في الجدول، وwd = يوم الأسبوع (٠ = الأحد)
+        String[] key = new String[n + 1];
+        java.util.Calendar[] dy = new java.util.Calendar[n + 1];
+        for (int i = 0; i <= n; i++) {
+            dy[i] = (java.util.Calendar) first.clone();
+            dy[i].add(java.util.Calendar.DAY_OF_MONTH, i);
+            key[i] = PrayerCalc.key(dy[i]);
+        }
+        int ci0 = PrayerCalc.daysBetween(c0, first), wd0 = first.get(java.util.Calendar.DAY_OF_WEEK) - 1;
+        for (int ri = 0; ri < fx.length(); ri++) {
+            JSONObject r = fx.optJSONObject(ri);
+            if (r == null) continue;
+            String ti = r.optString("ti", ""), b = r.optString("b", ""), w = r.optString("w", ""), q = r.optString("q", ""),
+                d1 = r.optString("d", ""), f = r.optString("f", "");
+            long at0 = r.optLong("at", 0);
+            if (at0 > 0) { if (at0 >= from && at0 < to) put(out, r, at0, ti, b); continue; }
+            JSONArray bl = r.optJSONArray("bl"), bp = r.optJSONArray("bp");
+            java.util.Calendar fc = f.isEmpty() ? null : PrayerCalc.parse(f, zone);
+            int f0 = fc == null ? 0 : Math.max(0, PrayerCalc.daysBetween(c0, fc));
+            for (int i = 0; i <= n; i++) {
+                int ci = ci0 + i;
+                boolean on = !d1.isEmpty() ? d1.equals(key[i])
+                    : !q.isEmpty() ? ci >= 0 && ci < q.length() && q.charAt(ci) == '1'
+                    : day(w, wd0 + i);
+                if (!on || (fc != null && key[i].compareTo(f) < 0)) continue;
+                long at = PrayerCalc.wall(dy[i], r.optInt("h", 0), r.optInt("m", 0), zone);
+                if (at < from || at >= to) continue;
+                String t = b;
+                if (bl != null && bl.length() > 0) t = bl.optString(Math.floorMod(r.optInt("bi", 0) + ci, bl.length()), b);
+                else if (bp != null) {
+                    // رقم الورد = اللي قبل الجدول (i0) + أيام القراءة من أول الجدول (أو من بداية الختمة) لحد اليوم ده
+                    int s = r.optInt("i0", 0);
+                    for (int j = f0; j <= ci; j++) if (day(w, wd0 + j - ci0)) s++;
+                    if (s <= r.optInt("n", 0)) t = bp.optString(0, "") + PrayerCalc.digits(String.valueOf(s), ar) + bp.optString(1, "");
+                }
+                put(out, r, at, ti, t);
+            }
+        }
+    }
+
+    private static boolean day(String w, int wd) { return w.length() == 7 && w.charAt(Math.floorMod(wd, 7)) == '1'; }
+
+    private static void put(List<Ev> out, JSONObject r, long at, String ti, String b) {
+        Ev e = new Ev(at, FX, ti, b, r.optString("ch", "awbah-alarm"), r.optString("go", ""));
+        e.id = r.optString("id", "");
+        out.add(e);
     }
 
     private static void add(List<Ev> out, long from, long to, long at, String k, String ti, String b, String ch, String go, String n, java.util.TimeZone zone, boolean ar) {
@@ -120,22 +201,34 @@ final class PrayerNotes {
         return PendingIntent.getBroadcast(c, 7015, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static final long LATE = 10 * 60000L;
+    /** إشعار الصلاة اللي فات وقته بأكتر من ١٠ دقايق مالوش لازمة. لكن المنبه (دوا، موعد) والموبايل كان مقفول وقته بينزل لحد ١٢ ساعة بعده،
+     *  زي ما Capacitor كان بيعمل بعد إعادة التشغيل */
+    static final long LATE = 10 * 60000L, LATE_FX = 12 * 3600000L;
 
-    /** أول لحظة لسه ما اتنشرش اللي بعدها: بعد آخر إشعار اتنشر (noteLast)، ومش أقدم من ١٠ دقايق */
-    private static long from(SharedPreferences sp, long now) {
+    /** اللي لسه ما اتنشرش لحد to: بعد آخر إشعار اتنشر (noteLast)، ومش أقدم من مهلة نوعه */
+    private static List<Ev> pending(JSONObject d, SharedPreferences sp, long now, long to) {
         long last = sp.getLong("noteLast", 0);
         // أول مرة (تحديث من نسخة كانت إشعاراتها من Capacitor)، أو ساعة الموبايل كانت سابقة واتظبطت: نبدأ من دلوقتي،
         // وإلا كل الإشعارات كانت هتقف لحد ما الوقت الغلط ده ييجي
         if (last <= 0 || last > now + 60000L) { last = now; sp.edit().putLong("noteLast", now).apply(); }
-        return Math.max(now - LATE, last + 1);
+        List<Ev> L = events(d, Math.max(now - LATE_FX, last + 1), to, java.util.TimeZone.getDefault()), out = new ArrayList<>();
+        for (Ev e : L) if (FX.equals(e.kind) || e.at >= now - LATE) out.add(e);
+        return out;
     }
 
-    /** الصفحة مفتوحة وبتعمل مزامنة: اللي وقته عدّى لحد دلوقتي ظهر جوّه التطبيق (أو الإعداد لسه متغيّر)، فما يتنشرش متأخر */
-    static void seen(Context c, long now) {
+    /** التطبيق ظاهر: اللي وقته عدّى لحد دلوقتي ظهر جوّه (أو الإعداد لسه متغيّر)، فما يتنشرش متأخر. بيتنادى كمان لحظة ما التطبيق
+     *  يختفي (MainActivity.onPause): منبّه اتأخر شوية ما ينزّلش اللي الصفحة لسه عارضاه. */
+    static synchronized void seen(Context c, long now) {
         SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
         long last = sp.getLong("noteLast", 0);
         if (last < now || last > now + 60000L) sp.edit().putLong("noteLast", now).apply();
+    }
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) قبل ما بيانات جديدة تتحفظ: اللي وقته جه بالقواعد القديمة يتنشر، وبعدها نبدأ من دلوقتي. وإلا منبه «٩ الصبح»
+     *  اتضاف الضهر من موبايل تاني (والتطبيق شغال في الخلفية) كان هينزل على طول كأنه فات الهاتف وهو مقفول. */
+    static synchronized void settle(Context c, long now) {
+        due(c, PrayerCore.load(c), now);
+        seen(c, now);
     }
 
     /** منبّه واحد للإشعار الجاي. بيتنادى من PrayerCore.refresh وبعد كل رنّة.
@@ -147,7 +240,8 @@ final class PrayerNotes {
         if (am == null) return;
         PendingIntent p = pi(c);
         SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
-        List<Ev> L = events(d, from(sp, now), now + 15 * DAY, java.util.TimeZone.getDefault());
+        List<Ev> L = pending(d, sp, now, now + 15 * DAY);
+        if (L.isEmpty()) L = pending(d, sp, now, now + 400 * DAY);   // منبّه لمرة واحدة بعد شهر، والباقي كله مقفول
         if (L.isEmpty()) { am.cancel(p); return; }
         long at = L.get(0).at;
         // نفس نوع منبّه Capacitor اللي كان بيستخدمه للإشعارات دي (setExactAndAllowWhileIdle لو مسموح، وإلا غير دقيق)
@@ -159,25 +253,38 @@ final class PrayerNotes {
         }
     }
 
-    /** المنبّه رن: كل اللي وقته جه (ومش متأخر أكتر من ١٠ دقايق) يتنشر مرة واحدة، وبعدين اللي بعده يتجدول */
-    static void fire(Context c) {
+    /** المنبّه رن: كل اللي وقته جه (ومش متأخر أكتر من مهلته) يتنشر مرة واحدة، وبعدين اللي بعده يتجدول.
+     *  (مراجعة ٢٢ ديسمبر ٢٠٢٦) النهاية «دلوقتي» بالظبط، من غير أي سماح لقدّام: كان فيه ٣٠ ثانية، فلو تنبيه «قبل الأذان» اتأخر
+     *  ورن في آخر نص دقيقة قبل المغرب، كان «حان وقت الإفطار» بينزل معاه بدري. ولو المنبّه نفسه رن بدري بجزء من الثانية:
+     *  مفيش حاجة تتنشر ولا تتسجّل، وschedule بيحط نفس الموعد تاني. */
+    static synchronized void fire(Context c) {
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(c);
+        due(c, d, now);
+        schedule(c, d, now);
+    }
+
+    private static void due(Context c, JSONObject d, long now) {
         SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, Context.MODE_PRIVATE);
-        List<Ev> L = events(d, from(sp, now), now + 30000L, java.util.TimeZone.getDefault());
+        List<Ev> L = pending(d, sp, now, now + 1L);
         long last = sp.getLong("noteLast", 0), mx = last;
         for (Ev e : L) {
             mx = Math.max(mx, e.at);
             if (!PrayerCore.foreground) post(c, e);
         }
         if (mx > last) sp.edit().putLong("noteLast", mx).apply();
-        schedule(c, d, now);
+    }
+
+    /** رقم الإشعار: ٧١٠١–٧١٠٨ لأنواع الصلاة، ورقم ثابت من اسم الموعد للمنبهات وغيرها (بعيد عن أرقام التطبيق كلها) */
+    static int idOf(Ev e) {
+        if (FX.equals(e.kind)) return 0x10000000 | (e.id.hashCode() & 0x0FFFFFFF);
+        for (int i = 0; i < KINDS.length; i++) if (KINDS[i].equals(e.kind)) return 7101 + i;
+        return 7100;
     }
 
     static void post(Context c, Ev e) {
         try {
-            int id = 7100;
-            for (int i = 0; i < KINDS.length; i++) if (KINDS[i].equals(e.kind)) id = 7101 + i;
+            int id = idOf(e);
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, e.ch)
                 .setSmallIcon(R.drawable.ic_stat_awbah)
                 .setColor(0xFF0F3D2E)
@@ -188,6 +295,7 @@ final class PrayerNotes {
                 .setWhen(e.at)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setSilent(PrayerCore.muted(c))   // «إسكات ٣٠ دقيقة»: الإشعار بيوصل من غير صوت ولا اهتزاز، أيًّا كانت قناته
                 .setContentIntent(open(c, e.go, id));
             NotificationManagerCompat.from(c).notify(id, b.build());
         } catch (Exception ignored) { }   // من غير إذن الإشعارات: أندرويد بيرفض بهدوء

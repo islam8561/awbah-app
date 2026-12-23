@@ -59,7 +59,11 @@ public class MainActivity extends BridgeActivity {
 
     // while the app is on screen the page plays the adhan itself; when it goes away the app plays it (AdhanService)
     @Override public void onResume() { super.onResume(); PrayerCore.setForeground(true); }
-    @Override public void onPause() { PrayerCore.setForeground(false); super.onPause(); }
+    @Override public void onPause() {
+        try { PrayerNotes.seen(this, System.currentTimeMillis()); } catch (Exception ignored) { }   // اللي وقته عدّى ظهر جوّه التطبيق
+        PrayerCore.setForeground(false);
+        super.onPause();
+    }
     // leaving the app (or closing it) never keeps the volume buttons caught
     @Override public void onStop() { volCount = false; super.onStop(); }
 }

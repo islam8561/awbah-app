@@ -31,7 +31,7 @@ exports.open=async(b,url,{w=390,h=800,native=true,ls={},init,tz='Africa/Cairo',n
   if(R)await p.addInitScript(r=>{window.__R=r},R);
   await p.addInitScript(l=>{if(!sessionStorage.__ls){sessionStorage.__ls='1';for(const k in l)if(localStorage.getItem(k)===null)localStorage.setItem(k,typeof l[k]==='string'?l[k]:JSON.stringify(l[k]))}},ls);
   if(init)await p.addInitScript(init);
-  await p.goto(url);await p.waitForFunction(()=>window.__ev);
+  await p.goto(url,{timeout:30000});await p.waitForFunction(()=>window.__ev);
   p.ev=s=>p.evaluate(x=>window.__ev(x),s);return{ctx,p,errs}};
 exports.base={onb1:'1',bat1:'1',wfAt:'9999999999999',dySeen:'2099-01-01',wnSeen:'9999',upLater:'9999999999999',ui:{addr:'m',nm:'أحمد',dy:0,theme:'forest'},prayer:{asked:1,gps:0,city:'القاهرة',cc:'eg',lat:30.0444,lng:31.2357}};
 /*GLOBAL*/setTimeout(()=>{console.log('✗ TIMEOUT: التجربة عدّت الوقت');process.exit(2)},+(process.env.TMAX||75)*1000).unref();process.on('unhandledRejection',e=>{console.log('✗ CRASH '+String(e&&e.message||e).split('\n').slice(0,4).join(' | '));process.exit(3)});

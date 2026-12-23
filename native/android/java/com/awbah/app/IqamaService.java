@@ -39,11 +39,16 @@ public class IqamaService extends Service {
     final Handler h = new Handler(Looper.getMainLooper());
     String name = "";
     long at = 0;
+    static IqamaService inst;
+
+    /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «إسكات ٣٠ دقيقة» والإقامة شغالة */
+    static void stopNow() { IqamaService s = inst; if (s != null) s.end(); }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && A_STOP.equals(intent.getAction())) { end(); return START_NOT_STICKY; }
+        inst = this;
         name = intent == null ? "" : intent.getStringExtra("name");
         at = intent == null ? 0 : intent.getLongExtra("at", 0);
         long now = System.currentTimeMillis();
@@ -129,6 +134,7 @@ public class IqamaService extends Service {
 
     /** the sound is over (or was never played): the notification goes with it */
     void end() {
+        if (inst == this) inst = null;
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
@@ -151,6 +157,7 @@ public class IqamaService extends Service {
     }
 
     @Override public void onDestroy() {
+        if (inst == this) inst = null;
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
