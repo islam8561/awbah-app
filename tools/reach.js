@@ -9,7 +9,7 @@
    ٧) كل زرار في الكود لازم يكون ظهر في شاشة من الشاشات دي (على ٣٩٠). اللي ما ظهرش = الفحص ما شافوش: ضيفه لـSEED أو SC في tools/looks.js، أو اكتبه في UNSEEN وسببه
    ٨) المثبّت فوق وتحت (عناوين وأشرطة) ما ياخدش أكتر من نص الشاشة وإنت نازل في الصفحة (رأس الأذكار كان بياكل لحد ٩٤٪ على ٣٢٠×٦٤٠ بخط ١٣٠٪)
    شاشة ما فتحتش أو خطأ في الكود = فشل كمان.
-   node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   RAW=1 من غير المسموح */
+   node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   UIH=360 طول الشاشة (الهاتف بالعرض: 800 مع 360)   MINI=1 والتلاوة والأذكار شغّالين (المشغّل الصغير و«إيقاف الصوت» فوق كل الشاشات)   RAW=1 من غير المسموح */
 const H=require('./upgrade/h.js'),{SC,SEED,PHONE,books,extras}=require('./looks.js'),W=+process.argv[2]||390,ONLY=process.env.ONLY||'',RAW=!!process.env.RAW;
 const OK=[['.dcell,.dnav','شريط الأسبوع: ٧ أيام وسهمين في عرض واحد (قرار إسلام ٢١ ديسمبر)'],['.tkcup','٨ أكواب جنب بعض (نفس القرار)'],['.tkhw .tkc','٧ أيام في عرض البطاقة، والطول ٤٨'],
   ...(+process.env.UISC>100?[['.arch','٥ صلوات في صف واحد على ٣٢٠ مع خط مكبّر: العرض ٤٣، والطول ١٦٩']]:[]),
@@ -20,7 +20,7 @@ const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
   window.__sawB=new Set();const saw=e=>{if(e.id)__sawB.add('#'+e.id);for(const a of e.attributes)if(a.name.startsWith('data-')&&!/^data-(gm|gf|pm|pf|o)$/.test(a.name))__sawB.add('['+a.name+']')};
   const cl=e=>e.tagName.toLowerCase()+[...e.classList].filter(c=>c!=='on'&&c!=='sel').map(c=>'.'+c).join(''),where=e=>{const p=e.closest('[id]');return(p&&p!==e?'#'+p.id+' ':'')+(e.id?'#'+e.id+' ':'')+cl(e)};
   /* متغطي عن قصد: [الزرار، اللي فوقه] */
-  const CV=[['#alert a','.mq,.mqpanel'/* المصحف بيملا الشاشة كلها */],['#bkPrev,#bkNext','#bkSelB'/* بار التحديد مؤقت، وأي لمسة بتقفله */]];
+  const CV=[['#alert a','.mq,.mqpanel'/* المصحف بيملا الشاشة كلها */],['#qBigRow *','#stopSay'/* أدوات المصحف والأذكار شغّالة: ضغطة واحدة عليه بتشيله */]];
   window.__reach=OK=>{const out=[],pop=[...document.querySelectorAll('.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,.sebha,.qbov,.libreader,#bookReader')].filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).display!=='none');
     const S=document.documentElement.scrollWidth-innerWidth;if(S>1)out.push({k:'تمدد أفقي',w:'الصفحة',d:S+'px'});
     const hit=(e,x,y)=>{const t=document.elementFromPoint(x,y);if(!t)return false;const l=e.closest('label');return t===e||e.contains(t)||!!(l&&(t===l||l.contains(t)))};
@@ -43,7 +43,7 @@ const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
     const bw=new Set(),tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let t;(t=tw.nextNode());){const e=t.parentElement;if(!e||/^(SCRIPT|STYLE|OPTION|SELECT|TEXTAREA)$/.test(e.tagName)||!/[\u0621-\u064A]{3}|[0-9\u0660-\u0669]{2}/.test(t.nodeValue)||!e.getClientRects().length||pop.length&&!pop.some(p=>p.contains(e)))continue;
       for(const m of t.nodeValue.matchAll(/[0-9\u0660-\u0669]{2,12}|[^\s0-9\u0660-\u0669]+/g)){if(!/^[0-9\u0660-\u0669]/.test(m[0])&&(!/^[^A-Za-z0-9]*[\u0621-\u0652\u0670-\u06D3]{3,30}[^A-Za-z0-9]*$/.test(m[0])||m[0].replace(/[^\u0621-\u064A]/g,'').length>18))continue;const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const R=[...g.getClientRects()].filter(r=>r.width>1);if(R.length<2)continue;if(Math.max(...R.map(r=>r.top))-Math.min(...R.map(r=>r.top))>R[0].height*.6){const w=where(e);if(!bw.has(w)){bw.add(w);out.push({k:'كلمة أو رقم مقسوم على سطرين',w,d:'«'+m[0].slice(0,18)+'»'})}}}}
     /* اللي مثبّت على الشاشة وإحنا في آخر الصفحة (من غير نافذة مفتوحة، ومن غير المصحف: صفحته هي اللي مالية الشاشة) */
-    if(!pop.length&&!document.body.classList.contains('mqread')){const y=scrollY,H=innerHeight,I=[];scrollTo(0,1e6);for(const e of document.querySelectorAll('body *')){const c=getComputedStyle(e);if(c.position!=='fixed'&&c.position!=='sticky'||!e.getClientRects().length||c.visibility==='hidden'||c.pointerEvents==='none'||+c.opacity===0)continue;const r=e.getBoundingClientRect();if(r.width>=innerWidth*.5&&r.height<H-4&&r.bottom>0&&r.top<H)I.push([Math.max(0,r.top),Math.min(H,r.bottom),e])}
+    if(!pop.length&&!document.body.classList.contains('mqread')){const y=scrollY,H=innerHeight,I=[];scrollTo(0,1e6);for(const e of document.querySelectorAll('body *')){const c=getComputedStyle(e);if(c.position!=='fixed'&&c.position!=='sticky'||e.matches('.lsmini,.stopsay,.cheer')/* عايمة ومؤقتة، مش أشرطة */||!e.getClientRects().length||c.visibility==='hidden'||c.pointerEvents==='none'||+c.opacity===0)continue;const r=e.getBoundingClientRect();if(r.width>=innerWidth*.5&&r.height<H-4&&r.bottom>0&&r.top<H)I.push([Math.max(0,r.top),Math.min(H,r.bottom),e])}
       I.sort((a,b)=>a[0]-b[0]);let z=0,n=0;for(const[a,b]of I)if(b>z){n+=b-Math.max(a,z);z=b}if(n>H*.505)out.push({k:'المثبّت أكتر من نص الشاشة',w:I.map(x=>where(x[2])).join(' + '),d:Math.round(n/H*100)+'٪'});scrollTo(0,y)}
     return out}};
 /* كل زرار مكتوب في الكود: بالـid أو بأي data- عليه */
@@ -52,9 +52,9 @@ const ALLB=()=>{const src=require('fs').readFileSync(require('path').join(proces
   for(const m of src.matchAll(/<(button|a|select|input|textarea)\b((?:[^>"'`$]|"[^"]*"|\$\{(?:[^{}]|\{[^{}]*\})*\}|'[^']*')*)>/g)){line+=src.slice(last,m.index).split('\n').length-1;last=m.index;const t=m[2],id=/\bid="([\w-]+)"/.exec(t),d=[...t.matchAll(/\b(data-[\w-]+)/g)].map(x=>x[1]).filter(x=>!/^data-(gm|gf|pm|pf|o)$/.test(x));if(m[1]==='a'&&!/href/.test(t)||/type="hidden"|\bhidden\b/.test(t)&&m[1]==='input'&&/type="file"/.test(t))continue;
     const k=id?['#'+id[1]]:d.map(x=>'['+x+']');if(k.length)M.set(k.join(' '),{k,line})}return M};
 (async()=>{const t0=Date.now(),b=await H.chromium.launch(),G=new Map();let n=0,bad=0;const parts=[1,2,3,4],oops=t=>{bad++;console.log('! '+t)};
-  const one=async part=>{const sv=await H.serve(process.env.WWW||H.NEW,0,extras()),{p,errs,ctx}=await H.open(b,sv.url,{w:W,h:W<350?640:900,init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1,sc:+process.env.UISC||100},dySeen:'2099-01-01',geoLater:'9999999999999'}});
+  const one=async part=>{const sv=await H.serve(process.env.WWW||H.NEW,0,extras()),{p,errs,ctx}=await H.open(b,sv.url,{w:W,h:+process.env.UIH||(W<350?640:900),init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1,sc:+process.env.UISC||100},dySeen:'2099-01-01',geoLater:'9999999999999'}});
     await H.sleep(1200);await p.ev(SEED).catch(e=>oops('بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto!important}'});await p.evaluate(PAGE);
-    const step=async(name,code,w,cl)=>{const r=await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`);if(r===false||r===0||typeof r==='string'&&r.startsWith('ERR'))oops(`${name}: ${r}`);await H.sleep(w||300);
+    const step=async(name,code,w,cl)=>{const r=await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`);if(r===false||r===0||typeof r==='string'&&r.startsWith('ERR'))oops(`${name}: ${r}`);await H.sleep(w||300);if(process.env.MINI)await p.ev(`(LP.it=LP.it||{m:'q',r:'husary_r1',s:18,t:'سورة الكهف',sub:'محمود خليل الحصري',url:'x'},LP.min=1,lsBar(),$('#stopSay').hidden=false,1)`);
       /* ariaSel وovlCheck بيشتغلوا مع الرسمة الجاية: استناها قبل القياس، وإلا جهاز مشغول يطلّع بلاغ كداب */
       await p.evaluate(()=>new Promise(r=>{const t=setTimeout(r,1500);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(t);r()}))}));
       if(!ONLY||name.includes(ONLY)){n++;for(const x of await p.evaluate(o=>__reach(o),RAW?[]:OK.map(o=>o[0]))){const k=x.k+' | '+x.w;if(!G.has(k))G.set(k,{...x,s:name,n:0});G.get(k).n++}}
@@ -72,5 +72,5 @@ const ALLB=()=>{const src=require('fs').readFileSync(require('path').join(proces
     if(errs.length)oops('أخطاء: '+[...new Set(errs)].slice(0,3).join(' | ').slice(0,500));await ctx.close();sv.close()};
   await Promise.all(parts.map(one));await b.close();
   for(const x of [...G.values()].sort((a,b)=>a.k.localeCompare(b.k)||a.w.localeCompare(b.w)))console.log(`✗ ${x.k}: ${x.w} ${x.d} — ${x.s}`);
-  if(!ONLY&&W===390&&!process.env.WWW){const L=[...ALLB()].filter(([,v])=>!v.k.some(k=>SAW.has(k))&&!UNSEEN.some(u=>v.k.includes(u[0])));for(const[k,v]of L){bad++;console.log(`✗ زرار ما ظهرش في أي شاشة من شاشات الفحص: ${k} — سطر ${v.line}`)}}
+  if(!ONLY&&W===390&&!process.env.WWW&&!process.env.MINI&&!process.env.UIH){const L=[...ALLB()].filter(([,v])=>!v.k.some(k=>SAW.has(k))&&!UNSEEN.some(u=>v.k.includes(u[0])));for(const[k,v]of L){bad++;console.log(`✗ زرار ما ظهرش في أي شاشة من شاشات الفحص: ${k} — سطر ${v.line}`)}}
   console.log(`== ${n} شاشة ونافذة على ${W}px · ${G.size+bad} مشكلة · ${Math.round((Date.now()-t0)/1000)} ث`);process.exit(G.size||bad?1:0)})();

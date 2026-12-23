@@ -147,6 +147,18 @@ jobs:
         env:
           TMAX: '300'
         run: node tools/reach.js 390 && node tools/reach.js 320 && UISC=130 node tools/reach.js 320
+      - name: والهاتف بالعرض
+        if: ${{ !cancelled() }}
+        env:
+          TMAX: '300'
+          UIH: '360'
+        run: node tools/reach.js 800 && UISC=130 node tools/reach.js 640
+      - name: والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)
+        if: ${{ !cancelled() }}
+        env:
+          TMAX: '300'
+          MINI: '1'
+        run: node tools/reach.js 390 && UISC=130 node tools/reach.js 320
       - name: الروبوت (١٦ هاتف مختلف)
         if: ${{ !cancelled() }}
         env:

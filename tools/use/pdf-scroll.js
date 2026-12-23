@@ -22,6 +22,7 @@ await T.move([[cx-40,cy],[cx+40,cy]],[[cx-80,cy],[cx+80,cy]]);await sleep(1200);
 await T.move([[cx,cy+200]],[[cx,cy-200]],250,10);await sleep(1500);s=await st();ok(s.pg===s.vis&&s.box===String(s.pg),'تمرير وهو مكبّر',s);
 await T.move([[cx-120,cy],[cx+120,cy]],[[cx-40,cy],[cx+40,cy]]);await sleep(1200);s=await st();ok(s.z===1,'تصغير',s);
 /* تغيير مقاس الشاشة */
+{const top=()=>p.ev(`(()=>{const v=$('#libView').getBoundingClientRect(),r=lbSlot(LB.page).getBoundingClientRect();return[LB.page,Math.round(r.top-v.top)]})()`),R=[],pg0=(await st()).pg;for(const[f,n]of[['lbGotoPage(7)',7],['lbStep(1)',8],['lbStep(-1)',7],['lbGotoPage('+pg0+')',pg0]]){await p.ev(`(${f},1)`);await sleep(900);const t=await top();if(t[0]!==n||t[1]<0||t[1]>14)R.push([f,t])}ok(!R.length,'رقم صفحة و«التالية» و«السابقة»: الصفحة بتبان من أولها (كان أول ١٠٩ بكسل مستخبي)',R)}
 const q=s.pg;await p.setViewportSize({width:700,height:390});await sleep(1500);s=await st();console.log(s);ok(s.pg===q&&s.vis===q,'لفّ الهاتف: نفس الصفحة',[q,s]);await p.setViewportSize({width:390,height:800});await sleep(1500);s=await st();ok(s.pg===q&&s.vis===q,'رجع',[q,s]);
 /* قفل وفتح: على نفس الصفحة وبنفس الوضع */
 await p.click('#lbClose');await sleep(300);await p.ev(`(()=>{lbOpen('b1');return 1})()`);await sleep(1500);s=await st();ok(s.pg===q&&s.flow==='scroll'&&s.box===String(q)&&Math.abs(s.slotTop)<8,'قفل وفتح: نفس الصفحة ونفس الوضع',s);
