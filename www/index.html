@@ -1008,8 +1008,8 @@ body{padding-left:var(--sal);padding-right:var(--sar)}.top{margin-left:calc(-1*v
   .bnav{padding-top:2px;padding-bottom:calc(2px + var(--sab))}.bnav a,.bnav button{flex-direction:row;gap:4px}.bnav a,.bnav button,.lsbar .btn{min-height:calc(48px / var(--uz,1))}/* ٤٨ على الشاشة نفسها مهما الخط كبر */.bnav svg{padding-inline:6px}:root{--bnh:calc(6px + 48px / var(--uz,1))}
   .mq.tools .mqbot{grid-template-columns:repeat(3,1fr)}.qsheet .card{display:flex;flex-direction:column;padding:8px 14px}.qsheet .card>*{flex:none}.qsheet .card>.mt{order:1}.qsheet p{margin:0}
   .lw{display:none}.libov .lovcard{max-height:94%;overflow:auto}
-  #libReader:not([hidden]){display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(330px,1fr) minmax(0,auto)}#libView,#libReader>.libprog,#libReader>.librbot{grid-column:1/-1}
-  #libReader>.librtop{border-bottom:0}#libReader>.libtools{align-items:center;padding:0 0 0 12px}.librtop,.librbot,.bkbar{padding-block:5px}.librbot,.bkbar{padding-bottom:calc(5px + var(--sab))}
+  #libReader:not([hidden]){display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(calc(230px + 100px*var(--uz,1)),1fr) minmax(0,auto)}#libView,#libReader>.libprog,#libReader>.librbot{grid-column:1/-1}
+  #libReader>.librtop{border-bottom:0;gap:6px;padding-inline:8px}#libReader>.libtools{align-items:center;padding:0 0 0 12px}.librtop,.librbot,.bkbar{padding-block:5px}.librbot,.bkbar{padding-bottom:calc(5px + var(--sab))}
   .bkview{padding-bottom:40px}.bktoc{flex:4;padding-bottom:16px}
   .sebha{padding-block:calc(62px + var(--sat)) calc(40px + var(--sab));flex-flow:row wrap;align-content:center;column-gap:18px}.sebha>p{flex:0 0 100%;max-width:none;font-size:26px;max-height:calc(66vh / var(--uz,1) - 138px - var(--sat) - var(--sab))}
   .sebha>.big{flex:0 0 100%;font-size:calc(34vh / var(--uz,1))!important}.sebha>.meta{margin-top:4px;font-size:16px}.sebha .hint2{bottom:max(6px,var(--sab));font-size:13px}
