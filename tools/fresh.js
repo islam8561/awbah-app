@@ -3,7 +3,7 @@
      ١) اللي ظاهر = اللي كان هيظهر لو كل المتابعين اتنبّهوا (S.db.L._tell())
      ٢) كل تالت دوسة بتتفتح شاشة تانية ويتعمل عليها نفس الفحص (الشاشات بتترسم وهي داخلة في route)
      ٣) اللي اتبعت للهاتف (المواقيت والتنبيهات والودجت) = الحالي
-   اللي بيتشال قبل المقارنة: العدّادات اللي بتتحرك مع الوقت، ورسايل بتظهر مرة، وزرار «تأكيد؟». وخانات الكتابة ما بتتقارنش (إعادة الرسم هي اللي كانت بتضيّع اللي المستخدم كاتبه).
+   اللي بيتشال قبل المقارنة: العدّادات اللي بتتحرك مع الوقت، ورسايل بتظهر مرة، وسؤال «تأكيد؟». وخانات الكتابة ما بتتقارنش (إعادة الرسم هي اللي كانت بتضيّع اللي المستخدم كاتبه).
    وقبلهم جدول ثابت: كل نوع سجلات اتغيّر من بره الشاشة (جهاز تاني) × كل شاشة، مرة والشاشة مفتوحة ومرة قبل ما تتفتح. ده اللي بيمسك لو route بطّلت ترسم الشاشة وهي داخلة.
    node tools/fresh.js [شاشات بفاصلة أو all] [ثواني الدوس، ٣٠. و٠ = الجدول بس] [رقم البداية، ١] */
 const H=require('./upgrade/h.js'),{sleep}=H;
@@ -30,7 +30,8 @@ const PAGE=()=>{const Z=/جارٍ الفحص/,q=ms=>new Promise(r=>setTimeout(r,
   const nm=t=>t.replace(/[\uE000-\uF8FF\uFB50-\uFDFF]/g,'').replace(/\s+/g,' ').replace(/(بعد|مضى|مضت|بقي|متبقٍّ|منذ)( على (أذان|إقامة)( صلاة)? \S+)?\s*[٠-٩]+(:[٠-٩]+)+/g,'#').replace(/باقي على الإفطار: [٠-٩ سد]+/,'#').replace(/انقطع الاتصال[^…]*…|تعذّر الحفظ[^.]*\.[^.]*\.|✓ الأذان التجريبي بعد دقيقة.*?الشاشة/g,'')
     .replace(/(بعد|مضى على [^٠-٩]{3,30}?|منذ|بقي|متبقٍّ) (?=\S*(ساع|دق|ثان|[٠-٩]))(و?([٠-٩]+ )?(ساعة|ساعتين|ساعتان|ساعات|دقيقة|دقيقتين|دقيقتان|دقائق|ثانية|ثوانٍ)( |$|(?=[^\u0621-\u064A])))+/g,'$1 # ').replace(/تعذّر (تحميل|تشغيل)[^.]{3,40}، حاول بعد قليل\./g,'').replace(/\s+/g,' ').trim();
   const sn=()=>{const o={};[on(),...document.querySelectorAll('#bnav,.tabs,.top')].filter(Boolean).forEach(e=>{const c=e.cloneNode(true);c.querySelectorAll('.ptl,#save,#iqLeft,#iqLeft2,script,style,[role=alert]').forEach(z=>z.remove());
-      c.querySelectorAll('button').forEach(z=>{if(/^\s*(تأكيد؟|حذف|×|🗑|↺ إعادة ضبط اليوم|هل أنتِ? متأكدة?؟.*)\s*$/.test(z.textContent))z.remove()});
+      /* زرار بيسأل «هل أنت متأكد؟» بيتقارن بكلامه الأصلي (askSure شايله في data-o): السؤال بيتلغي أول ما الشاشة تترسم */
+      c.querySelectorAll('button[data-o]').forEach(z=>{if(/^\s*(تأكيد؟|هل أنتِ? متأكدة?؟.*)\s*$/.test(z.textContent))z.innerHTML=z.dataset.o});
       o[e.id||e.className]=[nm(c.textContent),nm([...c.querySelectorAll('.on,.sel,[aria-checked],[aria-pressed],[aria-selected]')].map(q=>(q.textContent||'').trim().slice(0,12)+(q.getAttribute('aria-checked')||q.getAttribute('aria-pressed')||q.getAttribute('aria-selected')||'on')).join('|'))]});return o};
   window.__cmp=async()=>{const w=async()=>{for(let i=0;i<25&&Z.test((on()||{}).textContent||'');i++)await q(100)};await w();
     for(let i=0;i<12&&__ev('!!NAT.p');i++)await q(50);await q(30);   /* الهاتف بيستنى ٢٠٠ مللي قبل ما ياخد */

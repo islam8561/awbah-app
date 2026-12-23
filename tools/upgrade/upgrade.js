@@ -49,19 +49,19 @@ const D=(a,b,p='')=>{if(a===b)return[];if(a&&b&&typeof a==='object'&&typeof b===
  /* ===== التحديث للنسخة الجديدة ===== */
  srv.st.root=H.NEW;await p.evaluate(()=>{location.hash=''});await p.reload();await p.waitForFunction(()=>window.__ev);await sleep(4500);
  const s1=JSON.parse(await E(STATE));const df=D(s0,s1);
- const exp=x=>x[1]===undefined&&/^(rm\.sm|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
+ const exp=x=>x[1]===undefined&&/^(rm\.sm|ud\.u1$|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
  console.log('  الفروق بعد التحديث:');df.forEach(x=>console.log('   '+(exp(x)?'·':'!')+' '+x[0]+': '+JSON.stringify(x[1])+' ← '+JSON.stringify(x[2])));
  ok(!df.filter(x=>!exp(x)).length,'كل بيانات ١٦٨ زي ما هي في النسخة الجديدة');
  ok(!errs.length,'مفيش أخطاء بعد التحديث',errs);ok(await E(`$('#onb').hidden`),'الأونبوردنج ما بيظهرش تاني');
  const lost=keys0.filter(k=>!['fired'].includes(k));const keys1=await p.evaluate(()=>Object.keys(localStorage));const miss=lost.filter(k=>!keys1.includes(k));ok(!miss.length,'مفيش مفتاح محفوظ اختفى',miss);
  /* الإشعارات القديمة اتشالت والجديد من غير تكرار */
  await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await sleep(2500);
- const pend1=JSON.parse(await p.evaluate(()=>sessionStorage.__pend||'{}')),L1=Object.values(pend1),sync=JSON.parse(await p.evaluate(()=>sessionStorage.__sync));
- const old=Object.values(pend0).map(n=>n.title+'|'+n.body+'|'+(n.schedule&&n.schedule.at));const still=L1.map(n=>n.title+'|'+n.body+'|'+(n.schedule&&n.schedule.at));
- const natural=/بقي .* على أذان|مضت .* على أذان|إقامة|الصلاة على النبي|الضحى|الثلث|الإمساك|الإفطار/;const dup=L1.filter(n=>natural.test(n.title+' '+n.body));
- ok(!dup.length,'إشعارات الصلاة مش متجدولة مرتين (Capacitor + الموبايل)',dup.slice(0,4).map(n=>n.title));ok(sync.rx&&sync.rx.nr&&sync.rx.nr.length>0,'والموبايل معاه قواعدها ('+(sync.rx&&sync.rx.nr||[]).length+')');
- ok(L1.some(n=>/دوائي/.test(n.title+n.body))&&L1.some(n=>/زيارة الأقارب/.test(n.title+n.body)),'منبهات المستخدم لسه متجدولة',L1.slice(0,5).map(n=>n.title+' '+n.body));
- const key=n=>(n.title+'|'+n.body+'|'+new Date(n.schedule.at).toISOString().slice(0,16));const kk=L1.map(key);ok(new Set(kk).size===kk.length,'مفيش إشعار متكرر في النسخة الجديدة ('+kk.length+')',kk.filter((x,i)=>kk.indexOf(x)!==i).slice(0,3));
+ const pend1=Object.values(JSON.parse(await p.evaluate(()=>sessionStorage.__pend||'{}'))),sync=JSON.parse(await p.evaluate(()=>sessionStorage.__sync)),fx=(sync.rx||{}).fx||[];
+ /* كل المواعيد بقت على كود الهاتف نفسه (PrayerNotes): لو فضل إشعار متجدول من ١٦٨ المستخدم هياخده مرتين */
+ ok(!pend1.length,'إشعارات ١٦٨ المتجدولة اتلغت كلها ('+Object.keys(pend0).length+')، ومفيش حاجة اتجدولت بالطريقة القديمة',pend1.slice(0,4).map(n=>n.title+' '+n.body));
+ ok(sync.rx&&sync.rx.nr&&sync.rx.nr.length>0,'والهاتف معاه قواعد إشعارات الصلاة ('+((sync.rx||{}).nr||[]).length+')');
+ const al=(l,h,m,f)=>fx.some(r=>(r.ti+r.b).includes(l)&&r.h===h&&r.m===m&&f(r));ok(al('دوائي',8,15,r=>r.w==='1111111')&&al('زيارة الأقارب',17,0,r=>r.w==='0000010')&&al('ميعاد مهم',12,30,r=>/^\d{4}-\d\d-\d\d$/.test(r.d)),'ومنبهات المستخدم التلاتة بأيامها وساعاتها ('+fx.length+' موعد)',fx.map(r=>[r.id,r.ti,r.b,r.h,r.m,r.w,r.d]));
+ ok(new Set(fx.map(r=>r.id)).size===fx.length,'ومن غير موعد متكرر',fx.map(r=>r.id));
  await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
  /* البيانات ظاهرة في الشاشات */
  const see=async(h,re,n,pre)=>{await go(h);if(pre)await E(pre);await sleep(500);const t=await p.evaluate(()=>document.querySelector('main')?document.querySelector('main').innerText:document.body.innerText);const m=re.filter(r=>!t.includes(r));ok(!m.length,n,m)};

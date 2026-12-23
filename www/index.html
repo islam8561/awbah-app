@@ -195,7 +195,7 @@ html.ovl,html.ovl body{overflow:hidden!important;overscroll-behavior:none}
 .wk td i:not(.y):not(.g):not(.q):not(.h){color:var(--ink)}
 .wk tr.sh td{font-weight:700;color:var(--mute);font-size:14px;padding-top:12px;border-bottom:0}
 .tkf,.grf{display:flex;gap:8px;margin-top:10px}.tkf input,.grf input{flex:1}
-.it .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;flex:none}
+.it .x,.rd2 .cu .x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:18px;flex:none}
 .dcell:disabled{opacity:.35}
 /* Ramadan + daily message */
 .ramc{background:linear-gradient(135deg,color-mix(in srgb,var(--teal) 92%,#000),var(--teal));color:var(--onbrand);border:0}
@@ -611,7 +611,7 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 .sbge{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr;gap:8px;align-items:end}.sbge b{align-self:center}
 .zpr{margin-bottom:10px}
 .udf{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.udf .f{flex:1;min-width:170px}
-#udEd{margin-bottom:16px}.udr{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;padding-top:10px;border-top:1px solid var(--line)}
+#udEd{margin-bottom:16px}.udr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;padding-top:10px;border-top:1px solid var(--line)}
 #lsSl.on,#lsSl.on:hover{background:var(--teal2);color:var(--onaccent)}
 .lswd{display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:14px;background:color-mix(in srgb,var(--teal2) 12%,var(--card));border:1px solid color-mix(in srgb,var(--teal2) 40%,var(--line))}.lswd b{font-size:18px}
 .hzab{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -910,7 +910,7 @@ body.mqread .cheer{bottom:calc(16px + var(--sab))}
 .tki input{flex:1;border:0;background:transparent;color:var(--ik);font:inherit;min-width:0;border-bottom:1px dashed var(--ln);padding:4px 0}
 .tkn{width:30px;height:30px;border-radius:50%;background:var(--sf);color:var(--tx);font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
 .tkc{width:28px;height:28px;border-radius:50%;border:2px solid var(--ln);background:transparent;color:var(--on);flex:none;font-size:15px;line-height:1;padding:0;min-height:0}.tkc.on{background:var(--tx);border-color:var(--tx);animation:tkpop .3s}.tkc.sm{width:24px;height:24px;font-size:13px}.tkc.now{border-color:var(--ac)}
-.tkb{background:transparent;border:0;color:var(--mu);font-size:15px;padding:4px;min-height:0;min-width:0}
+.tkb{background:transparent;border:0;color:var(--mu);font-size:15px;padding:4px;min-height:0;min-width:0}.tkb.sure{min-height:36px;border-radius:10px}
 .tkdn{margin-top:14px;border-top:1px solid var(--ln);padding-top:6px}.tkdn>summary{cursor:pointer;list-style:none;font-weight:700;color:var(--mu);padding:8px 0;font-size:15px}.tkdn>summary::-webkit-details-marker{display:none}.tkdn>summary::before{content:'▸ ';display:inline-block;white-space:pre}.tkdn[open]>summary::before{content:'▾ '}
 .tkdn input[type=search]{width:100%;box-sizing:border-box;border:1px solid var(--ln);background:var(--sf);color:var(--ik);border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;margin:10px 0 4px}
 .tkqr{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--ln);font-size:15px}.tkqr span{flex:1;min-width:0;overflow-wrap:anywhere}.tkqr small{color:var(--mu);white-space:nowrap;font-size:13px}
@@ -1372,7 +1372,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
         <label class="f sfEnd">تاريخ الانتهاء<input type="date" name="end" required></label>
         <label class="f sfEnd">نبّهني قبلها بـ (أيام)<input type="number" name="notify" min="0" max="90" value="5"></label>
         <label class="f sfEnd">نوع التنبيه<select name="ns"><option value="0">شريط داخل التطبيق فقط</option><option value="1">إشعار بصوت رنين</option></select></label>
-        <label class="f">السعر (اختياري)<div class="row" style="gap:8px"><input type="number" name="price" min="0" step="0.01" inputmode="decimal" placeholder="20" style="flex:1"><select name="cur" id="sfCur" style="flex:0 0 auto"></select></div></label>
+        <label class="f">السعر (اختياري)<div class="row" style="gap:8px"><input type="number" name="price" min="0" step="0.01" inputmode="decimal" placeholder="20" style="flex:1"><select name="cur" id="sfCur" aria-label="العملة" style="flex:0 0 auto"></select></div></label>
         <label class="f">البريد الإلكتروني / اسم المستخدم<input type="text" name="user" maxlength="120" autocomplete="off"></label>
         <label class="f">كلمة المرور (اختيارية)<input type="password" name="pw" maxlength="200" autocomplete="new-password" placeholder="تُحفظ مشفّرة"></label>
         <label class="f">ملاحظة<input type="text" name="note" maxlength="140"></label>
@@ -1813,7 +1813,8 @@ const ramDone=(y,d)=>!!((RM.done[y]||{})[d]);
 const UD={log:[],qa:{},qd:{},gh:null};
 /* (مراجعة ٢٢ ديسمبر ٢٠٢٦) فحص واحد قبل أي تسجيل أو تعديل: المدة [s، e) بتتداخل مع مرة تانية؟ e فاضي = لسه مستمر. يوم الطهر نفسه مش من المدة،
    فبداية في نفس يومه مش تداخل. والسجل بيفضل مترتّب، والمستمر آخر واحد (udCur بتعتمد عليه). UDX = حالة الشاشة بس، ما بتتحفظش */
-const UDX={ed:0,msg:'',pv:null};
+/* at = الخانة اللي الرسالة بتخصها، وpv = اللي اتكتب فيها */
+const UDX={ed:0,msg:'',at:'',pv:null};
 const udHit=(s,e,x)=>UD.log.some(o=>o!==x&&s<(o.e||'9999')&&(e||'9999')>o.s);
 const udSort=()=>UD.log.sort((a,b)=>(!a.e)-(!b.e)||(a.s<b.s?-1:a.s>b.s?1:0));
 const udSave=()=>put('config/nisa',JSON.parse(JSON.stringify(UD)),300);
@@ -1857,7 +1858,8 @@ const flushNow=()=>Object.keys(W).forEach(p=>{if(W[p].body){clearTimeout(W[p].t)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNow()});
 /* وقت جديد أكبر من اللي قبله دايمًا، حتى لو ساعة الهاتف اترجعت لورا: المقارنة «الأحدث يكسب» بتعتمد عليه */
 const tNow=p=>Math.max(Date.now(),(+p||0)+1);
-async function del(path){if(!S.db){setTimeout(()=>del(path),400);return}try{await S.db.doc(path).delete();setSave('محفوظ ✓')}catch(e){setSave('تعذّر الحذف')}}
+/* واللي كان مستنّي يتكتب على نفس المستند بيتلغي، وإلا كان بيرجّع اللي اتحذف */
+async function del(path){const w=W[path];if(w&&w.body){clearTimeout(w.t);w.body=null}if(!S.db){setTimeout(()=>del(path),400);return}try{await S.db.doc(path).delete();setSave('محفوظ ✓')}catch(e){setSave('تعذّر الحذف')}}
 const dirty=p=>{const w=W[p];return w&&(w.run||w.body)};
 
 /* ---------- items ---------- */
@@ -1878,7 +1880,7 @@ function setV(id,v,k=S.cur){const was=+day(k).v[id]||0;if(v&&!was&&k===today()){
    إلا لو رجع بعد غياب (زي ما التطبيق يتفتح من الأول). ولو بيكتب في الشاشة نفسها بنستنى لما يخلص (back = غاب قد إيه) */
 function dayFlip(back){const t=today(),was=S._t;if(t===was)return false;const long=back>6e5,a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#v-today,#v-tasks,#v-shukr,#v-nisa,#v-ramadan')){if(!long)return false;a.blur()}
-  S._t=t;if(S.cur===was||S.cur>t||long)S.cur=t;if(long)azDrop();
+  S._t=t;if(S.cur===was||S.cur>t||long)S.cur=t;if(long&&!LR.on&&!AU.el)azDrop();
   renderMineBar();applyUI();renderToday(true);renderSubs();renderPrayer();natPrayer();
   if(['shukr','tasks','ramadan','nisa','adhkar'].includes(S.view))route();return true}
 /* سافر أو الساعة اتغيّرت (صيفي/شتوي): كل اللي محسوب بالمنطقة القديمة بيتعمل من جديد. tzn = آخر منطقة شفناها، عشان نعرف حتى لو التطبيق كان مقفول وقت السفر */
@@ -2129,41 +2131,41 @@ function renderUdCard(){const el=$('#udCard');if(!el)return;const k=S.cur;
   if(!FEM()||UI.udHome===0||!((UD.gh&&k===today())||udDay(k))){el.hidden=true;return}
   el.hidden=false;el.innerHTML=`<a href="#nisa" class="row" style="justify-content:space-between;text-decoration:none;color:inherit"><span style="font-size:18px">لديكِ تذكير خاص</span><span class="sub">ركن المرأة ←</span></a>`}
 function renderUdTrack(){const el=$('#udTrack');if(!el)return;const c=udCur(),T=today(),nx=udNext(),ow=udOwed(),ys=Object.keys(ow).filter(y=>ow[y]>0||(UD.qd||{})[y]).sort();
-  const dur=x=>diff(x.e||addD(T,1),x.s);
+  const dur=x=>diff(x.e||addD(T,1),x.s),at=UDX.msg?UDX.at:'',pv=(k,f,d)=>at===k&&UDX.pv&&UDX.pv[f]!=null?UDX.pv[f]:d,er=k=>at===k?`<p class="sub" role="alert" style="color:var(--coral);margin:8px 0 0">${esc(UDX.msg)}</p>`:'';
   let h='';
   if(UD.gh)h+=`<h3>تذكير بالغسل</h3><p class="sub" style="margin:0">سجّلتِ الطهر، فإذا اغتسلتِ صلّي ما أدركتِ وقته.</p><ol>${GHUSL.map(x=>`<li>${x}</li>`).join('')}</ol><button class="btn sm mt" data-ud="gh">اغتسلت ✓</button><hr style="border:0;border-top:1px solid var(--line,#ddd);margin:16px 0">`;
   if(c)h+=`<h3>${c.n?'أيام النفاس':'أيام العذر'} — أجركِ لا ينقطع</h3><p class="sub" style="margin:0">الصلاة موقوفة هذه الأيام ولا تُحسب فائتة، وهذه عبادات تبقين بها على صلة:</p><ul>${UDW.map(x=>`<li>${x}</li>`).join('')}</ul><hr style="border:0;border-top:1px solid var(--line,#ddd);margin:16px 0">`;
   h+=`<h3>أيامي</h3>`;
   if(c){const n=dur(c);h+=`<p style="margin:0 0 8px">${c.n?'النفاس':'العذر'} منذ ${dayW(n)} (من ${fmtS.format(pk(c.s))}).</p><div class="row"><button class="btn" data-ud="end">طهرت اليوم</button><button class="btn ghost sm" data-ud="undo">إلغاء التسجيل</button></div>
-    <details class="mt"><summary class="sub">تعديل التاريخ</summary><div class="udf mt"><label class="f">بدأ يوم<input type="date" id="udS" max="${T}" value="${c.s}"></label><button class="btn ghost sm" data-ud="eds">حفظ</button></div>
-    <div class="udf mt"><label class="f">طهرت يوم<input type="date" id="udE" min="${addD(c.s,1)}" max="${T}" value="${T}"></label><button class="btn ghost sm" data-ud="endd">تسجيل الطهر</button></div></details>`;
+    <details class="mt"${at==='eds'||at==='endd'?' open':''}><summary class="sub">تعديل التاريخ</summary><div class="udf mt"><label class="f">بدأ يوم<input type="date" id="udS" max="${T}" value="${pv('eds','s',c.s)}"></label><button class="btn ghost sm" data-ud="eds">حفظ</button></div>${er('eds')}
+    <div class="udf mt"><label class="f">طهرت يوم<input type="date" id="udE" min="${addD(c.s,1)}" max="${T}" value="${pv('endd','e',T)}"></label><button class="btn ghost sm" data-ud="endd">تسجيل الطهر</button></div>${er('endd')}</details>`;
     if(n>(c.n?40:15))h+=`<p class="sub mt" style="margin-bottom:0">طالت المدة عن المعتاد؛ فاسألي أهل العلم عن حالتكِ.</p>`}
-  else h+=`<div class="row"><button class="btn" data-ud="start">بدأ العذر اليوم</button><button class="btn ghost sm" data-ud="nifas">بدأ النفاس</button></div><details class="mt"${UDX.pv?' open':''}><summary class="sub">بدأ في يوم سابق؟</summary><div class="udr mt"><label class="f">بدأ يوم<input type="date" id="udD" max="${T}" value="${UDX.pv?UDX.pv.s:T}"></label><label class="f">طهرت يوم (إن انتهى)<input type="date" id="udDE" max="${T}" value="${UDX.pv?UDX.pv.e:''}"></label><div class="row"><button class="btn ghost sm" data-ud="startd">تسجيل</button></div></div></details>`;
+  else h+=`<div class="row"><button class="btn" data-ud="start">بدأ العذر اليوم</button><button class="btn ghost sm" data-ud="nifas">بدأ النفاس</button></div><details class="mt"${at==='startd'?' open':''}><summary class="sub">بدأ في يوم سابق؟</summary><div class="udr mt"><label class="f">بدأ يوم<input type="date" id="udD" max="${T}" value="${pv('startd','s',T)}"></label><label class="f">طهرت يوم (إن انتهى)<input type="date" id="udDE" max="${T}" value="${pv('startd','e','')}"></label><div class="row"><button class="btn ghost sm" data-ud="startd">تسجيل</button></div></div>${er('startd')}</details>`;
   if(nx&&!c)h+=`<p class="sub mt" style="margin-bottom:0">موعدكِ المتوقع تقريبًا: ${fmtS.format(pk(nx))} (تقدير من أيامكِ السابقة).</p>`;
   const L=UD.log.slice(-4).reverse();if(L.length)h+=`<p class="hist">آخر المرات: ${L.map(x=>`${fmtS.format(pk(x.s))}${x.e?' — '+dayW(dur(x)):' (مستمر)'}${x.n?' · نفاس':''}`).join(' | ')}</p>`;
   const LE=UD.log.map((x,i)=>({x,i})).filter(o=>o.x.e).slice(-6).reverse();
-  if(LE.length)h+=`<details class="mt" id="udEd"${UDX.ed?' open':''}><summary class="sub">تعديل المرات السابقة</summary>${LE.map(({x,i})=>`<div class="udr mt"><label class="f">من<input type="date" id="udS${i}" max="${T}" value="${x.s}"></label><label class="f">طهرت يوم<input type="date" id="udE${i}" max="${T}" value="${x.e}"></label><label class="row" style="gap:6px"><input type="checkbox" id="udN${i}" ${x.n?'checked':''} style="width:20px;height:20px"> نفاس</label><div class="row" style="gap:6px"><button class="btn ghost sm" data-ud="edr" data-i="${i}">حفظ</button><button class="btn ghost sm" data-ud="delr" data-i="${i}">حذف</button></div></div>`).join('')}</details>`;
-  if(UDX.msg){h+=`<p class="sub mt" role="alert" style="color:var(--coral);margin-bottom:0">${esc(UDX.msg)}</p>`;UDX.msg=''}UDX.pv=null;
+  if(LE.length)h+=`<details class="mt" id="udEd"${UDX.ed?' open':''}><summary class="sub">تعديل المرات السابقة</summary>${LE.map(({x,i})=>`<div class="udr mt"><label class="f">من<input type="date" id="udS${i}" max="${T}" value="${pv('edr'+i,'s',x.s)}"></label><label class="f">طهرت يوم<input type="date" id="udE${i}" max="${T}" value="${pv('edr'+i,'e',x.e)}"></label><label class="row" style="gap:6px"><input type="checkbox" id="udN${i}" ${pv('edr'+i,'n',x.n)?'checked':''} style="width:20px;height:20px"> نفاس</label><div class="row" style="gap:6px"><button class="btn ghost sm" data-ud="edr" data-i="${i}">حفظ</button><button class="btn ghost sm" data-ud="delr" data-i="${i}">حذف</button></div></div>${er('edr'+i)}`).join('')}</details>`;
   h+=`<h3 class="mt">قضاء رمضان</h3>`;
   if(!ys.length)h+=`<p class="sub" style="margin:0">لا أيام عليكِ. أيام العذر التي تقع في رمضان تُحسب هنا تلقائيًّا، ويمكنكِ تعديل العدد.</p><button class="btn ghost sm mt" data-ud="qadd" data-y="${hYear(T)}">إضافة أيام من رمضان سابق</button>`;
   else h+=ys.map(y=>{const o=ow[y]||0,d=Math.min(o,+(UD.qd||{})[y]||0),r=o-d;return`<div class="udqd"><span>رمضان ${y}هـ:</span><b>${r}</b><span>${r===1?'يوم باقٍ':r===2?'يومان باقيان':'أيام باقية'} من ${o}</span><button class="btn sm" data-ud="qdone" data-y="${y}"${r?'':' disabled'}>قضيت يومًا ✓</button><button class="btn ghost sm" data-ud="qadd" data-y="${y}" aria-label="زيادة يوم">+</button><button class="btn ghost sm" data-ud="qsub" data-y="${y}" aria-label="إنقاص يوم">−</button></div>`}).join('')+(ys.every(y=>(ow[y]||0)<=(+(UD.qd||{})[y]||0))?'<p class="sub mt">تقبّل الله منكِ ✓</p>':'');
   h+=`<p class="sub mt" style="margin-bottom:0">ما تسجّلينه هنا خاص بكِ، والإشعارات تظهر بنص عام: «تذكير من أوبة».</p><label class="sub mt" style="display:flex;gap:8px;align-items:center;min-height:48px"><input type="checkbox" data-udhome="1" ${UI.udHome===0?'':'checked'}> إظهار سطر «لديكِ تذكير خاص» في الصفحة الرئيسية</label>`;
-  el.innerHTML=h}
+  el.innerHTML=h;UDX.msg=UDX.at='';UDX.pv=null;
+  const m=el.querySelector('[role=alert]');if(m){const r=m.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-100)m.scrollIntoView({block:'center'})}}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.udhome){UI.udHome=e.target.checked?1:0;saveUI();renderToday(true)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;const a=b.dataset.ud,T=today(),y=b.dataset.y;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ud]');if(!b)return;const a=b.dataset.ud,T=today(),y=b.dataset.y;UDX.at=a+(a==='edr'?b.dataset.i:'');
   if(a==='start'||a==='nifas'){if(udCur())return;const n=a==='nifas'?1:0,l=UD.log[UD.log.length-1];
     /* سجّلت البداية والطهر في نفس اليوم ورجعت: نفس المرة بتكمّل، مش مرة تانية فوقها */
-    if(l&&l.e>T){l.e=null;if(n)l.n=1}else UD.log.push({s:T,e:null,n});UD.gh=null}
+    if(l&&l.e>T){if(l.s>T)l.s=T;l.e=null;if(n)l.n=1}else UD.log.push({s:T,e:null,n});UD.gh=null}
   else if(a==='startd'){if(udCur())return;let s0=$('#udD').value||T;if(s0>T)s0=T;const e0=$('#udDE').value||null;
     if(e0&&(e0<=s0||e0>T))UDX.msg='يوم الطهر يكون بعد يوم البداية، ولا يتجاوز اليوم.';
     else if(udHit(s0,e0))UDX.msg=e0?'هذان التاريخان يتداخلان مع فترة أخرى في السجل.':UD.log.some(o=>o.s<=s0&&s0<o.e)?'هذا التاريخ يتداخل مع مرة مسجّلة.':'بعد هذا التاريخ مرة مسجّلة، فاكتبي يوم الطهر أيضًا.';
     if(UDX.msg)UDX.pv={s:s0,e:e0||''};else{UD.log.push({s:s0,e:e0,n:0});if(!e0)UD.gh=null}}
   else if(a==='end'){const c=udCur();if(!c)return;c.e=T<=c.s?addD(c.s,1):T;UD.gh=T}
-  else if(a==='eds'){const c=udCur(),v=$('#udS').value;if(!c||!v)return;if(v>T)UDX.msg='لا يمكن أن يكون التاريخ بعد اليوم.';else if(udHit(v,null,c))UDX.msg='هذا التاريخ يتداخل مع المرة السابقة.';else c.s=v}
-  else if(a==='endd'){const c=udCur(),v=$('#udE').value;if(!c||!v)return;if(v<=c.s||v>T){UDX.msg='يوم الطهر يكون بعد يوم البداية، ولا يتجاوز اليوم.'}else{c.e=v;UD.gh=v===T?T:null}}
+  else if(a==='eds'){const c=udCur(),v=$('#udS').value;if(!c||!v)return;if(v>T)UDX.msg='لا يمكن أن يكون التاريخ بعد اليوم.';else if(udHit(v,null,c))UDX.msg='هذا التاريخ يتداخل مع المرة السابقة.';else c.s=v;UDX.pv={s:v}}
+  else if(a==='endd'){const c=udCur(),v=$('#udE').value;if(!c||!v)return;if(v<=c.s||v>T){UDX.msg='يوم الطهر يكون بعد يوم البداية، ولا يتجاوز اليوم.';UDX.pv={e:v}}else{c.e=v;UD.gh=v===T?T:null}}
   else if(a==='edr'||a==='delr'){const i=+b.dataset.i,x=UD.log[i];if(!x)return;UDX.ed=1;
     if(a==='delr'){if(!confirm('حذف هذه المرة من السجل؟'))return;UD.log.splice(i,1)}
-    else{const s0=$('#udS'+i).value,e0=$('#udE'+i).value;
+    else{const s0=$('#udS'+i).value,e0=$('#udE'+i).value;UDX.pv={s:s0,e:e0,n:$('#udN'+i).checked?1:0};
       if(!s0||!e0||e0<=s0||e0>T)UDX.msg='تأكدي من التاريخين: يوم الطهر بعد يوم البداية، ولا يتجاوز اليوم.';
       else if(udHit(s0,e0,x))UDX.msg='هذان التاريخان يتداخلان مع فترة أخرى في السجل.';
       else{x.s=s0;x.e=e0;x.n=$('#udN'+i).checked?1:0}}}
@@ -4692,7 +4694,7 @@ function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){e
   if(!SY.user){el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل</h3><p class="sub" style="margin:4px 0 12px">${G('اختياري. سجّل الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرت الهاتف أو حذفت التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّله في «ورد مشترك» إن استخدمته.','اختياري. سجّلي الدخول بحساب جوجل ليُحفظ تقدّمك تلقائيًّا، فإن غيّرتِ الهاتف أو حذفتِ التطبيق عاد كما هو. ومن دون تسجيل تبقى بياناتك على جهازك فقط، إلا ما تسجّلينه في «ورد مشترك» إن استخدمتِه.')}</p>
     <button class="btn" data-syin="1"${SY.busy?' disabled':''}>تسجيل الدخول بجوجل</button>${m}${gs}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
   if(delPend()&&!S.C){el.innerHTML=`<h3 style="font-size:20px">لم يكتمل حذف حسابك</h3><p class="sub" style="margin:4px 0 12px">توقّف الحذف قبل أن ينتهي، وقد يكون جزء من بياناتك باقيًا في السحابة. سجلاتك كلها محفوظة على هذا الهاتف، والمزامنة متوقفة حتى ${G('تختار','تختاري')}.</p>
-    <button class="btn warn" data-sydel="1"${SY.busy?' disabled':''}>${G('أكمل الحذف الآن','أكملي الحذف الآن')}</button><button class="btn ghost mt" data-syundel="1"${SY.busy?' disabled':''}>${G('ألغِ الحذف وأعد المزامنة','ألغي الحذف وأعيدي المزامنة')}</button>${m}${gs}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
+    <div class="row"><button class="btn warn" data-sydel="1"${SY.busy?' disabled':''}>${G('أكمل الحذف الآن','أكملي الحذف الآن')}</button><button class="btn ghost" data-syundel="1"${SY.busy?' disabled':''}>${G('ألغِ الحذف وأعد المزامنة','ألغي الحذف وأعيدي المزامنة')}</button></div>${m}${gs}${grDelH()}<p style="margin:10px 0 0">${pv}</p>`;return}
   const xk=[...new Set([...UPX].map(p=>({days:'الأيام',subs:'الاشتراكات',alarms:'المنبهات',notes:'مفكرتي'})[p.split('/')[0]]||(p==='config/library'?'المكتبة والاقتباسات':'الإعدادات')))];
   el.innerHTML=`<h3 style="font-size:20px">المزامنة مع جوجل ✓</h3><p class="sub" style="margin:4px 0 12px">متصل بـ <bdi dir="ltr">${esc(SY.user.email||'حساب جوجل')}</bdi>. يُحفظ كل تغيير تلقائيًّا، وإن انقطع الإنترنت يُحفظ على الجهاز ثم يُرفع فور عودته.</p>${xk.length?`<p class="sub" role="status" style="color:var(--coral)">تعذّر رفع بعض السجلات إلى حسابك (${xk.join('، ')})، فهي محفوظة على هذا الهاتف وحده. ${G('خذ نسخة احتياطية منها.','خذي نسخة احتياطية منها.')}</p>`:''}
     <button class="btn ghost sm" data-syout="1"${SY.busy?' disabled':''}>تسجيل الخروج</button>${m}${gs}
@@ -4943,7 +4945,7 @@ let confirmBtn=null;
    دلوقتي الزرار الصغير بيكتب «تأكيد؟» ويتوسّع على قده (كلاس sure)، والكبير زي ما هو، والسؤال بيتلغي لوحده بعد ٤ ثواني */
 function askUndo(){const b=confirmBtn;if(!b)return;confirmBtn=null;clearTimeout(askSure.t);if(b.isConnected){b.innerHTML=b.dataset.o||'';b.classList.remove('warn','sure')}}
 function askSure(b,fn){if(confirmBtn===b){askUndo();fn();return}askUndo();
-  confirmBtn=b;b.dataset.o=b.innerHTML;const sm=b.offsetWidth<100;b.textContent=sm?'تأكيد؟':'هل أنت متأكد؟ اضغط مرة أخرى';b.classList.add('warn');if(sm)b.classList.add('sure');
+  confirmBtn=b;b.dataset.o=b.innerHTML;const sm=b.offsetWidth<100;b.textContent=sm?'تأكيد؟':G('هل أنت متأكد؟ اضغط مرة أخرى','هل أنتِ متأكدة؟ اضغطي مرة أخرى');b.classList.add('warn');if(sm)b.classList.add('sure');
   askSure.t=setTimeout(askUndo,4000)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(a){aStop();azDrop();A.cat=a.dataset.rd;renderAdhkar();return}const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
   if(ds.tri){prOpen(ds.tri)}
@@ -7008,7 +7010,7 @@ qInit();renderPrayer();renderAzk();applyUI();renderSettings();renderSebha();rend
   window.numSweep=()=>{try{fix(document.body)}catch(e){}};
   try{fix(document.body);new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}})
     .observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}})();
-/* (بعد ١٨٣) أول فتح بعد تبديل الحساب (AWSWP): رسالة، ومنبهات الأول المتجدولة في أندرويد بتتلغي (بتتجدول لصاحبها تاني لما التطبيق يختفي) */
+/* (بعد ١٨٣) أول فتح بعد تبديل الحساب (AWSWP): رسالة، ومنبهات الأول بتتلغي من الهاتف على طول (NAT.sw)، ومنبهات الحساب ده بتتبعت أول ما سجلاته تتقري */
 {let m='';try{m=localStorage.getItem('swpMsg')||'';localStorage.removeItem('swpMsg')}catch(e){}
   setTimeout(()=>{try{const L=JSON.parse(localStorage.getItem('swpOld')||'[]');localStorage.removeItem('swpOld');L.forEach(k=>DBK.del(k).catch(()=>{}))}catch(e){}},60000);
   if(m){NAT.sw=1;if(localStorage.getItem('onb1'))setTimeout(()=>toast(m==='a'?'هذه بيانات حسابك وحدها، وسجلات الهاتف السابقة محفوظة لصاحبها':m==='g'?'عادت السجلات المحفوظة على الهاتف':'تعذّر فتح البيانات الأخرى، وبقيت سجلاتك كما هي. حاول مرة أخرى',7000),1200)}}
@@ -7046,7 +7048,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/hifz').onSnapshot(s=>{if(dirty('config/hifz')||!s.exists)return;HF={...HF0,...s.data()};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){};if(S.view==='hifz')renderHifz()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;renderVault()},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);
-  db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const c=s.data();S.cfg={...c,hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
+  db.doc('config/items').onSnapshot(s=>{if(s.exists&&!dirty('config/items')){const{_t,...c}=s.data();S.cfg={...c,hidden:[...(c.hidden||[])],custom:(c.custom||[]).map(x=>({...x})),targets:{...(c.targets||{})}};renderToday()}},err);
   /* (بناء ١٤٣) المكتبة: قائمة الكتب ومواضع القراءة والاقتباسات تتابع الحساب زي باقي البيانات */
   db.doc('config/library').onSnapshot(s=>{const c=s.exists?s.data():null;
     if(!LB.st){LB.st=1;try{libStamp(c)}catch(e){}}
