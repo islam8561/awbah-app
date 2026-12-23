@@ -31,6 +31,8 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     const h1 = await at('السطر الأول من صفحة رقم 2 في الكتاب'), h2 = await at('والسطر الرابع آخر الكلام هنا في الباب'); console.log('مكان القصّة:', h1, h2); ok(h2 && h1 && h2.y > h1.y + 100 && h2.n === 1, 'كلمة من العنوان في الاقتباس: القصّة من مكانه', [h1, h2]);
     r = await crop('كلام مش موجود في الصفحة خالص', 2); ok(r === null, 'كلام مش في الصفحة: رسالة مش صورة غلط', r);
     r = await card({ text: T(300), book: 'كتاب التجربة', bookId: bid, page: 2 }); ok(r && !r.out.length, 'ألوان الكتاب الحقيقية', r); await save('col');
+    /* كتاب غلافه تالف: البطاقة تطلع بألوان أوبة، مش «تعذّر تجهيز المعاينة» */
+    r = await p.ev(`(async()=>{const f=lqDocFor;for(const k in LQCOL)delete LQCOL[k];try{lqDocFor=async i=>{const d=await f(i),g=d.pdf.getPage.bind(d.pdf);return{own:d.own,pdf:{numPages:d.pdf.numPages,destroy:()=>d.pdf.destroy(),getPage:n=>n===1?Promise.reject(Error('bad page')):g(n)}}};const c=await lqBuildCard({bookId:'${bid}',page:2,text:'نص'},{tpl:'book',book:'كتاب',page:2,text:'نص',logo:false});return c&&c.width}catch(e){return 'خطأ '+e.message}finally{lqDocFor=f}})()`); ok(r === 1080, 'كتاب غلافه تالف: البطاقة تطلع', r);
   }
   /* النافذة: تبديل القالب، اسم وصفحة، مشاركة، إلغاء */
   await p.ev(`(()=>{LQ.list.unshift({id:'qz',t:Date.now(),book:'كتاب التجربة',bookId:${JSON.stringify(Array.isArray(id) && id.length ? id[0][0] : '')},page:2,text:'السطر الأول من صفحة رقم 2 في الكتاب',kind:'q'});lqShare('qz')})()`); await sleep(900); ok(await p.evaluate(() => !!document.querySelector('#lqShPv img')), 'المعاينة ظهرت');

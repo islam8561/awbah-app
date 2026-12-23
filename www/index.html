@@ -1734,6 +1734,9 @@ if(!window.AWSWP){/* التبديل بين حسابين شغال فوق: الص�
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+/* (بعد ١٨٤) حاجة بتاخد وقت (موقع، نت، صورة بتتجهز) والمستخدم غيّر رأيه أو طلبها تاني: الرد القديم ما يتكتبش فوق الجديد ولا يفتح حاجة من نفسه.
+   J=lateBox() مرة، وكل محاولة تبدأ بـconst old=J()، وبعد كل await: if(old())return. وJ.stop() لما المستخدم يختار حاجة تانية أو يقفل */
+const lateBox=()=>{let n=0;const f=()=>{const k=++n;return()=>k!==n};f.stop=()=>{n++};return f};
 /* (v128) شكل الأرقام: العربية الهندية (٠١٢٣، الافتراضي) أو الإنجليزية (0123) أو حسب لغة الهاتف.
    كل رقم يظهر للمستخدم يمرّ من هنا (NUM / AR)، ومن التنسيقات والتواريخ أدناه، ومن ماسح الشاشة في آخر الملف. */
 let NUMSH='ar';try{const u0=JSON.parse(localStorage.getItem('ui')||'{}');if(u0&&(u0.num==='lat'||u0.num==='sys'))NUMSH=u0.num}catch(e){}
@@ -2575,11 +2578,13 @@ const deH=t=>t.replace(/[\u064B-\u0652\u0670\u0640]/g,'');
 const SHP=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;
 /* المستخدم قفل نافذة المشاركة بنفسه (الإضافة: Share canceled، والمتصفح: AbortError): مش خطأ */
 const shCancel=e=>!!e&&(e.name==='AbortError'||/cancel/i.test(String(e.message||e)));
+/* ضغطة تانية ونافذة الهاتف مفتوحة من الأولى (الإضافة: Can't share while sharing is in progress، والمتصفح: InvalidStateError): الأولى شغّالة، فمفيش فشل يتقال */
+const shTwice=e=>!!e&&(e.name==='InvalidStateError'||/in progress/i.test(String(e.message||e))),shQuiet=e=>shCancel(e)||shTwice(e);
 function shareTxt(text,title){
   text=NUM(text);const P=SHP(),ttl=title||'أوبة';
   const fb=()=>{try{return navigator.clipboard.writeText(text).then(()=>alert('تم نسخ النص، '+G('الصقه','الصقيه')+' في أي تطبيق'),()=>alert('تعذّرت المشاركة على هذا الجهاز'))}catch(e){alert('تعذّرت المشاركة على هذا الجهاز')}};
-  if(P&&P.share)return P.share({text,title:ttl,dialogTitle:'مشاركة'}).catch(e=>{if(!shCancel(e))fb()});
-  if(navigator.share)return navigator.share({text,title:ttl}).catch(e=>{if(!shCancel(e))fb()});
+  if(P&&P.share)return P.share({text,title:ttl,dialogTitle:'مشاركة'}).catch(e=>{if(!shQuiet(e))fb()});
+  if(navigator.share)return navigator.share({text,title:ttl}).catch(e=>{if(!shQuiet(e))fb()});
   return fb();
 }
 /* إعدادات المشاركة: اللوجو في الصورة، وسطر «بواسطة أوبة» */
@@ -2598,7 +2603,8 @@ function shAyah(g1,g2){g2=Math.max(g1,g2||g1);const s=gs(g1),a1=g1-QM.SL[s][0]+1
   const body=Array.from({length:g2-g1+1},(_,k)=>qBody(g1+k)+' '+AR(a1+k)).join(' ');
   const taf=Q.data?Array.from({length:g2-g1+1},(_,k)=>(g2>g1?'('+AR(a1+k)+') ':'')+(Q.data.f[g1+k-1]||'')).join(' '):'';
   return{kind:'ayah',g:g1,g2,s,body,taf,ref:'سورة '+QM.N[s]+': '+(g2>g1?AR(a1)+'–'+AR(a2):AR(a1)),title:'سورة '+QM.N[s]}}
-function shOpen(o){if(!o||!o.body)return;SHC.cur=o;const ov=$('#shOv');if(!ov)return;
+const shJ=lateBox(),shNew=()=>{shJ.stop();$('#shGo').disabled=false};   /* فتح النافذة أو قفلها بيلغي أي صورة لسه بتتجهز، والزرار بيرجع */
+function shOpen(o){if(!o||!o.body)return;SHC.cur=o;const ov=$('#shOv');if(!ov)return;shNew();
   $('#shDed').value=SHC.ded||'';$('#shMsg').textContent='';$('#shDedL').dataset.open='';
   const isA=o.kind==='ayah'&&!!o.g;$('#shRange').hidden=!isA;$('#shTafL').hidden=!isA;   // verse options only for a verse
   if(isA){const s=o.s,f0=QM.SL[s][0],last=f0+QM.SL[s][1]-1;$('#shSur').textContent='الآيات من سورة '+QM.N[s];
@@ -2607,7 +2613,7 @@ function shOpen(o){if(!o||!o.body)return;SHC.cur=o;const ov=$('#shOv');if(!ov)re
 /* «إلى»: from the chosen first verse, up to ten verses, inside the same surah */
 function shToFill(){const o=SHC.cur;if(!o||o.kind!=='ayah')return;const s=o.s,f0=QM.SL[s][0],last=f0+QM.SL[s][1]-1,max=Math.min(last,o.g+9);
   $('#shTo').innerHTML=Array.from({length:max-o.g+1},(_,k)=>{const g=o.g+k;return`<option value="${g}"${g===(o.g2||o.g)?' selected':''}>${AR(g-f0+1)}</option>`}).join('')}
-function shClose(){const ov=$('#shOv');if(ov)ov.hidden=true}
+function shClose(){shNew();const ov=$('#shOv');if(ov)ov.hidden=true}
 function shPaint(){const img=SHC.kind==='img';$('#shKind').querySelectorAll('[data-shk]').forEach(b=>{b.classList.toggle('on',b.dataset.shk===SHC.kind);b.setAttribute('aria-pressed',b.dataset.shk===SHC.kind)});
   $('#shImgOpts').hidden=!img;$('#shPvW').hidden=!img;$('#shTx').hidden=img;{const dl=$('#shDedL'),op=!!SHC.ded||dl.dataset.open==='1';dl.hidden=!img||!op;$('#shDedB').hidden=!img||op}if(!img)$('#shWarn').hidden=true;
   // (قرار إسلام) دواير لون بس من غير أسماء عشان التشتت؛ الاسم في aria-label، والمختار عليه ✓ وحلقة (مش اللون لوحده)
@@ -2710,25 +2716,25 @@ async function shPreview(){if(SHC.kind!=='img'||!SHC.cur)return;const n=++SHPV,k
   const w=$('#shWarn');w.hidden=!(c.small||c.tall);if(c.tall)w.textContent=SHC.cur.kind==='ayah'?G('النص أطول من الصورة، فزاد طولها ليظهر كاملًا؛ قلّل عدد الآيات أو ألغِ التفسير لصورة أوضح.','النص أطول من الصورة، فزاد طولها ليظهر كاملًا؛ قلّلي عدد الآيات أو ألغي التفسير لصورة أوضح.'):'النص أطول من الصورة، فزاد طولها ليظهر كاملًا؛ مشاركته نصًّا أوضح.';else if(c.small)w.textContent=SHC.cur.kind==='ayah'?G('النص طويل فصغُر الخط؛ قلّل عدد الآيات أو ألغِ التفسير.','النص طويل فصغُر الخط؛ قلّلي عدد الآيات أو ألغي التفسير.'):'النص طويل فصغُر الخط؛ مشاركته نصًّا أوضح.'}catch(e){console.warn('shPreview',e)}}
 async function shShareImage(){
   const o=SHC.cur;if(!o)return;const m=$('#shMsg'),g=$('#shGo');if(g.disabled)return;
-  if(m)m.textContent='جارِ تجهيز الصورة…';g.disabled=true;
+  if(m)m.textContent='جارِ تجهيز الصورة…';g.disabled=true;const old=shJ();let sent=0;   /* old: المستخدم قفل النافذة والصورة بتتجهز، فما بتتبعتش */
   try{
     let e=SHCV&&SHCV.k===shKey()?SHCV:null;
     if(e&&!e.pre)e.pre=shEnc(e.c).catch(()=>null);
-    let r=e&&await e.pre;if(!r)r=await shEnc(await shCanvas(o));
+    let r=e&&await e.pre;if(!r)r=await shEnc(await shCanvas(o));if(old())return;
     const blob=r.blob,b64=r.b64;
     const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
     const name='awbah-'+Date.now()+'.jpg';
     if(FS&&SHP()&&SHP().share){
-      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});if(old())return;
       if(m)m.textContent='';
-      shClose();
+      sent=1;shClose();
       await SHP().share({title:'أوبة',files:[w.uri],dialogTitle:'مشاركة'});
       return}
     const f=new File([blob],name,{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){if(m)m.textContent='';shClose();await navigator.share({files:[f],title:'أوبة'});return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){if(m)m.textContent='';sent=1;shClose();await navigator.share({files:[f],title:'أوبة'});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-    if(m)m.textContent='تم حفظ الصورة في التنزيلات';setTimeout(shClose,1200);
-  }catch(e){if(shCancel(e))return;if(m)m.textContent='';toast('تعذّرت المشاركة على هذا الجهاز')}finally{g.disabled=false}
+    if(m)m.textContent='تم حفظ الصورة في التنزيلات';setTimeout(()=>{if(!old())shClose()},1200);
+  }catch(e){if(shQuiet(e)||(old()&&!sent))return;if(m)m.textContent='';toast('تعذّرت المشاركة على هذا الجهاز')}finally{if(!old())g.disabled=false}
 }
 
 function zReads(t){t=deH(t);return SREAD.filter(x=>x[0].test(t)).map(([r,su,n])=>`<button class="btn ghost sm zread" data-sread="${su}">📖 ${G('اقرأ','اقرئي')} ${n}</button>`).join('')}
@@ -2853,7 +2859,8 @@ const savePAP=()=>{try{localStorage.setItem('paPos',JSON.stringify(PAP))}catch(e
 const auFail=(el,e)=>AU.el===el&&(e||{}).name!=='AbortError';
 /* (بعد ١٨٣) صوت واحد في المرة: اللي بيبدأ بينادي solo باسمه فالباقي بيسكت (ls تلاوة، au ذكر أو كل الأذكار، lr «استمع وردّد»، ad معاينة أذان، sp معاينة الوقت المتبقي).
    كانت كل دالة بتوقّف اللي على بالها، فالتلاوة و«تشغيل كل الأذكار» كانوا بيشتغلوا مع بعض. أي صوت جديد في الصفحة يبدأ بيها */
-function solo(k){if(k!=='au'){const p=AU.el;stopAU();if(p)refreshAU()}if(k!=='lr'&&LR.on)lrStop();if(k!=='ad'&&(ADP.el||ADP.key))stopAdhan();if(k!=='sp'&&SPA){SPA.pause();SPA=null}if(k!=='ls')try{lsPause()}catch(e){}}
+let SOLON=0;
+function solo(k){SOLON++;if(k!=='au'){const p=AU.el;stopAU();if(p)refreshAU()}if(k!=='lr'&&LR.on)lrStop();if(k!=='ad'&&(ADP.el||ADP.key))stopAdhan();if(k!=='sp'&&SPA){SPA.pause();SPA=null}if(k!=='ls')try{lsPause()}catch(e){}}
 function stopAU(){if(AU.el){try{AU.el.pause()}catch(e){}}AU.el=null;AU.key='';PA.cat='';PA.i=-1;$('#stopSay').hidden=true}
 /* قفل إضاءة الشاشة. بيوصل بعد لحظة، فلو الصوت وقف قبلها (أو اتطلب مرتين) كان القفل بيفضل ماسك الشاشة منوّرة. كل مكان بياخد قفله من هنا */
 const wakeBox=()=>{let w=null,on=false;return v=>{on=!!v;if(!on){if(w){const x=w;w=null;x.release().catch(()=>{})}return}
@@ -3757,7 +3764,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const ptAgo=t=>{const k=new Date(t).toLocaleDateString('en-CA');return(k===today()?'اليوم ':k===addD(today(),-1)?'أمس ':fmtS.format(pk(k))+' ')+t12(hm(new Date(t)))};
 /* كارت «ما يلزم ليصلك الأذان في وقته»: إذن الإشعارات + البطارية غير مقيّدة، وكل سطر ناقص جنبه زرار يصلّحه */
 const BATH=`<div class="bcard" id="ptBat"><h4>ما يلزم ليصلك الأذان في وقته</h4><div id="ptBatL"><p class="sub" style="margin:0">جارٍ الفحص…</p></div></div>`;
-async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
+const batJ=lateBox();
+async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN(),old=batJ();   /* فحص قديم (ساعة الهاتف من النت لحد ٩ ثواني) خلص بعد الجديد: كان بيرجّع «غير مسموح» بعد ما المستخدم سمح */
   if(!P){box.innerHTML='<p class="sub" style="margin:0">يُفحص هذا في تطبيق أندرويد: إذن الإشعارات، وألّا يقيّد الهاتف البطارية لأوبة.</p>';return}
   let nOk=null,bOk=null;try{if(LN){const p=await LN.checkPermissions(),d=p&&p.display;nOk=d==='granted'?true:d?false:null}}catch(e){}
   try{const s=await batState();if(s&&s.known)bOk=!!s.ignoring}catch(e){}
@@ -3770,7 +3778,7 @@ async function batFill(){const box=$('#ptBatL');if(!box)return;const P=AN();
   if(NAT.p)await NAT.p;   // تغيير لسه رايح للهاتف: نسأله بعد ما ياخده
   let sc=null;try{if(P.adhanSched){const r=await P.adhanSched();sc=r&&r.s?JSON.parse(r.s):null}}catch(e){sc=null}
   let ci=null;try{if(P.clockInfo)ci=await Promise.race([P.clockInfo({net:navigator.onLine!==false}),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){}
-  if(!$('#ptBatL'))return;
+  if(old()||!$('#ptBatL'))return;
   const ln=(ok,t,bt,act)=>`<div class="bl${ok?' ok':''}"><i>${ok?'✓':'!'}</i><span>${t}</span>${ok||!bt?'':`<button type="button" class="btn sm" data-batfix="${act}">${bt}</button>`}</div>`;
   /* (بعد ١٧٦، المرحلة الأولى ٣) اللي ما قدرناش نتأكد منه سطر «؟» رمادي، والكارت ما يبقاش أخضر — قبل كده كان بيتشال من الكارت ويتحسب تمام */
   const uk=t=>`<div class="bl uk"><i>؟</i><span>${t}</span></div>`;
@@ -3906,10 +3914,10 @@ document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;
   try{if(t.id==='mtBox'&&t.open)mtRender();else if(t.id==='hcalBox'&&t.open)hcRender();else if(t.id==='ocBox'&&t.open)ocRender()}catch(err){}},true);
 /* البلد والمدينة والإحداثيات (#qbSet)، والإمساك (#ptFull). باقي إعدادات الصلاة صفوف srow بتتحفظ من نافذتها */
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#qbSet,#ptFull'))return;
-  if(t.id==='ptCC'){const c=ccOf(t.value);if(c){const x=c[3][0];PR.cc=c[0];PR.city=x[0];PR.lat=x[1];PR.lng=x[2];PR.gps=0;PR.asked=1;geoMsg='';savePR()}}
-  else if(t.id==='ptCity'&&t.value!=='__gps'){const cc=curCC(),c=cityIn(cc,t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.cc=cc;PR.gps=0;PR.asked=1;geoMsg='';savePR()}
+  if(t.id==='ptCC'){const c=ccOf(t.value);if(c){const x=c[3][0];PR.cc=c[0];PR.city=x[0];PR.lat=x[1];PR.lng=x[2];PR.gps=0;PR.asked=1;geoHand();savePR()}}
+  else if(t.id==='ptCity'&&t.value!=='__gps'){const cc=curCC(),c=cityIn(cc,t.value);if(c){PR.city=c[0];PR.lat=c[1];PR.lng=c[2]}else{PR.city='مكاني'}PR.cc=cc;PR.gps=0;PR.asked=1;geoHand();savePR()}
   else if(t.id==='ptLat'||t.id==='ptLng'){const k=t.id==='ptLat'?'lat':'lng',mx=k==='lat'?90:180,v=nDec(t.value);
-    if(Math.abs(v)<=mx){PR[k]=v;PR.city='مكاني';PR.gps=0;PR.asked=1;savePR()}
+    if(Math.abs(v)<=mx){PR[k]=v;PR.city='مكاني';PR.gps=0;PR.asked=1;geoHand();savePR()}
     else{t.value=NUM(PR[k]);toast(NUM(k==='lat'?'خط العرض رقم من −90 إلى 90':'خط الطول رقم من −180 إلى 180'))}}
   else if(t.id==='ptImk'){const v=parseInt(numParse(t.value));if(v>=0&&v<=60){PR.imsak=v;savePR()}else{t.value=NUM(String(imkMin()));toast(NUM('الإمساك من 0 إلى 60 دقيقة قبل الفجر'))}}});
 /* «نفس الدقيقة» بالتاريخ كمان مش بالساعة بس، ومن امبارح لبكرة: العشاء بعد نص الليل بتاعة امبارح، و«قبل الفجر» ممكن يقع قبل نص الليل */
@@ -4124,18 +4132,22 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- automatic location (approximate) + qibla compass ---------- */
 const GEO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation;
-let geoMsg='';
-async function gpsLocate(quiet){geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
+let geoMsg='',geoB=0;
+/* (بعد ١٨٤) الهاتف ممكن يردّ بالموقع بعد ٢٠ ثانية: لو المستخدم اختار مكانه بنفسه في النص (geoHand)، لا الموقع ولا رسالة الفشل بيتكتبوا فوق اختياره.
+   geoB = بحث المستخدم طلبه بنفسه لسه شغّال، فالتلقائي ما يلغيهوش. gpsLocate بترجّع true لو نجح، و-1 لو اتلغى */
+const geoJ=lateBox(),geoHand=()=>{if(geoB){$('#geoSt').hidden=true;$('#geoGo').disabled=false}geoJ.stop();geoB=0;geoMsg=''};
+async function gpsLocate(quiet){if(quiet&&geoB)return -1;const old=geoJ();geoB=quiet?0:1;geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
   try{let pos;const GP=GEO();
-    if(GP){let p=await GP.checkPermissions();if(p.coarseLocation!=='granted'){if(quiet)return;p=await GP.requestPermissions({permissions:['coarseLocation']})}
+    if(GP){let p=await GP.checkPermissions();if(!old()&&p.coarseLocation!=='granted'){if(quiet)return;p=await GP.requestPermissions({permissions:['coarseLocation']})}if(old())return -1;
       if(p.coarseLocation!=='granted'){PR.asked=1;savePR();geoMsg=G('يلزم إذن الوصول إلى الموقع، ويمكنك بدلًا من ذلك اختيار مدينتك من القائمة.','يلزم إذن الوصول إلى الموقع، ويمكنكِ بدلًا من ذلك اختيار مدينتك من القائمة.');renderPrayer();return}
       pos=await GP.getCurrentPosition({enableHighAccuracy:false,timeout:20000,maximumAge:300000})}
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع غير متاح هنا';renderPrayer();return}
       pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}))}
-    const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
+    if(old())return -1;const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
     const [best,bd]=nearCity(lat,lng);
     PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();return true}
-  catch(e){geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}}
+  catch(e){if(old())return -1;geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}
+  finally{if(!old())geoB=0}}
 // location is automatic by default: asked once on first start, then refreshed silently on every app start.
 // choosing a city by hand (PR.gps=0 after PR.asked) turns it off until «حدّد موقعي» is pressed again
 setTimeout(()=>{if(TZ.mv&&PR.asked)tzMoved();else if(PR.gps)gpsLocate(true);else if(!PR.asked)geoAsk()},2500);
@@ -4152,13 +4164,13 @@ function geoOpen(){$('#geoSub').textContent=G('يُستخدم موقعك الت�
 function geoPick(msg){const cc=(!PR.asked&&!PR.gps&&tzCC())||curCC(),c=ccOf(cc);geoFill(cc,cityIn(cc,PR.city)?PR.city:c[3][0][0]);$('#geoBtns').hidden=true;$('#geoPick').hidden=false;
   const st=$('#geoSt');st.textContent=msg||'';st.hidden=!msg}
 async function geoAuto(){const st=$('#geoSt');st.textContent='جارِ تحديد موقعك…';st.hidden=false;$('#geoGo').disabled=true;
-  const ok=await gpsLocate(false);$('#geoGo').disabled=false;
+  const ok=await gpsLocate(false);if(ok===-1)return;$('#geoGo').disabled=false;
   if(ok){st.textContent=PR.city==='موقعي الحالي'?'✓ تم تحديد موقعك':'✓ تم تحديد موقعك: '+PR.city;setTimeout(()=>{$('#geoOv').hidden=true},1400)}
   else geoPick(geoMsg&&geoMsg.indexOf('✓')<0?geoMsg:G('تعذّر تحديد الموقع، اختر دولتك ومدينتك:','تعذّر تحديد الموقع، اختاري دولتك ومدينتك:'))}
-$('#geoGo').onclick=geoAuto;$('#geoAuto').onclick=geoAuto;$('#geoMan').onclick=()=>geoPick('');
-$('#geoCC').onchange=e=>{const c=ccOf(e.target.value);if(c)geoFill(c[0],c[3][0][0])};
+$('#geoGo').onclick=geoAuto;$('#geoAuto').onclick=geoAuto;$('#geoMan').onclick=()=>{geoHand();geoPick('')};
+$('#geoCity').onchange=geoHand;$('#geoCC').onchange=e=>{geoHand();const c=ccOf(e.target.value);if(c)geoFill(c[0],c[3][0][0])};
 $('#geoSave').onclick=()=>{const c=cityIn($('#geoCC').value,$('#geoCity').value);if(!c)return;
-  PR.cc=c[3];PR.city=c[0];PR.lat=c[1];PR.lng=c[2];PR.gps=0;PR.asked=1;geoMsg='';savePR();$('#geoOv').hidden=true};
+  geoHand();PR.cc=c[3];PR.city=c[0];PR.lat=c[1];PR.lng=c[2];PR.gps=0;PR.asked=1;savePR();$('#geoOv').hidden=true};
 $('#geoLater').onclick=()=>{geoLater=true;$('#geoOv').hidden=true};
 /* (مراجعة ٢٢ ديسمبر ٢٠٢٦) «أنت متّجه إلى القبلة» بتظهر بس بقراية من الفتحة دي والهاتف شبه مستوي (لحد ٤٥°): وهو واقف زاوية البوصلة مالهاش معنى.
    مفيش شرط على عمر القراية: Chromium ما بيبعتش قراية جديدة غير لو الزاوية اتغيّرت ٠٫١° (device_orientation_event_pump.cc)، فالهاتف الثابت على الترابيزة بيسكت وهو صح. */
@@ -5012,10 +5024,11 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.id==='grX'||t.
         if(!tt){u.err=G('اكتب اسم الورد.','اكتبي اسم الورد.');grSheet();return}
         let n=0;if(k==='count'){n=parseInt(numParse(u.n||''))||0;if(n<1||n>1000000){u.err='العدد من ١ إلى مليون.';grSheet();return}}
         const end=u.end===''||u.end==null?'':addD(today(),+u.end);b.disabled=true;b.textContent='جارٍ الإنشاء…';
-        const id=await grCreate(tt.slice(0,60),k,n,end);grClose();renderGr();grShare(GR.me.find(g=>g.id===id))}
+        const id=await grCreate(tt.slice(0,60),k,n,end),g=GR.me.find(x=>x.id===id);
+        if(GR.ui===u){grClose();renderGr();grShare(g)}else{renderGr();toast('بدأ ورد «'+tt+'»، ورمزه في بطاقته في «المحاسبة».')}}   /* قفل النافذة والنت بطيء: ما نفتحش المشاركة من نفسنا */
       else{const id=grCodeOf(u.code);if(!id){u.err='الرمز عشرة أحرف وأرقام.';grSheet();return}
-        b.disabled=true;b.textContent='جارٍ الانضمام…';const D=await grJoin(id);grClose();renderGr();toast(G('انضممتَ إلى «','انضممتِ إلى «')+D.t+'»')}}
-    catch(x){u.err=grErr(x);grSheet()}return}
+        b.disabled=true;b.textContent='جارٍ الانضمام…';const D=await grJoin(id);if(GR.ui===u)grClose();renderGr();toast(G('انضممتَ إلى «','انضممتِ إلى «')+D.t+'»')}}
+    catch(x){if(GR.ui!==u){toast(grErr(x));return}u.err=grErr(x);grSheet()}return}
   if(b.dataset.gram){GR.amt[b.dataset.grid]=+b.dataset.gram;renderGr();return}
   if(b.dataset.grcur){GR.cur=true;renderGr();return}
   const g=GR.me.find(x=>x.id===(b.dataset.grdone||b.dataset.grtq||b.dataset.grx||b.dataset.grsh));if(!g)return;
@@ -5202,7 +5215,7 @@ async function fileOut(name,txt){const FS=window.Capacitor&&Capacitor.Plugins&&C
 $('#bk').onclick=async()=>{const m=$('#bkTMsg'),t=tbkText();m.textContent='';
   if(t.length<=60000)try{await navigator.clipboard.writeText(t);m.textContent='تم النسخ ✓';return}catch(e){}
   try{await fileOut('awbah-backup-'+today()+'.json',t);m.textContent=t.length>60000?'سجلّك أكبر من أن يُنسخ نصًّا، فجهّزناه في ملف.':'لم يسمح هاتفك بنسخ النص، فجهّزنا سجلّك في ملف.'}
-  catch(e){m.textContent=shCancel(e)?'لم تُحفظ النسخة.':'تعذّر تجهيز النسخة، '+G('حاول مرة أخرى','حاولي مرة أخرى')+'.'}};
+  catch(e){if(!shTwice(e))m.textContent=shCancel(e)?'لم تُحفظ النسخة.':'تعذّر تجهيز النسخة، '+G('حاول مرة أخرى','حاولي مرة أخرى')+'.'}};
 /* بتقرا النسخة وتراجعها كلها قبل ما أي حاجة تتكتب: E = السجلات السليمة، bad = اللي اتساب، er = سبب الرفض */
 function tbkRead(txt){let o=null;try{o=JSON.parse(txt)}catch(e){}const E=[],n={},no={er:'هذا النص ليس نسخة احتياطية صحيحة، ولم يتغيّر شيء.'};let bad=0;
   if(!isO(o))return no;if(o.kind==='library-backup')return{er:'هذه نسخة المكتبة. استرجعها من «استيراد نسخة» بالأسفل.'};if(+o.v>2)return{er:'هذه النسخة من إصدار أحدث من أوبة. حدّث التطبيق أولًا.'};
@@ -5457,9 +5470,9 @@ function renderHz(){hzFix();const h=LS.h,n=hzCnt(h.s),H=LP.hz,on=LP.it&&LP.it.m=
     $('#lsList').innerHTML=`<div class="card hzl">${Array.from({length:h.b-h.a+1},(_,k)=>{const a=h.a+k;return`<p class="hza${a===cur?' on':''}" data-hzi="${a}">${esc(Q.data.t[g0+a-2])}</p>`}).join('')}</div>`;
     const c=$('#lsList .hza.on');if(c&&LP.hzScroll){LP.hzScroll=0;c.scrollIntoView({block:'center',behavior:'smooth'})}}
   $('#lsSrc').textContent=G('اضغط على أي آية لتبدأ منها.','اضغطي على أي آية لتبدئي منها.')}
-async function hzStart(from){hzFix();if(!hzHas(LS.h.r,LS.h.s)){LP.msg='';if(S.view!=='listen'||LS.m!=='h'){LS.m='h';lsSave();location.hash='#listen'}renderListen();return}LP.pl=null;const h=LS.h,rc=lsRc(h.r),it0=LP.it,s0=h.s;LP.msg='';solo('ls');
+async function hzStart(from){hzFix();if(!hzHas(LS.h.r,LS.h.s)){LP.msg='';if(S.view!=='listen'||LS.m!=='h'){LS.m='h';lsSave();location.hash='#listen'}renderListen();return}LP.pl=null;const h=LS.h,rc=lsRc(h.r),it0=LP.it,s0=h.s;LP.msg='';solo('ls');const sn=SOLON;
   /* لو المستخدم شغّل حاجة تانية أو غيّر السورة أو القارئ والتوقيت لسه بيتحمّل: ما نبدأش فوق اختياره الجديد */
-  const moved=()=>LP.it!==it0||h.s!==s0||h.r!==rc[0];
+  const moved=()=>SOLON!==sn||LP.it!==it0||h.s!==s0||h.r!==rc[0];
   let tm;try{tm=await hzTiming(rc[4],s0)}catch(e){if(moved())return;LP.msg=e==='none'?'توقيت الآيات غير متوفر لهذه السورة بصوت هذا القارئ، '+G('فاختر قارئًا آخر.','فاختاري قارئًا آخر.'):navigator.onLine===false?'لا يوجد اتصال بالإنترنت. '+G('استمع للمقطع مرة وأنت متصل، أو احفظ السورة من «التلاوة».','استمعي للمقطع مرة وأنتِ متصلة، أو احفظي السورة من «التلاوة».'):'تعذّر تحميل توقيت الآيات، '+G('حاول بعد قليل.','حاولي بعد قليل.');renderListen();if(S.view!=='listen')toast(LP.msg);return}
   if(moved())return;
   const T={};tm.forEach(([a,st,en])=>{T[a]=[st/1000,en/1000]});
@@ -5713,7 +5726,7 @@ async function lbRender(anchor){
   if(!LB.pdf)return;const cv=$('#libCanvas'),wrap=$('#libView');
   $('#libText').innerHTML='';lbSelHide();
   /* الرقم من أول النداء مش بعد تحميل الصفحة: لو المستخدم قلب صفحتين ورا بعض والأولى اتحمّلت بعد التانية، كانت بتتعرض هي وفوقها رقم التانية */
-  const tok=LB.rtok=(LB.rtok||0)+1,p=await lbTO(LB.pdf.getPage(LB.page),20000,'تعذّر عرض الصفحة');if(tok!==LB.rtok)return;const base=p.getViewport({scale:1});
+  const tok=LB.rtok=(LB.rtok||0)+1;let p;try{p=await lbTO(LB.pdf.getPage(LB.page),20000,'تعذّر عرض الصفحة')}catch(e){if(tok!==LB.rtok)return;throw e}if(tok!==LB.rtok)return;const base=p.getViewport({scale:1});
   LB.sz={w:base.width,h:base.height};let{fit,tall}=lbFit(LB.sz);LB.fit=fit;LB.tall=tall;LB.vw=wrap.clientWidth;
   const FL=lbFlowOn();
   if(FL){fit=Math.max(180,(wrap.clientWidth||window.innerWidth)-20)/base.width;LBF.base[LB.page]={w:base.width,h:base.height};
@@ -6022,22 +6035,29 @@ function lbAddBook(b){if(!b.added)b.added=Date.now();
   /* نفس الملف كان في المكتبة، أو في الحساب والموبايل جديد: يكمّل من مكانه وبعلاماته */
   const K=[...LB.books,...libNorm(libDoc()).books],o=K.find(x=>lbSame(x,b))||(b.size>0&&K.find(x=>+x.size===b.size)); /* الحجم بالبايت: الملف اتنزّل تاني باسم مختلف أو المستخدم كان مغيّر الاسم */
   if(o){b.page=+o.page||1;b.pt=+o.pt||0;if(o.crop)b.crop=o.crop;b.cropOn=!!o.cropOn;if(+o.z>0)b.z=+o.z;if(Array.isArray(o.bm)){b.bm=o.bm.slice();b.bmAt=+o.bmAt||0}}
-  LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();lbOpen(b.id)}
+  LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();
+  /* كتاب كبير بياخد ثواني يتنسخ: لو المستخدم راح لحاجة تانية ما نفتحش القارئ فوقها */
+  if(S.view==='library'&&!dlgOpen())lbOpen(b.id);else toast('أُضيف «'+b.name+'» إلى المكتبة')}
+let lbPk=0,lbCp='';   /* lbPk: آخر مرة اتفتحت قايمة الملفات (ضغطتين ورا بعض ما يفتحوهاش مرتين، ومن غير قفل دايم لو الهاتف ما ردّش) · lbCp: الكتاب اللي بيتنسخ دلوقتي */
 async function lbAdd(){
-  const msg=$('#libMsg');msg.textContent='';
+  const msg=$('#libMsg');
   const P=lbNative();
-  if(P){
-    try{const r=await P.pickPdf();if(!r||!r.uri)return;
+  if(P){if(Date.now()-lbPk<1500)return;if(lbCp){toast('ما زال «'+lbCp+'» يُنسخ إلى التطبيق، '+G('فانتظر حتى ينتهي ثم أضف غيره.','فانتظري حتى ينتهي ثم أضيفي غيره.'),5000);return}
+    msg.textContent='';
+    try{lbPk=Date.now();const r=await P.pickPdf();lbPk=0;if(!r||!r.uri)return;
+      lbCp=lbNice(r.name||'كتاب');msg.textContent='جارٍ نسخ «'+lbCp+'» إلى التطبيق…';
       /* (بناء ١٤٢) بننسخ الكتاب جوه مساحة التطبيق، عشان يفضل موجود بعد ما المستخدم يمسح الملف
          الأصلي من الموبايل. لو النسخ فشل (مساحة مثلًا) بنكمّل بالملف الأصلي ونقول للمستخدم. */
       let uri=r.uri,local='';
       try{const c=await P.pdfImport({uri:r.uri});
         if(c&&c.uri){local=c.uri;uri=c.uri}}catch(err){}
+      msg.textContent='';
       lbAddBook({id:'b'+Date.now().toString(36),name:lbNice(r.name||'كتاب'),size:+r.size||0,uri:uri,src:local?'':r.uri,local:local,page:1});
       if(!local)msg.textContent='أُضيف الكتاب من موضعه على الهاتف (مساحة النسخ غير كافية) — إن حذفت الملف الأصلي فلن يُفتح.'}
     catch(e){msg.textContent='تعذّر إضافة الملف، '+G('جرّب مرة أخرى.','جرّبي مرة أخرى.')}
+    finally{lbPk=0;lbCp=''}
     return}
-  $('#libFile').click()}
+  msg.textContent='';$('#libFile').click()}
 function lbDel(id){
   const b=LB.books.find(x=>x.id===id);if(!b)return;
   if(!confirm(b.local?'حذف هذا الكتاب من المكتبة؟ سيُحذف من التطبيق وستُفرَّغ المساحة. الملف الأصلي على هاتفك لن يتأثر.':'حذف هذا الكتاب من المكتبة؟ الملف الأصلي على هاتفك لا يتأثر.'))return;
@@ -6298,6 +6318,7 @@ async function lbQuoteSave(){
   const d=LQ.draft;if(!d)return;
   const txt=$('#qsvText').value||'';
   if(!d.img&&!txt.trim()){toast(G('اكتب الاقتباس أولًا','اكتبي الاقتباس أولًا'));return}
+  LQ.draft=null;   /* الصورة بتتحفظ في لحظة: ضغطة تانية كانت بتعمل اقتباسين */
   const q={id:'q'+Date.now().toString(36),t:Date.now(),book:($('#qsvBook').value||d.book||'كتاب').trim(),bookId:d.bookId||'',
     page:(parseInt(numParse($('#qsvPage').value))||+d.page||0),
     tag:$('#qsvTag').value.trim().slice(0,40),note:$('#qsvNote').value.trim().slice(0,500),
@@ -6370,7 +6391,7 @@ function lqExportText(L){
 }
 async function lqExport(){
   const L=(LQ.shown||[]).slice();if(!L.length){toast('لا توجد اقتباسات للتصدير');return}
-  const txt=lqExportText(L),name='awbah-quotes-'+new Date().toISOString().slice(0,10)+'.txt';
+  const txt=lqExportText(L),name='awbah-quotes-'+today()+'.txt';
   try{
     const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
     if(FS&&SHP()&&SHP().share){
@@ -6379,7 +6400,7 @@ async function lqExport(){
     const blob=new Blob([txt],{type:'text/plain;charset=utf-8'}),f=new File([blob],name,{type:'text/plain'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'اقتباساتي'});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-  }catch(e){if(shCancel(e))return;copyText(txt);toast('تعذّر حفظ الملف، فنُسخت الاقتباسات')}
+  }catch(e){if(shQuiet(e))return;copyText(txt);toast('تعذّر حفظ الملف، فنُسخت الاقتباسات')}
 }
 $('#lqExp').addEventListener('click',lqExport);
 async function lbQImgs(){
@@ -7097,8 +7118,9 @@ function dyRender(){if(DYS.k==='h'){dyRenderH();return}dyHead();const R=dyRange(
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-dy="read">📖 ${G('اقرأ في المصحف','اقرئي في المصحف')}</button><button class="btn ghost sm" data-dy="sh">مشاركة</button><button class="btn ghost sm" data-dy="cp">نسخ</button></div>`;
   $('#dyB').scrollTop=0}
 /* الحديث يوم آه ويوم لأ، فالدور برقم الحديث (نص رقم اليوم): برقم اليوم نفسه كان نص الأحاديث بس هو اللي بيظهر */
-async function dyShow(n){if(n%2){const L=await dyHLoad();if(L.length){DYS.k='h';DYS.hi=((Math.floor(n/2)*13)%L.length+L.length)%L.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}}
-  if(!Q.data)await qLoad();if(!Q.data)return false;DYS.k='a';DYS.i=((n*7%DY.length)+DY.length)%DY.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}
+const dyNeed=async n=>{if(n%2&&(await dyHLoad()).length)return;if(!Q.data)await qLoad()};
+async function dyShow(n){await dyNeed(n);if(n%2){const L=DYS.h;if(L.length){DYS.k='h';DYS.hi=((Math.floor(n/2)*13)%L.length+L.length)%L.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}}
+  if(!Q.data)return false;DYS.k='a';DYS.i=((n*7%DY.length)+DY.length)%DY.length;dyRender();$('#dyOv').hidden=false;dyLock(true);return true}
 /* the page behind stays still while the window is open (Islam, 9 Dec: it moved behind «آية اليوم») */
 function dyLock(on){document.documentElement.classList.toggle('dylock',!!on)}
 function dyClose(){$('#dyOv').hidden=true;dyLock(false)}
@@ -7126,9 +7148,10 @@ function wfClose(){$('#wfOv').hidden=true}
 $('#wfL').onclick=wfClose;$('#wfDone').onclick=wfClose;
 $('#wfGo').onclick=()=>{const id=$('#wfGo').dataset.k;wfClose();location.hash='#quran';setTimeout(()=>{try{khOpen(id)}catch(x){}},60)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wfAsk()});
-async function dyAsk(){try{if(UI.dy===0)return;const k=today();if(localStorage.getItem('dySeen')===k)return;
-  await new Promise(r=>setTimeout(r,1800));await waitFree();if(UI.dy===0||localStorage.getItem('dySeen')===k)return;
-  if(await dyShow(diff(k,'2026-01-01')))localStorage.setItem('dySeen',k)}catch(e){}}
+async function dyAsk(){try{if(UI.dy===0)return;const k=today(),n=diff(k,'2026-01-01');if(localStorage.getItem('dySeen')===k)return;
+  /* البيانات الأول وبعدها waitFree: على هاتف ضعيف بتاخد ثواني، والنافذة كانت بتفتح فوق اللي المستخدم فتحه فيها */
+  await new Promise(r=>setTimeout(r,1800));await dyNeed(n);await waitFree();if(UI.dy===0||localStorage.getItem('dySeen')===k)return;
+  if(await dyShow(n))localStorage.setItem('dySeen',k)}catch(e){}}
 /* the app left open overnight: the first return to it on a new day counts as the day's first opening */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#dyOv').hidden&&localStorage.getItem('dySeen')&&localStorage.getItem('dySeen')!==today())dyAsk()});
 
@@ -7699,6 +7722,7 @@ async function lqColors(bookId,pageNo){
       band:darkCover?cov.paper:lqDark(pgc.ink,.55),
       bandInk:darkCover?(lqLum(cov.accent)>.45?cov.accent:'#e8d9a8'):pgc.paper};
     LQCOL[key]=col;return col;
+  }catch(e){return null   /* غلاف الكتاب أو الصفحة تالفة: البطاقة بألوان أوبة بدل ما ما تطلعش */
   }finally{if(d.own){try{d.pdf.destroy()}catch(e){}}}
 }
 /* سطور الصفحة بترتيب القراءة مع حدودها على الصفحة */
@@ -7910,20 +7934,20 @@ async function lqShPreview(){
   }catch(e){if(n===LQSH.n)box.innerHTML='<p class="sub" style="padding:18px;text-align:center">تعذّر تجهيز المعاينة.</p>'}
 }
 async function lqShSend(){
-  const cv=LQSH.cv;
+  const cv=LQSH.cv,q0=LQSH.q,gone=()=>$('#lqShOv').hidden||LQSH.q!==q0;
   if(!cv){toast('المعاينة قيد التجهيز');return}
   const name='awbah-quote-'+Date.now().toString(36)+'.png';
   const b64=cv.toDataURL('image/png').split(',')[1];
   const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
   try{
     if(FS&&SHP()&&SHP().share){
-      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});
+      const w=await FS.writeFile({path:name,data:b64,directory:'CACHE'});if(gone())return;   /* قفل النافذة والصورة بتتكتب */
       await SHP().share({title:'أوبة',files:[w.uri],dialogTitle:'مشاركة'});return}
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     const f=new File([blob],name,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'أوبة'});return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-  }catch(e){if(!shCancel(e))toast('تعذّرت المشاركة على هذا الجهاز')}
+  }catch(e){if(!shQuiet(e))toast('تعذّرت المشاركة على هذا الجهاز')}
 }
 /* الأزرار */
 $('#lqShX').addEventListener('click',()=>{$('#lqShOv').hidden=true;LQSH.cv=null;LQSH.n++});
@@ -7964,12 +7988,12 @@ async function libBackupExport(){
   try{
     const data=await libBackupData();
     const txt=JSON.stringify(data,null,1);
-    const name='awbah-library-'+new Date().toISOString().slice(0,10)+'.json';
+    const name='awbah-library-'+today()+'.json';
     await fileOut(name,txt);
     try{localStorage.setItem(BKBKKEY,new Date().toLocaleDateString('ar-EG'))}catch(e){}
     libBackupRender();
     toast('النسخة جاهزة: '+khCnt(data.quotes.length,'اقتباس واحد','اقتباسان','اقتباسات','اقتباسًا')+' و'+khCnt(data.books.length,'كتاب واحد','كتابان','كتب','كتابًا'));
-  }catch(e){if(st)st.textContent=shCancel(e)?'لم تُحفظ النسخة.':G('تعذّر تجهيز النسخة، حاول مرة أخرى.','تعذّر تجهيز النسخة، حاولي مرة أخرى.')}
+  }catch(e){if(st&&!shTwice(e))st.textContent=shCancel(e)?'لم تُحفظ النسخة.':G('تعذّر تجهيز النسخة، حاول مرة أخرى.','تعذّر تجهيز النسخة، حاولي مرة أخرى.')}
 }
 async function libBackupImport(file){
   const st=$('#bkSt');
