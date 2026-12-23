@@ -22,7 +22,7 @@ await line('قص الهوامش');await p.click('#libSelB [data-sel="x"]');await
 await p.click('#libNext');await sleep(900);await line('قص الهوامش وصفحة جديدة');await p.click('#libSelB [data-sel="x"]');await sleep(150);
 await p.click('#libPrev');await sleep(900);g=await geo();r3=await row(4);ok(g.hs.length===1&&near(g.hs[0],r3),'رجع للصفحة: التظليل على سطره',[g.hs,r3]);
 /* اقتبس كصورة والهوامش مقصوصة */
-await p.click('#libShot');await sleep(150);const A=[r3.x1-10,r3.y0-10],B=[r3.x0+10,r3.y1+10];await T.ev('touchStart',[A]);for(let i=1;i<=6;i++){await T.ev('touchMove',[[A[0]+(B[0]-A[0])*i/6,A[1]+(B[1]-A[1])*i/6]]);await sleep(16)}
+await p.click('#libShot');await sleep(150);const A=[r3.x1-10,r3.y0-10],B=[r3.x0+10,r3.y1+10];await T.ev('touchStart',[A]);for(let i=1;i<=6;i++){await T.ev('touchMove',[[A[0]+(B[0]-A[0])*i/6,A[1]+(B[1]-A[1])*i/6]]);await sleep(16)}await T.settle();
 let bx=await p.evaluate(()=>{const e=document.querySelector('.libcroprect');if(!e)return null;const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom].map(Math.round)});ok(bx&&Math.abs(bx[0]-B[0])<4&&Math.abs(bx[1]-A[1])<4&&Math.abs(bx[2]-A[0])<4&&Math.abs(bx[3]-B[1])<4,'قص الهوامش: مستطيل الاقتباس تحت الإصبع',[bx,A,B]);await T.ev('touchEnd',[]);await sleep(400);
 ok(await p.evaluate(()=>!document.querySelector('#qsv').hidden&&!!document.querySelector('#qsvPrev img')),'وفتح نافذة الاقتباس بالصورة');
 await p.evaluate(async()=>{const im=document.querySelector('#qsvPrev img');await im.decode().catch(()=>{});window.__im=im.src});const u=await p.evaluate(()=>window.__im);L.save('crop1.jpg',u);

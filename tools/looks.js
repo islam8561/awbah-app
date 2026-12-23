@@ -126,7 +126,7 @@ const SC=[
  [1,'ورد مشترك جديد',`grSheet('new')`,250],[1,'ورد مشترك بالرمز',`grSheet('join')`,250,`$('#grSheet').hidden=true`],[1,'كل الأقسام',`$('#bnMore').click()`,250,`$('#moreSheet').hidden=true`],
  [1,'تنبيه علوي',`(renderAlert(),1)`,200],[1,'رسالة','toast("تم الحفظ",60000)',250,`(()=>{const t=$('#toast');if(t)t.remove();return 1})()`],
  [1,'تشجيع',`(()=>{const c=$('#cheer');$('#chT').textContent='أحسنت';$('#chQ').textContent='نص';$('#chS').textContent='مصدر';c.hidden=false;return 1})()`,250,`$('#cheer').hidden=true`],
- [1,'البطارية','batOpen()',300,`$('#batOv').hidden=true`],[1,'الموقع',`(geoOpen(),geoPick('جارٍ التحديد'),1)`,250,`$('#geoOv').hidden=true`],
+ [1,'البطارية','batOpen()',300,`$('#batOv').hidden=true`],[1,'سؤال الموقع',`(geoOpen(),1)`,250,`$('#geoOv').hidden=true`],[1,'الموقع: اختيار المدينة',`(geoOpen(),geoPick('جارٍ التحديد'),1)`,250,`$('#geoOv').hidden=true`],
  [1,'آية اليوم','dyShow(2)',900,`$('#dyOk').click()`],[1,'حديث اليوم','dyShow(1)',900,`$('#dyOk').click()`],[1,'الجديد','wnShow()',250,`$('#wnOv').hidden=true`],
  [1,'تحديث',`(()=>{$('#upTx').textContent='نسخة جديدة';$('#upSub').textContent='١٨٤';$('#upOv').hidden=false;return 1})()`,250,`$('#upOv').hidden=true`],[1,'منبه',`showAlert('دوائي','٨:١٥ ص','x')`,250,`$('#alOk').click()`],
  [1,'مشاركة ذكر',`shOpen({kind:'dhikr',body:'سبحان الله وبحمده',ref:'حصن المسلم',title:'أذكار الصباح'})`,1200],[1,'مشاركة نص',`document.querySelector('[data-shk="txt"]').click()`,400,'shClose()'],

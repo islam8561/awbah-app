@@ -7,6 +7,8 @@ exports.mkpdf=async(b,n=8)=>{const g=await b.newPage();
 /* لمس حقيقي عن طريق CDP */
 exports.touch=async(ctx,p)=>{const c=await ctx.newCDPSession(p),ev=(type,pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:i}))});
  const T={ev,raw:(type,touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints}),
+  /* آخر حركة للإصبع بتوصل للصفحة مع الرسمة اللي بعدها: قبل أي قياس بعد touchMove نستنى رسمتين (جهاز GitHub أبطأ، وكان القياس بيسبق الحركة) */
+  settle:()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0))))),
   tap:async(x,y,ms=40)=>{await ev('touchStart',[[x,y]]);await sleep(ms);await ev('touchEnd',[])},
   move:async(A,B,ms=160,n=8,hold=0)=>{/* A,B = قايمة نقط: كل إصبع من A لـB */await ev('touchStart',[A[0]]);if(A.length>1)await ev('touchStart',A);for(let i=1;i<=n;i++){await ev('touchMove',A.map((a,k)=>[a[0]+(B[k][0]-a[0])*i/n,a[1]+(B[k][1]-a[1])*i/n]));await sleep(ms/n)}if(hold)await sleep(hold);if(A.length>1)await ev('touchEnd',[B[0]]);await ev('touchEnd',[])}};return T};
 exports.ctx=async(b,w=390,h=800,o={})=>{const ctx=await b.newContext({viewport:{width:w,height:h},locale:'ar-EG',timezoneId:'Africa/Cairo',hasTouch:true,isMobile:true,deviceScaleFactor:2,...o});
