@@ -1,6 +1,7 @@
 name: فحص سريع (من غير APK)
 # بيشغّل tools/check.js على كل push في فروع التعديل: أخطاء كونسول، تمدد أفقي،
 # الصفحة واقفة، ملفات JSON بايظة. ما بيبنيش APK ولا بينشر حاجة.
+# كل خطوة تجربة عليها !cancelled(): خطوة فشلت ما تخبّيش نتيجة اللي بعدها.
 on:
   push:
     branches: ['dev/**', 'claude/**']
@@ -26,10 +27,13 @@ jobs:
       - name: خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)
         run: bash tools/build-step.sh
       - name: مواقيت يوم تغيير التوقيت
+        if: ${{ !cancelled() }}
         run: node tools/dst.js
       - name: صوت واحد للأذان والتطبيق مفتوح
+        if: ${{ !cancelled() }}
         run: node tools/adhan-page.js
       - name: فحص التطبيق
+        if: ${{ !cancelled() }}
         run: node tools/check.js
   # كل خطأ اتصلّح في مراجعة ٢٢ ديسمبر ٢٠٢٦ ليه تجربة هنا، ومفيش شاشة تفضل عارضة حاجة قديمة بعد الحفظ
   fixes:
@@ -49,15 +53,18 @@ jobs:
           TMAX: '400'
         run: node tools/regress.js
       - name: كل الشاشات بتتحدّث بعد الحفظ
+        if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: node tools/fresh.js all 20
       - name: كل زرار حذف وكل فورم إضافة وتعديل
+        if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: node tools/press.js
       # كل المستخدمين على ١٦٨: بياناتهم لازم تفضل كاملة بعد التحديث
       - name: التحديث من ١٦٨
+        if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: |
@@ -90,8 +97,10 @@ jobs:
       - name: المواقيت (صفر اختلاف)
         run: node tools/calc-parity.js "$RUNNER_TEMP/json.jar"
       - name: الإشعارات (صفر اختلاف)
+        if: ${{ !cancelled() }}
         run: node tools/notes-parity.js "$RUNNER_TEMP/json.jar"
       - name: المواقيت المحفوظة من نسخة قديمة
+        if: ${{ !cancelled() }}
         run: node tools/dst-saved.js "$RUNNER_TEMP/json.jar"
   # ألوان المظاهر: كلام باهت، أو أخضر في مظهر مش أخضر، أو الودجت ما وصلوش اللون (كل الشاشات × كل مظهر × الفاتح والداكن)
   looks:
@@ -127,14 +136,17 @@ jobs:
       - name: قواعد الكود
         run: node tools/lint.js
       - name: كل خانة بقيم غريبة
+        if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: node tools/fields.js
       - name: كل زرار في كل شاشة (٣٩٠ و٣٢٠)
+        if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: node tools/reach.js 390 && node tools/reach.js 320
       - name: الروبوت (١٦ هاتف مختلف)
+        if: ${{ !cancelled() }}
         env:
           TMAX: '500'
         run: node tools/robot.js 16 1 60
@@ -160,7 +172,16 @@ jobs:
       - name: المزامنة بين الأجهزة
         run: RT="$RUNNER_TEMP/rt" bash tools/sync/run.sh
       - name: القواعد والورد المشترك
+        if: ${{ !cancelled() }}
         run: RT="$RUNNER_TEMP/rt" bash tools/grp/run.sh
+      - name: لو فشلت، السجلات في الـartifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-logs
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/rt/*.log
   # كود الهاتف الحقيقي (الأذان، التنبيهات، الودجت، المكالمات، الملفات) على محاكاة أندرويد ٧ لـ١٦
   native:
     runs-on: ubuntu-latest
