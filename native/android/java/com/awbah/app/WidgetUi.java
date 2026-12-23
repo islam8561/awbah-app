@@ -149,14 +149,10 @@ final class WidgetUi {
         return 2;
     }
 
-    static String ar(long n) {
-        String s = String.valueOf(n);
-        StringBuilder b = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) {
-            char ch = s.charAt(i);
-            b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
-        }
-        return b.toString();
+    /** (٢٣ ديسمبر) الأرقام زي إعداد المستخدم (rx.nar)، زي باقي نصوص الودجت: كانت عربي دايمًا */
+    static String num(JSONObject d, long n) {
+        JSONObject rx = d == null ? null : d.optJSONObject("rx");
+        return PrayerCalc.digits(String.valueOf(n), rx == null || rx.optBoolean("nar", true));
     }
 
     static int[] ids(Context c, Class<?> k) {
@@ -423,10 +419,10 @@ final class WidgetUi {
         v.setTextColor(R.id.t_text, p.text);
         v.setTextColor(R.id.t_count, p.text);
         v.setTextColor(R.id.t_goal, p.dim);
-        v.setTextViewText(R.id.t_total, "مجموع اليوم " + ar(total));
+        v.setTextViewText(R.id.t_total, "مجموع اليوم " + num(d, total));
         v.setTextViewText(R.id.t_text, x.t);
-        v.setTextViewText(R.id.t_count, ar(n));
-        v.setTextViewText(R.id.t_goal, n >= x.goal ? "✓ الهدف " + ar(x.goal) : "من " + ar(x.goal));
+        v.setTextViewText(R.id.t_count, num(d, n));
+        v.setTextViewText(R.id.t_goal, n >= x.goal ? "✓ الهدف " + num(d, x.goal) : "من " + num(d, x.goal));
         int[] btn = {R.id.t_back, R.id.t_next, R.id.t_undo};
         for (int b : btn) {
             v.setInt(b, "setBackgroundResource", p.btn);

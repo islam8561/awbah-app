@@ -82,6 +82,7 @@ public class AzkarService extends Service {
             end(false);
             return START_NOT_STICKY;
         }
+        letGo();
         inst = this;
         evening = intent != null && "m".equals(intent.getStringExtra("k"));
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
@@ -201,12 +202,8 @@ public class AzkarService extends Service {
         }
     }
 
-    /**
-     * keep = true: the sound is over (or was never played) and the notification stays as the reminder, without the stop button.
-     * keep = false: the reminder is over or the user dismissed it, so the notification goes too.
-     */
-    void end(boolean keep) {
-        if (inst == this) inst = null;
+    /** الصوت وتركيزه ومؤقتاته بس، من غير الإشعار: آخر الصوت، أو (٢٣ ديسمبر) طلب تاني والأول لسه شغال فما يبقاش صوتين فوق بعض */
+    void letGo() {
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
@@ -216,6 +213,15 @@ public class AzkarService extends Service {
             if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
         } catch (Exception ignored) { }
         focus = null;
+    }
+
+    /**
+     * keep = true: the sound is over (or was never played) and the notification stays as the reminder, without the stop button.
+     * keep = false: the reminder is over or the user dismissed it, so the notification goes too.
+     */
+    void end(boolean keep) {
+        if (inst == this) inst = null;
+        letGo();
         try {
             if (keep) {
                 // (مراجعة ٢٢ ديسمبر ٢٠٢٦) DETACH مش false: مع false الإشعار بيفضل مربوط بالخدمة، فأندرويد بيشيله أول ما تتقفل
@@ -235,14 +241,7 @@ public class AzkarService extends Service {
 
     @Override public void onDestroy() {
         if (inst == this) inst = null;
-        h.removeCallbacksAndMessages(null);
-        try { if (mp != null) mp.release(); } catch (Exception ignored) { }
-        mp = null;
-        try {
-            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
-        } catch (Exception ignored) { }
-        focus = null;
+        letGo();
         super.onDestroy();
     }
 }

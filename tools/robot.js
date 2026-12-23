@@ -113,6 +113,8 @@ async function run(b,sv,seed){const c=cfgOf(seed),r=rngOf(seed*101+11),errs=[],t
   const cdp=await ctx.newCDPSession(p),touch=async(t,pts)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:pts}).catch(()=>{});
   const raw=()=>p.evaluate(async()=>{__ev('flushNow()');await new Promise(r=>setTimeout(r,900));const R=JSON.parse(JSON.stringify(__ev('S.db.L._raw()')));for(const k in R)delete R[k]._t;return R});
   await p.goto(sv.url,{timeout:30000});await boot();
+  /* من غير نت: ربع الموبايلات على طول، وأي موبايل ممكن يقطع في النص. السيرفر هنا بديل ملفات التطبيق نفسها، فبيرجع وقت الفتح من جديد بس */
+  let off=!!c.offline;const net=v=>{off=v;return ctx.setOffline(v)};await net(off);
   for(let i=0;i<STEPS;i++){steps++;const a=r(),r1=r(),r2=r(),r3=r();let msg='';try{
     const open0=await ev(()=>__ovs())||[];where=await ev(()=>location.hash+' '+__ovs().join())||'';
     if(a<.60||(a<.70&&!(await ev(()=>!!document.querySelector('.view.on input,.view.on textarea,.view.on select'))))){/* ضغط بالإصبع */
@@ -126,11 +128,11 @@ async function run(b,sv,seed){const c=cfgOf(seed),r=rngOf(seed*101+11),errs=[],t
       if(c.native){const s=await ev(()=>({o:__ovs(),m:window.__calls.filter(c=>c[0]==='App.minimizeApp').length-window.__m0}));if(s&&open0.length&&!open0.every(x=>/^(geoOv|upOv|onb)$/.test(x))){if(s.m)bad('الرجوع خرج من التطبيق ونافذة مفتوحة',open0.join());else if(s.o.join()===open0.join())bad('الرجوع ما قفلش النافذة',open0.join()+' ← '+await ev(()=>{const e=document.querySelector('#'+__ovs().pop());return(e&&e.innerText||'').replace(/\s+/g,' ').slice(0,80)}))}}}
     else if(a<.88){const v=VIEWS[Math.floor(r1*VIEWS.length)];msg='شاشة '+v;await ev(v=>{location.hash='#'+v},v);await sleep(v==='quran'?500:150)}
     else if(a<.915){const h=[1/60,.6,3,9,26][Math.floor(r1*5)];msg='خروج ورجوع بعد '+h.toFixed(2)+' ساعة';await ev(h=>{const hid=v=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>v});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v?'hidden':'visible'});document.dispatchEvent(new Event('visibilitychange'));const L=(window.__L||{}).appStateChange;if(L)L.forEach(f=>f({isActive:!v}))};hid(true);__jump(h*3600e3);hid(false)},h);await sleep(250)}
-    else if(a<.935){msg='قفل وفتح';const A=await raw().catch(()=>null);const t0=await ev(()=>__ev('today()'));await p.reload({timeout:30000});await boot();const B=await raw().catch(()=>null);
+    else if(a<.935){msg='قفل وفتح';const A=await raw().catch(()=>null);const t0=await ev(()=>__ev('today()'));await ctx.setOffline(false);await p.reload({timeout:30000});await boot();await net(off);const B=await raw().catch(()=>null);
       if(A&&B&&t0===await ev(()=>__ev('today()')))for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const x=JSON.stringify(A[k]),y=JSON.stringify(B[k]);if(x!==y)bad('البيانات اتغيّرت بعد قفل وفتح',k+': '+(()=>{let j=0;while(x&&y&&x[j]===y[j])j++;return(x||'مش موجود').slice(Math.max(0,j-50),j+70)+'  ⇐ بقت ⇒  '+(y||'مش موجود').slice(Math.max(0,j-50),j+70)})())}}
     else if(a<.965){const y=c.h*(.35+r2*.3),x0=c.w*(r1<.5?.8:.2),x1=c.w*(r1<.5?.15:.85),vert=r3<.35;msg='سحب '+(vert?'لفوق وتحت':r1<.5?'شمال':'يمين');const A=vert?[c.w/2,c.h*(r1<.5?.75:.3)]:[x0,y],B=vert?[c.w/2,c.h*(r1<.5?.25:.8)]:[x1,y+8];await touch('touchStart',[{x:A[0],y:A[1]}]);for(let k=1;k<=6;k++){await touch('touchMove',[{x:A[0]+(B[0]-A[0])*k/6,y:A[1]+(B[1]-A[1])*k/6}]);await sleep(14)}await touch('touchEnd',[]);await sleep(220)}
     else if(a<.985){msg='تصغير وتكبير بإصبعين';const x=c.w/2,y=c.h/2,o=r1<.5;await touch('touchStart',[{x:x-30,y,id:0},{x:x+30,y,id:1}]);for(let k=1;k<=5;k++){const d=o?30+k*14:Math.max(6,30-k*4);await touch('touchMove',[{x:x-d,y,id:0},{x:x+d,y,id:1}]);await sleep(14)}await touch('touchEnd',[]);await sleep(200)}
-    else{const on=r1<.5;msg=on?'النت اتقطع':'النت رجع';await ctx.setOffline(on);await sleep(150);if(on&&r2<.5){await sleep(200);await ctx.setOffline(false)}}
+    else{const on=r1<.5;msg=on?'النت اتقطع':'النت رجع';await net(on);await sleep(150);if(on&&r2<.5){await sleep(200);await net(false)}}
    }catch(e){const m=String(e.message||e).split('\n')[0];if(/Timeout|timeout/.test(m))bad('الصفحة ما ردّتش',msg+' — '+m);else if(!/closed|navigat|context/i.test(m))bad('الروبوت وقف',msg+' — '+m)}
    trail.push(msg||"—");if(LOG)console.log(String(i).padStart(3),msg);await sleep(30);
    const C=await ev(()=>window.__chk?__chk():[]).catch(e=>[['الصفحة ما ردّتش',String(e.message).split('\n')[0]]]);for(const[k,d]of C||[])bad(k,d);

@@ -66,6 +66,8 @@ public class AdhanService extends Service {
     int ignoredScreenOff = 0;
     String file = "", name = "", title = "";
     boolean test = false;
+    boolean fajrX = false;        // أذان الفجر (من الجدول، مش من اسم الملف: ممكن يكون ملف المستخدم)
+    boolean fb = false;           // الصوت المختار ما اشتغلش، واللي بيتسمع هو الافتراضي
     long myAt = 0;                // وقت الصلاة بتاعة الأذان ده (playingAt بيتصفّر في release)
     int focusTry = 0;             // (بعد ١٨٢) محاولات إعادة طلب الصوت بعد رفض
     int[] volBase = null;
@@ -122,7 +124,7 @@ public class AdhanService extends Service {
         // whether the screen was already locked before we started
         // silent, vibrate-only or Do Not Disturb: no sound at all, the adhan does not start (the reason goes to the log)
         // (build 98) the Fajr adhan still plays under Do Not Disturb (ringer normal), to wake for it; «إسكات ٣٠ دقيقة» keeps every adhan quiet
-        boolean fajrX = intent != null && intent.getBooleanExtra("fajr", false);
+        fajrX = intent != null && intent.getBooleanExtra("fajr", false);
         JSONObject cfg = PrayerCore.load(this);
         boolean fajrDnd = fajrX && !test && PrayerCore.dndOnly(this) && (cfg == null || cfg.optBoolean("fdnd", true));
         if (PrayerCore.muted(this) && !test) { startFg(build()); stop("muted"); return START_NOT_STICKY; }
@@ -264,46 +266,58 @@ public class AdhanService extends Service {
      *  فناخد قصّة الافتراضي نفسه — نفس الأرقام اللي في ADCUT في www/index.html (qatami و fajr-makkah) */
     private void cutFallback(boolean fajr) { if (cut > 0) cut = fajr ? 29000 : 27750; }
 
+    /** الأذان بالصوت المختار. (162 و٢٣ ديسمبر) لو مش على الجهاز (اتختار على جهاز تاني، أو اتمسح، أو اتشال من التطبيق) أو ملفه
+     *  موجود وتالف: بصوت التطبيق الافتراضي، وللفجر صوت الفجر — وقبل كده الملف التالف كان بيسكّت الأذان خالص. fb بيتكتب في سطر «آخر أذان» */
     private boolean start(String file) {
+        fb = false;
+        return open(file) || fallback(file);
+    }
+
+    private boolean fallback(String file) {
+        boolean fajr = fajrX || file.startsWith("custom/f") || file.startsWith("fajr-");
+        String def = fajr ? "fajr-makkah" : "qatami";
+        if (fb || def.equals(file)) return false;
+        fb = true;
+        cutFallback(fajr);
+        return open(def);
+    }
+
+    private boolean open(String file) {
+        MediaPlayer m = null;
         try {
-            mp = new MediaPlayer();
-            mp.setAudioAttributes(new AudioAttributes.Builder()
+            m = new MediaPlayer();
+            m.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)          // alarm stream: follows the alarm volume, plays in silent mode
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-            if (file.startsWith("custom/") && !file.contains("..")) {
-                // a muezzin the user added from his phone: we keep a copy in the app's own storage
+            if (file.startsWith("custom/")) {
+                // a muezzin the user added from his phone, or downloaded: the copy in the app's own storage
                 java.io.File cf = new java.io.File(getFilesDir(), "adhan/" + file.substring(7) + ".mp3");
-                if (cf.exists() && cf.length() > 0) mp.setDataSource(cf.getAbsolutePath());
-                else {
-                    // (162) a voice chosen on another device, or deleted: the bundled default, never silence
-                    boolean fj = file.startsWith("custom/f");
-                    AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + (fj ? "fajr-makkah" : "qatami") + ".mp3");
-                    mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-                    f.close();
-                    cutFallback(fj);
-                }
+                if (file.contains("..") || cf.length() == 0) throw new java.io.IOException(file);   // length() صفر لو مش موجود كمان
+                m.setDataSource(cf.getAbsolutePath());
             } else {
-                AssetFileDescriptor f;
-                try {
-                    f = getAssets().openFd("public/audio/adhan/" + file + ".mp3");
-                } catch (Exception miss) {
-                    // a voice that no longer ships with the app (a removed recording): fall back to a bundled default, never silence
-                    f = getAssets().openFd("public/audio/adhan/" + (file.startsWith("fajr-") ? "fajr-makkah" : "qatami") + ".mp3");
-                    cutFallback(file.startsWith("fajr-"));
+                try (AssetFileDescriptor f = getAssets().openFd("public/audio/adhan/" + file + ".mp3")) {
+                    m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 }
-                mp.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
-                f.close();
             }
-            mp.setOnCompletionListener(x -> stop("end"));
-            mp.setOnErrorListener((x, w, e) -> { stop("error"); return true; });
-            mp.prepare();
+            m.setOnCompletionListener(x -> { if (x == mp) stop("end"); });
+            m.setOnErrorListener((x, w, e) -> {
+                // ملف بيفتح وبيقع في أول ثواني: الافتراضي من الأول. بعد كده الأذان وقف في نصّه، وما بيبدأش من جديد
+                if (x != mp || finished) return true;
+                if (SystemClock.elapsedRealtime() - startedAt < 5000L) {
+                    stopSound();
+                    if (fallback(file)) { writeLog(""); return true; }
+                }
+                stop("error");
+                return true;
+            });
+            m.prepare();
             PrayerCore.adhanFocus(this, true);   // a notification's sound lowers the adhan, never stops it. مرفوض؟ الأذان بيشتغل برضه
-            mp.start();
+            m.start();
+            mp = m;
             playing = true;
             return true;
         } catch (Exception e) {
-            stopPlayback();
-            PrayerCore.adhanFocus(this, false);
+            try { if (m != null) m.release(); } catch (Exception ignored) { }
             return false;
         }
     }
@@ -381,6 +395,7 @@ public class AdhanService extends Service {
             o.put("locked", screenOffAtStart);
             o.put("sched", sched);
             o.put("focus", PrayerCore.adhanFocusHeld());
+            o.put("fb", fb);
             try {
                 AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 o.put("exact", am == null || Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
@@ -390,11 +405,15 @@ public class AdhanService extends Service {
     }
 
     void stopPlayback() {
+        stopSound();
+        playing = false;
+        playingAt = 0;
+    }
+
+    private void stopSound() {
         try { if (mp != null) { mp.stop(); } } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
-        playing = false;
-        playingAt = 0;
     }
 
     /** stop the adhan now and remember why */

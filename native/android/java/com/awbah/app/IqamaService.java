@@ -48,6 +48,7 @@ public class IqamaService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && A_STOP.equals(intent.getAction())) { end(); return START_NOT_STICKY; }
+        letGo();
         inst = this;
         name = intent == null ? "" : intent.getStringExtra("name");
         at = intent == null ? 0 : intent.getLongExtra("at", 0);
@@ -132,14 +133,23 @@ public class IqamaService extends Service {
         return b.build();
     }
 
-    /** the sound is over (or was never played): the notification goes with it */
-    void end() {
-        if (inst == this) inst = null;
+    /** الصوت وتركيزه ومؤقتاته بس، من غير الإشعار: آخر الصوت، أو (٢٣ ديسمبر) طلب تاني والأول لسه شغال فما يبقاش صوتين فوق بعض */
+    void letGo() {
         h.removeCallbacksAndMessages(null);
         try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
-        dropFocus();
+        try {
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
+        } catch (Exception ignored) { }
+        focus = null;
+    }
+
+    /** the sound is over (or was never played): the notification goes with it */
+    void end() {
+        if (inst == this) inst = null;
+        letGo();
         try { stopForeground(true); } catch (Exception ignored) { }
         try {
             NotificationManager m = getSystemService(NotificationManager.class);
@@ -148,20 +158,9 @@ public class IqamaService extends Service {
         stopSelf();
     }
 
-    void dropFocus() {
-        try {
-            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
-        } catch (Exception ignored) { }
-        focus = null;
-    }
-
     @Override public void onDestroy() {
         if (inst == this) inst = null;
-        h.removeCallbacksAndMessages(null);
-        try { if (mp != null) mp.release(); } catch (Exception ignored) { }
-        mp = null;
-        dropFocus();
+        letGo();
         try {
             NotificationManager m = getSystemService(NotificationManager.class);
             if (m != null) m.cancel(ID);

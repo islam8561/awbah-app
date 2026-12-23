@@ -4104,9 +4104,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data
 let ADHLOG='',ADHLOGt=0;
 const ADHWHY={button:'زر الإيقاف',delete:'مسح الإشعار',screen:'قفل الشاشة',volume:'زر الصوت',call:'مكالمة هاتفية',end:'اكتمل',silent:'الهاتف على الصامت أو «عدم الإزعاج»',muted:'الإسكات المؤقت',short:'الأذان المختصر',error:'خطأ في التشغيل',startfail:'النظام رفض التشغيل',killed:'النظام أوقفه'};
 const ADHNAME={};[...ADHANS,...FADHANS].forEach(([k,n])=>ADHNAME[k]=n);ADL.forEach(a=>ADHNAME[adlKey(a)]=a.n);(PR.custom||[]).forEach(c=>ADHNAME[c.id]=c.name);
+/* اختيار ملف صوت من الهاتف ← {id,name}، أو null (المستخدم قفل، أو الملف ما نفعش ورسالة بالسبب: كان بيسكت) */
+async function pickVoice(){const P=AN();if(!P||!P.pickAdhan)return null;
+  try{const r=await P.pickAdhan();return r&&r.id?r:null}
+  catch(e){toast(e&&e.code==='BADAUDIO'?G('هذا الملف لا يعمل كصوت على هاتفك. اختر ملفًا آخر.','هذا الملف لا يعمل كصوت على هاتفكِ. اختاري ملفًا آخر.'):G('تعذّر نسخ الملف. تأكّد من مساحة الهاتف ثم حاول مرة أخرى.','تعذّر نسخ الملف. تأكّدي من مساحة الهاتف ثم حاولي مرة أخرى.'));return null}}
 function adhanLogText(s){if(!s)return'';let o;try{o=JSON.parse(s)}catch(e){return''}
   if(!o)return'';
-  const v=ADHNAME[o.file]||'',kind=`آخر أذان${o.test?' تجريبي':''}${v?' بصوت '+v:''}`;
+  const v=ADHNAME[o.file]||((PR.custom||[]).find(c=>c.id===o.file)||{}).name||'',kind=`آخر أذان${o.test?' تجريبي':''}${o.fb?` بالصوت الافتراضي (ملف الصوت المختار${v?' «'+v+'»':''} لم يعمل)`:v?' بصوت '+v:''}`;
   if(!o.start){if(!o.sched)return'';
     return `${kind}: جُدول ${t12(hm(new Date(o.sched)))} · ${Date.now()-o.sched>120000?'لم يصل أصلًا':'لم يصل بعد'}`}
   let line=`${kind}: `;
@@ -4184,7 +4188,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-azo],[data
   if(ds.azp){const snd=PR.azSnd||'rot';if(snd==='vib'){sayMsg('اهتزاز فقط');return}if(snd==='custom'){sayMsg('صوتك يُسمع وقت التنبيه');return}playA(azFile(ds.azp,snd),'azp'+ds.azp);return}
   if(ds.azsnd){PR.azSnd=ds.azsnd;savePR();renderAzk();return}
   if(ds.azpick){const f=ds.azpick==='m'?'azCm':'azCs';if(PR[f]){const id=PR[f];PR[f]='';PR[f+'N']='';const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(x){}}savePR();renderAzk();if(SS.d&&!$('#ssOv').hidden)ssPaint();return}
-    (async()=>{const P=AN();if(!P||!P.pickAdhan)return;try{const r=await P.pickAdhan();if(r&&r.id){PR[f]=r.id;PR[f+'N']=r.name||'صوتي';savePR();renderAzk();if(SS.d&&!$('#ssOv').hidden)ssPaint()}}catch(x){}})();return}
+    pickVoice().then(r=>{if(!r)return;PR[f]=r.id;PR[f+'N']=r.name||'صوتي';savePR();renderAzk();if(SS.d&&!$('#ssOv').hidden)ssPaint()});return}
   PR.azk={...azCfg(),off:+ds.azo};savePR();renderAzk()});
 /* ---------- repeating voice dhikr ---------- */
 const RP={on:false,id:'salat',ev:15,last:0};
@@ -5048,7 +5052,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-rd]');if(
   else if(ds.zv){UI.zv=ds.zv;saveUI();A._sc=null}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
   else if(ds.adp){if(ds.adk)playAdhan(ds.adk,b,+ds.adcut||0);else playAdhan(ds.adp==='f'?$('#ptFVoice').value:$('#ptVoice').value,b)}
-  else if(b.id==='adAdd'){(async()=>{const P=AN();if(!P||!P.pickAdhan)return;try{const r=await P.pickAdhan();if(r&&r.id){PR.custom=(PR.custom||[]).filter(c=>c.id!==r.id).concat([{id:r.id,name:r.name||'مؤذني'}]);savePR()}}catch(e){}})()}
+  else if(b.id==='adAdd'){pickVoice().then(r=>{if(!r)return;PR.custom=(PR.custom||[]).filter(c=>c.id!==r.id).concat([{id:r.id,name:r.name||'مؤذني'}]);savePR()})}
   else if(ds.adrem){askSure(b,()=>{const id=ds.adrem;PR.custom=(PR.custom||[]).filter(c=>c.id!==id);if(PR.voice===id)PR.voice='qatami';if(PR.fvoice===id)PR.fvoice='fajr-makkah';if(PR.pv)Object.keys(PR.pv).forEach(q=>{if(PR.pv[q]===id)delete PR.pv[q]});const P=AN();if(P&&P.adhanRemove){try{P.adhanRemove({id})}catch(e){}}savePR()})}
   else if(ds.nf){S.nf=ds.nf;renderNotes()}
   else if(ds.ntin){const n=S.notes.find(x=>x.id===ds.ntin);if(!n||!(n.tot>0))return;n.dn=Math.min(n.tot,(n.dn||0)+1);

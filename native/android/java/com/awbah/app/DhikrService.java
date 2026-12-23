@@ -45,6 +45,7 @@ public class DhikrService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        letGo();
         inst = this;
         String title = intent == null ? null : intent.getStringExtra("t");
         long now = System.currentTimeMillis();
@@ -125,9 +126,10 @@ public class DhikrService extends Service {
         } catch (Exception ignored) { }
     }
 
-    void end() {
+    /** الصوت وتركيزه ومؤقتاته بس، من غير الإشعار: آخر الصوت، أو (٢٣ ديسمبر) طلب تاني والأول لسه شغال فما يبقاش صوتين فوق بعض */
+    void letGo() {
         h.removeCallbacksAndMessages(null);
-        try { if (mp != null) { mp.stop(); } } catch (Exception ignored) { }
+        try { if (mp != null) mp.stop(); } catch (Exception ignored) { }
         try { if (mp != null) mp.release(); } catch (Exception ignored) { }
         mp = null;
         try {
@@ -135,20 +137,17 @@ public class DhikrService extends Service {
             if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
         } catch (Exception ignored) { }
         focus = null;
+    }
+
+    void end() {
+        letGo();
         try { stopForeground(true); } catch (Exception ignored) { }
         stopSelf();
     }
 
     @Override public void onDestroy() {
         if (inst == this) inst = null;
-        h.removeCallbacksAndMessages(null);
-        try { if (mp != null) mp.release(); } catch (Exception ignored) { }
-        mp = null;
-        try {
-            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            if (am != null && focus != null && Build.VERSION.SDK_INT >= 26) am.abandonAudioFocusRequest(focus);
-        } catch (Exception ignored) { }
-        focus = null;
+        letGo();
         super.onDestroy();
     }
 }

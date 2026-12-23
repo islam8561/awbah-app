@@ -207,7 +207,7 @@ public final class PrayerCore {
             JSONObject e = ev.optJSONObject(k);
             if (e == null) continue;
             long t = e.optLong("t");
-            if (t <= now + 1000) continue;
+            if (t <= now) continue;   // (٢٣ ديسمبر) كانت now + 1000: تحديث في آخر ثانية قبل الأذان كان بيشيل منبّهه ويحط اللي بعده
             if (e.optInt("v", 1) == 0) { any = true; continue; }
             boolean fajr = "fajr".equals(e.optString("k", ""));
             String voice = voiceOf(d, e, fajr);
@@ -597,21 +597,6 @@ public final class PrayerCore {
     }
 
     // ---------- spoken reminder: "بقي على صلاة المغرب عشر دقائق" ----------
-    static String minutesWords(int m) {
-        switch (m) {
-            case 5: return "خمس دقائق";
-            case 10: return "عشر دقائق";
-            case 15: return "ربع ساعة";
-            case 20: return "عشرون دقيقة";
-            case 30: return "نصف ساعة";
-            default: return m + " دقيقة";
-        }
-    }
-
-    static String speechFor(String name, int m) {
-        return "بقي على صلاة " + name + " " + minutesWords(m);
-    }
-
     /** recorded clips (real human voice, no synthetic speech): "بقي على صلاة <name>" then "<duration>" */
     static String clipsFor(String key, int m) {
         if (key == null || key.isEmpty()) return null;

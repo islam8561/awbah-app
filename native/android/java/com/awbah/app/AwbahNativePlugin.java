@@ -269,7 +269,19 @@ public class AwbahNativePlugin extends Plugin {
                 call.resolve(new JSObject());      // the user closed the picker: nothing to do
                 return;
             }
-            android.net.Uri uri = result.getData().getData();
+            // (٢٣ ديسمبر) النسخ في خيط لوحده: ملف كبير أو من Google Drive كان بيوقّف الشاشة لحد ما يخلص
+            final android.net.Uri uri = result.getData().getData();
+            new Thread(() -> copyAdhan(call, uri), "awbah-adhan-copy").start();
+        } catch (Exception e) {
+            call.reject("تعذّر نسخ الملف");
+        }
+    }
+
+    /** النسخة لازم تتجرّب قبل ما نقول «تمام»: ملف مش بيشتغل كان بيتقبل عادي، والأذان بعدها ما بيتسمعش. وأي فشل بيمسح اللي اتنسخ */
+    private void copyAdhan(PluginCall call, android.net.Uri uri) {
+        java.io.File out = null;
+        boolean ok = false;
+        try {
             String name = "مؤذني";
             try (android.database.Cursor cur = getContext().getContentResolver().query(uri, null, null, null, null)) {
                 if (cur != null && cur.moveToFirst()) {
@@ -283,7 +295,7 @@ public class AwbahNativePlugin extends Plugin {
             String id = "c" + System.currentTimeMillis();
             java.io.File dir = new java.io.File(getContext().getFilesDir(), "adhan");
             if (!dir.exists()) dir.mkdirs();
-            java.io.File out = new java.io.File(dir, id + ".mp3");
+            out = new java.io.File(dir, id + ".mp3");
             try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
                  java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
                 if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
@@ -291,12 +303,18 @@ public class AwbahNativePlugin extends Plugin {
                 int r;
                 while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
             }
+            android.media.MediaPlayer t = new android.media.MediaPlayer();
+            try { t.setDataSource(out.getAbsolutePath()); t.prepare(); ok = true; }
+            catch (Exception e) { call.reject("هذا الملف لا يعمل كصوت على هذا الهاتف", "BADAUDIO"); return; }
+            finally { t.release(); }
             JSObject ret = new JSObject();
             ret.put("id", "custom/" + id);
             ret.put("name", name);
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("تعذّر نسخ الملف");
+        } finally {
+            if (!ok && out != null) out.delete();
         }
     }
 
@@ -912,16 +930,39 @@ public class AwbahNativePlugin extends Plugin {
         } catch (Exception e) { return false; }
     }
 
-    /** copies the picked PDF into the app's own storage once (same source → same file, no duplicates) */
+    /** نفس المحتوى بالبايت؟ من غير نسخة تانية على الهاتف (المساحة ممكن تكون قليلة) */
+    private boolean sameBytes(String uri, java.io.File f) throws Exception {
+        try (java.io.InputStream a = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
+             java.io.DataInputStream b = new java.io.DataInputStream(new java.io.FileInputStream(f))) {
+            if (a == null) throw new java.io.IOException(uri);
+            byte[] p = new byte[262144], q = new byte[262144];
+            long left = f.length();
+            int r;
+            while ((r = a.read(p)) > 0) {
+                if (r > left) return false;
+                b.readFully(q, 0, r);
+                left -= r;
+                for (int i = 0; i < r; i++) if (p[i] != q[i]) return false;
+            }
+            return left == 0;
+        }
+    }
+
+    /** copies the picked PDF into the app's own storage once (same source and same content → same file, no duplicates).
+     *  (٢٣ ديسمبر) كتاب تاني بنفس الاسم والمكان («1.pdf» اتبدّل): كان بيفتح القديم. دلوقتي ليه نسخته، والقديم بيفضل زي ما هو */
     @PluginMethod
     public void pdfImport(PluginCall call) {
         String uri = call.getString("uri", "");
         if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
         java.io.File tmp = null;
         try {
-            String key = java.util.UUID.nameUUIDFromBytes(uri.getBytes("UTF-8")).toString();
-            java.io.File out = new java.io.File(booksDir(), key + ".pdf");
-            if (out.exists() && out.length() > 0) {
+            String key;
+            java.io.File out;
+            for (int n = 0; ; n++) {
+                key = java.util.UUID.nameUUIDFromBytes((n == 0 ? uri : uri + "|" + n).getBytes("UTF-8")).toString();
+                out = new java.io.File(booksDir(), key + ".pdf");
+                if (!out.exists() || out.length() == 0) break;
+                if (!sameBytes(uri, out)) continue;
                 JSObject ret = new JSObject();
                 ret.put("uri", "file://" + out.getAbsolutePath());
                 ret.put("size", out.length());
@@ -946,8 +987,9 @@ public class AwbahNativePlugin extends Plugin {
             ret.put("copied", true);
             call.resolve(ret);
         } catch (Exception e) {
-            if (tmp != null) { try { tmp.delete(); } catch (Exception ignored) { } }
             call.reject("تعذّر نسخ الكتاب إلى التطبيق");
+        } finally {
+            if (tmp != null) tmp.delete();   // بعد rename الناجح مش موجود أصلًا
         }
     }
 
