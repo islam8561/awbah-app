@@ -7,6 +7,7 @@
    node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   RAW=1 من غير المسموح */
 const H=require('./upgrade/h.js'),{SC,SEED,PHONE,books,extras}=require('./looks.js'),W=+process.argv[2]||390,ONLY=process.env.ONLY||'',RAW=!!process.env.RAW;
 const OK=[['.dcell,.dnav','شريط الأسبوع: ٧ أيام وسهمين في عرض واحد (قرار إسلام ٢١ ديسمبر)'],['.tkcup','٨ أكواب جنب بعض (نفس القرار)'],['.tkhw .tkc','٧ أيام في عرض البطاقة، والطول ٤٨'],
+  ...(+process.env.UISC>100?[['.arch','٥ صلوات في صف واحد على ٣٢٠ مع خط مكبّر: العرض ٤٣، والطول ١٦٩']]:[]),
   ['p a[href],li a[href],#rightsCard a[href]','لينك جوّه جملة: مستثنى في WCAG 2.5.8 (Inline)'],['.libprog','شريط ٦ بكسل، ونفس اللوحة بتفتح من رقم الصفحة تحته (٤٨): WCAG 2.5.8 (Equivalent)']];
 const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
   const nm=e=>{const a=(e.getAttribute('aria-label')||'').trim();if(a)return a;const lb=e.getAttribute('aria-labelledby');if(lb){const t=lb.split(/\s+/).map(i=>(document.getElementById(i)||{}).textContent||'').join(' ').trim();if(t)return t}

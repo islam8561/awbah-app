@@ -23,11 +23,13 @@ exports.STUB=(o)=>{o=o||{};const calls=window.__calls=[];const ok=()=>Promise.re
   const P={};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',isPluginAvailable:()=>true,
     Plugins:new Proxy({}, {get:(_,n)=>typeof n==='string'?(P[n]=P[n]||mk(n)):undefined}),registerPlugin:n=>P[n]=P[n]||mk(n),convertFileSrc:s=>s};};
 /* الأخطاء المبلوعة: try{…}catch(e){} بتخبّي أخطاء الكود (اسم غلط، دالة مش موجودة) عن المستخدم وعن التجارب، فـ«آية اليوم» كانت هتقف من غير ما حد يعرف.
-   السيرفر بيزوّد نداء __sw في كل catch، والوعود بتتراقب من then، وأي خطأ كود (مش نت ولا JSON) بيتكتب بسطره في www/index.html. SWOK = المقصود وسببه */
-const SW=new Map(),SWOK=[];exports.SW=SW;exports.SWOK=SWOK;
+   السيرفر بيزوّد نداء __sw في كل catch، والوعود بتتراقب من then، وأي خطأ كود (مش نت ولا JSON) بيفشّل التجربة ويتكتب بسطره في www/index.html. SWOK = المقصود وسببه */
+const SW=new Map(),SWOK=[
+  [/reading 'sendWithPromise'/,'المستخدم قفل قارئ PDF والبحث لسه بيقرا صفحة: PDF.js بيرفض، وlbSearch بتقف (old) وما بتخزّنش الصفحة فاضية'],
+];exports.SW=SW;exports.SWOK=SWOK;
 const SWI=()=>{const seen={};window.__sw=e=>{try{if(!e||!/^(TypeError|ReferenceError|RangeError)$/.test(e.name)||/Failed to fetch|NetworkError|Load failed|dynamically imported|Failed to execute 'json'/.test(e.message))return;const m=e.name+': '+e.message+' @ '+(String(e.stack||'').split('\n').slice(1).map(l=>(/index\.html:(\d+):(\d+)/.exec(l)||[])[1]).filter(Boolean).slice(0,3).join(' ← ')||'?');if(seen[m])return;seen[m]=1;console.debug('SWAL '+m)}catch(x){}};
   const t=Promise.prototype.then;Promise.prototype.then=function(a,b){return t.call(this,a,typeof b==='function'?function(e){window.__sw(e);return b.apply(this,arguments)}:b)}};
-process.on('exit',()=>{const L=[...SW].filter(([m])=>!SWOK.some(r=>r[0].test(m)));if(L.length)console.log('⚠ أخطاء كود مبلوعة ('+L.length+'):\n'+L.map(([m,n])=>'  · '+m+(n>1?' ×'+n:'')).join('\n'))});
+process.on('exit',()=>{const L=[...SW].filter(([m])=>!SWOK.some(r=>r[0].test(m)));if(L.length){console.log('✗ أخطاء كود مبلوعة ('+L.length+'):\n'+L.map(([m,n])=>'  · '+m+(n>1?' ×'+n:'')).join('\n'));process.exitCode=process.exitCode||1}});
 /* COVD=فولدر: كل تجربة بتسجّل أنهي حروف من كود التطبيق اشتغلت فعلًا، وtools/cover.js بيجمعهم ويقول إيه اللي ولا تجربة عدّت عليه */
 let HIT=null,CUR='';async function cover(ctx,p){if(!HIT){const h=fs.readFileSync(path.join(NEW,'index.html'),'utf8'),a=h.lastIndexOf('<script>')+8;CUR=h.slice(a,h.lastIndexOf('}\n</script>'));HIT=Buffer.alloc(CUR.length);process.on('exit',()=>{fs.mkdirSync(process.env.COVD,{recursive:true});fs.writeFileSync(path.join(process.env.COVD,process.pid+'-'+Date.now()+'.bin'),HIT)})}
   await p.coverage.startJSCoverage({resetOnNavigation:false});const c0=ctx.close.bind(ctx);ctx.close=async()=>{try{for(const e of await p.coverage.stopJSCoverage()){if(!e.source||e.source.length<CUR.length||!e.source.startsWith(CUR.slice(0,3e5)))continue;const one=Buffer.alloc(CUR.length),R=e.functions.flatMap(f=>f.ranges).sort((a,b)=>a.startOffset-b.startOffset||b.endOffset-a.endOffset);

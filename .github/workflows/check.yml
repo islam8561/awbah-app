@@ -110,3 +110,87 @@ jobs:
         env:
           TMAX: '400'
         run: node tools/looks.js
+  # (٢٣ ديسمبر ٢٠٢٦، سؤال إسلام «ليه كل مرة بنطلّع أخطاء كتير؟») اللي بيمسك أنواع كاملة من الأخطاء مش خطأ بعينه:
+  # قواعد الكود (اسم غلط، متغيّر قبل تعريفه، id مش موجود، نص بصيغة المذكر بس)، كل خانة بقيم غريبة، كل زرار في كل شاشة بيتداس بسهولة وله اسم، وروبوت بيستعمل التطبيق عشوائي
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright وESLint
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1 eslint@9.39.5
+          npx playwright install --with-deps chromium
+      - name: قواعد الكود
+        run: node tools/lint.js
+      - name: كل خانة بقيم غريبة
+        env:
+          TMAX: '300'
+        run: node tools/fields.js
+      - name: كل زرار في كل شاشة (٣٩٠ و٣٢٠)
+        env:
+          TMAX: '300'
+        run: node tools/reach.js 390 && node tools/reach.js 320
+      - name: الروبوت (١٦ هاتف مختلف)
+        env:
+          TMAX: '500'
+        run: node tools/robot.js 16 1 60
+  # أجهزة على نفس الحساب، وقواعد Firestore و«ورد مشترك»، على محاكي محلي (مفيش اتصال بمشروع أوبة الحقيقي)
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: النسخة المنشورة (١٦٨)
+        run: git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
+      - name: المزامنة بين الأجهزة
+        run: RT="$RUNNER_TEMP/rt" bash tools/sync/run.sh
+      - name: القواعد والورد المشترك
+        run: RT="$RUNNER_TEMP/rt" bash tools/grp/run.sh
+  # كود الهاتف الحقيقي (الأذان، التنبيهات، الودجت، المكالمات، الملفات) على محاكاة أندرويد ٧ لـ١٦
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.npm
+            ~/.m2/repository
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: native-${{ runner.os }}-${{ hashFiles('package-lock.json', 'tools/native/run.sh') }}
+          restore-keys: native-${{ runner.os }}-
+      - name: Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: النسخة المنشورة (١٦٨)
+        run: git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
+      - name: تجارب كود الهاتف
+        env:
+          TMAX: '300'
+        run: W="$RUNNER_TEMP/native" bash tools/native/run.sh
