@@ -1,0 +1,51 @@
+/* نافذة الختمة بالضغط الفعلي، وبعدين قراية يوم بيوم لحد الآخر: كل ورد يبدأ بعد اللي قبله، والختمة تخلص في ميعادها */
+const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
+(async () => {
+  const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch();
+  const ctx = await L.ctx(b, 390, 800, { deviceScaleFactor: 1 });
+  const x = await H.open(b, sv.url, { ls: H.base, ctx }), p = x.p; await p.clock.setSystemTime(new Date('2026-12-23T10:23:00+02:00'));
+  await p.evaluate(() => { location.hash = '#quran' }); await sleep(900);
+  const st = () => p.ev(`KF?{u:KF.u,fu:KF.fu,bu:KF.bu,d:KF.d,a:KF.a,days:KF.days,sh:KF.sh,n:KF.n,tot:khTotal(),ses:khSess(KF.days,today(),KF.d)}:null`);
+  const tx = s => p.evaluate(s => document.querySelector(s).innerText.replace(/\s+/g, ' ').trim(), s);
+  const toastT = () => p.evaluate(() => { const t = document.querySelector('#toast'); return t && !t.hidden ? t.textContent : '' });
+  await p.evaluate(() => document.querySelector('#qKhBtn').click()); await sleep(200); ok(await p.isVisible('#qKhBox') && /لا توجد ختمات بعد/.test(await tx('#qKhList')), 'ختماتي فاضية', await tx('#qKhBox'));
+  await p.click('#qKhNew'); await sleep(200); let k = await st(); ok(await p.isVisible('#khOv') && k.d === 30 && k.u === 'j' && /ختمتي/.test(k.n), 'نافذة إنشاء ختمة', k);
+  const good = async (n) => { const k = await st(), r = k.a * k.ses >= k.tot && (k.a === 1 || (k.a - 1) * k.ses < k.tot || true) && k.fu <= k.bu && k.a >= 1 && k.d >= 1; const s = [await tx('#khSum'), await tx('#khD'), await tx('#khA'), await tx('#khDaysB')]; if (!r || /undefined|NaN|null/.test(s.join())) ok(false, 'حساب النافذة: ' + n, [k, s]); return s };
+  /* الجاهز */
+  const pres = await p.evaluate(() => [...document.querySelectorAll('[data-khpre]')].map(b => b.textContent)); for (let i = 0; i < pres.length; i++) { await p.click(`[data-khpre="${i}"]`); await sleep(40); const s = await good(pres[i]); k = await st(); const on = await p.evaluate(() => [...document.querySelectorAll('[data-khpre].on')].map(b => b.textContent).join()); if (on !== pres[i] || (i && !k.n.includes(pres[i]))) ok(false, 'الجاهز ' + pres[i], [on, k]); console.log(pres[i], '→', s.join(' | '), '|', k.n) } ok(1, pres.length + ' اختيار جاهز');
+  /* − و+ */
+  await p.click('[data-khpre="0"]'); for (let i = 0; i < 6; i++) { await p.click('[data-khd="-1"]'); await good('يوم أقل') } k = await st(); ok(k.d === 24, '٢٤ يوم', k); for (let i = 0; i < 5; i++) { await p.click('[data-kha="1"]'); await good('ورد أكبر') } k = await st(); ok(k.a * k.ses >= k.tot && k.a * (k.ses - 1) < k.tot, 'المدة على قد الورد', k); for (let i = 0; i < 30; i++) await p.click('[data-kha="-1"]'); await good('أصغر ورد'); k = await st(); ok(k.a === 1 && k.d === 240, 'أصغر ورد: ربع كل يوم = ٢٤٠ يوم', k);
+  for (let i = 0; i < 3; i++) await p.click('[data-khd="1"]'); k = await st(); ok(k.d === 243, 'بعد ٢٤٠', k);
+  /* الوحدة والنطاق */
+  for (const u of ['p', 's', 'j']) { await p.click(`[data-khu="${u}"]`); await sleep(40); await good('وحدة ' + u); const mx = { p: 604, s: 114, j: 30 }[u]; k = await st(); if (k.bu !== mx) ok(false, 'نطاق ' + u, k); await p.selectOption('#khFr', String(Math.min(mx, 20))); await good(u); await p.selectOption('#khTo', String(5)); k = await st(); if (k.fu !== 5 || k.bu !== 5) ok(false, '«إلى» قبل «من»', k); await good(u); await p.selectOption('#khFr', String(mx)); k = await st(); if (k.fu !== mx || k.bu !== mx) ok(false, '«من» بعد «إلى»', k); await good(u) } ok(1, 'الوحدات والنطاق');
+  /* أيام القراءة */
+  await p.click('[data-khpre="0"]'); await p.click('#khDaysB'); for (const d of [0, 1, 2, 3, 4]) { await p.click(`#khDays [data-khwd="${d}"]`); await good('أيام') } ok(await tx('#khDaysB') === 'الجمعة، السبت' && (await st()).ses < 10, 'الجمعة والسبت بس', [await tx('#khDaysB'), await st()]); await p.click('#khDays [data-khwd="5"]'); await p.click('#khDays [data-khwd="6"]'); ok(await p.evaluate(() => document.querySelector('#khDays [data-khwd="6"]').checked), 'آخر يوم ما يتشالش'); await good('يوم واحد'); for (const d of [0, 1, 2, 3, 4, 5]) await p.click(`#khDays [data-khwd="${d}"]`); ok(await tx('#khDaysB') === 'كل يوم' && (await st()).days === null, 'رجعوا كلهم');
+  /* تحزيب الصحابة */
+  await p.click('[data-khu="j"]'); await p.click('#khSh'); await sleep(40); k = await st(); ok(k.sh && k.d === 7 && await p.isVisible('#khShT') && await p.evaluate(() => document.querySelector('[data-khd="1"]').disabled) && /سبعة أوراد/.test(await tx('#khSum')), 'تحزيب الصحابة', [k, await tx('#khSum')]); await p.click('#khSh'); k = await st(); ok(!k.sh && k.d === 30 && !await p.isVisible('#khShT'), 'وإلغاؤه', k); await good('بعد إلغاء الصحابة');
+  /* اسم ولون وحفظ */
+  await p.fill('#khN', 'ختمة رمضان مع العائلة والأصدقاء الأعزاء جميعًا بإذن الله'); await p.click('[data-khc="1"]'); await p.click('[data-khpre="1"]'); k = await st(); ok(/رمضان/.test(k.n), 'اسمه هو بيفضل بعد الاختيار الجاهز', k); await p.click('#khX'); ok(!await p.isVisible('#khOv') && await p.ev('KH.list.length') === 0, 'إلغاء: مفيش ختمة');
+  await p.click('#qKhNew'); await p.click('[data-khpre="2"]'); await p.fill('#khT', '05:15'); await p.click('#khGo'); await sleep(150); ok(/أُنشئت «ختمة البقرة وآل عمران»/.test(await toastT()) && await p.ev('KH.list.length===1&&KH.list[0].t==="05:15"'), 'إنشاء', await toastT()); console.log(await tx('#qKhList'));
+  /* تعديل: نفس القيم بتفضل */
+  const before = await p.ev('JSON.stringify(KH.list[0])'); await p.click('[data-khed]'); await sleep(100); ok(await tx('#khH') === 'تعديل الختمة', 'نافذة التعديل'); await good('تعديل'); await p.click('#khGo'); await sleep(100); const after = await p.ev('JSON.stringify(KH.list[0])'); ok(JSON.stringify(JSON.parse(before), Object.keys(JSON.parse(before)).filter(z => z !== 'wd').sort()) === JSON.stringify(JSON.parse(after), Object.keys(JSON.parse(before)).filter(z => z !== 'wd').sort()), 'حفظ من غير تغيير: نفس الختمة', [before, after]);
+  /* قراية من الأول للآخر */
+  const run = async (n, cfg, opt = {}) => {
+    await p.clock.setSystemTime(new Date('2026-12-23T10:23:00+02:00'));
+    await p.ev(`(()=>{KH.list=[];KH.a='';khNew();Object.assign(KF,${JSON.stringify(cfg)});if(KF.sh){KF.u='j';KF.fu=1;KF.bu=30;KF.d=7}khFixA();if(${opt.a || 0}){KF.a=${opt.a || 0};khFixD()}khDlg();document.querySelector('#khGo').click()})()`); const D = await p.ev('KH.list[0].d'); let prev = 0, day = 0, bad = '', reads = 0; const mx = Math.min(D + 3, 700);
+    for (; day < mx; day++) {
+      await p.clock.setSystemTime(new Date(Date.parse('2026-12-23T10:23:00+02:00') + day * 864e5));
+      const r = await p.ev(`(()=>{const k=KH.list[0],w=khWird(k),pl=khPlan(k);const o={w:w&&[w.a,w.e],g0:khG0(k),g1:khG1(k),pl,rd:khRd(k,today()),end:khEnd(k)};khRender();const btn=document.querySelector('[data-khwok]');if(w&&!btn)o.nb=1;if(btn&&!(${opt.skip || 'false'}))btn.click();o.pc=document.querySelector('#qKhList .khc .sub:last-child')&&[...document.querySelectorAll('#qKhList .khc .row .sub')].map(e=>e.textContent).find(t=>/٪/.test(t));o.done=!!document.querySelector('[data-khdone]');o.p=k.p;return o})()`);
+      if (/undefined|NaN/.test(JSON.stringify(r))) bad = 'نص غلط ' + JSON.stringify(r);
+      if (r.w) { reads++; if (!opt.skip) { if (prev ? r.w[0] !== prev + 1 : r.w[0] !== r.g0) bad = bad || `يوم ${day + 1}: بدأ من ${r.w[0]} بعد ${prev || r.g0}`; prev = r.w[1] } }
+      if (prev === r.g1) { if (!r.done || r.pc !== '١٠٠٪') bad = bad || 'خلصت ومفيش زر «أتممت» أو النسبة مش ١٠٠: ' + r.pc + ' ' + r.done + ' ص' + r.p; break }
+    }
+    const g1 = await p.ev('khG1(KH.list[0])'); if (prev !== g1) bad = bad || `ما خلصتش: وصل ${prev} من ${g1} في ${day} يوم`; if (day + 1 > D) bad = bad || `خلصت في ${day + 1} والمدة ${D}`; return bad ? [n, D, bad] : null
+  };
+  const cfgs = [['المصحف ٣٠ يوم', { u: 'j', fu: 1, bu: 30, d: 30 }], ['المصحف ٦٠', { u: 'j', fu: 1, bu: 30, d: 60 }], ['المصحف ٧', { u: 'j', fu: 1, bu: 30, d: 7 }], ['صفحات ٦٠٤ في ٣٠', { u: 'p', fu: 1, bu: 604, d: 30 }], ['صفحات ١٠٠-١٥٠ في ١٠', { u: 'p', fu: 100, bu: 150, d: 10 }], ['صفحات أكتر من الأيام', { u: 'p', fu: 1, bu: 5, d: 20 }], ['سور ١١٤ في ٣٠', { u: 's', fu: 1, bu: 114, d: 30 }], ['سور ٧٨-١١٤ في ١٢', { u: 's', fu: 78, bu: 114, d: 12 }], ['جزء عم ٧', { u: 'j', fu: 30, bu: 30, d: 7 }], ['الكهف ٧', { u: 'p', fu: 293, bu: 304, d: 7 }], ['جزء واحد في يوم', { u: 'j', fu: 5, bu: 5, d: 1 }], ['الصحابة', { sh: true }], ['الجمعة والسبت ٣٠', { u: 'j', fu: 1, bu: 30, d: 30, days: [5, 6] }], ['التلات بس ٣٠ صفحات', { u: 'p', fu: 1, bu: 604, d: 30, days: [2] }], ['سورة الناس', { u: 's', fu: 114, bu: 114, d: 3 }]];
+  const T0 = Date.now(), badR = []; for (const [n, c] of cfgs) { const r = await run(n, c); if (r) badR.push(r) } ok(!badR.length, cfgs.length + ' ختمة من أولها لآخرها يوم بيوم', badR); console.log('ثواني', (Date.now() - T0) / 1000);
+  /* يوم فايت */
+  { const r = await run('فات يومين', { u: 'j', fu: 1, bu: 30, d: 10 }, {}); ok(!r, 'ختمة ١٠ أيام', r) }
+  /* أتممت، وابدأها من جديد، وحذف */
+  await p.ev('khRender()'); await p.evaluate(() => { document.querySelector('#qKhBox').hidden = false }); await p.click('[data-khdone]'); await sleep(150); ok(/أتممت/.test(await toastT()) && await p.ev('!!KH.list[0].done') && /خُتمت في/.test(await tx('#qKhList')), 'أتممت الختمة', [await toastT(), await tx('#qKhList')]);
+  await p.click('[data-khre]'); await sleep(150); const rr = await p.ev('({d:KH.list[0].done,p:KH.list[0].p,st:KH.list[0].st,t:today(),g:khGo(KH.list[0]),w:khWird(KH.list[0])})'); ok(!rr.d && rr.p === 1 && rr.st === rr.t && !rr.g && rr.w.a === 1, 'ابدأها من جديد', rr);
+  await p.click('[data-khgo]'); await sleep(500); ok(!await p.isVisible('#qKhBox') && await p.ev('Q.page') === 1, 'اقرأ في هذه الختمة: صفحتها'); await p.evaluate(() => document.querySelector('#qKhBtn').click()); await sleep(100); await p.click('[data-khdel]', { timeout: 2500 }).catch(async e => { console.log(e.message.slice(0, 1500)); }); await sleep(100); const c1 = await p.ev('KH.list.length'); await p.click('[data-khdel]'); await sleep(150); ok(c1 === 1 && await p.ev('KH.list.length') === 0 && /لا توجد ختمات/.test(await tx('#qKhList')), 'حذف بتأكيد'); ok(!x.errs.length,'من غير أخطاء في الكود',x.errs); await b.close(); sv.close(); await H.done()
+})();

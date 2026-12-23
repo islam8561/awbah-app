@@ -150,6 +150,21 @@ jobs:
         env:
           TMAX: '500'
         run: node tools/robot.js 16 1 60
+  # كل جزء في التطبيق بيتستعمل من أوله لآخره زي أي حد: لمس حقيقي، ملف بايظ، الهاتف بيرفض، نت مقطوع، رمضان يوم بيوم… (ملف لكل جزء في tools/use/)
+  use:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: استعمال كل جزء
+        run: node tools/use.js
   # أجهزة على نفس الحساب، وقواعد Firestore و«ورد مشترك»، على محاكي محلي (مفيش اتصال بمشروع أوبة الحقيقي)
   sync:
     runs-on: ubuntu-latest
