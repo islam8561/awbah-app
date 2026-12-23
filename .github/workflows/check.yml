@@ -89,7 +89,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: org.json (نفس مكتبة JSON بتاعة أندرويد)
         run: |
-          curl -fsSL --retry 4 -o "$RUNNER_TEMP/json.jar" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          # مكانين لنفس الملف: Maven Central بيرفض أحيانًا (429)، والبصمة تحت بتضمن إنه هو بالظبط
+          for u in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+            curl -fsSL --retry 2 -o "$RUNNER_TEMP/json.jar" "$u/org/json/json/20240303/json-20240303.jar" && break
+          done
           echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c
       # التجارب بتقارن بكوميتات قديمة: ١٦٨، و١٨٢، وآخر كوميت قبل ما الإشعارات تتنقل للهاتف
       - name: النسخ القديمة
