@@ -23,7 +23,7 @@ const PAGE = () => {
     o.root = [...R.attributes].filter(a => a.value).map(a => a.name + '=' + (a.name === 'style' ? a.value.split(';').map(x => x.trim()).filter(Boolean).sort().join(';') : a.value)).sort().join(' ') + '|' + document.body.className + '|' + document.body.getAttribute('style');
     window.__ev('renderBnav()'); o.nav = (document.querySelector('#bnav').innerHTML + document.querySelector('#moreG').innerHTML).replace(/ class="[^"]*"/g, '').replace(/ aria-current="page"/g, '');
     o.nat = JSON.stringify(window.__ev('natPrayerData()'));
-    for (const v of views) { location.hash = '#' + v; await wait(30); if (window.__ev('S.view') !== v) { o[v] = '(مش بتتفتح)'; continue } const e = document.querySelector('#v-' + v); o[v] = N(e.innerHTML) + '|' + [...e.querySelectorAll('input,select,textarea')].map(i => i.type === 'checkbox' ? i.checked : i.value).join('¦') }
+    for (const v of views) { location.hash = '#' + v; await wait(30); if (window.__ev('S.view') !== v) { o[v] = '(مش بتتفتح)'; continue } const e = document.querySelector('#v-' + v); window.__ev('ariaSel()'); /* بتتحط مع أول رسمة، والجهاز المشغول بيتأخر فيها */ o[v] = N(e.innerHTML) + '|' + [...e.querySelectorAll('input,select,textarea')].map(i => i.type === 'checkbox' ? i.checked : i.value).join('¦') }
     /* نافذة المشاركة بتتبع إعداداتها هي والخط */
     window.__ev(`shOpen({kind:'dhikr',body:'سبحان الله',ref:'',title:'ذكر',sub:'فضل'})`); await wait(60); o.share = N(document.querySelector('#shOv,.shov').innerHTML); window.__ev('shClose()');
     location.hash = back || '#settings'; await wait(30); return o };
