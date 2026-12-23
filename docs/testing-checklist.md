@@ -40,7 +40,7 @@
 - [ ] لو ملف البناء اتلمس: `bash tools/build-step.sh` (ثواني).
 - [ ] **يوم تغيير التوقيت:** `node tools/dst.js` (صفر) و`node tools/dst-saved.js <json.jar>` (البيانات المحفوظة من نسخة قديمة بتتصلّح).
 - [ ] لو الأذان أو أي خدمة صوت اتلمست: `node tools/adhan-page.js` (صوت واحد بس)، و`ANDROID_HOME=… bash tools/native/run.sh` (Java الحقيقي على محاكاة أندرويد ٧ لـ١٦: مكالمات، تركيز الصوت، مواعيد أيام كاملة).
-- [ ] **الترقية:** `bash tools/upgrade/run.sh` (١٦٨ ← الحالي، مذكر ومؤنث). بعد كل إصدار رسمي زوّد تجربة من كوميته.
+- [ ] **الترقية:** `bash tools/upgrade/run.sh` (١٦٨ ← الحالي، مذكر ومؤنث)، ومن نسخة الاختبار اللي على موبايل إسلام كمان: `bash tools/upgrade/run.sh <كوميتها>`. بعد كل إصدار رسمي زوّد تجربة من كوميته.
 - [ ] لو «ورد مشترك» أو القواعد اتلمسوا: `bash tools/grp/run.sh` = «كله تمام».
 - [ ] لو إشعارات الصلاة اتلمست: `node tools/notes-parity.js <json.jar>` = كله متطابق.
 - [ ] **متصفح قديم:** Chrome 113 و119 (`storage.googleapis.com/chrome-for-testing-public`): الألوان ومقاس الصفحة. أندرويد القديم بـWebView قديم بيبقى زيه.

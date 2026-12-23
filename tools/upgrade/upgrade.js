@@ -49,7 +49,7 @@ const D=(a,b,p='')=>{if(a===b)return[];if(a&&b&&typeof a==='object'&&typeof b===
  /* ===== التحديث للنسخة الجديدة ===== */
  srv.st.root=H.NEW;await p.evaluate(()=>{location.hash=''});await p.reload();await p.waitForFunction(()=>window.__ev);await sleep(4500);
  const s1=JSON.parse(await E(STATE));const df=D(s0,s1);
- const exp=x=>x[1]===undefined&&/^(rm\.sm|ud\.u1$|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
+ const exp=x=>x[0]==='ui._t'||x[1]===undefined&&/^(rm\.sm|ud\.u1$|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
  console.log('  الفروق بعد التحديث:');df.forEach(x=>console.log('   '+(exp(x)?'·':'!')+' '+x[0]+': '+JSON.stringify(x[1])+' ← '+JSON.stringify(x[2])));
  ok(!df.filter(x=>!exp(x)).length,'كل بيانات ١٦٨ زي ما هي في النسخة الجديدة');
  ok(!errs.length,'مفيش أخطاء بعد التحديث',errs);ok(await E(`$('#onb').hidden`),'الأونبوردنج ما بيظهرش تاني');

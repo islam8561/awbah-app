@@ -37,7 +37,9 @@ const PAGE=({EXT,EXG})=>{
   const hex=c=>'#'+c.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')+(c[3]<.995?'/'+Math.round(c[3]*100):'');
   const green=c=>{if(c[3]<.08)return false;const[L,a,b]=lab(c),C=Math.hypot(a,b),h=(Math.atan2(b,a)*180/Math.PI+360)%360;return C>=6.5&&h>=112&&h<=205};
   /* ألوان التدرّج: كل المحطات */
-  const stops=s=>{const o=[];let d=0,i=0,st=-1;const re=/(rgba?\([^)]*\)|color\(srgb[^)]*\)|transparent)/g;let m;while((m=re.exec(s)))o.push(P(m[1]));return o.filter(Boolean)};
+  /* المتصفح القديم (قبل ١٢٠ تقريبًا) بيرجّع color-mix(…) جوّه التدرّج من غير ما يحسبها، فاللون الأسود اللي جوّاها كان بيتحسب خلفية */
+  const unmix=s=>s.replace(/color-mix\(in srgb, (rgba?\([^)]*\)|color\(srgb[^)]*\)) ([\d.]+)%, (rgba?\([^)]*\)|color\(srgb[^)]*\))\)/g,(_,a,f,b)=>{const A=P(a),B=P(b);return`rgba(${A.map((v,i)=>v*f/100+B[i]*(1-f/100)).join(', ')})`});
+  const stops=s=>{s=unmix(s);const o=[];let d=0,i=0,st=-1;const re=/(rgba?\([^)]*\)|color\(srgb[^)]*\)|transparent)/g;let m;while((m=re.exec(s)))o.push(P(m[1]));return o.filter(Boolean)};
   const parts=(s,sep=',')=>{const o=[];let d=0,b=0;for(let i=0;i<s.length;i++){const c=s[i];if(c==='(')d++;else if(c===')')d--;else if(c===sep&&!d){o.push(s.slice(b,i).trim());b=i+1}}o.push(s.slice(b).trim());return o};
   /* لون التدرّج الرأسي عند ارتفاع معيّن (٠ = فوق، ١ = تحت)؛ أي اتجاه تاني = كل المحطات */
   const grad=(layer,t0,t1)=>{const a=parts(layer.replace(/^linear-gradient\(/,'').replace(/\)$/,''));if(!/^(rgb|color|transparent)/.test(a[0]))return stops(layer);
