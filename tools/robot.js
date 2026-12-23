@@ -77,6 +77,8 @@ const TOOLS=W=>{const OV='.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,
   window.__pick=(did,r1,r2)=>{const root=top()||document,all=[...root.querySelectorAll(PRESS)].filter(e=>vis(e)&&!e.disabled&&!e.closest('#__none'));if(!all.length)return null;
     const S=all.map(e=>[sig(e),e]);const mn=Math.min(...S.map(([s])=>did[s]||0)),lo=S.filter(([s])=>(did[s]||0)<=mn+(r2<.3?9:0)),cov=[];
     /* اللي اتجرّب أقل كله متغطي: أي زرار تاني */for(let i=0;i<20;i++){const Z=i<10?lo:S,[s,e]=Z[Math.floor(((r1+i*.137)%1)*Z.length)];e.scrollIntoView({block:'center',inline:'center'});const a=at(e);if(a)return{...a,s,n:nm(e),cov,inTop:root===document?'':root.id};const b=box(e),cx=b&&b.left+b.width/2,cy=b&&b.top+b.height/2;if(b&&cx>=0&&cy>=0&&cx<innerWidth&&cy<innerHeight){const t=document.elementFromPoint(cx,cy);cov.push([s,nm(e),t?pth(t):'لا شيء'])}}
+    /* ولا واحد من العشرين: لف على الكل بالترتيب (نافذة بملء الشاشة فوق زراير كتير، وليها «إغلاق» واحد) */
+    const k0=Math.floor(r2*S.length);for(let i=0;i<S.length;i++){const[s,e]=S[(k0+i)%S.length];let a=at(e);if(!a){e.scrollIntoView({block:'center',inline:'center'});a=at(e)}if(a)return{...a,s,n:nm(e),cov,inTop:root===document?'':root.id}}
     return{cov,none:1}};
   window.__field=(r1)=>{const root=top()||document,F=[...root.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]),textarea,select')].filter(e=>vis(e)&&!e.disabled&&!e.readOnly);if(!F.length)return null;const e=F[Math.floor(r1*F.length)];e.scrollIntoView({block:'center'});const a=at(e);document.querySelectorAll('[data-rbt]').forEach(x=>x.removeAttribute('data-rbt'));e.setAttribute('data-rbt','1');return{a,tag:e.tagName,type:e.type,s:sig(e),opts:e.tagName==='SELECT'?[...e.options].filter(o=>!o.disabled).map(o=>o.value):null}};
   window.__setf=(v)=>{const e=document.querySelector('[data-rbt]');if(!e)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
@@ -104,7 +106,7 @@ const FAIL=[],PRESS={},COV={};let done=0,steps=0;
 const OKERR=/net::|ERR_|404|Failed to load resource|is not focusable|play\(\) request was interrupted|The element has no supported sources|no supported source|مش متاح على الهاتف ده/;
 /* فرق في البيانات بعد القفل والفتح مش ضياع: صفحة غلط من بيانات الروبوت (٩٩٩٩) التطبيق بيصلّحها أول ما المصحف يفتح، ويوم جديد في «قائمة المهام» بيتعمل للعرض من مهام اليوم اللي قبله ولسه ما اتلمسش */
 const blank=d=>d&&!d.n&&!d.w&&!d.cel&&!(d.g||[]).length&&!(d.p||[]).some(Boolean)&&!(d.t||[]).some(x=>x.d);
-const norm=(k,a,b)=>v=>{if(!v)return v;if(k==='config/quran'&&!(v.page<=604))return{...v,page:604};
+const norm=(k,a,b)=>v=>{if(!v)return v;if(k==='config/ui'&&v.scSys){v={...v};delete v.scSys}/* حجم خط الهاتف بيتقري مرة، ولو الهاتف ما ردّش بيتسأل تاني مرة */if(k==='config/quran'&&!(v.page<=604))return{...v,page:604};
   if(k==='config/tasks'&&v.days&&a&&b){const days={};for(const j in v.days)if(!(blank(v.days[j])&&!((a.days||{})[j]&&(b.days||{})[j])))days[j]=v.days[j];return{...v,days}}return v};
 async function run(b,sv,seed){const c=cfgOf(seed),r=rngOf(seed*101+11),errs=[],trail=[],did={};let where='';
   const ls={'daftari-db':dataOf(c),ui:c.ui,wnSeen:'9999',dySeen:'2099-01-01',prayer:{asked:1,gps:0,city:c.loc[2],cc:c.loc[1],lat:c.loc[3],lng:c.loc[4]}};if(c.data!=='first')Object.assign(ls,{onb1:'1',bat1:'1',wfAt:'9999999999999'});else{delete ls['daftari-db'];delete ls.prayer;delete ls.ui;delete ls.wnSeen}

@@ -140,11 +140,11 @@ jobs:
         env:
           TMAX: '300'
         run: node tools/fields.js
-      - name: كل زرار في كل شاشة (٣٩٠ و٣٢٠)
+      - name: كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)
         if: ${{ !cancelled() }}
         env:
           TMAX: '300'
-        run: node tools/reach.js 390 && node tools/reach.js 320
+        run: node tools/reach.js 390 && node tools/reach.js 320 && UISC=130 node tools/reach.js 320
       - name: الروبوت (١٦ هاتف مختلف)
         if: ${{ !cancelled() }}
         env:

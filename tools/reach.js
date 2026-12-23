@@ -2,7 +2,9 @@
      ١) مساحة الضغط ٤٨×٤٨: دوسة على بُعد ٢٣px من النص في الأربع اتجاهات لازم تقع على نفس الزرار (دليل إسلام، وAndroid Accessibility «touch target 48dp»)
      ٢) له اسم يتقال بقارئ الشاشة، والمختار حالته بتتقال (WCAG 4.1.2 و1.4.1)
      ٣) الصفحة ما بتتمددش بالعرض
+   ٤) الكلام في نص الزرار (زرار «افتح المصحف» في الحفظ كان كلامه طالع لفوق وتحته خط، لأنه لينك مش button)
    المسموح مكتوب في OK وسببه جنبه، وأي حاجة تانية = فشل. لشاشة واحدة بالتفصيل: tools/touch.js وtools/a11y.js.
+   ٥) مفيش كلمة مقسومة على سطرين (عمود ضيق: «أذكار الصباح» كانت بتنزل حرف حرف على ٣٢٠ مع ١٣٠٪)
    شاشة ما فتحتش أو خطأ في الكود = فشل كمان.
    node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   RAW=1 من غير المسموح */
 const H=require('./upgrade/h.js'),{SC,SEED,PHONE,books,extras}=require('./looks.js'),W=+process.argv[2]||390,ONLY=process.env.ONLY||'',RAW=!!process.env.RAW;
@@ -20,6 +22,8 @@ const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
       const w=where(e),sig=w+'|'+Math.round(q.width)+'x'+Math.round(q.height)+'|'+(e.classList.contains('on')||e.classList.contains('sel'))+(e.getAttribute('aria-label')||'').slice(0,20);if(seen.has(sig))continue;const okd=OK.some(o=>e.matches(o)),n=nm(e);
       if(!n||!L.test(n))out.push({k:'بدون اسم',w,d:'«'+(e.textContent||'').trim().slice(0,12)+'»'});
       if((e.classList.contains('on')||e.classList.contains('sel'))&&e.tagName!=='A'&&!['aria-pressed','aria-checked','aria-selected','aria-current'].some(a=>e.hasAttribute(a)))out.push({k:'الاختيار مش متقال',w,d:'«'+n.slice(0,16)+'»'});
+      if(e.matches('.btn,.chip,.big')&&e.textContent.trim()){const g=document.createRange();g.selectNodeContents(e);const R=[...g.getClientRects()].filter(r=>r.width>1&&r.height>1);if(R.length){const t=Math.min(...R.map(r=>r.top)),b=Math.max(...R.map(r=>r.bottom)),l=Math.min(...R.map(r=>r.left)),r=Math.max(...R.map(r=>r.right)),dy=(t+b)/2-(q.top+q.bottom)/2,dx=(l+r)/2-(q.left+q.right)/2;
+        if(Math.abs(dy)>6||Math.abs(dx)>12)out.push({k:'الكلام مش في نص الزرار',w,d:'«'+n.slice(0,18)+'» '+Math.round(dx)+'،'+Math.round(dy)});if(e.tagName==='A'&&getComputedStyle(e).textDecorationLine!=='none')out.push({k:'زرار تحته خط',w,d:'«'+n.slice(0,18)+'»'})}}
       if(okd||e.type==='range'||e.type==='textarea'){seen.add(sig);continue}
       const lab=e.closest('label');if(lab&&/checkbox|radio/.test(e.type)){const r=lab.getBoundingClientRect();if(Math.min(r.width,r.height)>=47.5){seen.add(sig);continue}}
       if(Math.min(q.width,q.height)>=47.5){seen.add(sig);continue}
@@ -27,14 +31,27 @@ const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
       /* على حافة الشاشة: النص الخارج عن الشاشة مش محسوب */
       const p=(x,y)=>x<1||x>innerWidth-1||y<1||y>innerHeight-1||hit(e,x,y),hw=q.width>=47.5||p(cx-23,cy)&&p(cx+23,cy),hh=q.height>=47.5||p(cx,cy-23)&&p(cx,cy+23);
       if(!hw||!hh)out.push({k:'أصغر من ٤٨'+(hw?'':' [عرض]')+(hh?'':' [طول]'),w,d:Math.round(q.width)+'×'+Math.round(q.height)+' «'+n.slice(0,16)+'»'})}
+    /* كلمة عربي (٣ حروف لـ١٨) نصها على سطر ونصها على السطر اللي بعده. الأطول من كده كلام مستخدم من غير مسافات، وده مسموح يتقسم */
+    const bw=new Set(),tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let t;(t=tw.nextNode());){const e=t.parentElement;if(!e||/^(SCRIPT|STYLE|OPTION|SELECT|TEXTAREA)$/.test(e.tagName)||!/[\u0621-\u064A]{3}/.test(t.nodeValue)||!e.getClientRects().length||pop.length&&!pop.some(p=>p.contains(e)))continue;
+      for(const m of t.nodeValue.matchAll(/\S+/g)){if(!/^[^A-Za-z0-9]*[\u0621-\u0652\u0670-\u06D3]{3,30}[^A-Za-z0-9]*$/.test(m[0])||m[0].replace(/[^\u0621-\u064A]/g,'').length>18)continue;const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const R=[...g.getClientRects()].filter(r=>r.width>1);if(R.length<2)continue;if(Math.max(...R.map(r=>r.top))-Math.min(...R.map(r=>r.top))>R[0].height*.6){const w=where(e);if(!bw.has(w)){bw.add(w);out.push({k:'كلمة مقسومة على سطرين',w,d:'«'+m[0].slice(0,18)+'»'})}}}}
     return out}};
 (async()=>{const t0=Date.now(),b=await H.chromium.launch(),G=new Map();let n=0,bad=0;const parts=[1,2,3,4],oops=t=>{bad++;console.log('! '+t)};
   const one=async part=>{const sv=await H.serve(process.env.WWW||H.NEW,0,extras()),{p,errs,ctx}=await H.open(b,sv.url,{w:W,h:900,init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1,sc:+process.env.UISC||100},dySeen:'2099-01-01',geoLater:'9999999999999'}});
     await H.sleep(1200);await p.ev(SEED).catch(e=>oops('بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto!important}'});await p.evaluate(PAGE);
     const step=async(name,code,w,cl)=>{const r=await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`);if(typeof r==='string'&&r.startsWith('ERR'))oops(`${name}: ${r}`);await H.sleep(w||300);
+      /* ariaSel وovlCheck بيشتغلوا مع الرسمة الجاية: استناها قبل القياس، وإلا جهاز مشغول يطلّع بلاغ كداب */
+      await p.evaluate(()=>new Promise(r=>{const t=setTimeout(r,1500);requestAnimationFrame(()=>requestAnimationFrame(()=>{clearTimeout(t);r()}))}));
       if(!ONLY||name.includes(ONLY)){n++;for(const x of await p.evaluate(o=>__reach(o),RAW?[]:OK.map(o=>o[0]))){const k=x.k+' | '+x.w;if(!G.has(k))G.set(k,{...x,s:name,n:0});G.get(k).n++}}
       if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)};
     for(const[g,name,code,w,cl]of SC)if(g===part)await(name==='كتاب أوبة'?books(p,step):step(name,code,w,cl));
+    /* كل نافذة في الإعدادات (وتبويباتها)، وكل تبويب جوّه شاشة: القايمة اللي فوق فيها أشهرهم بس */
+    const more=async(name,list,act,off)=>{for(const k of(await p.ev(list))){await step(name+' '+k,`(()=>{${act(k)};return 1})()`,90,off)}};
+    if(part===1){await p.ev(`location.hash='#settings'`);await H.sleep(300);await more('إعداد',`Object.keys(SRD).filter(k=>!(SRD[k].hide&&SRD[k].hide()))`,k=>`ssOpen('${k}')`,`ssClose()`)}
+    if(part===2){await p.ev(`location.hash='#settings'`);await H.sleep(300);await more('إعداد بتبويب',`Object.keys(SRD).filter(k=>SRD[k].tabs).flatMap(k=>['all',...P5N.slice(1)].map(t=>k+'|'+t))`,k=>`ssOpen('${k.split('|')[0]}');const b=document.querySelector('[data-sstg="${k.split('|')[1]}"]');if(b)b.click()`,`ssClose()`)}
+    if(part===3){await p.ev(`location.hash='#nisa'`);await H.sleep(400);await more('ركن المرأة تبويب',`[...document.querySelectorAll('[data-nsb]')].map(e=>e.dataset.nsb)`,k=>`document.querySelector('[data-nsb="${k}"]').click()`);
+      await p.ev(`location.hash='#listen'`);await H.sleep(400);await more('الاستماع تبويب',`[...document.querySelectorAll('[data-lsm]')].map(e=>e.dataset.lsm)`,k=>`document.querySelector('[data-lsm="${k}"]').click()`)}
+    if(part===4){await p.ev(`location.hash='#adhkar'`);await H.sleep(400);await more('أذكار باب',`[...document.querySelectorAll('#aChips [data-acat]')].map(e=>e.dataset.acat)`,k=>`const e=document.querySelector('#aChips [data-acat="${k}"]');if(e)e.click()`);
+      await p.ev(`location.hash='#hifz'`);await H.sleep(500);await more('اختبار نوع',`[...document.querySelectorAll('#hfTypes button')].map((e,i)=>i)`,k=>`document.querySelectorAll('#hfTypes button')[${k}].click()`)}
     if(errs.length)oops('أخطاء: '+[...new Set(errs)].slice(0,3).join(' | ').slice(0,500));await ctx.close();sv.close()};
   await Promise.all(parts.map(one));await b.close();
   for(const x of [...G.values()].sort((a,b)=>a.k.localeCompare(b.k)||a.w.localeCompare(b.w)))console.log(`✗ ${x.k}: ${x.w} ${x.d} — ${x.s}`);
