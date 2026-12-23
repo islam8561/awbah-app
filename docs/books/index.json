@@ -7,10 +7,10 @@
    "author": "البخاري",
    "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
    "file": "bukhari.json",
-   "size": 8552979,
+   "size": 8552902,
    "license": "ملك عام (Unlicense)",
    "cat": "كتب السنة",
-   "ver": 2
+   "ver": 3
   },
   {
    "id": "muslim",
@@ -18,9 +18,10 @@
    "author": "مسلم",
    "cat": "كتب السنة",
    "file": "muslim.json",
-   "size": 7427722,
+   "size": 7427634,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "abudawud",
@@ -28,9 +29,10 @@
    "author": "أبو داود",
    "cat": "كتب السنة",
    "file": "abudawud.json",
-   "size": 5117778,
+   "size": 5117734,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "tirmidhi",
@@ -38,9 +40,10 @@
    "author": "الترمذي",
    "cat": "كتب السنة",
    "file": "tirmidhi.json",
-   "size": 5447517,
+   "size": 5447463,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "nasai",
@@ -48,9 +51,10 @@
    "author": "النسائي",
    "cat": "كتب السنة",
    "file": "nasai.json",
-   "size": 5130314,
+   "size": 5130259,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "ibnmajah",
@@ -58,9 +62,10 @@
    "author": "ابن ماجه",
    "cat": "كتب السنة",
    "file": "ibnmajah.json",
-   "size": 3773120,
+   "size": 3773088,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "malik",
@@ -68,28 +73,31 @@
    "author": "مالك بن أنس",
    "cat": "كتب السنة",
    "file": "malik.json",
-   "size": 1729728,
+   "size": 1729724,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "nawawi",
    "title": "الأربعون النووية",
    "author": "النووي",
    "file": "nawawi.json",
-   "size": 45766,
+   "size": 45767,
    "license": "ملك عام (Unlicense)",
    "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
-   "cat": "الأربعينات"
+   "cat": "الأربعينات",
+   "ver": 2
   },
   {
    "id": "qudsi40",
    "title": "الأربعون القدسية",
    "cat": "الأربعينات",
    "file": "qudsi40.json",
-   "size": 51588,
+   "size": 51524,
    "license": "ملك عام (Unlicense)",
-   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)"
+   "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
+   "ver": 2
   },
   {
    "id": "adabmufrad",
