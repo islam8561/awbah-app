@@ -12,11 +12,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
+      # persist-credentials: مفتاح الكتابة في الريبو ما يتسابش على القرص لسكربتات الحزم اللي بتتنزّل بعد كده
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -32,10 +32,11 @@ jobs:
             ~/.npm
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: deps-${{ runner.os }}-${{ hashFiles('package.json') }}
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: deps-${{ runner.os }}-
+      # npm ci = نفس إصدارات package-lock.json بالحرف، وبيفشل لو القفل مش متطابق مع package.json
       - name: Install
-        run: npm install --prefer-offline --no-audit --no-fund
+        run: npm ci --prefer-offline --no-audit --no-fund
       - name: Add Android platform
         run: npx cap add android
       - name: Native code, icons, widget and splash (from native/android)
@@ -109,32 +110,38 @@ jobs:
           grep -n "minifyEnabled\|shrinkResources" $A/build.gradle
       - name: Sync web files
         run: npx cap sync android
+      # (مراجعة ٢٢ ديسمبر ٢٠٢٦) من غير المفتاح الصح أو من غير الملفين البناء بيفشل: نسخة debug أو بمفتاح تاني ما بتتثبّتش فوق نسخ الناس.
+      # الأسرار للخطوة دي بس. التجربة: bash tools/build-step.sh
       - name: Build (signed release APK + AAB for Google Play)
         working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          # بصمة شهادة أوبة (معلنة، مش سر)
+          SIGN_SHA1: '21:09:ED:C4:B3:99:95:FD:E4:39:31:E8:29:6C:7C:D6:F5:7A:62:E6'
         run: |
           chmod +x gradlew
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > $RUNNER_TEMP/awbah.jks
-            PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | xargs)
-            if ! keytool -list -keystore $RUNNER_TEMP/awbah.jks -storepass "$PW" -alias awbah >/dev/null 2>&1; then
-              echo "::error::KEYSTORE_PASSWORD or KEYSTORE_B64 secret is wrong — the password secret must contain the password only"; exit 1; fi
-            ./gradlew assembleRelease bundleRelease --no-daemon \
-              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/awbah.jks" "-Pandroid.injected.signing.store.password=$PW" \
-              "-Pandroid.injected.signing.key.alias=awbah" "-Pandroid.injected.signing.key.password=$PW"
-            cp app/build/outputs/apk/release/app-release.apk ../awbah.apk
-            cp app/build/outputs/bundle/release/app-release.aab ../awbah.aab
-          else
-            echo "::warning::No signing key secret — building a debug APK (cannot update over older installs)"
-            ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk ../awbah.apk
-          fi
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::مفتاح التوقيع مش موجود (KEYSTORE_B64 / KEYSTORE_PASSWORD) — البناء وقف"; exit 1; fi
+          echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > $RUNNER_TEMP/awbah.jks
+          PW=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n' | xargs)
+          if ! KT=$(keytool -list -v -keystore $RUNNER_TEMP/awbah.jks -storepass "$PW" -alias awbah 2>/dev/null); then
+            echo "::error::KEYSTORE_PASSWORD or KEYSTORE_B64 secret is wrong — the password secret must contain the password only"; exit 1; fi
+          if ! printf '%s' "$KT" | grep -qF "$SIGN_SHA1"; then
+            echo "::error::المفتاح ده مش مفتاح أوبة (بصمته مختلفة) — البناء وقف"; exit 1; fi
+          ./gradlew assembleRelease bundleRelease --no-daemon \
+            "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/awbah.jks" "-Pandroid.injected.signing.store.password=$PW" \
+            "-Pandroid.injected.signing.key.alias=awbah" "-Pandroid.injected.signing.key.password=$PW"
+          cp app/build/outputs/apk/release/app-release.apk ../awbah.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../awbah.aab
+          rm -f $RUNNER_TEMP/awbah.jks
       - uses: actions/upload-artifact@v6
         with:
           name: awbah
           path: |
             awbah.apk
             awbah.aab
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 5
       - name: Publish release
         if: github.ref == 'refs/heads/main'
@@ -146,4 +153,4 @@ jobs:
           files: |
             awbah.apk
             awbah.aab
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true

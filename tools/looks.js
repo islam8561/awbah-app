@@ -90,9 +90,11 @@ module.exports={COMBOS,GREENISH,PAGE};
 if(require.main!==module)return;
 
 /* ===== البيانات: كل الحالات اللي بتغيّر لون ===== */
+/* الساعة ثابتة (الأربعاء ١:٣٠ الظهر): فيه صلوات فاتت وصلوات لسه. من غيرها النتيجة كانت بتتغيّر حسب ساعة التشغيل */
+const CLOCK=`(()=>{const D=Date,o=new D('2026-12-23T13:30:00+02:00').getTime()-D.now();window.__off=0;window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+o+window.__off)}static now(){return D.now()+o+window.__off}}})()`;
 const PHONE=`(()=>{let S={};window.__R={'AwbahNative.pdfOpen':()=>fetch('/t.pdf').then(r=>r.arrayBuffer()).then(b=>{const id='s'+Math.random();S[id]={b:new Uint8Array(b),o:0};return{id}}),
  'AwbahNative.pdfRead':a=>{const s=S[a.id];if(!s)return Promise.reject(Error('x'));const p=s.b.slice(s.o,s.o+a.len);s.o+=p.length;let t='';for(let i=0;i<p.length;i+=8192)t+=String.fromCharCode.apply(null,p.subarray(i,i+8192));return Promise.resolve({data:btoa(t),read:p.length})},
- 'AwbahNative.widgetInfo':()=>Promise.resolve({count:1,pin:true})};window.__BOOKS_BASE='/books/'})()`;
+ 'AwbahNative.widgetInfo':()=>Promise.resolve({count:1,pin:true})};window.__BOOKS_BASE='/books/'})();`+CLOCK;
 const SEED=`(()=>{const w=()=>{const t=Date.now();while(Date.now()-t<3);};
  for(let i=0;i<9;i++){const k=addD(today(),-i),d=S.days[k]={d:k,v:{},note:''};FARD.forEach((f,n)=>{const v=i?[1,2,3,1,0][(n+i)%5]:[1,2,3,0,1][n];if(v)d.v[f.id]=v});allItems().filter(x=>applies(x,k)&&x.s!=='fard'&&x.k==='check').forEach((x,n)=>{if(n%2)d.v[x.id]=1})}S._sig=null;
  const f=$('#addItem');for(const l of ['اتصل بأمي','مراجعة الدرس']){f.elements.sec.value='tasks';f.elements.label.value=l;f.elements.type.value='check';f.requestSubmit();w()}setV(S.cfg.custom[0].id,1);
@@ -110,6 +112,7 @@ const go=h=>`(location.hash='#${h}',1)`,OPEN=`document.querySelectorAll('.view.o
 const SC=[
  [1,'المحاسبة',go('today'),900],[1,'المحاسبة مفتوحة',OPEN,400],...['ram','eid','dhul'].map(x=>[1,'موسم '+x,`(window.__SEASON={id:'${x}',t:'رمضان كريم · اليوم ٥ من رمضان'},seasonApply(),scrollTo(0,0),1)`,150,`(window.__SEASON=null,seasonApply(),1)`]),
  ...[0,1,2,3].map(i=>[1,'قوس '+i,`(()=>{const id=FARD[${i}].id;ARS[S.cur]=id;renderToday(true);scrollTo(0,0);return 1})()`,250]),
+ [1,'صلاة فات وقتها',`(window.__off=5*3600e3,S._sig=null,renderToday(true),1)`,250,`(window.__off=0,S._sig=null,renderToday(true),1)`],
  [1,'كيف صليت',`prOpen('asr')`,250,`$('#prSheet').hidden=true`],[1,'حصاد الأسبوع','hvOpen()',400,`$('#hvSheet').hidden=true`],[1,'سنن الجمعة','frOpen()',250,`$('#frSheet').hidden=true`],
  [1,'ورد مشترك جديد',`grSheet('new')`,250],[1,'ورد مشترك بالرمز',`grSheet('join')`,250,`$('#grSheet').hidden=true`],[1,'كل الأقسام',`$('#bnMore').click()`,250,`$('#moreSheet').hidden=true`],
  [1,'تنبيه علوي',`(renderAlert(),1)`,200],[1,'رسالة','toast("تم الحفظ",60000)',250,`(()=>{const t=$('#toast');if(t)t.remove();return 1})()`],
@@ -162,7 +165,7 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
 async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(bd))bk['/books/'+f]=fs.readFileSync(path.join(bd,f));
   const root=process.env.WWW||H.NEW,html=WVH(fs.readFileSync(path.join(root,'index.html'),'utf8')),cut=html.lastIndexOf('<script>'),end=html.lastIndexOf('}\n</script>');
   const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
-  const day=new Date().toLocaleDateString('en-CA');const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
+  const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
   await H.sleep(1200);await p.ev(SEED).catch(e=>console.log('! بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});await p.evaluate(PAGE,{EXT:RAW?[]:EXT,EXG:RAW?[]:EXG});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
   /* المظهر بيتكتب في المحفوظ كمان: أي حفظ في التطبيق بيرجّع UI من المخزن، فكان بيتقاس مظهر تاني من غير ما نحس */
@@ -178,7 +181,7 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
   fs.writeFileSync(`${OUT}/${PART}.json`,JSON.stringify({scenes:n,T,G,states:[...ST],sky}));await b.close();srv.close();
   if(!module.parent&&process.env.SOLO){report([{scenes:n,T,G,states:[...ST],sky}])}process.exit(0);
   /* أول رسم: نفس الصفحة من غير كود التطبيق (زي ما هي قبل ما السكربت الكبير يشتغل) لازم تطلع بنفس ألوان applyUI، بعد فتحة عادية، وفي أول فتحة بعد التحديث (من غير uiP) */
-  async function firstPaint(p){const q=await p.context().newPage(),Z=[],look=`(()=>{const g=(e,s)=>getComputedStyle(e,s),t=document.createElement('i');t.style.color='var(--teal2)';document.body.append(t);const r=[g(document.querySelector('.top')).background.slice(0,160),g(document.body).backgroundColor,g(t).color];t.remove();return r})()`;
+  async function firstPaint(p){const q=await p.context().newPage(),Z=[];await q.addInitScript(CLOCK);const look=`(()=>{const g=(e,s)=>getComputedStyle(e,s),t=document.createElement('i');t.style.color='var(--teal2)';document.body.append(t);const r=[g(document.querySelector('.top')).background.slice(0,160),g(document.body).backgroundColor,g(t).color];t.remove();return r})()`;
     const L=[...CB,...(ONLY?[]:[{n:'sky حسب الوقت',look:'sky',theme:'awbah',m:'time'},{n:'أزرق حسب الوقت',look:'awbah',theme:'blue',m:'time'},{n:'وردي حسب الهاتف',look:'rose',theme:'awbah',m:'auto'}])];
     await p.ev(`(location.hash='#today',1)`);await H.sleep(200);
     for(const c of L){await p.ev(`(()=>{UI.look='${c.look}';UI.theme='${c.theme}';UI.mode='${c.m}';localStorage.setItem('ui',JSON.stringify(UI));applyUI();return 1})()`);const A=await p.evaluate(look),nm=c.n+(c.m==='dark'?' غامق':c.m==='light'?' فاتح':'');

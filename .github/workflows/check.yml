@@ -23,12 +23,35 @@ jobs:
         run: |
           npm install --no-save --no-audit --no-fund playwright@1
           npx playwright install --with-deps chromium
+      - name: خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)
+        run: bash tools/build-step.sh
       - name: مواقيت يوم تغيير التوقيت
         run: node tools/dst.js
       - name: صوت واحد للأذان والتطبيق مفتوح
         run: node tools/adhan-page.js
       - name: فحص التطبيق
         run: node tools/check.js
+  # كل خطأ اتصلّح في مراجعة ٢٢ ديسمبر ٢٠٢٦ ليه تجربة هنا، ومفيش شاشة تفضل عارضة حاجة قديمة بعد الحفظ
+  fixes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: تجارب التصليحات
+        env:
+          TMAX: '400'
+        run: node tools/regress.js
+      - name: كل الشاشات بتتحدّث بعد الحفظ
+        env:
+          TMAX: '300'
+        run: node tools/fresh.js all 20
   # ألوان المظاهر: كلام باهت، أو أخضر في مظهر مش أخضر، أو الودجت ما وصلوش اللون (كل الشاشات × كل مظهر × الفاتح والداكن)
   looks:
     runs-on: ubuntu-latest
