@@ -386,6 +386,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .ssiq label{display:flex;flex-direction:column;gap:4px;font-size:15px}.ssiq input{width:100%;text-align:center}
 .sspv{line-height:1.9;margin:10px 0 0;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .stact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+#wgAddR{scroll-margin-top:16px}#wgMsg:not(:empty){background:var(--soft);border-radius:12px;padding:10px 14px;margin:10px 0 0;font-weight:600}#wgHelp{margin-top:6px}#wgHelp>summary{min-height:48px;text-decoration:underline;text-underline-offset:5px}#wgHelpB p{margin:0 0 10px}#wgHelpB b{display:block}
 .azws{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal2) 7%,transparent)}.azw{padding:3px 0;line-height:1.8}.azw span{display:block;color:var(--mute);font-size:14px}
 .sstg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .sstg button{border:1.5px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:14.5px;min-height:38px}
@@ -1407,7 +1408,9 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
       <p class="sub" style="margin:4px 0 10px">الساعة والتاريخ ومواقيت الصلاة على شاشة الهاتف، مع أزرار للأذكار والمصحف والصلاة، وسبحة تعمل داخل الودجت نفسه.</p>
       <div id="wgRows"></div>
       <div class="row mt" id="wgAddR" style="gap:8px;flex-wrap:wrap"><button class="btn" id="wgAdd">+ أضف الودجت للشاشة الرئيسية</button><button class="btn ghost" id="wgAddS">+ الودجت الصغير</button></div>
-      <p class="sub" id="wgHint" style="margin:8px 0 0"></p></div>
+      <div id="wgMsg" role="status"></div>
+      <p class="sub" id="wgHint" style="margin:8px 0 0"></p>
+      <details id="wgHelp"><summary>لا يظهر الودجت؟</summary><div id="wgHelpB"></div></details></div>
     </details>
     <details class="card mt stgp" data-sg="look"><summary><span class="sgi">🎨</span>الشكل والخط</summary>
     <div class="sts"><h3 style="font-size:20px">الشكل</h3><div id="stLookR"></div></div>
@@ -2377,7 +2380,8 @@ function sgOpen(g,via){const v=$('#v-settings');if(!v||!g)return;v.dataset.via=v
 function sgBack(){const v=$('#v-settings');if(!v||!v.classList.contains('sg1'))return false;v.classList.remove('sg1');v.querySelectorAll('.stgp').forEach(x=>{x.open=false});scrollTo(0,0);return true}
 document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .stgp>summary');if(!sm)return;const q=$('#stQ');if(q&&q.value)return;
   e.preventDefault();const g=sm.parentElement,v=$('#v-settings');if(v.classList.contains('sg1')&&g.open){if(v.dataset.via&&NAV.d>0){NAV.d--;NAV.back=true;history.back()}else sgBack()}else sgOpen(g)});
-addEventListener('hashchange',()=>{sgBack()});
+/* (بعد ١٨٣) وكلمة البحث بتتمسح: كانت بتفضل مكتوبة وتخبّي باقي الأقسام لما يرجع (حصلت في فيديو بوكو مع قسم «الودجت») */
+addEventListener('hashchange',()=>{sgBack();const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}WG.m='';WG.was=null;$('#wgHelp').open=false});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
 if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'')}).catch(()=>{el.textContent='أوبة'});
 else el.textContent='أوبة — نسخة الويب'})();
@@ -2744,12 +2748,16 @@ const zl=cat=>{const c=getCat(cat);return(c.z||[]).concat(CU.adhkar.filter(x=>x.
 
 /* ---------- voice ---------- */
 let TTS=null,ttsOff=false;
-const sayMsg=t=>{const m=$('#rpMsg');if(m)m.textContent=t};
+/* (بعد ١٨٣) رسايل الإعدادات. كانت بتتكتب في #rpMsg، وده جوّه قسم «الأذكار والتذكيرات»، فمن أي قسم تاني أو من جوّه نافذة ما كانش حد بيشوفها.
+   #rpMsg بقى لحالة الذكر المتكرر بس (rpMsg) */
+const sayMsg=t=>toast(t),rpMsg=t=>{const m=$('#rpMsg');if(m)m.textContent=t};
 const AU={el:null,key:''};
 const PA={cat:'',i:-1};
 /* آخر موضع وقف عنده في «تشغيل كل الأذكار» حتى يكمّل من حيث وقف بدل ما يبدأ من الأول */
 let PAP={cat:'',i:-1};try{PAP={...PAP,...JSON.parse(localStorage.getItem('paPos')||'{}')}}catch(e){}
 const savePAP=()=>{try{localStorage.setItem('paPos',JSON.stringify(PAP))}catch(e){}}
+/* (بعد ١٨٣) التشغيل فشل فعلًا؟ لو اتوقف أو اتبدّل بسرعة المتصفح بيرجّع AbortError، وده مش فشل. ورد جاي من صوت قديم ما يلمسش الصوت الجديد */
+const auFail=(el,e)=>AU.el===el&&(e||{}).name!=='AbortError';
 function stopAU(){if(AU.el){try{AU.el.pause()}catch(e){}}AU.el=null;AU.key='';PA.cat='';PA.i=-1}
 /* تشغيل كل الأذكار صوتيًا في القسم واحدًا بعد الآخر */
 function paList(){return zl(A.cat).map((z,i)=>({z,i})).filter(x=>x.z&&x.z.a)}
@@ -2758,7 +2766,7 @@ function paStop(){stopAU();refreshAU()}
 function paNext(n,L){if(PA.cat!==A.cat||!L||n>=L.length){PA.cat='';PA.i=-1;PAP={cat:'',i:-1};savePAP();stopAU();refreshAU();return}
   const it=L[n],el=new Audio('audio/'+it.z.a+'.mp3');stopAU();PA.cat=A.cat;PA.i=it.i;PAP={cat:A.cat,i:it.i};savePAP();AU.el=el;AU.key='pa:'+A.cat+':'+it.i;$('#stopSay').hidden=false;
   el.onended=()=>{if(AU.el===el)paNext(n+1,L)};el.onerror=()=>{if(AU.el===el)paNext(n+1,L)};auKeep(el);
-  el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت');PA.cat='';PA.i=-1;refreshAU()});refreshAU()}
+  el.play().catch(e=>{if(!auFail(el,e))return;stopAU();$('#stopSay').hidden=true;refreshAU();sayMsg('تعذّر تشغيل الصوت')});refreshAU()}
 function paStart(from){const L=paList();if(!L.length)return;lrStop(1);PA.cat=A.cat;PA.i=-1;
   let s=0;if(from==null){const k=paResume();if(k>=0)s=k}else if(+from>0){const k=L.findIndex(x=>x.i===+from);if(k>=0)s=k}
   paNext(s,L)}
@@ -2796,7 +2804,7 @@ function paBtn(aN){
    (a few tries only, so a phone call or another app that keeps the audio isn't fought) */
 function auKeep(el){el.onpause=()=>{if(AU.el!==el||el.ended)return;let k=0;const t=()=>{if(AU.el!==el||!el.paused||el.ended||++k>4)return;try{const p=el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}setTimeout(t,2000*k)};setTimeout(t,1500)}}
 function playA(a,key){const same=AU.key===key;stopAU();try{lsPause()}catch(e){}if(same){refreshAU();return}
-  const el=new Audio('audio/'+a+'.mp3');AU.el=el;AU.key=key;auKeep(el);$('#stopSay').hidden=false;el.onended=()=>{if(AU.el===el){AU.el=null;AU.key='';$('#stopSay').hidden=true;refreshAU()}};el.play().catch(()=>{sayMsg('تعذّر تشغيل الصوت')});refreshAU()}
+  const el=new Audio('audio/'+a+'.mp3');AU.el=el;AU.key=key;auKeep(el);$('#stopSay').hidden=false;el.onended=()=>{if(AU.el===el){AU.el=null;AU.key='';$('#stopSay').hidden=true;refreshAU()}};el.play().catch(e=>{if(!auFail(el,e))return;stopAU();$('#stopSay').hidden=true;refreshAU();sayMsg('تعذّر تشغيل الصوت')});refreshAU()}
 function refreshAU(){if(aShown())renderAdhkar()}
 function voice(it,key){if(it&&it.a)playA(it.a,key||('v'+it.a))}
 async function say(){return false}
@@ -3063,11 +3071,11 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
  {id:'bar',ico:'grid',t:'أزرار الشريط السفلي',x:'«المحاسبة» أول زر و«المزيد» آخر زر دائمًا. اختر ثلاثة أقسام لما بينهما بالترتيب الذي تريده، وما لا تختاره تجده في «المزيد».',sx:'اختر ثلاثة أقسام وترتيبها.',
   get:()=>barKeys(),val:()=>barKeys().map(k=>BNN[k]).join('، '),
   form:v=>`<p class="sub" style="margin:0 0 8px">اضغط على الأقسام بالترتيب: الأول يظهر بعد «المحاسبة» مباشرة.</p>${BARK.filter(k=>!(UI.hideTabs||[]).includes(k)).map(k=>{const i=v.indexOf(k);return`<div class="sso sq${i>=0?' on':''}" role="checkbox" aria-checked="${i>=0}" tabindex="0" data-ssbar="${k}"><span class="sor ssn">${i>=0?NUM(String(i+1)):''}</span><span class="si" style="width:34px;height:34px">${svgI(k)}</span><span class="srb"><b>${BNN[k]}</b></span></div>`}).join('')}`,
-  valid:v=>v.length===3?'':'اختر ثلاثة أقسام',set:v=>{UI.bar=v.slice(0,3)},save:uiS(renderBnav)},
+  valid:v=>v.length===3?'':G('اختر ثلاثة أقسام','اختاري ثلاثة أقسام'),set:v=>{UI.bar=v.slice(0,3)},save:uiS(renderBnav)},
  {id:'tabs',ico:'grid',t:'الأقسام الظاهرة',x:G('أزِل العلامة عن أي قسم لا تحتاجه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدته وجدتها كما هي.','أزيلي العلامة عن أي قسم لا تحتاجينه فيختفي من القائمة، وتبقى بياناته محفوظة، وإن أعدتِه وجدتِها كما هي.'),sx:'إخفاء ما لا تحتاجه من الأقسام.',multi:1,
   get:()=>{const H=UI.hideTabs||[];return Object.fromEntries(vis().map(([k])=>[k,H.includes(k)?0:1]))},
   set:v=>{const H=new Set(UI.hideTabs||[]);Object.entries(v).forEach(([k,on])=>{if(on)H.delete(k);else H.add(k)});UI.hideTabs=[...H]},
-  valid:v=>Object.values(v).some(Boolean)?'':'اترك قسمًا واحدًا على الأقل',
+  valid:v=>Object.values(v).some(Boolean)?'':G('اترك قسمًا واحدًا على الأقل','اتركي قسمًا واحدًا على الأقل'),
   val:()=>{const H=UI.hideTabs||[],h=vis().filter(([k])=>H.includes(k));return h.length?'مخفي: '+h.map(x=>x[1]).join('، '):'كل الأقسام ظاهرة'},
   opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()},
  {id:'hv',ico:'list',t:'حصاد الأسبوع',x:'ملخص أسبوعك من السبت إلى الجمعة: الصلوات والأذكار والورد والتسبيح والقراءة. يظهر في «المحاسبة» يومي الجمعة والسبت، ويُفتح أي يوم من «عرض الأسبوع كاملًا».',sx:'ملخص الأسبوع يوم الجمعة والسبت.',
@@ -3082,11 +3090,34 @@ function renderSettings(){const F=(id,defs)=>{const el=$(id);if(el)el.innerHTML=
 /* (build 113) the widgets' settings: Android only, three choices */
 function wgRender(){const c=$('#wgCard');let P=null;try{P=AN()}catch(e){}if(!c)return;c.hidden=!P;const wg=c.closest('.stgp');if(wg)wg.classList.toggle('stx',!P);if(!P)return;
   $('#wgRows').innerHTML=srowsHtml(wgDefs());
-  const how=G('أو اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم اختر «الأدوات» وابحث عن «أوبة».','أو اضغطي مطولًا على مكان فارغ في الشاشة الرئيسية، ثم اختاري «الأدوات» وابحثي عن «أوبة».');
-  $('#wgHint').textContent=how;
-  if(P.widgetInfo)P.widgetInfo().then(r=>{$('#wgAddR').hidden=!(r&&r.pin);$('#wgHint').textContent=(r&&r.count?'الودجت مضاف على شاشتك. ':'')+(r&&r.pin?how:how.replace(/^أو ا/,'ا'))}).catch(()=>{})}
-[['#wgAdd','full'],['#wgAddS','small']].forEach(([id,k])=>$(id).onclick=async()=>{const P=AN();if(!P||!P.widgetPin)return;
-  try{await natSend(1);const r=await P.widgetPin({k});if(!r||!r.ok)sayMsg(G('لم يسمح الهاتف بالإضافة المباشرة؛ أضفه من الشاشة الرئيسية كما في الشرح.','لم يسمح الهاتف بالإضافة المباشرة؛ أضيفيه من الشاشة الرئيسية كما في الشرح.'))}catch(e){}});
+  wgPaint();wgInfo()}
+/* (بعد ١٨٣، بلاغ إسلام بفيديو بوكو) إضافة الودجت. شاومي وهونر وهواوي وأوبو وفيفو بيقولوا «تمام» وما بيفتحوش نافذة لو إذن «اختصارات الشاشة الرئيسية»
+   مقفول، والتطبيق كان ساكت. widgetPin في الموبايل بترجّع win = فيه نافذة غطّت أوبة، وcount = عدد الودجت بعدها (فيه هواتف بتضيفه من غير نافذة).
+   r آخر widgetInfo، m الرسالة المعروضة، was العدد قبل الضغطة، busy طلب شغال */
+const WG={r:null,m:'',was:null,busy:0},WGSC=/^(xiaomi|redmi|poco|huawei|honor|oppo|realme|oneplus|vivo)$/;
+const wgMsgs=()=>({wait:'لحظة…',ok:G('أُضيف الودجت إلى شاشتك الرئيسية ✓','أُضيف الودجت إلى شاشتكِ الرئيسية ✓'),
+  mute:G('لم يفتح هاتفك نافذة الإضافة. ألقِ نظرة على شاشتك الرئيسية، فإن لم تجد الودجت فاتبع ما يلي.','لم يفتح هاتفكِ نافذة الإضافة. ألقي نظرة على شاشتكِ الرئيسية، فإن لم تجدي الودجت فاتبعي ما يلي.'),
+  no:G('لم يقبل هاتفك الإضافة من داخل التطبيق. اتبع ما يلي.','لم يقبل هاتفكِ الإضافة من داخل التطبيق. اتبعي ما يلي.'),
+  reg:G('لم يتعرّف هاتفك على الودجت بعد. أعد تشغيل الهاتف، ثم جرّب مرة أخرى.','لم يتعرّف هاتفكِ على الودجت بعد. أعيدي تشغيل الهاتف، ثم جرّبي مرة أخرى.')});
+function wgPaint(){const r=WG.r||{},pin=!!r.pin,ad=G('أضفه','أضيفيه'),how=G('اضغط مطولًا على مكان فارغ فيها، ثم اختر «الأدوات» أو «الإضافات» أو «التطبيقات المصغّرة» (الاسم يختلف من هاتف لآخر)، وابحث عن «أوبة».','اضغطي مطولًا على مكان فارغ فيها، ثم اختاري «الأدوات» أو «الإضافات» أو «التطبيقات المصغّرة» (الاسم يختلف من هاتف لآخر)، وابحثي عن «أوبة».');
+  $('#wgAddR').hidden=!!WG.r&&!pin;$('#wgHint').textContent=(r.count?G('الودجت مضاف على شاشتك','الودجت مضاف على شاشتكِ')+'. ولإضافة آخر':(pin||!WG.r?'أو ':'')+ad)+' من الشاشة الرئيسية: '+how;
+  const m=$('#wgMsg'),s=WG.m?wgMsgs()[WG.m]:'';if(m.textContent!==s)m.textContent=s;
+  /* الإذن ده موجود في إعدادات الماركات دي بس، فغيرهم ما بيتقالّهمش يدوّروا عليه */
+  const B=$('#wgHelpB'),h=(!pin?'':WGSC.test(r.mk||'')?`<p><b>${G('ضغطت زر الإضافة ولم يحدث شيء؟','ضغطتِ زر الإضافة ولم يحدث شيء؟')}</b>${G('افتح أذونات أوبة من الزر التالي، واسمح بـ«اختصارات الشاشة الرئيسية» (قد تجدها داخل «أذونات أخرى»)، ثم ارجع واضغط زر الإضافة مرة أخرى.','افتحي أذونات أوبة من الزر التالي، واسمحي بـ«اختصارات الشاشة الرئيسية» (قد تجدينها داخل «أذونات أخرى»)، ثم ارجعي واضغطي زر الإضافة مرة أخرى.')}</p><p><button type="button" class="btn ghost" id="wgPerm">أذونات أوبة في الهاتف</button></p>`
+    :`<p><b>${G('ضغطت زر الإضافة ولم يحدث شيء؟','ضغطتِ زر الإضافة ولم يحدث شيء؟')}</b>${G('أضفه من الشاشة الرئيسية كما في الشرح أعلاه.','أضيفيه من الشاشة الرئيسية كما في الشرح أعلاه.')}</p>`)
+    +`<p><b>${G('لم تجد «أوبة» في القائمة؟','لم تجدي «أوبة» في القائمة؟')}</b>${G('أعد تشغيل الهاتف، ثم ابحث عنها مرة أخرى.','أعيدي تشغيل الهاتف، ثم ابحثي عنها مرة أخرى.')}</p>`;if(B._h!==h){B._h=h;B.innerHTML=h}}
+async function wgInfo(){const P=AN();if(!P||!P.widgetInfo)return;let r=null;try{r=await P.widgetInfo()}catch(e){}if(!r)return;
+  if(WG.was!=null&&r.count>WG.was){WG.was=null;WG.m='ok';$('#wgHelp').open=false}WG.r=r;wgPaint()}
+async function wgAdd(k){const P=AN();if(!P||!P.widgetPin||WG.busy)return;WG.busy=1;WG.m='';wgPaint();const w=setTimeout(()=>{WG.m='wait';wgPaint()},700);let r=null;
+  try{await natSend(1)}catch(e){}try{WG.r=await P.widgetInfo()||WG.r}catch(e){}WG.was=(WG.r||{}).count||0;try{r=await P.widgetPin({k})}catch(e){}
+  clearTimeout(w);WG.busy=0;WG.m=!r||!r.ok?(WG.r||{}).reg===0?'reg':'no':r.count>WG.was?'ok':r.win===false?'mute':'';
+  if(WG.m==='ok'){WG.was=null;wgPaint();wgInfo();return}
+  $('#wgHelp').open=WG.m==='mute'||WG.m==='no';wgPaint();if(WG.m)$('#wgAddR').scrollIntoView({block:'start',behavior:'smooth'})}
+$('#wgAdd').onclick=()=>wgAdd('full');$('#wgAddS').onclick=()=>wgAdd('small');
+document.addEventListener('click',e=>{if(!e.target.closest('#wgPerm'))return;const P=AN();try{if(P&&P.appSettings)P.appSettings().catch(()=>{})}catch(x){}});
+/* رجع من نافذة الهاتف أو من الشاشة الرئيسية: لو ضافه يتقال له. اللانشر ممكن ياخد لحظة، فبنسأل مرتين */
+const wgBack=()=>{if(document.hidden||S.view!=='settings')return;wgInfo();setTimeout(()=>{if(WG.was!=null&&S.view==='settings')wgInfo()},1500)};
+document.addEventListener('resume',wgBack);document.addEventListener('visibilitychange',wgBack);
 function stStep(k,d){UI.zs=Math.min(40,Math.max(16,(+UI.zs||22)+d));saveUI();const v=$('#aFsV');if(v)v.textContent=UI.zs}
 /* (v128) حجم خط الواجهة: درجة من الأربع */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;UI.sc=+b.dataset.sc;saveUI()});
@@ -3302,7 +3333,7 @@ async function adlDownload(a,quiet){const k=adlKey(a);if(ADLP[k]!=null)return;co
       const r=await FS.downloadFile({url,path:'adhan/'+k.slice(7)+'.mp3',directory:'DATA',progress:true,recursive:true});if(!r||!r.path)throw 0}
     else{const r=await fetch(url,{method:'HEAD'});if(!r.ok)throw 0}   // المتصفح (معاينة بس): بيشغّل من الرابط
     ADLD[k]=1;adlSave();if(!quiet)sayMsg('تم تنزيل أذان '+a.n)}
-  catch(e){if(!quiet)sayMsg('تعذّر التنزيل، تأكّد من الاتصال بالإنترنت وحاول مرة أخرى')}
+  catch(e){if(!quiet)sayMsg(G('تعذّر التنزيل، تأكّد من الاتصال بالإنترنت وحاول مرة أخرى','تعذّر التنزيل، تأكّدي من الاتصال بالإنترنت وحاولي مرة أخرى'))}
   finally{delete ADLP[k];try{h&&h.remove&&h.remove()}catch(x){}ssPaint()}}
 /* صوت مختار ومش متنزّل (اتنقل من جوّه التطبيق، أو جاي من جهاز تاني بالمزامنة): بيتنزّل في الخلفية من غير رسائل.
    لحد ما يخلص AdhanService بيشغّل الصوت الافتراضي، ولو فشل بيتجرّب تاني في الفتحة الجاية */
@@ -3563,7 +3594,7 @@ function remDefs(){return[
  {id:'sl',ico:'heart',t:'الصلاة على النبي ﷺ',x:'تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم بعد الصلوات التي تختارها. وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.',sx:'بعد الصلوات التي تختارها.',
   get:()=>({on:slOn()?1:0,m:slMin(),...Object.fromEntries(P5.map(p=>[p,slPs().includes(p)?1:0]))}),
   set:v=>{PR.slOn=!!v.on;PR.slM=v.m;PR.slP=P5.filter(p=>v[p])},
-  valid:v=>v.on&&!P5.some(p=>v[p])?'اختر صلاة واحدة على الأقل، أو أوقف التذكير':'',
+  valid:v=>v.on&&!P5.some(p=>v[p])?G('اختر صلاة واحدة على الأقل، أو أوقف التذكير','اختاري صلاة واحدة على الأقل، أو أوقفي التذكير'):'',
   val:()=>{if(!slOn())return'متوقف';if(rpSal())return'متوقف ما دام الذكر المتكرر هو الصلاة على النبي ﷺ';const L=slPs();return'بعد '+(L.length===5?'الصلوات الخمس':L.map(p=>PN[p]).join(' و'))+' بـ'+slMinT(slMin())},
   off:()=>!slOn()||rpSal(),
   form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`<h4 class="ssdh">بعد أي صلاة</h4>${P5.map(p=>ssB(p,PN[p],'',v[p])).join('')}<h4 class="ssdh">بعد الصلاة بـ</h4>${[30,60,90].map(n=>ssR('m',n,slMinT(n),+v.m===n,n===60?'(الافتراضي)':'')).join('')}`:'')
@@ -3598,7 +3629,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if
   const g=e.target.closest('[data-adlg]');if(g){const a=ADL.find(x=>x.id===g.dataset.adlg);if(a)adlDownload(a);return}
   const dd=e.target.closest('[data-adldel]');if(dd){const a=ADL.find(x=>x.id===dd.dataset.adldel);if(a&&confirm('حذف أذان '+a.n+' من الهاتف؟'))adlDelete(a);return}
   const t=e.target.closest('[data-sstg]');if(t){SS.tg=t.dataset.sstg;ssPaint();return}
-  const bb=e.target.closest('[data-ssbar]');if(bb){const k=bb.dataset.ssbar,L=[...SS.v];const i=L.indexOf(k);if(i>=0)L.splice(i,1);else if(L.length<3)L.push(k);else{sayMsg('اخترت ثلاثة: ألغِ واحدًا أولًا');return}SS.v=L;ssPaint();return}
+  const bb=e.target.closest('[data-ssbar]');if(bb){const k=bb.dataset.ssbar,L=[...SS.v];const i=L.indexOf(k);if(i>=0)L.splice(i,1);else if(L.length<3)L.push(k);else{sayMsg(G('اخترت ثلاثة: ألغِ واحدًا أولًا','اخترتِ ثلاثة: ألغي واحدًا أولًا'));return}SS.v=L;ssPaint();return}
   const sb=e.target.closest('[data-ssb]');if(sb){if(SS.d.read)SS.v=SS.d.read(SS.v);const k=sb.dataset.ssb;SS.v={...SS.v,[k]:SS.v[k]?0:1};ssPaint();return}
   const sr=e.target.closest('[data-ssr]');if(sr){if(SS.d.read)SS.v=SS.d.read(SS.v);const r0=sr.dataset.ssrv;SS.v={...SS.v,[sr.dataset.ssr]:isNaN(+r0)||r0===''?r0:+r0};ssPaint();return}
   const o=e.target.closest('[data-sso]');if(o){const d=SS.d,raw=o.dataset.sso,val=isNaN(+raw)?raw:+raw;
@@ -3969,7 +4000,7 @@ function spkText(p,k,m){return`بقي على صلاة ${pname(p,k)} ${SPKW[m]||m
 const spkKey=(p,k)=>p==='dhuhr'&&pk(k).getDay()===5?'jumua':p;
 const spkClips=(p,k,m)=>['p_'+spkKey(p,k),'m_'+m];
 let SPKOK=null;fetch('audio/left/p_maghrib.mp3',{method:'HEAD'}).then(r=>{SPKOK=r.ok}).catch(()=>{SPKOK=false});
-function playClips(L){let i=0;const nx=()=>{if(i>=L.length)return;const a=new Audio('audio/left/'+L[i++]+'.mp3');a.onended=nx;a.play().catch(()=>sayMsg('تعذّر تشغيل الصوت'))};nx()}
+function playClips(L){let i=0;const nx=()=>{if(i>=L.length)return;const a=new Audio('audio/left/'+L[i++]+'.mp3');a.onended=nx;a.play().catch(e=>{if(e.name!=='AbortError')sayMsg('تعذّر تشغيل الصوت')})};nx()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spk]');if(!b)return;if(!SPKOK){alert('لم تُضف تسجيلات التنبيه الصوتي بعد، فيبقى التنبيه صامتًا حتى تُضاف.');return}playClips(spkClips('maghrib',today(),+PR.spk||10))});
 /* بيتنادى من كل مكان بيغيّر إعداد أو منبه. والتطبيق ظاهر بيستنى لحظة عشان كام تغيير ورا بعض يروحوا مرة واحدة، ولو مفيش حاجة اتغيّرت
    ما بيتبعتش حاجة. NAT.p: وعد باللي لسه مستني، للي محتاج الهاتف يبقى عنده آخر حاجة (كارت الجاهزية). */
@@ -4141,7 +4172,7 @@ function renderRp(){if(!tbAll().some(x=>x.a&&x.id===RP.id))RP.id='salat';$('#rpS
   $('#rpEv').value=String(RP.ev);$('#rpOn').textContent=RP.on?'إيقاف':'تشغيل';$('#rpOn').classList.toggle('warn',RP.on)}
 $('#rpSel').addEventListener('change',e=>{RP.id=e.target.value;saveRp()});
 $('#rpEv').addEventListener('change',e=>{RP.ev=+e.target.value;saveRp()});
-$('#rpOn').onclick=()=>{RP.on=!RP.on;RP.id=$('#rpSel').value;RP.ev=+$('#rpEv').value;if(RP.on){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it);sayMsg('يعمل الآن — سيُشغَّل كل '+RP.ev+' دقيقة، والتطبيق مفتوح أو مغلق، حتى تُوقفه')}else sayMsg('');saveRp();renderRp()};
+$('#rpOn').onclick=()=>{RP.on=!RP.on;RP.id=$('#rpSel').value;RP.ev=+$('#rpEv').value;if(RP.on){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);voice(it);rpMsg('يعمل الآن — سيُشغَّل كل '+RP.ev+' دقيقة، والتطبيق مفتوح أو مغلق، حتى تُوقفه')}else rpMsg('');saveRp();renderRp()};
 $('#rpTest').onclick=()=>{const it=tbAll().find(x=>x.id===$('#rpSel').value);voice(it)};
 
 const QM={"PL":[0,1,8,13,24,32,37,45,56,65,69,77,84,91,96,101,109,113,120,127,134,142,149,153,161,171,177,184,189,194,198,204,210,218,223,227,232,238,241,245,253,256,260,264,267,272,277,282,289,290,294,303,309,316,323,331,339,346,355,364,371,377,385,394,402,409,415,426,434,442,447,451,459,467,474,480,488,494,500,505,508,513,517,520,527,531,538,545,553,559,568,573,580,585,588,595,599,607,615,621,628,634,641,648,656,664,669,672,675,679,683,687,693,701,706,711,715,720,727,734,740,747,753,760,765,773,778,783,790,798,808,817,825,834,842,849,858,863,871,880,884,891,900,908,914,920,927,932,936,941,947,955,966,977,985,992,998,1006,1012,1022,1028,1036,1042,1050,1059,1075,1085,1092,1098,1104,1110,1114,1118,1125,1133,1142,1150,1161,1169,1177,1186,1194,1201,1206,1213,1222,1230,1236,1242,1249,1256,1262,1267,1272,1276,1283,1290,1297,1304,1308,1315,1322,1329,1335,1342,1347,1353,1358,1365,1371,1379,1385,1390,1398,1407,1418,1426,1435,1443,1453,1462,1471,1479,1486,1493,1502,1511,1519,1527,1536,1545,1555,1562,1571,1582,1591,1601,1611,1619,1627,1634,1640,1649,1660,1666,1675,1683,1692,1700,1708,1713,1721,1726,1736,1742,1750,1756,1761,1769,1775,1784,1793,1803,1818,1834,1854,1873,1893,1908,1916,1928,1936,1944,1956,1966,1974,1981,1989,1995,2004,2012,2020,2030,2037,2047,2057,2068,2079,2088,2096,2105,2116,2126,2134,2145,2156,2161,2168,2175,2186,2194,2202,2215,2224,2238,2251,2262,2276,2289,2302,2315,2327,2346,2361,2386,2400,2413,2425,2436,2447,2462,2474,2484,2494,2508,2519,2528,2541,2556,2565,2574,2585,2596,2601,2611,2619,2626,2634,2642,2651,2660,2668,2674,2691,2701,2716,2733,2748,2763,2778,2792,2802,2812,2819,2823,2828,2835,2845,2850,2853,2858,2867,2876,2888,2899,2911,2923,2933,2952,2972,2993,3016,3044,3069,3092,3116,3139,3160,3173,3182,3195,3204,3215,3223,3236,3248,3258,3266,3274,3281,3288,3296,3303,3312,3323,3330,3337,3347,3355,3364,3371,3379,3386,3393,3404,3415,3425,3434,3442,3451,3460,3470,3481,3489,3498,3504,3515,3524,3534,3540,3549,3556,3564,3569,3577,3584,3588,3596,3607,3614,3621,3629,3638,3646,3655,3664,3672,3679,3691,3699,3705,3718,3733,3746,3760,3776,3789,3813,3840,3865,3891,3915,3942,3971,3987,3997,4013,4032,4054,4064,4069,4080,4090,4099,4106,4115,4126,4133,4141,4150,4159,4167,4174,4183,4192,4200,4211,4219,4230,4239,4248,4257,4265,4273,4283,4288,4295,4304,4317,4324,4336,4348,4359,4373,4386,4399,4415,4433,4454,4474,4487,4496,4506,4516,4525,4531,4539,4546,4557,4565,4575,4584,4593,4599,4607,4612,4617,4624,4631,4646,4666,4682,4706,4727,4750,4767,4785,4811,4829,4853,4874,4896,4920,4943,4971,4996,5030,5056,5079,5087,5094,5100,5105,5111,5116,5126,5130,5136,5143,5151,5156,5162,5169,5178,5186,5193,5200,5209,5218,5223,5230,5237,5242,5254,5268,5288,5314,5332,5359,5386,5416,5430,5448,5461,5476,5495,5514,5543,5571,5597,5617,5642,5673,5703,5729,5759,5799,5830,5853,5882,5909,5932,5959,5990,6016,6042,6068,6093,6119,6136,6152,6177,6194,6208,6222,6237],"JL":[0,1,149,260,386,517,641,751,900,1042,1201,1328,1479,1649,1803,2030,2215,2484,2674,2876,3215,3386,3564,3733,4090,4265,4511,4706,5105,5242,5673,6237],"SL":[[-1,1,0],[1,7,1],[8,286,0],[294,200,0],[494,176,0],[670,120,0],[790,165,1],[955,206,1],[1161,75,0],[1236,129,0],[1365,109,1],[1474,123,1],[1597,111,1],[1708,43,0],[1751,52,1],[1803,99,1],[1902,128,1],[2030,111,1],[2141,110,1],[2251,98,1],[2349,135,1],[2484,112,1],[2596,78,0],[2674,118,1],[2792,64,0],[2856,77,1],[2933,227,1],[3160,93,1],[3253,88,1],[3341,69,1],[3410,60,1],[3470,34,1],[3504,30,1],[3534,73,0],[3607,54,1],[3661,45,1],[3706,83,1],[3789,182,1],[3971,88,1],[4059,75,1],[4134,85,1],[4219,54,1],[4273,53,1],[4326,89,1],[4415,59,1],[4474,37,1],[4511,35,1],[4546,38,0],[4584,29,0],[4613,18,0],[4631,45,1],[4676,60,1],[4736,49,1],[4785,62,1],[4847,55,1],[4902,78,0],[4980,96,1],[5076,29,0],[5105,22,0],[5127,24,0],[5151,13,0],[5164,14,0],[5178,11,0],[5189,11,0],[5200,18,0],[5218,12,0],[5230,12,0],[5242,30,1],[5272,52,1],[5324,52,1],[5376,44,1],[5420,28,1],[5448,28,1],[5476,20,1],[5496,56,1],[5552,40,1],[5592,31,0],[5623,50,1],[5673,40,1],[5713,46,1],[5759,42,1],[5801,29,1],[5830,19,1],[5849,36,1],[5885,25,1],[5910,22,1],[5932,17,1],[5949,19,1],[5968,26,1],[5994,30,1],[6024,20,1],[6044,15,1],[6059,21,1],[6080,11,1],[6091,8,1],[6099,8,1],[6107,19,1],[6126,5,1],[6131,8,0],[6139,8,0],[6147,11,1],[6158,11,1],[6169,8,1],[6177,3,1],[6180,9,1],[6189,5,1],[6194,4,1],[6198,7,1],[6205,3,1],[6208,6,1],[6214,3,0],[6217,5,1],[6222,4,1],[6226,5,1],[6231,6,1],[6237,1,0]],"N":["","الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبإ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبإ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس",""],"HQ":[0,1,33,51,67,82,99,113,131,149,165,184,196,210,226,240,250,260,270,279,290,308,326,345,368,386,406,426,446,464,479,494,505,517,529,551,567,581,593,607,628,641,656,670,681,696,710,720,736,751,766,778,802,825,848,863,884,900,916,930,940,955,985,1001,1019,1042,1071,1096,1110,1125,1143,1161,1182,1201,1221,1236,1254,1269,1281,1295,1310,1328,1346,1357,1375,1390,1417,1435,1454,1479,1497,1514,1534,1557,1581,1603,1626,1649,1673,1697,1712,1726,1742,1760,1778,1803,1852,1902,1931,1952,1976,1991,2012,2030,2052,2079,2099,2128,2157,2172,2191,2215,2239,2272,2309,2349,2403,2431,2459,2484,2512,2534,2566,2596,2614,2633,2655,2674,2709,2748,2792,2812,2826,2844,2856,2876,2908,2933,2984,3043,3113,3160,3186,3215,3241,3264,3281,3303,3328,3341,3366,3386,3410,3440,3463,3491,3514,3534,3551,3564,3584,3593,3616,3630,3652,3675,3701,3733,3765,3810,3871,3933,3991,4022,4066,4090,4111,4134,4154,4174,4199,4227,4243,4265,4285,4299,4323,4349,4382,4431,4485,4511,4531,4555,4578,4601,4613,4626,4657,4706,4759,4810,4855,4902,4980,5054,5091,5105,5118,5137,5157,5178,5192,5218,5230,5242,5272,5324,5394,5448,5495,5552,5610,5673,5759,5830,5885,5949,6024,6091,6155,6237]};
@@ -4557,7 +4588,7 @@ const tombSave=()=>{try{localStorage.setItem('dbDel',JSON.stringify(TOMB))}catch
 const UPS=new Set();   // اللي الجهاز ده رفعه في الفتحة دي
 /* UPX = اللي السيرفر رفض يحفظه (مستند أكبر من ١ ميجا مثلًا): موجود على الهاتف بس، وكارت المزامنة بيقول كده بدل ما يفضل «محفوظ» */
 const UPX=new Set();
-const cUp=(C,p,d)=>{UPS.add(p);C.doc(p).set(d).then(()=>{if(UPX.delete(p))renderSync()},()=>{if(S.C!==C)return;setSave('محفوظ على الهاتف، وتعذّر رفعه إلى حسابك');if(!UPX.has(p)){UPX.add(p);renderSync()}})};
+const cUp=(C,p,d)=>{UPS.add(p);C.doc(p).set(d).then(()=>{if(UPX.delete(p))renderSync()},()=>{if(S.C!==C||!S.db.L._raw()[p])return;/* اتحذف من الهاتف قبل ما الرفض يوصل: مفيش حاجة نقول عليها */setSave('محفوظ على الهاتف، وتعذّر رفعه إلى حسابك');if(!UPX.has(p)){UPX.add(p);renderSync()}})};
 function cPush(p,d){if(S.C)cUp(S.C,p,d)}
 function cDel(p){TOMB[p]=Date.now();tombSave();UPX.delete(p);if(S.C)S.C.doc(p).delete().then(()=>{delete TOMB[p];tombSave()}).catch(()=>{})}
 function makeSyncDB(L){const wrap=r=>({...r,

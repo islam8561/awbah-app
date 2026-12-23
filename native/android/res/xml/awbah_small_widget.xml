@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- (بعد ١٨٣) previewImage = صورة الودجت في قايمة الهاتف، من الرسمة نفسها (tools/native/preview.py). كان مكانها previewLayout على نفس الـlayout:
+     بيشتغل من أندرويد ١٢ بس، وبيطلع من غير أي وقت لأن الـlayout فاضي لحد ما WidgetUi يملاه، والأقدم كان بيعرض أيقونة التطبيق -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minHeight="110dp"
@@ -8,7 +10,7 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_small"
-    android:previewLayout="@layout/widget_small"
+    android:previewImage="@drawable/wprev_small"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/awbah_widget_small_desc" />

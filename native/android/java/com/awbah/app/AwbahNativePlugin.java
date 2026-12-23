@@ -617,7 +617,18 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** how many widgets are on the home screen, and whether the phone can add one from inside the app */
+    /** (بعد ١٨٣) another window came over the app since this was last cleared: how we know that the phone's «إضافة إلى الشاشة الرئيسية؟» really opened */
+    private volatile boolean covered;
+    /** the phone was already asked to read our widgets again since the app started */
+    private boolean reread;
+
+    @Override
+    protected void handleOnPause() { covered = true; super.handleOnPause(); }
+
+    private static String maker() { return String.valueOf(android.os.Build.MANUFACTURER).trim().toLowerCase(java.util.Locale.ROOT); }
+
+    /** how many widgets are on the home screen (count), whether the phone can add one from inside the app (pin), and (بعد ١٨٣) how many of ours
+        it knows (reg, see WidgetUi.known) and who made it (mk: the steps on the page differ from one maker to another) */
     @PluginMethod
     public void widgetInfo(PluginCall call) {
         Context c = getContext();
@@ -629,14 +640,23 @@ public class AwbahNativePlugin extends Plugin {
                 pin = android.appwidget.AppWidgetManager.getInstance(c).isRequestPinAppWidgetSupported();
         } catch (Throwable ignored) { }
         r.put("pin", pin);
+        int reg = WidgetUi.known(c);
+        if (reg == 0 && !reread) { reread = true; WidgetUi.reread(c); }
+        r.put("reg", reg);
+        r.put("mk", maker());
         call.resolve(r);
     }
 
-    /** «أضف الودجت للشاشة الرئيسية»: the phone's own «إضافة إلى الشاشة الرئيسية؟» (k: "full" | "small") */
+    /** «أضف الودجت للشاشة الرئيسية»: the phone's own «إضافة إلى الشاشة الرئيسية؟» (k: "full" | "small").
+        (بعد ١٨٣، فيديو بوكو) «ok» alone is not enough: Xiaomi, Honor, Huawei, Oppo and Vivo say yes and open nothing while their
+        «اختصارات الشاشة الرئيسية» permission is off. So we wait up to two seconds and a half and also answer win (a window really came over the app)
+        and count (the widgets on the home screen now: some phones add it at once, with no window). */
     @PluginMethod
-    public void widgetPin(PluginCall call) {
-        Context c = getContext();
+    public void widgetPin(final PluginCall call) {
+        final Context c = getContext();
+        final int had = WidgetUi.count(c);
         boolean ok = false;
+        covered = false;
         try {
             if (android.os.Build.VERSION.SDK_INT >= 26) {
                 android.appwidget.AppWidgetManager wm = android.appwidget.AppWidgetManager.getInstance(c);
@@ -645,9 +665,45 @@ public class AwbahNativePlugin extends Plugin {
                     ok = wm.requestPinAppWidget(new android.content.ComponentName(c, k), null, null);
             }
         } catch (Throwable ignored) { }
+        if (!ok) { pinned(call, false, false, had); return; }
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        h.postDelayed(new Runnable() {
+            int left = 12;
+            @Override
+            public void run() {
+                android.app.Activity a = getActivity();
+                boolean win = covered || (a != null && !a.hasWindowFocus());
+                int n = WidgetUi.count(c);
+                if (win || n > had || --left <= 0) pinned(call, true, win, n);
+                else h.postDelayed(this, 200);
+            }
+        }, 200);
+    }
+
+    /** the one answer of widgetPin. When nothing came of it and there is no widget yet, the phone may not have ours in its list: ask it to read them again */
+    private void pinned(PluginCall call, boolean ok, boolean win, int count) {
+        if (!win && count == 0) WidgetUi.reread(getContext());
+        JSObject r = new JSObject();
+        r.put("ok", ok);
+        r.put("win", win);
+        r.put("count", count);
+        call.resolve(r);
+    }
+
+    /** (بعد ١٨٣) «أذونات أوبة في الهاتف»: the phone's page of this app. Xiaomi (and its Redmi and POCO) keeps «اختصارات الشاشة الرئيسية» on a page of its own,
+        «أذونات أخرى». That page is not in Android's documents, so when it does not open the usual page of the app does. */
+    @PluginMethod
+    public void appSettings(PluginCall call) {
+        String p = getContext().getPackageName();
+        boolean ok = "xiaomi".equals(maker()) && open(new Intent("miui.intent.action.APP_PERM_EDITOR").setPackage("com.miui.securitycenter").putExtra("extra_pkgname", p));
+        if (!ok) ok = open(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + p)));
         JSObject r = new JSObject();
         r.put("ok", ok);
         call.resolve(r);
+    }
+
+    private boolean open(Intent i) {
+        try { getContext().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Throwable e) { return false; }
     }
     /* ---------- «المكتبة»: كتب PDF ----------
        The book stays where it is on the phone: we take a lasting permission on the phone's own

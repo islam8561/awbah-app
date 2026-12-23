@@ -57,6 +57,11 @@ public class ColorTest extends Sim{
       for(String m:new String[]{"rose","lilac","peach"})assertEquals("الشكل الثابت ما بيتغيّرش",seen.get("awbah/awbah/"+m+"/نهار"),seen.get(k+m+"/نهار"));}
     // بيانات من غير look/theme = «أوبة»
     JSONObject d=data("awbah","awbah","auto");d.remove("look");d.remove("theme");v=WidgetUi.full(app,d,PrayerCore.state(d,day),day,1,0).apply(app,new FrameLayout(app));assertEquals(0xFF1B6E47,((TextView)v.findViewById(R.id.w_city)).getCurrentTextColor());assertTrue(err.size()+" غلطة",err.isEmpty());}
+  /** صورتين قايمة الودجت في الهاتف (previewImage)، من الرسمة نفسها ومن غير اسم حد. لو شكل الودجت اتغيّر: SHOTS=فولدر … ColorTest، وبعدها tools/native/preview.py الفولدر */
+  @Test @Config(sdk=34,qualifiers="ar-w411dp-h891dp-xxhdpi") public void preview()throws Exception{TimeZone.setDefault(TimeZone.getTimeZone("Africa/Cairo"));
+    JSONObject d=data("awbah","awbah","light");d.remove("nm");long t=day0(d,13,10);boot(t);PrayerCore.State st=PrayerCore.state(d,t);assertEquals("",st.nm);
+    View f=WidgetUi.full(app,d,st,t,1,0).apply(app,new FrameLayout(app)),s=WidgetUi.small(app,d,st,t).apply(app,new FrameLayout(app));
+    ((TextView)f.findViewById(R.id.w_clock)).setText("١:١٠");/* الساعة بتتكتب لما الودجت يبقى على شاشة بس */shot(f,"wprev_full",330,174,0);shot(s,"wprev_small",150,150,0);}
   @Test @Config(sdk=34,qualifiers="ar-w411dp-h891dp-xhdpi") public void dhikr()throws Exception{
     JSONObject d0=J(read("new_full.json"));boot(day0(d0,12,30));Set<Integer> bg=new HashSet<>();
     for(String look:new String[]{"awbah","paper","rose"})for(String th:THEMES){if(!look.equals("awbah")&&!th.equals("awbah"))continue;PrayerCore.save(app,data(look,th,"auto").toString());

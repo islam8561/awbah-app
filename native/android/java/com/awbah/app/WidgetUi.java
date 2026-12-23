@@ -168,6 +168,33 @@ final class WidgetUi {
 
     static int count(Context c) { return ids(c, PrayerWidget.class).length + ids(c, PrayerWidgetSmall.class).length; }
 
+    /** (بعد ١٨٣) how many of our two widgets the phone itself knows. 0 = «أوبة» is not in its list of widgets at all, so nobody can add one; -1 = it did not answer */
+    static int known(Context c) {
+        try {
+            int n = 0;
+            AppWidgetManager wm = AppWidgetManager.getInstance(c);
+            for (android.appwidget.AppWidgetProviderInfo i : android.os.Build.VERSION.SDK_INT >= 26 ? wm.getInstalledProvidersForPackage(c.getPackageName(), null) : wm.getInstalledProviders())
+                if (i.provider != null && c.getPackageName().equals(i.provider.getPackageName())) n++;
+            return n;
+        } catch (Throwable e) { return -1; }
+    }
+
+    /** (بعد ١٨٣، فيديو بوكو: «أوبة» مش في قائمة «الإضافات») asks the phone to read our widgets again, without a restart. Any change in the state of a
+        component makes Android send PACKAGE_CHANGED, and on it the widget service re-reads the app's widgets and tells the home screen to renew its list
+        (AppWidgetServiceImpl.onPackageBroadcastReceived). It only moves between DEFAULT and ENABLED, and both are on:
+        never DISABLED, because that would remove the widgets the user already has. */
+    static void reread(Context c) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        for (Class<?> k : new Class<?>[]{ PrayerWidget.class, PrayerWidgetSmall.class }) {
+            try {
+                ComponentName n = new ComponentName(c, k);
+                pm.setComponentEnabledSetting(n, pm.getComponentEnabledSetting(n) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP);
+            } catch (Throwable ignored) { }
+        }
+    }
+
     // ---------- intents ----------
     /** opens the app on a page: "adhkar" / "quran" / "times", or the home page for "" */
     static PendingIntent open(Context c, String go) {

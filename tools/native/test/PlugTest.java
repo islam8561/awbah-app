@@ -12,7 +12,7 @@ public class PlugTest extends Sim{
     AwbahNativePlugin P=AwbahNativePlugin.INST;assertNotNull("الإضافة اتسجّلت",P);MH mh=new MH(P.getBridge());
     File pdf=new File(app.getFilesDir(),"t.pdf");try(FileOutputStream o=new FileOutputStream(pdf)){o.write(new byte[700000]);}
     String u=Uri.fromFile(pdf).toString();
-    List<Method> ms=new ArrayList<>();for(Method m:AwbahNativePlugin.class.getDeclaredMethods())if(m.isAnnotationPresent(PluginMethod.class)&&!m.getName().startsWith("$$"))ms.add(m);ms.sort(Comparator.comparing(Method::getName));assertEquals(47,ms.size());
+    List<Method> ms=new ArrayList<>();for(Method m:AwbahNativePlugin.class.getDeclaredMethods())if(m.isAnnotationPresent(PluginMethod.class)&&!m.getName().startsWith("$$"))ms.add(m);ms.sort(Comparator.comparing(Method::getName));assertEquals(48,ms.size());
     Map<String,String> good=new HashMap<>();good.put("sync",new JSONObject().put("data",raw).toString());good.put("adhanPlay","{\"at\":"+(now()-1000)+",\"voice\":\"qatami\",\"fajr\":false,\"cut\":27750}");good.put("adhanMark","{\"at\":"+now()+"}");good.put("say","{\"clips\":\"t10,p1\"}");
     good.put("media","{\"playing\":true,\"title\":\"الفاتحة\",\"artist\":\"الحصري\"}");good.put("volKeys","{\"on\":true}");good.put("dim","{\"on\":true}");good.put("keepOn","{\"on\":true}");good.put("bars","{\"top\":\"#f6f2e6\",\"bottom\":\"#0f3d2e\"}");good.put("mute","{\"min\":30}");good.put("testAdhan","{\"sec\":60}");good.put("testAzkar","{\"sec\":60,\"k\":\"m\"}");
     good.put("openUpdate","{\"play\":true,\"url\":\"https://example.org/a.apk\"}");good.put("openLink","{\"url\":\"mailto:a@example.org\"}");good.put("widgetPin","{\"k\":\"small\"}");good.put("adhanRemove","{\"id\":\"custom/c1\"}");
