@@ -27,6 +27,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     await sleep(150); ok((await left())[j] === l0[j] - 8, '٨ لمسات سريعة = ٨', [l0[j], (await left())[j]])
   }
   /* كل القايمة: خلصت والعلامة نزلت */
+  await sleep(1100); /* النقرة اللي بعد لمسة بأقل من ثانية هي نفس اللمسة، فالتطبيق ما بيعدّهاش */
   const n = (await left()).length;
   for (let k = 0; k < n; k++) {
     let g = 0;
@@ -37,9 +38,8 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
       }, k)
     }
   }
-  await sleep(300);
-  ok(await p.ev(`!!day(today()).v[ck()]`), 'خلصت: العلامة نزلت في المحاسبة', await p.ev('JSON.stringify(day(today()).v)'));
-  ok(await p.evaluate(() => { const c = document.querySelector('#cheer'); return !!c && !c.hidden }), 'والتهنئة ظهرت');
+  ok(await H.until(() => p.ev(`!!day(today()).v[ck()]`)), 'خلصت: العلامة نزلت في المحاسبة', await p.ev('JSON.stringify(day(today()).v)'));
+  ok(await H.until(() => p.evaluate(() => { const c = document.querySelector('#cheer'); return !!c && !c.hidden })), 'والتهنئة ظهرت');
   await p.click('[data-areset]'); await sleep(150);
   console.log('البدء من جديد:', (await left()).join());
   /* حجم الخط */

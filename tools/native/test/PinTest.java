@@ -54,6 +54,18 @@ public class PinTest extends Sim{
       if(x[1].equals("1")){assertEquals("miui.intent.action.APP_PERM_EDITOR",i.getAction());assertEquals("com.miui.securitycenter",i.getPackage());assertEquals(app.getPackageName(),i.getStringExtra("extra_pkgname"));}
       else{assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,i.getAction());assertEquals("package:"+app.getPackageName(),i.getDataString());}assertNull(sh.getNextStartedActivity());}
     c.pause().stop().destroy();c=null;System.out.println("✓ إضافة الودجت API "+android.os.Build.VERSION.SDK_INT);}
+  /** (٢٣ ديسمبر) كل زرار بيفتح إعدادات الهاتف: يفتح الصفحة الصح ويقول «فتحت»، ولو الهاتف ما عندوش الصفحة يقول «ما فتحتش» مرة واحدة ومن غير وقعة.
+      والبطارية: بعد ما أوبة يبقى مسموح لها، نافذة أندرويد بتقفل نفسها فورًا، فبنفتح صفحة التطبيق */
+  void set(String why,String m,String act,boolean pkg)throws Exception{ShadowApplication sh=shadowOf(app);while(sh.getNextStartedActivity()!=null);AwbahNativePlugin.class.getMethod(m,PluginCall.class).invoke(P,pc(m,"{}"));JSONObject r=one(why);assertEquals(why+" "+r,act!=null,r.getBoolean("opened"));
+    Intent i=sh.getNextStartedActivity();if(act==null){assertNull(why,i);return;}assertNotNull(why,i);assertEquals(why,act,i.getAction());assertTrue(why,(i.getFlags()&Intent.FLAG_ACTIVITY_NEW_TASK)!=0);if(pkg)assertEquals(why,"package:"+app.getPackageName(),i.getDataString());assertNull(why+": صفحة واحدة بس",sh.getNextStartedActivity());}
+  void sets()throws Exception{int v=android.os.Build.VERSION.SDK_INT;open("samsung",2);String A="android.settings.",D=android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS;ShadowPowerManager pw=shadowOf((android.os.PowerManager)app.getSystemService(Context.POWER_SERVICE));
+    pw.setIgnoringBatteryOptimizations(app.getPackageName(),false);set("بطارية","batterySettings",A+"REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",true);pw.setIgnoringBatteryOptimizations(app.getPackageName(),true);set("بطارية ومسموح","batterySettings",D,true);
+    set("منبه دقيق","exactSettings",v>=31?A+"REQUEST_SCHEDULE_EXACT_ALARM":D,true);set("الوقت","dateSettings",android.provider.Settings.ACTION_DATE_SETTINGS,false);set("شاشة كاملة","fsiSettings",v>=34?A+"MANAGE_APP_USE_FULL_SCREEN_INTENT":D,true);set("إشعارات","notifSettings",v>=26?A+"APP_NOTIFICATION_SETTINGS":D,v<26);
+    ShadowApplication sh=shadowOf(app);sh.checkActivities(true);for(boolean ig:new boolean[]{false,true}){pw.setIgnoringBatteryOptimizations(app.getPackageName(),ig);for(String m:new String[]{"batterySettings","exactSettings","dateSettings","fsiSettings","notifSettings"})set("الهاتف ما عندوش: "+m,m,null,false);}
+    /* عنده صفحة التطبيق بس: البديل بيفتح */
+    ShadowPackageManager pm=shadowOf(app.getPackageManager());ComponentName det=new ComponentName("com.android.settings","com.android.settings.D");pm.addActivityIfNotPresent(det);IntentFilter f=new IntentFilter(D);f.addCategory(Intent.CATEGORY_DEFAULT);f.addDataScheme("package");pm.addIntentFilterForActivity(det,f);
+    pw.setIgnoringBatteryOptimizations(app.getPackageName(),false);for(String m:new String[]{"batterySettings","exactSettings","fsiSettings","notifSettings"})set("بديل: "+m,m,D,true);set("الوقت من غير بديل","dateSettings",null,false);
+    c.pause().stop().destroy();c=null;System.out.println("✓ إعدادات الهاتف API "+v);}
   /** قايمة الودجت في الهاتف بتعرض صورة الودجت، مش أيقونة التطبيق ولا رسمة فاضية */
   @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk=31) public void preview()throws Exception{boot(System.currentTimeMillis());int[] x={R.xml.awbah_prayer_widget,R.xml.awbah_small_widget};double[] want={360/190.0,1};
     for(int i=0;i<2;i++)try(android.content.res.XmlResourceParser p=app.getResources().getXml(x[i])){while(p.next()!=org.xmlpull.v1.XmlPullParser.START_TAG);String A="http://schemas.android.com/apk/res/android";int img=p.getAttributeResourceValue(A,"previewImage",0);assertTrue("مفيش صورة",img!=0);assertEquals("previewLayout بيغلب الصورة وبيطلع فاضي",0,p.getAttributeResourceValue(A,"previewLayout",0));
@@ -61,4 +73,8 @@ public class PinTest extends Sim{
   @Test @Config(sdk=24) public void p24()throws Exception{all();}
   @Test @Config(sdk=31) public void p31()throws Exception{all();}
   @Test @Config(sdk=36) public void p36()throws Exception{all();}
+  @Test @Config(sdk=24) public void s24()throws Exception{sets();}
+  @Test @Config(sdk=29) public void s29()throws Exception{sets();}
+  @Test @Config(sdk=31) public void s31()throws Exception{sets();}
+  @Test @Config(sdk=36) public void s36()throws Exception{sets();}
 }

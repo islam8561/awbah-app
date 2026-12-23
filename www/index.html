@@ -2394,7 +2394,9 @@ $('#sfCancel').onclick=()=>{sfReset();$('#subForm').open=false};
 /* (build 122) settings: «شارك أوبة» (share, rate, Telegram, Facebook, mail) and the search over all settings */
 const APPI={play:'https://play.google.com/store/apps/details?id=com.awbah.app',tg:'https://t.me/AwbahApp',fb:'https://www.facebook.com/awbahapp',mail:'awbah.notes@gmail.com'};
 async function openOut(u){const P=AN();try{if(P&&P.openLink){const r=await P.openLink({url:u});if(r&&r.opened)return}}catch(e){}
-  if(/^mailto:/.test(u)){location.href=u;return}try{window.open(u,'_blank')}catch(e){location.href=u}}
+  /* مفيش تطبيق بريد على الهاتف: اللينك كان بيسكت، فبننسخ العنوان ونقوله */
+  if(/^mailto:/.test(u)){if(P&&P.openLink){copyText(APPI.mail);toast('لا يوجد تطبيق بريد على هاتفك، فنُسخ عنوان بريدنا: '+APPI.mail,8000)}else location.href=u;return}
+  try{window.open(u,'_blank')}catch(e){location.href=u}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ab]');if(!b)return;const k=b.dataset.ab;
   if(k==='share')shareTxt('أنصح بتطبيق «أوبة»: محاسبة النفس، والمصحف بالتفسير، والأذكار بالصوت، والسبحة، ومواقيت الصلاة والأذان، بلا إعلانات.\n'+APPI.play,'تطبيق أوبة');
   else if(k==='rate'){const P=AN();if(P&&P.openUpdate)P.openUpdate({play:true,url:APPI.play}).catch(()=>openOut(APPI.play));else openOut(APPI.play)}
@@ -3171,7 +3173,7 @@ async function wgAdd(k){const P=AN();if(!P||!P.widgetPin||WG.busy)return;WG.busy
   if(WG.m==='ok'){WG.was=null;wgPaint();wgInfo();return}
   $('#wgHelp').open=WG.m==='mute'||WG.m==='no';wgPaint();if(WG.m)$('#wgAddR').scrollIntoView({block:'start',behavior:'smooth'})}
 $('#wgAdd').onclick=()=>wgAdd('full');$('#wgAddS').onclick=()=>wgAdd('small');
-document.addEventListener('click',e=>{if(!e.target.closest('#wgPerm'))return;const P=AN();try{if(P&&P.appSettings)P.appSettings().catch(()=>{})}catch(x){}});
+document.addEventListener('click',e=>{if(e.target.closest('#wgPerm'))phSet('appSettings')});
 /* رجع من نافذة الهاتف أو من الشاشة الرئيسية: لو ضافه يتقال له. اللانشر ممكن ياخد لحظة، فبنسأل مرتين */
 const wgBack=()=>{if(document.hidden||S.view!=='settings')return;wgInfo();setTimeout(()=>{if(WG.was!=null&&S.view==='settings')wgInfo()},1500)};
 document.addEventListener('resume',wgBack);document.addEventListener('visibilitychange',wgBack);
@@ -3773,7 +3775,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-batf
   if(a==='n'){let g=false;const t0=Date.now();try{g=(await LN.requestPermissions()).display==='granted'}catch(x){}
     /* (بعد ١٧١) لو اترفض قبل كده أندرويد ما بيعرضش الطلب تاني (الرد بيرجع على طول من غير نافذة)، فنفتح صفحة إشعارات أوبة في الإعدادات.
        لو النافذة ظهرت والمستخدم رفض دلوقتي، ما نفتحش حاجة. */
-    if(!g&&Date.now()-t0<600){const P=AN();try{if(P&&P.notifSettings)await P.notifSettings()}catch(x){}}if(g)NAT.ready=true;batFill()}else if(a==='b')batOpenSettings();else if(a==='t'){const P=AN();try{if(P&&P.dateSettings)await P.dateSettings()}catch(x){}}else if(a==='x'){const P=AN();try{if(P&&P.exactSettings)await P.exactSettings()}catch(x){}}else batOpen()});
+    if(!g&&Date.now()-t0<600)await phSet('notifSettings');if(g)NAT.ready=true;batFill()}else if(a==='b')batOpenSettings();else if(a==='t')phSet('dateSettings','«التاريخ والوقت»');else if(a==='x')phSet('exactSettings');else batOpen()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')batFill()});
 /* (بعد ١٧٢، طلب إسلام) تحت كل صلاة في جدول المواقيت: «مضى …» من وقتها لو فات النهارده، و«بعد …» لو لسه — ساعات:دقائق:ثواني، وبيتحدّث كل ثانية والتبويب ظاهر */
 let PTLK='';/* يوم الجدول المعروض: بعد نص الليل الجدول يتعاد عشان «مضى/بعد» تبقى على مواقيت اليوم الجديد */
@@ -4174,7 +4176,7 @@ function fszDef(){return{id:'fsz',ico:'screen',t:'الذكر في شاشة كا�
   sx:'شاشة فوق القفل بدل الإشعار الصغير.',get:()=>PR.fsz||'',set:v=>{PR.fsz=v},val:()=>({a:'أذكار الصباح والمساء',all:'الأذكار والذكر المتكرر'})[PR.fsz]||'إشعار عادي',off:()=>!PR.fsz,
   opts:()=>[{v:'',l:'إشعار عادي',d:'(الافتراضي)'},{v:'a',l:'أذكار الصباح والمساء',d:'شاشة كاملة لتذكير الأذكار فقط.'},{v:'all',l:'الأذكار والذكر المتكرر',d:'وكذلك كل مرة يأتي الذكر الصوتي المتكرر.'}],after:fszCheck}}
 async function fszCheck(){if(!PR.fsz)return;const P=AN();if(!P||!P.fsiState){sayMsg('الشاشة الكاملة تعمل في تطبيق أندرويد');return}
-  try{const r=await P.fsiState();if(r&&r.allowed===false&&confirm('يحتاج هاتفك إذنًا لعرض التذكير بشاشة كاملة. '+G('افتح الإعدادات وفعّل','افتحي الإعدادات وفعّلي')+' «السماح بالإشعارات بملء الشاشة» لأوبة.'))P.fsiSettings()}catch(e){}}
+  try{const r=await P.fsiState();if(r&&r.allowed===false&&confirm('يحتاج هاتفك إذنًا لعرض التذكير بشاشة كاملة. '+G('افتح الإعدادات وفعّل','افتحي الإعدادات وفعّلي')+' «السماح بالإشعارات بملء الشاشة» لأوبة.'))phSet('fsiSettings')}catch(e){}}
 function azWin(a){try{const t=ptimes(today()),o=a.off*60000,L=[];
   const ln=(n,s0,s1,x)=>`<div class="azw"><b>${n}</b> من ${t12(hm(s0))} إلى ${t12(hm(s1))}<span>يصلك التذكير ${t12(hm(x))}${x>=s1?' — بعد انتهاء الوقت، '+G('اختر مدة أقصر','اختاري مدة أقصر'):''}</span></div>`;
   if(a.s)L.push(ln('أذكار الصباح',t.fajr,t.sunrise,new Date(t.fajr.getTime()+o)));if(a.m)L.push(ln('أذكار المساء',t.asr,t.maghrib,new Date(t.asr.getTime()+o)));
@@ -4563,11 +4565,15 @@ let QN=null;
 /* (مراجعة ٢٢ ديسمبر ٢٠٢٦) نص البحث مكتوب «ياأيها» و«السموات»، والناس بتكتب «يا أيها» و«السماوات». النداء بيتوصل في الاتنين دايمًا، ولو الكلمة ما اتلاقتش
    في آية بنقارن من غير الألف اللي في نص الكلمة (غير ألف «ال» التعريف). ده فهرس للبحث بس، ونص المصحف المعروض ما بيتلمسش. */
 const qNorm=s=>norm(s).replace(/(^| )([وف]?يا|ها) (?=\S)/g,'$1$2').replace(/(\S)وو/g,'$1و'),qLoose=s=>s.replace(/(\S)ا+(?!ل)/g,'$1');
-$('#qsf').addEventListener('submit',e=>{e.preventDefault();if(!Q.data){qLoad();return}const q=qNorm($('#qsq').value.trim());if(q.length<2)return;
+/* (٢٣ ديسمبر ٢٠٢٦) «بحث» ما بيسكتش: خانة فاضية = كلمة تقول المطلوب، ولو الآيات لسه بتتحمّل بيستناها ويبحث لوحده (كان لازم يتداس تاني) */
+$('#qsf').addEventListener('submit',e=>{e.preventDefault();qFind()});
+const qSay=t=>{$('#qsr').innerHTML='<p class="sub">'+t+'</p>'};
+function qFind(){const q=qNorm($('#qsq').value.trim());if(q.length<2){qSay(G('اكتب كلمة من الآية أولًا.','اكتبي كلمة من الآية أولًا.'));$('#qsq').focus();return}
+  if(!Q.data){qSay('جارِ تحميل الآيات…');qLoad().then(()=>{if(Q.data)qFind();else qSay('تعذّر تحميل الآيات، '+G('حاول مرة أخرى.','حاولي مرة أخرى.'))});return}
   QN=QN||{t:(Q.data.e||Q.data.t).map(qNorm),f:Q.data.f.map(qNorm)};const inT=$('#qsT').checked,R=[],lq=qLoose(q);let T=QN.t,tq=q;
   if(lq.length>3&&!T.some(x=>x.includes(q))){T=QN.l=QN.l||QN.t.map(qLoose);tq=lq}
   for(let i=0;i<6236&&R.length<60;i++){if(T[i].includes(tq)||(inT&&QN.f[i].includes(q)))R.push(i+1)}
-  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+'أول '+NUM(60)+' '+G('نتيجة فقط — اكتب كلمة أدق.','نتيجة فقط — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('لا توجد نتائج. جرّب كلمة أخرى أو فعّل «ابحث في التفسير أيضًا».','لا توجد نتائج. جرّبي كلمة أخرى أو فعّلي «ابحثي في التفسير أيضًا».')+'</p>'});
+  $('#qsr').innerHTML=R.length?R.map(g=>{const s=gs(g),a=g-QM.SL[s][0]+1;return`<button class="qres" data-qg="${g}"><b>${QM.N[s]} ﴿${AR(a)}﴾</b> — <span>${esc(Q.data.t[g-1].slice(0,120))}</span></button>`}).join('')+(R.length>=60?'<p class="sub">'+'أول '+NUM(60)+' '+G('نتيجة فقط — اكتب كلمة أدق.','نتيجة فقط — اكتبي كلمة أدق.')+'</p>':''):'<p class="sub">'+G('لا توجد نتائج. جرّب كلمة أخرى أو فعّل «ابحث في التفسير أيضًا».','لا توجد نتائج. جرّبي كلمة أخرى أو فعّلي «ابحثي في التفسير أيضًا».')+'</p>'}
 
 /* ---------- local storage DB (used outside Claude, e.g. the Android app) ---------- */
 /* (بعد ١٧١) نسخة تانية من سجلات المحاسبة في IndexedDB: لو localStorage امتلأ أو اتمسح، البيانات ما تضيعش من غير ما المستخدم يعرف.
@@ -4947,7 +4953,10 @@ document.addEventListener('click',async e=>{const t=e.target;if(t.id==='grX'||t.
     /* الصدقة بتتخزّن بسنتات الدولار، وأقصاها ١٠٠٠ دولار للشخص */
     g.a=g.k==='sadaqa'?Math.max(1,Math.min(100000,Math.round(GR.amt[g.id]/wjFx(wjCurNow())*100))):0;g.d=1;delete GR.amt[g.id];grSave();toast(G('تقبّل الله منك','تقبّل الله منكِ'));renderGr();grSync()}});
 document.addEventListener('submit',e=>{const f=e.target;if(!f.classList||!f.classList.contains('grcf'))return;e.preventDefault();
-  const g=GR.me.find(x=>x.id===f.dataset.grid),x=parseInt(numParse(f.elements.x.value))||0;if(!g||x<1)return;g.c=(g.c|0)+Math.min(x,100000);grSave();f.reset();f.elements.x.blur();renderGr();grSync()});
+  const g=GR.me.find(x=>x.id===f.dataset.grid),x=parseInt(numParse(f.elements.x.value))||0;if(!g)return;if(x<1){toast(G('اكتب العدد أولًا','اكتبي العدد أولًا'));f.elements.x.focus();return}g.c=(g.c|0)+Math.min(x,100000);grSave();f.reset();f.elements.x.blur();renderGr();grSync()});
+/* (٢٣ ديسمبر ٢٠٢٦) خانة مطلوبة ومكتوب فيها مسافات بس = فاضية، فالمتصفح يروح لها ويقول «املأها» بدل ما «أضف» يسكت. الضغطة دي بتيجي مع Enter كمان */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.type!=='submit'||!b.form)return;
+  b.form.querySelectorAll('input[required],textarea[required]').forEach(i=>{if(i.type!=='password'&&i.value&&!i.value.trim())i.value=''})},true);
 /* لصق رسالة الدعوة كلها: الخانة بيفضل فيها الرمز بس */
 document.addEventListener('input',e=>{if(e.target.id==='grCode'&&e.target.value.length>11){const id=grCodeOf(e.target.value);if(id)e.target.value=grFmt(id)}});
 document.addEventListener('change',e=>{if(e.target.id==='grCurSel'){UI.wcur=e.target.value;GR.cur=false;GR.amt={};saveUI();renderGr()}
@@ -4992,7 +5001,7 @@ function renderKinds(sel){const k=nf.elements.kind,cur=sel!=null?sel:k.value;
 function renderNK(){$('#nkList').innerHTML=NK.map(x=>`<span class="chip">${esc(x)} <button type="button" class="btn ghost sm" data-rmk="${esc(x)}" aria-label="حذف النوع: ${esc(x)}" title="حذف هذا النوع">✕</button></span>`).join('')}
 nf.elements.kind.addEventListener('change',()=>{$('#nkRow').hidden=nf.elements.kind.value!=='أخرى'});
 /* نوع موجود بالفعل: بيتختار (كان الزرار ما بيعملش حاجة ولا بيقول ليه) */
-$('#nkAdd').onclick=()=>{const v=$('#nkNew').value.trim();if(!v||v==='أخرى')return;if(!NKB.includes(v)&&!NK.includes(v)){NK.push(v);saveNK()}$('#nkNew').value='';renderKinds(v)};
+$('#nkAdd').onclick=()=>{const v=$('#nkNew').value.trim();if(!v||v==='أخرى'){toast(G('اكتب اسم النوع أولًا','اكتبي اسم النوع أولًا'));$('#nkNew').focus();return}if(!NKB.includes(v)&&!NK.includes(v)){NK.push(v);saveNK()}$('#nkNew').value='';renderKinds(v)};
 function nfReset(){S.editNote=null;nf.reset();renderKinds(NKB[0]);$('#nfT').textContent='+ إضافة درس أو ملاحظة';$('#nfBtn').textContent='حفظ';$('#nfCancel').hidden=true}
 nf.addEventListener('submit',e=>{e.preventDefault();
   const id=S.editNote||('n'+Date.now().toString(36)),old=S.notes.find(x=>x.id===id);
@@ -5455,7 +5464,7 @@ const lbNative=()=>{const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPlug
 const lbLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LBMK)||'[]');LB.books=Array.isArray(v)?v:[]}catch(e){LB.books=[]}};
 /* (بناء ١٥٣) نسخة دائمة في IndexedDB من الكتب والاقتباسات: لو مساحة localStorage امتلأت أو اتمسحت ترجع منها (lbRestore).
    وما بيتكتبش فوقها قبل ما lbRestore يقراها (LB.rd): لما الذاكرة كانت بتضيع، أول حفظ كان بيكتب عليها قايمة فاضية، فالكتب ما بترجعش */
-const lbMir=(k,L)=>{if(!LB.rd){LB.rw=1;return}lbIdb('readwrite',s=>s.put(JSON.parse(JSON.stringify(L)),k),'b').catch(()=>{})};
+const lbMir=(k,L)=>{if(!LB.rd){LB.rw=1;lbRestore();return}lbIdb('readwrite',s=>s.put(JSON.parse(JSON.stringify(L)),k),'b').catch(()=>{})};
 const lbSave=()=>{let ok=1;
   try{localStorage.setItem(LBMK,JSON.stringify(LB.books))}catch(e){ok=0}
   lbMir('__libBooks',LB.books);
@@ -6034,7 +6043,8 @@ lbLoad();LB.n0=new Set(LB.books.map(b=>b&&b.id));
 function lbBack(a,cur,n0){if(!Array.isArray(a)||a.length<=n0.size)return null;
   a=a.filter(x=>x&&x.id);const C=new Map(cur.map(x=>[x.id,x])),B=new Set(a.map(x=>x.id));
   const r=[...cur.filter(x=>!B.has(x.id)),...a.filter(x=>C.has(x.id)||!n0.has(x.id)).map(x=>C.get(x.id)||x)];return r.length>cur.length?r:null}
-async function lbRestore(){
+function lbRestore(){return LB.rs=LB.rs||lbRead().catch(()=>{LB.rd=1})}
+async function lbRead(){
   const get=k=>lbIdb('readonly',s=>s.get(k),'b').catch(()=>null),b0=await get('__libBooks'),q0=await get('__libQuotes'),del=lqDelGet();
   const b=lbBack(b0,LB.books,LB.n0),q=lbBack(Array.isArray(q0)?q0.filter(x=>x&&!((+del[x.id]||0)>=lqT(x))):q0,LQ.list,LQ.n0);
   if(b)LB.books=b;if(q)LQ.list=q;LB.rd=1;
@@ -6046,7 +6056,7 @@ async function lbRestore(){
   let mv=0;for(const x of LQ.list||[])if(x&&x.img&&x.inl){try{await lbIdb('readwrite',s=>s.put(x.inl,'q'+x.id));delete x.inl;mv=1}catch(e){}}
   if(mv)lbQSave();
 }
-setTimeout(()=>{try{lbRestore()}catch(e){}},2500);
+setTimeout(lbRestore,2500);
 /* (بناء ١٤٢) ترحيل الكتب القديمة: اللي اتضافت قبل النسخ كان بيتقرا من مكانه على الهاتف. بننسخه
    جوه التطبيق مرة واحدة (عند أول فتح للمكتبة بعد التحديث) عشان محدش يفقد كتاب بعد حذف الأصل. */
 async function lbMigrate(){
@@ -6222,7 +6232,7 @@ async function lbQuoteSave(){
 }
 $('#qsvX').onclick=lbQuoteClose;
 $('#qsvSave').onclick=lbQuoteSave;
-$('#qsvCopy').onclick=()=>{const t=$('#qsvText').value||'';if(!t)return;copyText(t);
+$('#qsvCopy').onclick=()=>{const t=$('#qsvText').value||'';if(!t.trim()){toast(G('اكتب الاقتباس أولًا','اكتبي الاقتباس أولًا'));return}copyText(t);
   const b=$('#qsvCopy');b.textContent='تم النسخ ✓';setTimeout(()=>{b.textContent='نسخ'},1500)};
 $('#qsv').addEventListener('click',e=>{if(e.target.id==='qsv')lbQuoteClose()});
 /* قائمة الاقتباسات في «مفكرتي» — (بناء ١٣٩) زي تصميم إسلام: تابات الكل/حسب الكتاب/خواطري/المفضلة،
@@ -6774,7 +6784,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('#tkRoot form');
   if(f.dataset.tkef){const [kd,id]=f.dataset.tkef.split(':'),L=kd==='t'?d.t:d.g,x=L.find(q=>q.i===id);if(x&&v)x.x=v;TK.ed=null;tkSave();renderTasks();return}
   /* (بعد ١٧٣) السطر اللي بيعرّف t اتشال بالغلط مع خانة الاسم القديمة (١٢ ديسمبر)، فكل «+» في صفحة المهام كان بيقع بخطأ وما يضيفش حاجة */
   const t=f.dataset.tkf;
-  if(!v)return;f.reset();if(t==='t')d.t.push({i:tkId(),x:v,d:0});else if(t==='g')d.g.push({i:tkId(),x:v,d:0});else if(t==='h')TK.hb.push({id:tkId(),n:v,done:{}});
+  if(!v){f.querySelector('input').focus();return}f.reset();if(t==='t')d.t.push({i:tkId(),x:v,d:0});else if(t==='g')d.g.push({i:tkId(),x:v,d:0});else if(t==='h')TK.hb.push({id:tkId(),n:v,done:{}});
   tkSave();renderTasks()});
 document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('#tkRoot'))return;const d=tkDay(today());
   if(t.id==='tkQ'){TK.q=t.value;$('#tkQR').innerHTML=tkFind(t.value);return}
@@ -6969,7 +6979,10 @@ function batBody(){return`<p class="sub" style="margin:0 0 10px">بعض الهو
  <ol style="margin:0 0 10px;padding-inline-start:22px;line-height:1.9;list-style-type:arabic-indic"><li>فتح إعدادات البطارية من الزر أدناه.</li><li>اختيار «أوبة» ثم «غير مقيَّد» أو «السماح بالنشاط في الخلفية».</li><li>في إعدادات التطبيق: تفعيل «التشغيل التلقائي» إن وُجد.</li></ol>
  <p class="sub" style="margin:0">قد تختلف التسمية قليلًا بين الهواتف.</p>`}
 function batOpen(){$('#batBody').innerHTML=batBody();$('#batOv').hidden=false}
-async function batOpenSettings(){const P=AN();$('#batOv').hidden=true;if(P&&P.batterySettings){try{await P.batterySettings()}catch(e){}}}
+/* فتح صفحة من إعدادات الهاتف. لو الهاتف ما فتحهاش بنقول مكانها، بدل زرار ساكت */
+async function phSet(k,at){const P=AN();let ok=false;try{const r=P&&P[k]&&await P[k]();ok=!!r&&r.opened!==false&&r.ok!==false}catch(e){}
+  if(!ok)toast('تعذّر فتح إعدادات الهاتف من هنا. '+G('افتحها بنفسك، ثم ','افتحيها بنفسكِ، ثم ')+(at||'«التطبيقات» ← «أوبة»')+'.',6000);return ok}
+function batOpenSettings(){$('#batOv').hidden=true;return phSet('batterySettings')}
 async function batAsk(){try{if(localStorage.getItem('bat1'))return;const P=AN();if(!P||!P.batterySettings)return;
   const st=await batState();if(!st||!st.known)return;if(st.ignoring){localStorage.setItem('bat1','1');return}
   await new Promise(r=>setTimeout(r,4000));await waitFree();localStorage.setItem('bat1','1');batOpen()}catch(e){}}
@@ -7077,7 +7090,9 @@ async function upCheck(){const P=AN();if(!P||!P.appInfo||!navigator.onLine)retur
     $('#upTx').textContent=j.note||'نسخة أحدث من أوبة متاحة الآن، فيها إصلاحات وتحسينات.';
     $('#upSub').textContent=UP.req?'هذا التحديث ضروري ليعمل التطبيق كما ينبغي.':(UP.play?'سيُفتح متجر Google Play، '+G('اضغط فيه','اضغطي فيه')+' «تحديث».':'سيُحمَّل ملف التطبيق الجديد، '+G('افتحه بعد التحميل واضغط «تثبيت».','افتحيه بعد التحميل واضغطي «تثبيت».')+' بياناتك تبقى كما هي.');
     $('#upLater').hidden=UP.req;$('#upOv').hidden=false}catch(e){}}
-$('#upGo').onclick=async()=>{const P=AN();try{await P.openUpdate({play:UP.play,url:UP.url})}catch(e){}if(!UP.req)$('#upOv').hidden=true};
+$('#upGo').onclick=async()=>{const P=AN();let ok=false;try{const r=await P.openUpdate({play:UP.play,url:UP.url});ok=!r||r.opened!==false}catch(e){}
+  if(!ok){toast('تعذّر فتح صفحة التحديث على هاتفك. '+(UP.play?G('افتح Google Play وابحث','افتحي Google Play وابحثي')+' عن «أوبة رفيق المسلم».':G('حاول مرة أخرى بعد قليل.','حاولي مرة أخرى بعد قليل.')),8000);return}
+  if(!UP.req)$('#upOv').hidden=true};
 $('#upLater').onclick=()=>{$('#upOv').hidden=true;try{localStorage.setItem('upLater',JSON.stringify({v:UP.v,t:Date.now()}))}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UP.req&&$('#upOv').hidden===false)upCheck()});
 

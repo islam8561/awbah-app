@@ -340,13 +340,7 @@ public class AwbahNativePlugin extends Plugin {
     /** (بعد ١٧٦) Android 12: the «Alarms & reminders» page of this app, when the exact alarm was refused */
     @PluginMethod
     public void exactSettings(PluginCall call) {
-        Context c = getContext();
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= 31)
-                c.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception ignored) { }
-        call.resolve();
+        opened(call, android.os.Build.VERSION.SDK_INT >= 31 && open(new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkgUri())) || open(appPage()));
     }
 
     /** the last adhan line, shown quietly under the test button: when it started and why it stopped */
@@ -472,29 +466,13 @@ public class AwbahNativePlugin extends Plugin {
     /** صفحة «التاريخ والوقت» في إعدادات الموبايل */
     @PluginMethod
     public void dateSettings(PluginCall call) {
-        try { getContext().startActivity(new Intent(android.provider.Settings.ACTION_DATE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-        catch (Throwable e) {
-            try { getContext().startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable ignored) { }
-        }
-        call.resolve();
+        opened(call, open(new Intent(android.provider.Settings.ACTION_DATE_SETTINGS)) || open(new Intent(android.provider.Settings.ACTION_SETTINGS)));
     }
 
     /** (162) the system page where the user allows full-screen reminders (Android 14+), else the app's settings */
     @PluginMethod
     public void fsiSettings(PluginCall call) {
-        Context c = getContext();
-        try {
-            Intent i = android.os.Build.VERSION.SDK_INT >= 34
-                ? new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, android.net.Uri.parse("package:" + c.getPackageName()))
-                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
-            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Throwable e) {
-            try {
-                c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable ignored) { }
-        }
-        call.resolve();
+        opened(call, android.os.Build.VERSION.SDK_INT >= 34 && open(new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkgUri())) || open(appPage()));
     }
 
     /** (بعد ١٧١) صفحة إشعارات أوبة في إعدادات الهاتف: لو المستخدم رفض الإذن قبل كده، أندرويد ما بيعرضش الطلب تاني
@@ -502,48 +480,26 @@ public class AwbahNativePlugin extends Plugin {
      *  فالطريق الوحيد إنه يفعّلها بنفسه من هنا. Settings.ACTION_APP_NOTIFICATION_SETTINGS من Android 8 (API 26). */
     @PluginMethod
     public void notifSettings(PluginCall call) {
-        Context c = getContext();
-        try {
-            Intent i = android.os.Build.VERSION.SDK_INT >= 26
-                ? new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName())
-                : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName()));
-            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Throwable e) {
-            try {
-                c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable ignored) { }
-        }
-        call.resolve();
+        opened(call, android.os.Build.VERSION.SDK_INT >= 26 && open(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getContext().getPackageName())) || open(appPage()));
     }
 
     /** opens the phone's battery-optimisation list (no special permission needed); falls back to the app's own settings page */
     @PluginMethod
     public void batterySettings(PluginCall call) {
-        Context c = getContext();
-        boolean ok = false;
-        // (after 162) first the system's one-tap prompt "let Awbah always run in the background?"
-        // (needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); some phones lack it, so fall back to the list
+        boolean ign = false;
         try {
             if (android.os.Build.VERSION.SDK_INT >= 23) {
-                Intent q = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                c.startActivity(q); ok = true;
+                android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+                ign = pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
             }
-        } catch (Throwable e0) { ok = false; }
-        if (!ok) try {
-            Intent i = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            c.startActivity(i); ok = true;
-        } catch (Throwable e1) {
-            try {
-                Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                c.startActivity(i); ok = true;
-            } catch (Throwable ignored) { }
-        }
-        JSObject r = new JSObject();
-        r.put("opened", ok);
-        call.resolve(r);
+        } catch (Throwable ignored) { }
+        // (after 162) first the system's one-tap prompt "let Awbah always run in the background?"
+        // (needs REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); some phones lack it, so fall back to the list.
+        // (23 Dec 2026) once Awbah is allowed, Android closes that prompt by itself and nothing shows, so the button looked dead:
+        // then open the app's own page, where the phone keeps autostart and its own battery saver
+        opened(call, !ign && (android.os.Build.VERSION.SDK_INT >= 23 && open(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri()))
+            || open(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) || open(appPage()));
     }
 
     /** (build 100) for the update prompt: this build's number and where the app was installed from
@@ -712,11 +668,19 @@ public class AwbahNativePlugin extends Plugin {
         «أذونات أخرى». That page is not in Android's documents, so when it does not open the usual page of the app does. */
     @PluginMethod
     public void appSettings(PluginCall call) {
-        String p = getContext().getPackageName();
-        boolean ok = "xiaomi".equals(maker()) && open(new Intent("miui.intent.action.APP_PERM_EDITOR").setPackage("com.miui.securitycenter").putExtra("extra_pkgname", p));
-        if (!ok) ok = open(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + p)));
+        boolean ok = "xiaomi".equals(maker()) && open(new Intent("miui.intent.action.APP_PERM_EDITOR").setPackage("com.miui.securitycenter").putExtra("extra_pkgname", getContext().getPackageName()));
+        if (!ok) ok = open(appPage());
         JSObject r = new JSObject();
         r.put("ok", ok);
+        call.resolve(r);
+    }
+
+    private android.net.Uri pkgUri() { return android.net.Uri.parse("package:" + getContext().getPackageName()); }
+    private Intent appPage() { return new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri()); }
+    /** the page says where to go by hand when the phone opened nothing, so a button never stays silent */
+    private void opened(PluginCall call, boolean ok) {
+        JSObject r = new JSObject();
+        r.put("opened", ok);
         call.resolve(r);
     }
 

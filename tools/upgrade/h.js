@@ -58,5 +58,7 @@ exports.base={onb1:'1',bat1:'1',wfAt:'9999999999999',dySeen:'2099-01-01',wnSeen:
 let pass=0,fail=0;exports.ok=(c,t,x)=>{if(c){pass++;console.log('✓ '+t)}else{fail++;console.log('✗ '+t+(x!==undefined?' → '+(typeof x==='string'?x:JSON.stringify(x)):''))}return !!c};
 exports.done=async()=>{console.log(`== ${pass} ok · ${fail} fail`);await covAll();process.exit(fail?1:0)};
 exports.chromium=chromium;exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* بتستنى الحاجة نفسها بدل وقت ثابت: أجهزة GitHub أبطأ */
+exports.until=async(f,ms=5000)=>{for(const t=Date.now();;){let r;try{r=await f()}catch(e){}if(r||Date.now()-t>ms)return r;await exports.sleep(60)}};
 /* ملف WAV صامت/نغمة بطول sec */
 exports.wav=(sec,hz=220)=>{const sr=8000,n=Math.round(sr*sec),b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(36+n*2,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(2000*Math.sin(2*Math.PI*hz*i/sr)),44+i*2);return b};

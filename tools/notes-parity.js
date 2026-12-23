@@ -60,7 +60,7 @@ const at=(k,h,m,tz)=>{const w=Date.UTC(...k.split('-').map((x,i)=>i===1?x-1:+x),
     Object.defineProperty(document,'visibilityState',{get:()=>'hidden',configurable:true});await natSched();
     return JSON.stringify({now:Date.now(),end:pk(addD(today(),7)).getTime(),n:got.map(x=>({at:new Date(x.schedule.at).getTime(),title:x.title,body:x.body,ch:x.channelId,go:(x.extra&&x.extra.go)||''}))})})()`));
  /* (قرار إسلام ٢٢ ديسمبر) نص الإمساك اتغيّر عن قصد: تنبيه باقتراب الفجر والسحور لسه مفتوح */
- const imk=C=>x=>x.title==='الإمساك'?{...x,title:'اقترب الفجر',body:`أذان الفجر بعد ${C.ui.num==='lat'?'15':'١٥'} دقيقة، ووقت السحور باقٍ حتى الأذان.`}:
+ const imk=C=>x=>C.ui.addr==='f'&&x.body==='استعدّ للصلاة'?{...x,body:'استعدّي للصلاة'}/* (٢٣ ديسمبر) كانت بالمذكّر للكل */:x.title==='الإمساك'?{...x,title:'اقترب الفجر',body:`أذان الفجر بعد ${C.ui.num==='lat'?'15':'١٥'} دقيقة، ووقت السحور باقٍ حتى الأذان.`}:
   /* (٢٣ ديسمبر) تاريخ انتهاء الاشتراك كان بيتكتب «٢٠٢٧-٠٦-٢٢»، وبقى «٢٢ يونيو ٢٠٢٧» */
   x.ch==='awbah-sub'?{...x,body:x.body.replace(/[\d٠-٩]{4}-[\d٠-٩]{2}-[\d٠-٩]{2}$/,d=>new Intl.DateTimeFormat('ar-EG-u-ca-gregory-nu-'+(C.ui.num==='lat'?'latn':'arab'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632)+'T12:00Z')))}:x;
  const srt=(a,b)=>a.at-b.at||a.title.localeCompare(b.title)||a.body.localeCompare(b.body),key=x=>[x.at,x.title,x.body,x.ch,x.go].join('|');
