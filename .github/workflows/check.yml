@@ -52,6 +52,47 @@ jobs:
         env:
           TMAX: '300'
         run: node tools/fresh.js all 20
+      - name: كل زرار حذف وكل فورم إضافة وتعديل
+        env:
+          TMAX: '300'
+        run: node tools/press.js
+      # كل المستخدمين على ١٦٨: بياناتهم لازم تفضل كاملة بعد التحديث
+      - name: التحديث من ١٦٨
+        env:
+          TMAX: '300'
+        run: |
+          git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
+          bash tools/upgrade/run.sh
+  # المواقيت والإشعارات اللي الهاتف بيحسبها لوحده = اللي التطبيق بيحسبها بالظبط، والمحفوظ من نسخة قديمة بيتصلّح
+  times:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: org.json (نفس مكتبة JSON بتاعة أندرويد)
+        run: |
+          curl -fsSL --retry 4 -o "$RUNNER_TEMP/json.jar" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c
+      # التجارب بتقارن بكوميتات قديمة: ١٦٨، و١٨٢، وآخر كوميت قبل ما الإشعارات تتنقل للهاتف
+      - name: النسخ القديمة
+        run: git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48 43b625897d1cb3d0d57dfb29b1078ea8c4a5a9f1 ff277a56d67f9cbf69010f5ed7973543ea1c6492
+      - name: المواقيت (صفر اختلاف)
+        run: node tools/calc-parity.js "$RUNNER_TEMP/json.jar"
+      - name: الإشعارات (صفر اختلاف)
+        run: node tools/notes-parity.js "$RUNNER_TEMP/json.jar"
+      - name: المواقيت المحفوظة من نسخة قديمة
+        run: node tools/dst-saved.js "$RUNNER_TEMP/json.jar"
   # ألوان المظاهر: كلام باهت، أو أخضر في مظهر مش أخضر، أو الودجت ما وصلوش اللون (كل الشاشات × كل مظهر × الفاتح والداكن)
   looks:
     runs-on: ubuntu-latest

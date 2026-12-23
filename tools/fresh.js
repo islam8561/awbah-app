@@ -27,8 +27,9 @@ const CHG=`window.__K='day yday subs alarms notes items custom ui prayer quran k
   if(d)S.db.L._put([[p,{...d,_t:Date.now()+N}]]);else S.db.L._del([p])}`;
 /* جوّه الصفحة: لقطة من الشاشة المفتوحة والأشرطة، ومقارنة قبل وبعد تنبيه الكل */
 const PAGE=()=>{const Z=/جارٍ الفحص/,q=ms=>new Promise(r=>setTimeout(r,ms)),on=()=>document.querySelector('.view.on');
-  const nm=t=>t.replace(/[\uE000-\uF8FF\uFB50-\uFDFF]/g,'').replace(/\s+/g,' ').replace(/(بعد|مضى|مضت|بقي|متبقٍّ|منذ)( على (أذان|إقامة)( صلاة)? \S+)?\s*[٠-٩]+(:[٠-٩]+)+/g,'#').replace(/باقي على الإفطار: [٠-٩ سد]+/,'#').replace(/انقطع الاتصال[^…]*…|تعذّر الحفظ[^.]*\.[^.]*\.|✓ الأذان التجريبي بعد دقيقة.*?الشاشة/g,'')
-    .replace(/(بعد|مضى على [^٠-٩]{3,30}?|منذ|بقي|متبقٍّ) (?=\S*(ساع|دق|ثان|[٠-٩]))(و?([٠-٩]+ )?(ساعة|ساعتين|ساعتان|ساعات|دقيقة|دقيقتين|دقيقتان|دقائق|ثانية|ثوانٍ)( |$|(?=[^\u0621-\u064A])))+/g,'$1 # ').replace(/تعذّر (تحميل|تشغيل)[^.]{3,40}، حاول بعد قليل\./g,'').replace(/\s+/g,' ').trim();
+  /* العدّادات بالأرقام العربي والإنجليزي، حتى لو الكلام اللي بعدها لازق فيها: الدقيقة ممكن تتغيّر بين الصورتين */
+  const nm=t=>t.replace(/[\uE000-\uF8FF\uFB50-\uFDFF]/g,'').replace(/\s+/g,' ').replace(/(بعد|مضى|مضت|بقي|متبقٍّ|منذ)( على (أذان|إقامة)( صلاة)? \S+)?\s*[٠-٩\d]+(:[٠-٩\d]+)+/g,'#').replace(/باقي على الإفطار: [٠-٩\d سد]+/,'#').replace(/انقطع الاتصال[^…]*…|تعذّر الحفظ[^.]*\.[^.]*\.|✓ الأذان التجريبي بعد دقيقة.*?الشاشة/g,'')
+    .replace(/(بعد|مضى على [^٠-٩\d]{3,30}?|منذ|بقي|متبقٍّ) (?=\S*(ساع|دق|ثان|[٠-٩\d]))(و?([٠-٩\d]+ )?(ساعتين|ساعتان|ساعات|ساعة|دقيقتين|دقيقتان|دقائق|دقيقة|ثانية|ثوانٍ)\s*)+/g,'$1 # ').replace(/تعذّر (تحميل|تشغيل)[^.]{3,40}، حاول بعد قليل\./g,'').replace(/\s+/g,' ').trim();
   const sn=()=>{const o={};[on(),...document.querySelectorAll('#bnav,.tabs,.top')].filter(Boolean).forEach(e=>{const c=e.cloneNode(true);c.querySelectorAll('.ptl,#save,#iqLeft,#iqLeft2,script,style,[role=alert]').forEach(z=>z.remove());
       /* زرار بيسأل «هل أنت متأكد؟» بيتقارن بكلامه الأصلي (askSure شايله في data-o): السؤال بيتلغي أول ما الشاشة تترسم */
       c.querySelectorAll('button[data-o]').forEach(z=>{if(/^\s*(تأكيد؟|هل أنتِ? متأكدة?؟.*)\s*$/.test(z.textContent))z.innerHTML=z.dataset.o});

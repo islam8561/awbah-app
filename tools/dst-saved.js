@@ -28,6 +28,9 @@ const core=d=>JSON.stringify({p:d.days.map(x=>[x.d,x.p]),e:d.ev.map(x=>[x.k,x.t,
    const run=(d,k)=>{const a=path.join(TMP,`i${n}${k}.json`),b=path.join(TMP,`o${n}${k}.json`);fs.writeFileSync(a,JSON.stringify({tz,data:d,nows:[now]}));execFileSync('java',['-cp',JAR+path.delimiter+path.join(TMP,'cls'),'com.awbah.app.Run',a,b],Q);return JSON.parse(fs.readFileSync(b,'utf8'))[0]};
    const trim=(d,m)=>({days:d.days.slice(0,m.days.length),ev:d.ev.slice(0,m.ev.length),azk:{ts:d.azk.ts.slice(0,m.azk.ts.length)}});
    const self=core(trim(run(N,'n'),N))===core(N);if(!self)bad++;let line=`${self?'✓':'✗'} ${nm}: الجديد ما اتلمسش`;
-   for(let i=0;i<OLD.length;i++){const O=await data(`/old${i}.html`,C),was=O.ev.filter((e,k)=>e.t!==N.ev[k].t).length,ok=core(trim(run(O,'o'+i),O))===core(N)&&(ch?was===5:was===0);if(!ok)bad++;line+=` · ${OLD[i]}: ${was} أذان غلط ← ${ok?'✓ اتصلّح':'✗ لسه غلط'}`}
+   for(let i=0;i<OLD.length;i++){const O=await data(`/old${i}.html`,C),e0=O.ev[0];
+     /* (٢٣ ديسمبر ٢٠٢٦) الصفحة الجديدة بتبعت امبارح كمان (عشان الثلث الأخير بعد نص الليل)، فالمقارنة من نفس اليوم اللي القديمة بدأت بيه، بالتاريخ مش بالترتيب */
+     const kd=N.days.findIndex(x=>x.d===O.days[0].d),ke=N.ev.findIndex(e=>e.k===e0.k&&Math.abs(e.t-e0.t)<=72e5);if(kd<0||ke<0){bad++;line+=` · ${OLD[i]}: ✗ أول يوم مش موجود في الجديد`;continue}
+     const M={...N,days:N.days.slice(kd),ev:N.ev.slice(ke)},was=O.ev.filter((e,k)=>!M.ev[k]||e.t!==M.ev[k].t).length,ok=core(trim(run(O,'o'+i),O))===core(M)&&(ch?was===5:was===0);if(!ok)bad++;line+=` · ${OLD[i]}: ${was} أذان غلط ← ${ok?'✓ اتصلّح':'✗ لسه غلط'}`}
    console.log(line)}));
  await br.close();srv.close();fs.rmSync(TMP,{recursive:true,force:true});console.log(bad?`✗ ${bad} مشكلة`:'✓ البيانات القديمة بترجع مظبوطة');process.exit(bad?1:0)})();
