@@ -13,4 +13,4 @@ for p in \$P; do wait \$p || r=1; done; exit \$r
 P
 r=0; npx firebase emulators:exec --config s.json --project demo-awbah --only firestore,auth "bash sparts.sh" > sync.log 2>&1 || r=1
 for m in delete wipe cut reject library accounts switch; do echo "$m: $(tail -n1 s-$m.log)"; grep -a "✗" s-$m.log | cut -c1-600 || true; done
-[ $r = 0 ] && echo "✓ كله تمام" || { echo "✗ فيه مشكلة: شوف $RT/s-*.log و$RT/sync.log"; exit 1; }
+[ $r = 0 ] && echo "✓ كله تمام" || { grep -hE "^(WARNING|SEVERE)" firestore-debug.log | cut -c1-200 | sort | uniq -c | sort -rn | head -n 12; tail -n 8 sync.log | cut -c1-300; echo "✗ فيه مشكلة: شوف $RT/s-*.log و$RT/sync.log"; exit 1; }

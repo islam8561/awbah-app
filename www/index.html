@@ -135,9 +135,9 @@ main{width:100%;flex:1 0 auto;max-width:1240px;margin:0 auto;padding:20px max(4v
 .chk{width:44px;height:44px;border-radius:12px;border:2px solid var(--teal2);background:transparent;flex:none;display:grid;place-items:center}
 .chk[aria-checked=true]{background:var(--done);border-color:var(--done)}
 .chk[aria-checked=true]::after{content:"";width:16px;height:9px;border:3px solid var(--onaccent);border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px)}
-.cnt{display:flex;align-items:center;gap:4px}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .cnt button{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
-.cnt input{width:56px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.cnt input{width:56px;flex:1 1 38px;max-width:56px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
 .cnt .t{font-size:15px;color:var(--mute);white-space:nowrap}
 textarea,input[type=text],input[type=date],input[type=time],input[type=password],input[type=number],input[type=search],input[type=email],input[type=tel],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px;font-size:16px}
 textarea{min-height:110px;resize:vertical}
