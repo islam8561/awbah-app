@@ -38,7 +38,10 @@ let HIT=null,CUR='';async function cover(ctx,p){if(!HIT){const h=fs.readFileSync
   /* الشاشة بتتسجّل وهي بتتقفل، أيًّا كان اللي قفلها (الصفحة أو المتصفح أو آخر التجربة): كان اللي مش مقفول بـctx.close بيتعدّ كأنه ما اتجرّبش */
   const take=async()=>{if(!COV.delete(take))return;try{for(const e of await p.coverage.stopJSCoverage()){if(!e.source||e.source.length<CUR.length||!e.source.startsWith(CUR.slice(0,3e5)))continue;const one=Buffer.alloc(CUR.length),R=e.functions.flatMap(f=>f.ranges).sort((a,b)=>a.startOffset-b.startOffset||b.endOffset-a.endOffset);
       for(const g of R)one.fill(g.count>0?1:0,g.startOffset,Math.min(g.endOffset,CUR.length));for(let i=0;i<one.length;i++)if(one[i])HIT[i]=1}}catch(x){console.log('! تسجيل السطور ضاع من شاشة: '+String(x&&x.message||x).split('\n')[0])}};COV.add(take);
-  const wrap=(o,f)=>{const c=o.close.bind(o);o.close=async(...a)=>{await f();return c(...a)}};wrap(p,take);wrap(ctx,take);const b=ctx.browser();if(b&&!b.__cv){b.__cv=1;wrap(b,covAll)}}
+  const wrap=(o,f)=>{const c=o.close.bind(o);o.close=async(...a)=>{await f();return c(...a)}};wrap(p,take);wrap(ctx,take);
+  /* فتح الصفحة تاني بيضيّع اللي اتسجّل قبله، فبنحفظه الأول (كان اللي بيتجرّب قبل reload بيتعدّ كأنه ما اتجرّبش) */
+  const rl=p.reload.bind(p);p.reload=async(...a)=>{await take();await p.coverage.startJSCoverage({resetOnNavigation:false});COV.add(take);return rl(...a)};
+  const b=ctx.browser();if(b&&!b.__cv){b.__cv=1;wrap(b,covAll)}}
 const COV=new Set(),covAll=()=>Promise.all([...COV].map(f=>f()));
 exports.open=async(b,url,{w=390,h=800,native=true,ls={},init,tz='Africa/Cairo',net=false,ctx:oc,R}={})=>{
   const ctx=oc||await b.newContext({viewport:{width:w,height:h},locale:'ar-EG',timezoneId:tz});

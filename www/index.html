@@ -2792,7 +2792,7 @@ addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
     if(S.view==='settings'){const via=$('#v-settings').dataset.via;if(sgBack()&&!via)return}
     for(const id of ['qKhBox','qTafBox','qToolBox']){const tb=$('#'+id);if(S.view==='quran'&&tb&&!tb.hidden){tb.hidden=true;return}}
     if(NAV.d>0){NAV.d--;NAV.back=true;history.back();return}
-    const first=['today','quran','adhkar','sebha','alarms','subs','library'].find(x=>!(UI.hideTabs||[]).includes(x))||'today';
+    const first=homeV();
     if(S.view!==first){NAV.back=true;location.hash='#'+first;return}
     AP.minimizeApp()})})();
 /* ---------- custom content ---------- */
@@ -2923,7 +2923,7 @@ function applyUI(){const r=document.documentElement,t=THEMES.find(x=>x.id===UI.t
   try{if(window.numSweep)window.numSweep()}catch(e){}
   const H=UI.hideTabs||[];document.querySelectorAll('.tabs a').forEach(a=>{a.style.display=(a.dataset.v==='mine'?!mineOn().length:H.includes(a.dataset.v))?'none':''});
   try{renderMineBar()}catch(e){}try{renderBnav()}catch(e){}
-  if(H.includes(S.view)||(MINE.some(m=>m[0]===S.view)&&!mineOn().some(m=>m[0]===S.view)))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}uiSnap();
+  if(noV(S.view))route();try{renderAlert()}catch(e){}try{barSync()}catch(e){}uiSnap();
   /* (بعد ١٨٣) الودجت بياخد لون التطبيق (WidgetUi.hue): أي تغيير فيه يوصل للهاتف على طول، من هنا أو من حساب جوجل */
   const wk=[UI.look,UI.theme,UI.wgm,UI.wgsc].join();if(applyUI.wk!=null&&applyUI.wk!==wk)natPrayer();applyUI.wk=wk}
 function addrText(b,f){b.querySelectorAll('[data-gm]').forEach(e=>{e.textContent=f?e.dataset.gf:e.dataset.gm});b.querySelectorAll('[data-pm]').forEach(e=>{e.placeholder=f?e.dataset.pf:e.dataset.pm})}
@@ -3053,7 +3053,10 @@ setTimeout(onbBoot,0);
 const TABN=[['today','محاسبة النفس'],['quran','المصحف'],['listen','الاستماع'],['adhkar','الأذكار'],['sebha','السبحة'],['alarms','الصلاة والمنبهات'],['hifz','الحفظ'],['mine','متابعتي'],['nisa','متابعتي: ركن المرأة'],['ramadan','متابعتي: رمضان'],['shukr','متابعتي: الامتنان'],['subs','متابعتي: اشتراكاتي'],['tasks','متابعتي: قائمة المهام']];
 /* «متابعتي»: one tab that holds the extras; each one can still be hidden on its own */
 const MINE=[['nisa','ركن المرأة'],['ramadan','رمضان 🌙'],['shukr','الامتنان'],['subs','اشتراكاتي'],['tasks','قائمة المهام ♡']];
-const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&(!['nisa','tasks'].includes(k)||UI.addr==='f'))};
+const mineOn=()=>{const H=UI.hideTabs||[];return H.includes('mine')?[]:MINE.filter(([k])=>!H.includes(k)&&!noV(k))};
+/* أقسام للمؤنث بس، وأول قسم ظاهر (بيفتح عليه التطبيق، ومنه «رجوع» بيخرج) */
+function noV(v){return(v==='nisa'||v==='tasks')&&UI.addr!=='f'}
+function homeV(){const H=UI.hideTabs||[];return['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||(mineOn()[0]||[])[0]||'settings'}
 const TTL={today:'محاسبة النفس',quran:'المصحف',library:'المكتبة',listen:'الاستماع',adhkar:'الأذكار',sebha:'السبحة',alarms:'الصلاة',qibla:'القبلة',tadhkirat:'التذكيرات',hifz:'الحفظ',settings:'الإعدادات',subs:'متابعتي',notes:'متابعتي',nisa:'متابعتي',shukr:'متابعتي',ramadan:'متابعتي',tasks:'متابعتي'};
 function renderMineBar(){const L=mineOn().filter(([k])=>k!==S.view);document.querySelectorAll('.mineBar').forEach(el=>{el.innerHTML=L.length?`<span class="sub mbl">أقسام متابعتي</span>`+L.map(([k,n])=>`<a class="chip" href="#${k}">${n}</a>`).join(''):''})}
 /* (بعد ١٦١) صفحة الإعدادات كلها بنفس شكل الصفوف: كل إعداد صف بأيقونة وقيمته الحالية، والضغط يفتح نافذة «حفظ وتفعيل».
@@ -3085,13 +3088,14 @@ const ZVS=[['list','قائمة رأسية'],['cards','بطاقات أفقية (�
 const lbl=(L,k,d)=>((L.find(x=>x[0]===k)||L.find(x=>x[0]===d)||L[0])[1]);
 function stLookDefs(){return[
  {id:'look',ico:'palette',t:'المظهر',x:'الطابع العام لألوان التطبيق وخلفيته.',sx:'الطابع العام لألوان التطبيق.',
-  get:()=>UI.look||'awbah',set:v=>{UI.look=v;if(v==='sky'&&UI.mode==='auto')UI.mode='time'},val:()=>lbl(LOOKS,UI.look,'awbah'),opts:()=>LOOKS.map(([v,l])=>({v,l})),save:uiS(reAddr)},
+  get:()=>UI.look||'awbah',set:v=>{/* السماء محتاجة وضع «حسب الوقت». لو رجع عنها الوضع بيرجع زي ما كان (كان بيفضل يغمّق بالليل بعد ما يرجع لشكل أوبة) */
+    if(v==='sky'&&UI.mode==='auto'){UI.mode='time';UI.modeS=1}else if(v!=='sky'&&UI.modeS){if(UI.mode==='time')UI.mode='auto';delete UI.modeS}UI.look=v},val:()=>lbl(LOOKS,UI.look,'awbah'),opts:()=>LOOKS.map(([v,l])=>({v,l})),save:uiS(reAddr)},
  {id:'ssn',ico:'moon',t:'زينة المواسم',x:'زخرفة خفيفة وسطر تهنئة أعلى التطبيق في رمضان، والعشر الأوائل من ذي الحجة، والعيدين، تظهر وحدها في وقتها.',sx:'رمضان والعشر والعيدان.',
   get:()=>UI.ssn!==0?1:0,set:v=>{UI.ssn=v?1:0},val:()=>UI.ssn!==0?'تظهر في وقتها':'متوقفة',off:()=>UI.ssn===0,opts:()=>[{v:1,l:'تظهر في وقتها',d:'(الافتراضي)'},{v:0,l:'متوقفة'}],save:uiS()},
  {id:'theme',ico:'palette',t:'اللون',x:'اللون الأساسي للأزرار والعناوين.',sx:'لون الأزرار والعناوين.',hide:()=>UI.look==='rose'||UI.look==='paper',
   get:()=>UI.theme,set:v=>{UI.theme=v},val:()=>(THEMES.find(t=>t.id===UI.theme)||THEMES[0]).n,opts:()=>THEMES.map(t=>({v:t.id,l:t.n,sw:t.b})),save:uiS()},
  {id:'mode',ico:'moon',t:'الوضع',x:'فاتح أو داكن، أو يتبع إعداد الهاتف، أو يتغيّر وحده مع الليل والنهار.',sx:'فاتح أو داكن أو تلقائي.',
-  get:()=>UI.mode,set:v=>{UI.mode=v},val:()=>lbl(MODES,UI.mode,'auto'),opts:()=>MODES.map(([v,l])=>({v,l})),save:uiS()}]}
+  get:()=>UI.mode,set:v=>{UI.mode=v;delete UI.modeS},val:()=>lbl(MODES,UI.mode,'auto'),opts:()=>MODES.map(([v,l])=>({v,l})),save:uiS()}]}
 function stFontDefs(){const zsL=n=>NUM(String(n))+' بكسل';return[
  {id:'font',ico:'font',t:'خط التطبيق',x:'الخط الذي تُكتب به الواجهة كلها.',sx:'الخط الذي تُكتب به الواجهة.',
   get:()=>UI.font,set:v=>{UI.font=v},val:()=>(FN[UI.font]||UI.font||'').replace(' (الأساسي)',''),opts:()=>FONTS.map(f=>({v:f,l:FN[f]+' — بسم الله',ff:f})),save:uiS()},
@@ -3182,7 +3186,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b
 $('#qKon').addEventListener('change',e=>{UI.kon=e.target.checked?1:0;saveUI();try{kpSync()}catch(x){}});
 $('#stReset').onclick=()=>{
   /* (بناء ١٥٢) بترجّع إعدادات الشكل والخط والأذكار بس — الاسم والأقسام والصياغة وبيانات المستخدم ما تتلمسش */
-  const K=['theme','look','mode','ssn','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3'];
+  const K=['theme','look','mode','modeS','ssn','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3'];
   K.forEach(k=>{if(k in UI0)UI[k]=UI0[k];else delete UI[k]});
   saveUI();try{reAddr()}catch(e){}try{renderToday(true)}catch(e){}try{natPrayer()}catch(e){}try{kpSync()}catch(e){}toast('عادت إعدادات الشكل والخط والأذكار إلى الأصل ✓')};
 
@@ -6646,7 +6650,7 @@ const BARK=['quran','library','listen','adhkar','alarms','sebha'],BAR0=['quran',
 const barKeys=()=>{const H=UI.hideTabs||[],ok=k=>BARK.includes(k)&&!H.includes(k);let L=(Array.isArray(UI.bar)?UI.bar:BAR0).filter(ok).slice(0,3);
   for(const k of [...BAR0,...BARK]){if(L.length>=3)break;if(ok(k)&&!L.includes(k))L.push(k)}return L};
 function bnLists(){const H=UI.hideTabs||[],mid=barKeys(),bar=(H.includes('today')?[]:['today']).concat(mid),main=BARK.filter(k=>!H.includes(k)&&!mid.includes(k));
-  const more=main.map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات'],['hifz','الحفظ']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
+  const more=main.map(k=>[k,BNN[k]]).concat([['qibla','القبلة'],['tadhkirat','التذكيرات']],H.includes('hifz')?[]:[['hifz','الحفظ']],mineOn().map(([k,n])=>[k,n.replace(' 🌙','')]),[['settings','الإعدادات']]);return{bar,more}}
 function renderBnav(){const {bar,more}=bnLists(),mo=more.some(([k])=>k===S.view);
   $('#bnav').innerHTML=bar.map(k=>`<a href="#${k}" class="${S.view===k?'on':''}"${S.view===k?' aria-current="page"':''}>${svgI(k)}<span>${BNN[k]}</span></a>`).join('')+`<button class="${mo?'on':''}" id="bnMore" aria-haspopup="dialog">${svgI('more')}<span>المزيد</span></button>`;
   $('#moreG').innerHTML=more.map(([k,n])=>`<a class="mtile${S.view===k?' on':''}" href="#${k}">${svgI(k)}<span>${esc(n)}</span></a>`).join('')}
@@ -6678,10 +6682,11 @@ function cheer(key,label,mode){const T=today(),last=CH.l[key];CH.l[key]=T;let ki
 $('#cheer').onclick=()=>{$('#cheer').hidden=true};
 /* ---------- routing ---------- */
 function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhkar')lrStop(1)}catch(e){}if(prevV){S.sc=S.sc||{};S.sc[prevV]=scrollY}const H=UI.hideTabs||[],MO=mineOn().map(m=>m[0]);
-  const first=['today','quran','adhkar','sebha','alarms'].find(x=>!H.includes(x))||MO[0]||'settings';let v=(location.hash||'#'+first).slice(1);
+  const first=homeV();let v=(location.hash||'#'+first).slice(1);
   if(v==='notes'){v='library';LBM='notes'}
   if(v==='mine')v=MO.includes(S.mineLast)?S.mineLast:(MO[0]||first);
-  if(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)&&!(v==='adhkar'&&A.mark))v=first;
+  /* القسم المتخفّي مش في القائمة بس: الزرار أو الإشعار أو الودجت اللي بيفتحه بيفتحه فعلًا (كان بيودّي للمحاسبة من غير كلام). الاستثناء أول فتح للتطبيق */
+  if(noV(v)||!S.on&&(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)))v=first;S.on=1;
   S.view=['today','quran','library','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
   if(S.view!=='adhkar'){if(A.mark)azDrop();if(prevV==='adhkar')A.out=Date.now()}else if(prevV!=='adhkar'&&Date.now()-(A.out||0)>6e5)aFresh();/* الحفظ بيرسم شاشته بس، فاللي بيعرض حاجة اتغيّرت من شاشة تانية بيترسم وهو داخل (الباقي بيرسم نفسه هنا أصلًا) */
   if(prevV!==S.view)({today:()=>renderToday(true),subs:renderSubs,alarms:renderPrayer,tadhkirat:renderAlarms,settings:renderSettings}[S.view]||(()=>{}))();if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true)}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();if(S.view==='library')renderLibrary();
