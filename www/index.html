@@ -465,8 +465,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .shtx{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:12px;padding:12px 14px;line-height:1.9;font-size:17px;max-height:calc(40vh / var(--uz,1));overflow:auto}.shtx[hidden]{display:none}
 #shDedL[hidden],#shImgOpts[hidden],.shrow[hidden]{display:none}
 .shwarn{margin:4px 0 0;text-align:center;font-size:14px;color:light-dark(#9a4416,#f0a070)}.shwarn[hidden]{display:none}
-.shcl{display:flex;gap:18px;justify-content:center;padding:4px 0}.shcl button{width:48px;height:48px;border-radius:50%;border:3px solid;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1}
-.shcl button.on{outline:3px solid var(--teal2);outline-offset:3px}
+.shcl{display:flex;gap:18px;justify-content:center;padding:4px 0}.shcl button{flex:0 1 48px;min-width:0;width:48px;height:48px;border-radius:50%;border:3px solid;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;line-height:1}
+.shcl button.on{outline:3px solid var(--teal2);outline-offset:3px}@supports(aspect-ratio:1){.shcl button{height:auto;aspect-ratio:1}}
 .shsz{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:14px;padding:4px}.shsz button{border:0;background:none;color:var(--ink);font:inherit;font-size:16px;min-height:48px;border-radius:11px;cursor:pointer}.shsz button.on{background:var(--teal2);color:var(--onaccent);font-weight:700}
 .shrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:16.5px;text-align:start;padding:6px 2px;cursor:pointer}.shtg>.shrow:last-of-type{border-bottom:0}
 .shrow small{display:block;color:var(--mute);font-size:13px;line-height:1.6}.shrow b{color:var(--teal2);flex:none}.shrow .chk{width:28px;height:28px;border-radius:8px}.shrow[aria-checked=true] .chk{background:var(--done);border-color:var(--done)}.shrow[aria-checked=true] .chk::after{content:"";width:12px;height:7px;border:3px solid var(--onaccent);border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px)}
@@ -491,8 +491,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mauto{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sab));z-index:3;display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:16px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 2px 14px #0003}.mauto[hidden]{display:none}
 .mqmsg{text-align:center;padding:40px}
 .mqbar{position:absolute;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;padding:8px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 2px 14px #0003;backdrop-filter:blur(6px)}.mqbar[hidden]{display:none}
-.mqtop{top:0}.mqbot{bottom:0;padding-bottom:calc(8px + var(--sab));justify-content:space-between;flex-wrap:wrap}
-.mqbot{display:grid;grid-template-columns:1fr 1fr}.khov{z-index:60}.khcl{display:flex;justify-content:center;gap:12px;margin-bottom:12px}.khcl button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:var(--soft);display:grid;place-items:center;cursor:pointer}.khcl button.on{border-color:var(--ink)}
+.mqtop{top:0}.mqtop.nr{flex-wrap:wrap;justify-content:space-between}.mqtop.nr .qht{order:9;flex-basis:100%}.mqbot{bottom:0;padding-bottom:calc(8px + var(--sab));justify-content:space-between;flex-wrap:wrap}
+.mqbot{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100% - 128px - var(--sab));overflow-y:auto;overscroll-behavior:contain}.mqtop.nr~.mqbot{max-height:calc(100% - 184px - var(--sab))}/* هاتف قصير وخط كبير: الأدوات تتمرّر وما تغطيش «رجوع» */.khov{z-index:60}.khcl{display:flex;justify-content:center;gap:12px;margin-bottom:12px}.khcl button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:var(--soft);display:grid;place-items:center;cursor:pointer}.khcl button.on{border-color:var(--ink)}
 .khbm{display:inline-block;width:14px;height:18px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-2px;flex:none}.khcl .khbm{width:18px;height:24px}
 .khnm{width:100%;font-size:19px;text-align:center;min-height:48px;border-radius:12px}.khl{margin:14px 0 6px;font-weight:700;color:var(--mute)}
 .khseg{grid-template-columns:1fr 1fr 1fr}.khft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.khft label{border:1px solid var(--line);border-radius:12px;padding:4px 8px;background:var(--card);display:flex;flex-direction:column}.khft small{color:var(--mute)}.khft select{border:0;background:none;font:inherit;font-size:17px;color:var(--ink);padding:0;min-height:30px}.khft[hidden]{display:none}
@@ -510,7 +510,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 #khOv .khr{margin-top:8px;font-size:16px}#khOv .khst .btn{min-width:38px;min-height:38px;font-size:18px}#khOv .khst b{min-width:4em}
 #khOv #khSum{margin-top:8px!important;font-size:14px}#khOv #khGo{min-height:46px!important;font-size:18px!important}.khpp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.khpp .khst b{min-width:auto}.khok{color:var(--teal2);font-weight:600}
 .khr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:17px}.khst{display:inline-flex;align-items:center;gap:8px}.khst b{min-width:4.5em;text-align:center}.khst .btn{min-width:44px;font-size:20px}
-.mqrib{position:absolute;top:26px;left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mqrib .khbm{width:16px;height:26px}
+.mqrib{position:absolute;top:26px;left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mq.tools .mqrib{z-index:1}.mqrib .khbm{width:16px;height:26px}
 /* div بس: نفس الاسم mqkh بيتحط على كلمات آخر آية في الورد جوّه المصحف (بعد ١٧٢ كانت القاعدة دي بتغطّي لونها) */div.mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--soft)}div.mqkh[hidden]{display:none}.khc.on{border:2px solid var(--teal2)}
 #toast{position:fixed;pointer-events:none;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);z-index:250;background:var(--teal);color:var(--onbrand);padding:12px 18px;border-radius:14px;max-width:calc(88vw / var(--uz,1));text-align:center;box-shadow:0 6px 24px #0004;font-weight:600}#toast[hidden]{display:none}.mqbot #qRead,.mqbot #qTafBtn{order:-1}
 .qht{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:4px}
@@ -968,8 +968,18 @@ label.row{min-height:48px}
 .lkx{position:relative;display:inline-block}.view a.lkx[href]::after{content:"";position:absolute;inset:-12px -16px;z-index:1}
 .chip,.zib,#dateBar .nav,.lnk,.sstg button,.view a[href]{position:relative}
 .chip::after,.sstg button::after{content:"";position:absolute;inset:-5px 0;z-index:1}
-.zib::after,#dateBar .nav::after{content:"";position:absolute;inset:-4px;z-index:1}
-.lnk::after,.view a[href]::after{content:"";position:absolute;inset:-11px -8px;z-index:1}
+.zib::after{content:"";position:absolute;inset:-4px;z-index:1}#dateBar .nav::after{content:"";position:absolute;inset:-7px;z-index:1}
+.lnk::after,.view a[href]::after{content:"";position:absolute;inset:-11px -8px;z-index:1}.view a.chip[href]::after{inset:-5px 0}
+/* (٢٣ ديسمبر ٢٠٢٦، tools/reach.js: كل الشاشات والنوافذ مرة واحدة) اللي فضل صغير، وأوله القارئ وكتبه: الشكل زي ما هو ومساحة الضغط ٤٨ */
+.chip,.lqb{min-width:48px}.sstg button::after{inset:-6px 0}.sstg{row-gap:10px}
+.it .x,.rd2 .cu .x,.grl span button,#alert a,.selbar button,.libtools .ltb,.skimbm button,.libprog{position:relative}#alert a{display:inline-block}
+.it .x::after,.rd2 .cu .x::after{content:"";position:absolute;inset:-7px;z-index:1}.grl span button::after{content:"";position:absolute;inset:-9px;z-index:1}
+#alert a::after{content:"";position:absolute;inset:-11px -8px;z-index:1}
+.selbar button{min-width:48px}.selbar button::after{content:"";position:absolute;inset:-10px 0;z-index:1}
+.libtools{padding-top:7px;margin-top:-7px}.libtools .ltb::after{content:"";position:absolute;inset:-7px 0;z-index:1}
+#libName{padding-block:10px;margin-block:-10px}#libPage{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:48px;cursor:pointer}.libprog::after{content:"";position:absolute;inset:-8px 0;z-index:1}
+.skimbm{row-gap:8px}.skimbm button{min-height:40px;min-width:48px}.skimbm button::after{content:"";position:absolute;inset:-5px 0;z-index:1}
+.grit .x,.hvc .x{min-width:48px;min-height:48px;margin:-4px}.grt,.lsmini,.sebha .st button,#qsv input,#qyA,#skimPg{min-height:48px}
 </style>
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
@@ -1524,13 +1534,13 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   </div>
   <div id="libView"><div class="libpage" id="libPageBox"><canvas id="libCanvas"></canvas><div id="libHlS"></div><div id="libHl"></div><div class="textLayer" id="libText"></div><div class="libcrop" id="libCrop" hidden></div></div></div>
   <div class="libprog" id="libProg" role="button" aria-label="لوحة التنقل"><i id="libProgF"></i></div>
-  <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage"></span><button class="btn ghost" id="libNext">التالية</button></div>
+  <div class="librbot"><button class="btn ghost" id="libPrev">السابقة</button><span id="libPage" role="button" tabindex="0" title="تنقّل سريع"></span><button class="btn ghost" id="libNext">التالية</button></div>
   <!-- (بناء ١٤٣) اتشال زر التكبير/التصغير العايم — كان بيغطي كلمات. التكبير بالإصبعين بس. -->
   <div class="selbar" id="libSelB" hidden><button type="button" data-sel="cp">نسخ</button><button type="button" data-sel="sv">حفظ الاقتباس</button><button type="button" data-sel="hl">تظليل</button><button type="button" data-sel="sh">مشاركة</button><button type="button" data-sel="x">إلغاء</button></div>
   <div class="libov" id="libSkim" hidden><div class="lovcard">
     <div class="lovhd"><b>تنقّل سريع</b><button type="button" class="lovx" id="skimX">إغلاق</button></div>
     <div class="skimnow" id="skimNow">صفحة ١</div>
-    <div class="skimtrack"><input type="range" id="skimRange" min="1" max="1" value="1" step="1"><div class="skimticks" id="skimTicks"></div></div>
+    <div class="skimtrack"><input type="range" id="skimRange" aria-label="صفحة الكتاب" min="1" max="1" value="1" step="1"><div class="skimticks" id="skimTicks"></div></div>
     <div class="skimrow"><label><span data-gm="اذهب" data-gf="اذهبي">اذهب</span> إلى صفحة <input type="number" id="skimPg" inputmode="numeric" min="1" value="1"></label><button type="button" class="btn sm" id="skimOk">انتقال</button></div>
     <div class="skimbm" id="skimBm" hidden></div>
     <p class="sub skimhint"><span data-gm="اسحب" data-gf="اسحبي">اسحب</span> الشريط لأي صفحة. العلامات الذهبية = أبواب الكتاب، والخضراء = اقتباساتك، والحمراء = علاماتك.</p>
@@ -1539,7 +1549,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
     <div class="lovhd"><b>حجم خط القارئ</b><button type="button" class="lovx" id="libFszX">إغلاق</button></div>
     <p class="sub" style="margin:0 0 10px">درجة تكبير الصفحة الافتراضية: يُفتح الكتاب على هذه الدرجة، فتظهر الصفحة وخطها أكبر. تُحفظ لكل كتاب على حدة، ويمكنك التكبير والتصغير بالإصبعين في أي وقت.</p>
     <div style="display:flex;align-items:center;gap:10px;direction:rtl;margin:0 0 12px">
-      <input type="range" id="libFszR" min="100" max="250" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--act)">
+      <input type="range" id="libFszR" aria-label="تكبير الصفحة" min="100" max="250" step="5" value="100" dir="rtl" style="flex:1;accent-color:var(--act)">
       <b id="libFszV" style="min-width:64px;text-align:center">١٠٠٪</b>
     </div>
     <div class="chips" id="libFszChips" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
@@ -2890,7 +2900,7 @@ function pickAddr(a){UI.addr=(a==='f')?'f':'m';UI.hideTabs=UI.hideTabs||[];
   saveUI();reAddr();renderSettings();renderToday(true);route()}
 /* (بناء ١٤٣) اتشال سؤال «مذكر/مؤنث» من داخل البرنامج: الصياغة بتتحدد من شاشة الاسم في
    الأونبوردنج. القيمة الافتراضية مذكر لحد ما الأونبوردنج يكتبها. */
-if(UI.addr==null){UI.addr='m';try{saveUI()}catch(e){}}
+if(UI.addr==null){UI.addr='m';try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}}/* مش saveUI: لسه باقي الكود ما اتعرّفش، وكانت بتقف في نصّها من غير ما حد يعرف */
 /* (بناء ١٥٢) ترحيل إعداد الرسالة اليومية القديم إلى الخيار الجديد */
 if(UI.dyw!=='open'&&UI.dyw!=='time'){UI.dyw=(UI.dm!==0?'time':'open');
   if(UI.dyw==='time'){UI.dy=0;UI.dm=1}else{UI.dy=1;UI.dm=0}}
@@ -4279,7 +4289,7 @@ function mSpd(d){M.spd=Math.min(7,Math.max(1,M.spd+d));try{localStorage.setItem(
 function qInit(){
   $('#qSura').innerHTML=QM.N.slice(1).map((n,i)=>`<option value="${i+1}">${AR(i+1)}. ${n}</option>`).join('');
   $('#qJuz').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">الجزء ${AR(i+1)}</option>`).join('')}
-function qTools(on){$('#mqTop').hidden=!on;$('#mqBot').hidden=!on;$('#mq').classList.toggle('tools',!!on);document.body.classList.toggle('mqread',S.view==='quran'&&!on);$('#qTools').setAttribute('aria-expanded',on);try{lsBar()}catch(e){}}
+function qTools(on){$('#mqTop').hidden=!on;$('#mqTop').classList.toggle('nr',innerWidth*100/scVal()<345);/* شاشة ضيقة أو خط كبير: اسم السورة في سطر لوحده */$('#mqBot').hidden=!on;$('#mq').classList.toggle('tools',!!on);document.body.classList.toggle('mqread',S.view==='quran'&&!on);$('#qTools').setAttribute('aria-expanded',on);try{lsBar()}catch(e){}}
 function qGo(p,hi){p=Math.min(604,Math.max(1,p|0));try{khFollow(p)}catch(e){}Q.page=p;Q.hi=hi||0;try{localStorage.setItem('qpage',p)}catch(e){}put('config/quran',{page:p,mark:Q.mark},2000);$('#qSheet').hidden=true;
   if(hi){$('#qToolBox').hidden=true;$('#qTafBox').hidden=true;qTools(false)}qRender();if(hi)qSheet(hi)}
 function qMeta(p){try{khRow()}catch(e){}const a0=QM.PL[p],a1=QM.PL[p+1]-1,s0=gs(a0),s1=gs(a1);
@@ -6933,8 +6943,8 @@ function dyRenderH(){const h=DYS.h[DYS.hi];if(!h)return;dyHead();
   $('#dyB').scrollTop=0}
 function dyRender(){if(DYS.k==='h'){dyRenderH();return}dyHead();const R=dyRange(DY[DYS.i]);let t='',f='';
   // التفسير الميسر sometimes explains two verses together and repeats the same text under each: show it once
-  const G=[];for(let g=R.g1;g<=R.g2;g++){t+=(Q.data.t[g-1]||'')+' ';const x=Q.data.f[g-1]||'',a=g-R.g1+R.a1,L=G[G.length-1];if(L&&L.x===x)L.b=a;else G.push({a,b:a,x})}
-  f=G.map(o=>(G.length>1?'('+(o.b>o.a?AR(o.a)+'–'+AR(o.b):AR(o.a))+') ':'')+o.x).join(' ');
+  const gp=[];for(let g=R.g1;g<=R.g2;g++){t+=(Q.data.t[g-1]||'')+' ';const x=Q.data.f[g-1]||'',a=g-R.g1+R.a1,L=gp[gp.length-1];if(L&&L.x===x)L.b=a;else gp.push({a,b:a,x})}
+  f=gp.map(o=>(gp.length>1?'('+(o.b>o.a?AR(o.a)+'–'+AR(o.b):AR(o.a))+') ':'')+o.x).join(' ');
   const ref='سورة '+QM.N[R.s]+'، '+(R.a2>R.a1?'الآيات '+AR(R.a1)+'–'+AR(R.a2):'الآية '+AR(R.a1));
   $('#dyB').innerHTML=`<div class="dyay"><div class="dyref">${ref}</div><p class="dyq">${esc(t.trim())}</p></div>
     <div class="dytf"><b>التفسير الميسر</b><p>${esc(f.trim())}</p></div>
@@ -7364,7 +7374,7 @@ addEventListener('resize',()=>{if(lbFlowOn()){LBF.w=0;lbFlowLayout();lbRender({f
 setTimeout(lbFlowBtn,0);
 $('#skimBm').addEventListener('click',e=>{const b=e.target.closest('[data-bmgo]');if(b)lbGotoPage(+b.dataset.bmgo)});
 $('#libCropB').addEventListener('click',lbCropToggle);
-$('#libProg').addEventListener('click',lbSkimOpen);
+$('#libProg').addEventListener('click',lbSkimOpen);$('#libPage').addEventListener('click',lbSkimOpen);/* رقم الصفحة بيفتح نفس اللوحة: الشريط نفسه ٦ بكسل */
 $('#skimX').addEventListener('click',lbSkimClose);
 $('#skimRange').addEventListener('input',e=>{$('#skimNow').textContent='صفحة '+AR(+e.target.value)+' من '+AR(LB.pages);$('#skimPg').value=e.target.value});
 $('#skimRange').addEventListener('change',e=>lbGotoPage(+e.target.value));

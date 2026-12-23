@@ -26,7 +26,12 @@ const own=SRC.map(c=>{const n=new Set();for(const m of c.matchAll(/^(?:const|let
 const lint=new Linter();SRC.forEach((c,i)=>{const g=Object.fromEntries(GL.map(k=>[k,'readonly']));own.forEach((s,j)=>{for(const k of s)if(j!==i?!own[i].has(k):new RegExp('window\\.'+k.replace(/\$/g,'\\$')+'\\s*=[^=]').test(c))g[k]='readonly'});
   for(const m of lint.verify(c,[{languageOptions:{ecmaVersion:2022,sourceType:'script',globals:g},rules:RULES}])){
     if(m.ruleId==='no-unused-vars'&&own.some((s,j)=>j!==i&&new RegExp('(?<![\\w$.])'+(/'([^']+)'/.exec(m.message)||[,'\0'])[1].replace(/\$/g,'\\$')+'(?![\\w$])').test(SRC[j])))continue;
-    bad('كود',m.line,(m.ruleId||'خطأ كتابة')+': '+m.message)}});
+    bad('كود',m.line,(m.ruleId||'خطأ كتابة')+': '+m.message)}
+  /* متغيّر محلي بنفس اسم دالة من دوال التطبيق، وبيتنادى كأنه هي: const G=[] وبعدها G('…','…') = الشاشة تقع وقت التشغيل بس («آية اليوم»، ٢٣ ديسمبر) */
+  const sm=lint.getSourceCode().scopeManager,app=sm.scopes.filter(s=>s.type==='block'||s.type==='global').sort((a,b)=>b.variables.length-a.variables.length)[0],fn=n=>n&&/Function/.test(n.type);
+  const top=new Set(app.variables.filter(v=>v.defs.some(d=>d.type==='FunctionName'||fn(d.node.init))).map(v=>v.name));
+  for(const s of sm.scopes)if(s!==app)for(const v of s.variables)if(top.has(v.name)&&v.defs.length&&!v.defs.some(d=>d.type==='FunctionName'||fn(d.node.init)))
+    for(const x of v.references){const p=x.identifier.parent;if(p&&p.type==='CallExpression'&&p.callee===x.identifier)bad('كود',x.identifier.loc.start.line,`${v.name}(…) هنا بينادي متغيّر محلي بنفس الاسم (سطر ${v.defs[0].name.loc.start.line}) مش دالة التطبيق`)}});
 /* ---------- ٢) ---------- */
 {const ln=i=>T.slice(0,i).split('\n').length,camel=s=>s.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),dash=s=>s.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),add=(M,k,i)=>{if(!M.has(k))M.set(k,ln(i))};
   const ids=new Set(),pre=new Set(),use=new Map();

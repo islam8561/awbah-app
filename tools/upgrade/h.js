@@ -8,7 +8,7 @@ exports.serve=(root,port=0,extra={})=>new Promise(res=>{const st={root};
     if(extra[p]){r.writeHead(200,{'Content-Type':MIME[path.extname(p)]||'application/octet-stream','Accept-Ranges':'none'});return r.end(extra[p])}
     const f=path.join(st.root,p);if(!f.startsWith(st.root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
     if(p==='/index.html'){let h=fs.readFileSync(f,'utf8');const i=h.lastIndexOf('}\n</script>');if(i<0)throw Error('no end');
-      h=h.slice(0,i)+'\nwindow.__ev=s=>eval(s);\n'+h.slice(i);r.writeHead(200,{'Content-Type':MIME['.html']});return r.end(h)}
+      h=h.slice(0,i)+'\nwindow.__ev=s=>eval(s);\n'+h.slice(i);if(!process.env.COVD){const a=h.lastIndexOf('<script>');h=h.slice(0,a)+h.slice(a).replace(/catch\((\w+)\)\{/g,'catch($1){window.__sw&&__sw($1);').replace(/catch\{/g,'catch(__x){window.__sw&&__sw(__x);')}r.writeHead(200,{'Content-Type':MIME['.html']});return r.end(h)}
     const b=fs.readFileSync(f),rg=q.headers.range&&/bytes=(\d+)-(\d*)/.exec(q.headers.range);
     if(rg){const a=+rg[1],z=rg[2]?+rg[2]:b.length-1;r.writeHead(206,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Content-Range':`bytes ${a}-${z}/${b.length}`,'Accept-Ranges':'bytes','Content-Length':z-a+1});return r.end(b.slice(a,z+1))}
     r.writeHead(200,{'Content-Type':MIME[path.extname(f)]||'application/octet-stream','Accept-Ranges':'bytes','Content-Length':b.length});r.end(b)});
@@ -22,11 +22,23 @@ exports.STUB=(o)=>{o=o||{};const calls=window.__calls=[];const ok=()=>Promise.re
     return a=>{calls.push([name+'.'+k,a]);return ok()}}});
   const P={};window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',isPluginAvailable:()=>true,
     Plugins:new Proxy({}, {get:(_,n)=>typeof n==='string'?(P[n]=P[n]||mk(n)):undefined}),registerPlugin:n=>P[n]=P[n]||mk(n),convertFileSrc:s=>s};};
+/* الأخطاء المبلوعة: try{…}catch(e){} بتخبّي أخطاء الكود (اسم غلط، دالة مش موجودة) عن المستخدم وعن التجارب، فـ«آية اليوم» كانت هتقف من غير ما حد يعرف.
+   السيرفر بيزوّد نداء __sw في كل catch، والوعود بتتراقب من then، وأي خطأ كود (مش نت ولا JSON) بيتكتب بسطره في www/index.html. SWOK = المقصود وسببه */
+const SW=new Map(),SWOK=[];exports.SW=SW;exports.SWOK=SWOK;
+const SWI=()=>{const seen={};window.__sw=e=>{try{if(!e||!/^(TypeError|ReferenceError|RangeError)$/.test(e.name)||/Failed to fetch|NetworkError|Load failed|dynamically imported|Failed to execute 'json'/.test(e.message))return;const m=e.name+': '+e.message+' @ '+(String(e.stack||'').split('\n').slice(1).map(l=>(/index\.html:(\d+):(\d+)/.exec(l)||[])[1]).filter(Boolean).slice(0,3).join(' ← ')||'?');if(seen[m])return;seen[m]=1;console.debug('SWAL '+m)}catch(x){}};
+  const t=Promise.prototype.then;Promise.prototype.then=function(a,b){return t.call(this,a,typeof b==='function'?function(e){window.__sw(e);return b.apply(this,arguments)}:b)}};
+process.on('exit',()=>{const L=[...SW].filter(([m])=>!SWOK.some(r=>r[0].test(m)));if(L.length)console.log('⚠ أخطاء كود مبلوعة ('+L.length+'):\n'+L.map(([m,n])=>'  · '+m+(n>1?' ×'+n:'')).join('\n'))});
+/* COVD=فولدر: كل تجربة بتسجّل أنهي حروف من كود التطبيق اشتغلت فعلًا، وtools/cover.js بيجمعهم ويقول إيه اللي ولا تجربة عدّت عليه */
+let HIT=null,CUR='';async function cover(ctx,p){if(!HIT){const h=fs.readFileSync(path.join(NEW,'index.html'),'utf8'),a=h.lastIndexOf('<script>')+8;CUR=h.slice(a,h.lastIndexOf('}\n</script>'));HIT=Buffer.alloc(CUR.length);process.on('exit',()=>{fs.mkdirSync(process.env.COVD,{recursive:true});fs.writeFileSync(path.join(process.env.COVD,process.pid+'-'+Date.now()+'.bin'),HIT)})}
+  await p.coverage.startJSCoverage({resetOnNavigation:false});const c0=ctx.close.bind(ctx);ctx.close=async()=>{try{for(const e of await p.coverage.stopJSCoverage()){if(!e.source||e.source.length<CUR.length||!e.source.startsWith(CUR.slice(0,3e5)))continue;const one=Buffer.alloc(CUR.length),R=e.functions.flatMap(f=>f.ranges).sort((a,b)=>a.startOffset-b.startOffset||b.endOffset-a.endOffset);
+      for(const g of R)one.fill(g.count>0?1:0,g.startOffset,Math.min(g.endOffset,CUR.length));for(let i=0;i<one.length;i++)if(one[i])HIT[i]=1}}catch(x){}return c0()}}
 exports.open=async(b,url,{w=390,h=800,native=true,ls={},init,tz='Africa/Cairo',net=false,ctx:oc,R}={})=>{
   const ctx=oc||await b.newContext({viewport:{width:w,height:h},locale:'ar-EG',timezoneId:tz});
   if(!oc&&!net)await ctx.route(u=>!/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname)&&/^http/.test(u.toString()),r=>r.abort());
   const p=await ctx.newPage();p.setDefaultTimeout(6000);const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message+' '+(e.stack||'').split('\n')[1]));
   p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|ERR_INTERNET|net::|404/.test(m.text()))errs.push('CE '+m.text().slice(0,300))});
+  p.on('console',m=>{const t=m.text();if(m.type()==='debug'&&t.startsWith('SWAL '))SW.set(t.slice(5),(SW.get(t.slice(5))||0)+1)});await p.addInitScript(SWI);
+  if(process.env.COVD)await cover(ctx,p);
   if(native)await p.addInitScript(exports.STUB);
   if(R)await p.addInitScript(r=>{window.__R=r},R);
   await p.addInitScript(l=>{if(!sessionStorage.__ls){sessionStorage.__ls='1';for(const k in l)if(localStorage.getItem(k)===null)localStorage.setItem(k,typeof l[k]==='string'?l[k]:JSON.stringify(l[k]))}},ls);

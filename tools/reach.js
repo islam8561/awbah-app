@@ -1,0 +1,40 @@
+/* (٢٣ ديسمبر ٢٠٢٦) كل زرار وخانة في كل الشاشات والنوافذ (نفس قايمة tools/looks.js، حوالي ١٠٧) مرة واحدة:
+     ١) مساحة الضغط ٤٨×٤٨: دوسة على بُعد ٢٣px من النص في الأربع اتجاهات لازم تقع على نفس الزرار (دليل إسلام، وAndroid Accessibility «touch target 48dp»)
+     ٢) له اسم يتقال بقارئ الشاشة، والمختار حالته بتتقال (WCAG 4.1.2 و1.4.1)
+     ٣) الصفحة ما بتتمددش بالعرض
+   المسموح مكتوب في OK وسببه جنبه، وأي حاجة تانية = فشل. لشاشة واحدة بالتفصيل: tools/touch.js وtools/a11y.js.
+   شاشة ما فتحتش أو خطأ في الكود = فشل كمان.
+   node tools/reach.js [العرض، ٣٩٠]        ONLY=اسم شاشة   UISC=130 حجم خط الواجهة   RAW=1 من غير المسموح */
+const H=require('./upgrade/h.js'),{SC,SEED,PHONE,books,extras}=require('./looks.js'),W=+process.argv[2]||390,ONLY=process.env.ONLY||'',RAW=!!process.env.RAW;
+const OK=[['.dcell,.dnav','شريط الأسبوع: ٧ أيام وسهمين في عرض واحد (قرار إسلام ٢١ ديسمبر)'],['.tkcup','٨ أكواب جنب بعض (نفس القرار)'],['.tkhw .tkc','٧ أيام في عرض البطاقة، والطول ٤٨'],
+  ['p a[href],li a[href],#rightsCard a[href]','لينك جوّه جملة: مستثنى في WCAG 2.5.8 (Inline)'],['.libprog','شريط ٦ بكسل، ونفس اللوحة بتفتح من رقم الصفحة تحته (٤٨): WCAG 2.5.8 (Equivalent)']];
+const PAGE=()=>{const L=/[\u0600-\u06FFA-Za-z0-9\u0660-\u0669]/,seen=new Set();
+  const nm=e=>{const a=(e.getAttribute('aria-label')||'').trim();if(a)return a;const lb=e.getAttribute('aria-labelledby');if(lb){const t=lb.split(/\s+/).map(i=>(document.getElementById(i)||{}).textContent||'').join(' ').trim();if(t)return t}
+    if(e.labels&&e.labels.length){const t=[...e.labels].map(l=>l.textContent).join(' ').trim();if(t)return t}return((e.innerText||e.textContent||'').trim()||[...e.querySelectorAll('img[alt]')].map(i=>i.alt).join(' ')||e.getAttribute('title')||e.placeholder||'').trim()};
+  const cl=e=>e.tagName.toLowerCase()+[...e.classList].filter(c=>c!=='on'&&c!=='sel').map(c=>'.'+c).join(''),where=e=>{const p=e.closest('[id]');return(p&&p!==e?'#'+p.id+' ':'')+(e.id?'#'+e.id+' ':'')+cl(e)};
+  window.__reach=OK=>{const out=[],pop=[...document.querySelectorAll('.alov,.prsheet,.shov,.lqsh,.qsheet,.libov,.azov,.tkov,.sebha,.qbov,.libreader,#bookReader')].filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).display!=='none');
+    const S=document.documentElement.scrollWidth-innerWidth;if(S>1)out.push({k:'تمدد أفقي',w:'الصفحة',d:S+'px'});
+    const hit=(e,x,y)=>{const t=document.elementFromPoint(x,y);if(!t)return false;const l=e.closest('label');return t===e||e.contains(t)||!!(l&&(t===l||l.contains(t)))};
+    for(const e of document.querySelectorAll('button,a[href],select,textarea,input:not([type=hidden]),[role=button],[role=switch],[role=tab]')){if(!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;if(pop.length&&!pop.some(p=>p.contains(e)))continue;let q=e.getBoundingClientRect();if(q.width<1||q.height<1)continue;
+      const w=where(e),sig=w+'|'+Math.round(q.width)+'x'+Math.round(q.height)+'|'+(e.classList.contains('on')||e.classList.contains('sel'))+(e.getAttribute('aria-label')||'').slice(0,20);if(seen.has(sig))continue;const okd=OK.some(o=>e.matches(o)),n=nm(e);
+      if(!n||!L.test(n))out.push({k:'بدون اسم',w,d:'«'+(e.textContent||'').trim().slice(0,12)+'»'});
+      if((e.classList.contains('on')||e.classList.contains('sel'))&&e.tagName!=='A'&&!['aria-pressed','aria-checked','aria-selected','aria-current'].some(a=>e.hasAttribute(a)))out.push({k:'الاختيار مش متقال',w,d:'«'+n.slice(0,16)+'»'});
+      if(okd||e.type==='range'||e.type==='textarea'){seen.add(sig);continue}
+      const lab=e.closest('label');if(lab&&/checkbox|radio/.test(e.type)){const r=lab.getBoundingClientRect();if(Math.min(r.width,r.height)>=47.5){seen.add(sig);continue}}
+      if(Math.min(q.width,q.height)>=47.5){seen.add(sig);continue}
+      e.scrollIntoView({block:'center',inline:'center'});q=e.getBoundingClientRect();const cx=q.left+q.width/2,cy=q.top+q.height/2;if(!hit(e,cx,cy))continue;seen.add(sig);
+      /* على حافة الشاشة: النص الخارج عن الشاشة مش محسوب */
+      const p=(x,y)=>x<1||x>innerWidth-1||y<1||y>innerHeight-1||hit(e,x,y),hw=q.width>=47.5||p(cx-23,cy)&&p(cx+23,cy),hh=q.height>=47.5||p(cx,cy-23)&&p(cx,cy+23);
+      if(!hw||!hh)out.push({k:'أصغر من ٤٨'+(hw?'':' [عرض]')+(hh?'':' [طول]'),w,d:Math.round(q.width)+'×'+Math.round(q.height)+' «'+n.slice(0,16)+'»'})}
+    return out}};
+(async()=>{const t0=Date.now(),b=await H.chromium.launch(),G=new Map();let n=0,bad=0;const parts=[1,2,3,4],oops=t=>{bad++;console.log('! '+t)};
+  const one=async part=>{const sv=await H.serve(process.env.WWW||H.NEW,0,extras()),{p,errs,ctx}=await H.open(b,sv.url,{w:W,h:900,init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1,sc:+process.env.UISC||100},dySeen:'2099-01-01',geoLater:'9999999999999'}});
+    await H.sleep(1200);await p.ev(SEED).catch(e=>oops('بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto!important}'});await p.evaluate(PAGE);
+    const step=async(name,code,w,cl)=>{const r=await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`);if(typeof r==='string'&&r.startsWith('ERR'))oops(`${name}: ${r}`);await H.sleep(w||300);
+      if(!ONLY||name.includes(ONLY)){n++;for(const x of await p.evaluate(o=>__reach(o),RAW?[]:OK.map(o=>o[0]))){const k=x.k+' | '+x.w;if(!G.has(k))G.set(k,{...x,s:name,n:0});G.get(k).n++}}
+      if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)};
+    for(const[g,name,code,w,cl]of SC)if(g===part)await(name==='كتاب أوبة'?books(p,step):step(name,code,w,cl));
+    if(errs.length)oops('أخطاء: '+[...new Set(errs)].slice(0,3).join(' | ').slice(0,500));await ctx.close();sv.close()};
+  await Promise.all(parts.map(one));await b.close();
+  for(const x of [...G.values()].sort((a,b)=>a.k.localeCompare(b.k)||a.w.localeCompare(b.w)))console.log(`✗ ${x.k}: ${x.w} ${x.d} — ${x.s}`);
+  console.log(`== ${n} شاشة ونافذة على ${W}px · ${G.size+bad} مشكلة · ${Math.round((Date.now()-t0)/1000)} ث`);process.exit(G.size||bad?1:0)})();

@@ -86,8 +86,6 @@ const PAGE=({EXT,EXG})=>{
     const cmp=(L,n)=>{for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=de(L[i][1],L[j][1]);if(d<22)o.push(`${n}: «${L[i][0]}» و«${L[j][0]}» شبه بعض (${hex(L[i][1])} / ${hex(L[j][1])}، فرق ${d.toFixed(0)})`)}};
     const N=['فاضي','صليت','جماعة','قضاء'];cmp([...h.querySelectorAll('.arch')].map((e,i)=>[N[i],bg(e)]),'الأقواس');cmp([...h.querySelectorAll('.wk i')].map((e,i)=>[['صليت','جماعة','قضاء','بعضه'][i],bg(e)]),'جدول الأسبوع');cmp([...h.querySelectorAll('.props button')].map((e,i)=>[N[i+1],bg(e)]),'نافذة «كيف صليت»');h.remove();return o};
 };
-module.exports={COMBOS,GREENISH,PAGE};
-if(require.main!==module)return;
 
 /* ===== البيانات: كل الحالات اللي بتغيّر لون ===== */
 /* الساعة ثابتة (الأربعاء ١:٣٠ الظهر): فيه صلوات فاتت وصلوات لسه. من غيرها النتيجة كانت بتتغيّر حسب ساعة التشغيل */
@@ -147,10 +145,12 @@ const SC=[
  [4,'الإعدادات',go('settings'),600],...['prayer','azkar','notif','look','gen'].map(g=>[4,'إعدادات '+g,`sgOpen(document.querySelector('#v-settings .stgp[data-sg="${g}"]'))`,350,'sgBack()']),
  ...['look','theme','fx','tabs','bar','name','wgm','voice','sl'].map(d=>[4,'اختيار '+d,`(()=>{if(!SRD['${d}'])return 0;ssOpen('${d}');return 1})()`,250,'ssClose()']),
  [4,'المصادر والحقوق',`($('#rightsCard').open=true,1)`,250],[4,'قائمة المهام',go('tasks'),500]];
+module.exports={COMBOS,GREENISH,PAGE,SC,SEED,PHONE,books,extras};   /* tools/reach.js بيلف على نفس الشاشات */
+if(require.main!==module)return;
 if(process.argv[2]==='report')setTimeout(()=>{report([1,2,3,4].filter(i=>fs.existsSync(`${OUT}/${i}.json`)).map(i=>JSON.parse(fs.readFileSync(`${OUT}/${i}.json`))));process.exit(R.n?1:0)},0);
 else if(!PART){const t=Date.now();fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
   Promise.all([1,2,3,4].map(i=>new Promise(r=>{let o='';const c=spawn(process.execPath,[__filename,String(i)],{env:{...process.env,LOOKS_OUT:OUT,TMAX:process.env.TMAX||'150'}});c.stdout.on('data',d=>o+=d);c.stderr.on('data',d=>o+=d);c.on('close',x=>r([i,x,o]))}))).then(L=>{
-    let bad=0;L.forEach(([i,x,o])=>{if(x>1||!fs.existsSync(`${OUT}/${i}.json`)){bad++;console.log(`✗ الجزء ${i} وقع:\n${o.slice(-1500)}`)}else o.split('\n').filter(l=>/^[!·]/.test(l)).forEach(l=>console.log(l))});
+    let bad=0;L.forEach(([i,x,o])=>{if(x>1||!fs.existsSync(`${OUT}/${i}.json`)){bad++;console.log(`✗ الجزء ${i} وقع:\n${o.slice(-1500)}`)}else o.split('\n').filter(l=>/^[!·]/.test(l)).forEach(l=>{if(l[0]==='!')bad++;console.log(l)})});   /* «!» = شاشة ما فتحتش أو خطأ في الكود: فشل، مش تنبيه */
     const all=[1,2,3,4].filter(i=>fs.existsSync(`${OUT}/${i}.json`)).map(i=>JSON.parse(fs.readFileSync(`${OUT}/${i}.json`)));report(all);console.log(`(${Math.round((Date.now()-t)/1000)} ث، النتايج الكاملة في ${OUT})`);process.exit(bad||R.n?1:0)})}
 else run();
 const R={n:0};
@@ -162,9 +162,17 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
   console.log(`\nالحالات: ${S.size}`);S.forEach(s=>{R.n++;console.log('✗ '+s)});
   if(SK.length){console.log('\nمظهر السماء (أضعف وقت لكل كلمة، والحد ٤٫٥):');SK.forEach(s=>{if(s.bad)R.n++;console.log((s.bad?'✗ ':'✓ ')+s.t)})}
   if(Object.keys(X).length)console.log('\nمقصود ومش محسوب: '+Object.entries(X).map(([k,n])=>k+' ('+n+')').join(' · '))}
-async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(bd))bk['/books/'+f]=fs.readFileSync(path.join(bd,f));
+/* قارئ «مكتبة أوبة» بكتاب حقيقي: نص، فقرة مختارة، نتيجة بحث، تظليل، فهرس، بحث */
+async function books(p,step){await step('كتاب أوبة: فتح',`(LBM='awbah',renderLibMode(),1)`,900);
+    await p.ev(`(async()=>{const m=BKC.cat.books.find(x=>!x.builtin&&/adab|nawawi|riyad/.test(x.id+x.file))||BKC.cat.books.find(x=>x.builtin)||BKC.cat.books[0];if(!m.builtin){const r=await fetch(BKBASE+m.file);const t=await r.text();await lbIdb('readwrite',s=>s.put(t,m.id),'b')}await bkOpenBook(m.id);return m.id})()`).catch(e=>console.log('! كتاب: '+e.message.split('\n')[0]));await H.sleep(600);
+    await step('كتاب أوبة: نص',`(()=>{const p=$('#bkView').children;p[1]&&p[1].classList.add('bkpick');p[2]&&p[2].classList.add('bkhit');if(p[3])p[3].dataset.hl='y';if(p[4])p[4].dataset.hl='g';if(p[5])p[5].classList.add('bkbm');$('#bkSelB').hidden=false;return 1})()`,300,`$('#bkSelB').hidden=true`);
+    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);BKC.tocOn=true;$('#bkToc').hidden=false;bkToc();return 1})()`,300,`(BKC.tocOn=false,$('#bkToc').hidden=true,1)`);
+    await step('كتاب أوبة: بحث',`(()=>{$('#bkSearchOv').hidden=false;$('#bkSres').innerHTML='<button class="srow"><span class="spg">باب ٣</span><span class="stx">نص</span></button>';return 1})()`,250,`($('#bkSearchOv').hidden=true,bkClose(),1)`);
+    await step('كتاب أوبة: بحث عام',`(()=>{$('#bkGres').hidden=false;$('#bkGres').innerHTML='<div class="bkghd">صحيح البخاري</div><button class="srow"><span class="spg">باب ٣</span><span class="stx">نص</span></button>';return 1})()`,250,`$('#bkGres').hidden=true`)}
+function extras(){const o={'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf'))},d=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(d))o['/books/'+f]=fs.readFileSync(path.join(d,f));return o}
+async function run(){fs.mkdirSync(OUT,{recursive:true});
   const root=process.env.WWW||H.NEW,html=WVH(fs.readFileSync(path.join(root,'index.html'),'utf8')),cut=html.lastIndexOf('<script>'),end=html.lastIndexOf('}\n</script>');
-  const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf')),...bk}),b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
+  const srv=await H.serve(root,0,{...(WV<999?{'/index.html':html.slice(0,end)+'\nwindow.__ev=s=>eval(s);\n'+html.slice(end)}:{}),'/first.html':html.slice(0,cut)+html.slice(html.indexOf('</script>',cut)+9),...extras()}),b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:['--no-sandbox']}:{});
   const{p,errs}=await H.open(b,srv.url,{init:PHONE,ls:{...H.base,ui:{addr:'f',nm:'أمل',dy:0,dyw:'off',theme:'awbah',nisa1:1,brand1:1,font3:1},dySeen:'2099-01-01',geoLater:'9999999999999'}});
   await H.sleep(1200);await p.ev(SEED).catch(e=>console.log('! بيانات: '+e.message.split('\n')[0]));await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}'});await p.evaluate(PAGE,{EXT:RAW?[]:EXT,EXG:RAW?[]:EXG});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
@@ -174,7 +182,7 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
       if(SHOTS&&(c.look==='rose'||process.env.ALLSHOTS)){await set(c);await p.screenshot({path:`${SHOTS}/${String(PART)+String(n).padStart(2,'0')}-${name.replace(/ /g,'_')}-${c.k}-${c.m}.png`});if(await p.ev(`UI.look+UI.theme`)!==c.look+c.theme)console.log(`! ${name}: الصورة مش بمظهر ${c.n}`)}}};
   const step=async(name,code,w,cl)=>{try{await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`).then(v=>{if(typeof v==='string'&&v.startsWith('ERR'))console.log(`! ${name}: ${v}`)});await H.sleep(w||300);await measure(name);n++;
       if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)}catch(e){console.log(`! ${name}: ${String(e.message).split('\n')[0]}`)}};
-  for(const[g,name,code,w,cl]of SC){if(g!==PART)continue;if(name==='كتاب أوبة'){await books(step);continue}await step(name,code,w,cl)}
+  for(const[g,name,code,w,cl]of SC){if(g!==PART)continue;if(name==='كتاب أوبة'){await books(p,step);continue}await step(name,code,w,cl)}
   if(PART===1)for(const c of CB){await set(c);await p.ev(`(location.hash='#today',1)`);(await p.evaluate(()=>__states())).forEach(s=>ST.add(`${c.n}${c.m==='dark'?' غامق':' فاتح'} — ${s}`))}
   const sky=PART===1&&(!ONLY||ONLY==='sky')?await skyCheck(p):[];if(PART===3)(await firstPaint(p)).forEach(s=>ST.add(s));if(PART===4&&!ONLY)(await widgetSync(p)).forEach(s=>ST.add(s));
   if(errs.length)console.log('! أخطاء: '+[...new Set(errs)].slice(0,4).join(' | ').slice(0,600));
@@ -207,11 +215,5 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});const bk={};const bd=pat
             const near=new Set();for(let i=0;i<w*h;i++)if(df[i]>mx*.75){ty=Math.max(ty,Y(X,i*4));const x=i%w,y=i/w|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const u=x+dx,v=y+dy;if(u>=0&&v>=0&&u<w&&v<h&&df[v*w+u]<mx*.15)near.add(v*w+u)}}
             const R=[...near].map(j=>(ty+.05)/(Y(Z,j*4)+.05)).sort((m,n)=>m-n);return[id,R[R.length>>1]||0,R[R.length*.1|0]||0]})},[A,B,L]);
         for(const[id,md,lo]of q){const k=pg+' '+id;if(!O[k]||md<O[k][0])O[k]=[md,lo,ph]}}}
-    return Object.entries(O).map(([k,[md,lo,ph]])=>{const ic=/prev/.test(k);return{bad:md<(ic?3:4.5)||lo<3,t:`${k}: ${md.toFixed(1)} (أضعف ١٠٪ من الحبر ${lo.toFixed(1)}) في ${ph}`}})}
-  /* قارئ «مكتبة أوبة» بكتاب حقيقي: نص، فقرة مختارة، نتيجة بحث، تظليل، فهرس، بحث */
-  async function books(step){await step('كتاب أوبة: فتح',`(LBM='awbah',renderLibMode(),1)`,900);
-    await p.ev(`(async()=>{const m=BKC.cat.books.find(x=>!x.builtin&&/adab|nawawi|riyad/.test(x.id+x.file))||BKC.cat.books.find(x=>x.builtin)||BKC.cat.books[0];if(!m.builtin){const r=await fetch(BKBASE+m.file);const t=await r.text();await lbIdb('readwrite',s=>s.put(t,m.id),'b')}await bkOpenBook(m.id);return m.id})()`).catch(e=>console.log('! كتاب: '+e.message.split('\n')[0]));await H.sleep(600);
-    await step('كتاب أوبة: نص',`(()=>{const p=$('#bkView').children;p[1]&&p[1].classList.add('bkpick');p[2]&&p[2].classList.add('bkhit');if(p[3])p[3].dataset.hl='y';if(p[4])p[4].dataset.hl='g';if(p[5])p[5].classList.add('bkbm');$('#bkSelB').hidden=false;return 1})()`,300,`$('#bkSelB').hidden=true`);
-    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);BKC.tocOn=true;$('#bkToc').hidden=false;bkToc();return 1})()`,300,`(BKC.tocOn=false,$('#bkToc').hidden=true,1)`);
-    await step('كتاب أوبة: بحث',`(()=>{$('#bkSearchOv').hidden=false;$('#bkSres').innerHTML='<button class="srow"><span class="spg">باب ٣</span><span class="stx">نص</span></button>';return 1})()`,250,`($('#bkSearchOv').hidden=true,bkClose(),1)`);
-    await step('كتاب أوبة: بحث عام',`(()=>{$('#bkGres').hidden=false;$('#bkGres').innerHTML='<div class="bkghd">صحيح البخاري</div><button class="srow"><span class="spg">باب ٣</span><span class="stx">نص</span></button>';return 1})()`,250,`$('#bkGres').hidden=true`)}}
+    return Object.entries(O).map(([k,[md,lo,ph]])=>{const ic=/prev/.test(k);return{bad:md<(ic?3:4.5)||lo<3,t:`${k}: ${md.toFixed(1)} (أضعف ١٠٪ من الحبر ${lo.toFixed(1)}) في ${ph}`}})}}
+
