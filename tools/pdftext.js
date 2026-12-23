@@ -15,10 +15,10 @@ const WWW = path.join(__dirname, '..', 'www');
 const src = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
 function fn(name) { const i = src.indexOf('function ' + name + '('); if (i < 0) return ''; let d = 0, j = src.indexOf('{', i);
   for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } }
-const FNS = ['lbLineText', 'lbRowY', 'lbMkStr', 'lbIsMk', 'lbMergeMarks', 'lbJoinItems', 'lbClean', 'lbArScore', 'lbPageFlip', 'lbFixOrder', 'lbLineModel', 'normAr', 'arPdfFix'];
+const FNS = ['lbLineText', 'lbRowY', 'lbMkStr', 'lbIsMk', 'lbMergeMarks', 'lbJoinItems', 'lbClean', 'lbArScore', 'lbWScore', 'lbPageFlip', 'lbFixOrder', 'lbLineModel', 'normAr', 'arPdfFix'];
 const miss = FNS.filter(n => !fn(n));
 if (miss.length) console.error('تنبيه: الدوال دي مش موجودة في index.html (اتغيّر اسمها؟) — النتيجة ممكن تبقى غلط: ' + miss.join('، '));
-const code = FNS.map(fn).join('\n') + '\n' + ['LBDIAC', 'ARSTOP', 'ARSTOPRE'].map(n => { const m = src.match(new RegExp('const ' + n + '=.*\\n')); return m ? m[0].replace('const ', 'window.') : ''; }).join('');
+const code = FNS.map(fn).join('\n') + '\n' + ['LBDIAC', 'ARSTOP', 'ARSTOPRE', 'ARWS'].map(n => { const m = src.match(new RegExp('const ' + n + '=.*\\n')); return m ? m[0].replace('const ', 'window.') : ''; }).join('');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   await p.route('http://t/**', r => { const u = r.request().url().slice(9);
