@@ -7290,20 +7290,21 @@ function lbSkimBm(){const box=$('#skimBm');if(!box)return;const L=lbBmList().fil
 /* ---------- لوحة التنقل ---------- */
 async function lbTocLoad(){
   LB.toc=[];
-  if(!LB.pdf)return;
+  const pdf=LB.pdf;if(!pdf)return;   /* فهرس كتاب كبير بياخد ثواني: لو الكتاب اتقفل أو اتفتح غيره في النص نقف، وما نكتبش فصوله على اللي بعده */
   try{
-    const o=await LB.pdf.getOutline();if(!o||!o.length)return;
+    const o=await pdf.getOutline();if(!o||!o.length||LB.pdf!==pdf)return;
     const flat=[];const walk=(a,d)=>{(a||[]).forEach(i=>{flat.push({t:i.title||'',d:d,dest:i.dest});if(i.items)walk(i.items,d+1)})};
     walk(o,0);
     const out=[];
     for(const it of flat.slice(0,80)){
       let d=it.dest;let p=0;
-      try{if(typeof d==='string')d=await LB.pdf.getDestination(d);
-        if(Array.isArray(d)&&d.length){const idx=await LB.pdf.getPageIndex(d[0]);p=idx+1}}catch(e){p=0}
+      try{if(typeof d==='string')d=await pdf.getDestination(d);
+        if(LB.pdf===pdf&&Array.isArray(d)&&d.length){const idx=await pdf.getPageIndex(d[0]);p=idx+1}}catch(e){p=0}
+      if(LB.pdf!==pdf)return;
       if(p>=1&&p<=LB.pages)out.push({t:it.t,p:p,d:it.d});
     }
-    LB.toc=out;
-  }catch(e){LB.toc=[]}
+    LB.toc=out;if(!$('#libSkim').hidden)lbSkimTicks();   /* الشريط اتفتح قبل ما الفهرس يخلص */
+  }catch(e){if(LB.pdf===pdf)LB.toc=[]}
 }
 function lbSkimTicks(){
   const box=$('#skimTicks');if(!box)return;
@@ -7319,7 +7320,7 @@ function lbSkimOpen(){if(!LB.pdf)return;
   $('#skimNow').textContent='صفحة '+AR(LB.page)+' من '+AR(LB.pages);
   $('#skimPg').value=NUM(LB.page);
   lbSkimTicks();lbSkimBm();$('#libSkim').hidden=false;
-  if(!LB.toc)lbTocLoad().then(()=>{if(!$('#libSkim').hidden)lbSkimTicks()}).catch(()=>{})}
+  if(!LB.toc)lbTocLoad().catch(()=>{})}
 function lbSkimClose(){$('#libSkim').hidden=true}
 async function lbGotoPage(n,mark){
   if(!LB.pdf)return;

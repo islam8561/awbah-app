@@ -37,7 +37,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   /* الشهر والهجري والمناسبات */
   await p.evaluate(() => { location.hash = '#alarms' }); await sleep(300);
   for (const id of ['mtBox', 'hcalBox', 'ocBox']) await p.evaluate(id => { const e = document.getElementById(id); for (let n = e; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true }, id); await sleep(300);
-  const mt = await p.evaluate(() => [document.querySelectorAll('#mtWrap tbody tr:not(.hsep)').length, document.querySelectorAll('#mtWrap .hsep').length, document.querySelectorAll('#mtWrap .tdy').length, document.querySelector('#mtTitle').textContent]); ok(mt[0] === 31 && mt[1] >= 1 && mt[2] === 1, 'مواقيت الشهر', mt);
+  const mt = await p.evaluate(() => [document.querySelectorAll('#mtWrap tbody tr:not(.hsep)').length, document.querySelectorAll('#mtWrap .hsep').length, document.querySelectorAll('#mtWrap .tdy').length, document.querySelector('#mtTitle').textContent]); const [Y0, M0] = L.kd(0).split('-').map(Number), D0 = new Date(Date.UTC(Y0, M0, 0)).getUTCDate(); ok(mt[0] === D0 && mt[1] >= 1 && mt[2] === 1, 'مواقيت الشهر: كل أيامه (' + D0 + ')', mt);
   const nav = await p.evaluate(() => [...document.querySelectorAll('#mtBox button,#hcalBox button')].map(b => b.outerHTML.slice(0, 90))); console.log(nav);
   const hc = await p.evaluate(() => [document.querySelectorAll('#hcGrid .hc:not(.e)').length, document.querySelectorAll('#hcGrid .t').length, document.querySelector('#hcTitle').textContent]); ok(hc[0] >= 29 && hc[0] <= 30 && hc[1] === 1, 'الهجري', hc);
   const oc = await p.evaluate(() => [...document.querySelectorAll('#ocList .ocard')].map(e => e.innerText.replace(/\s+/g, ' '))); ok(oc.length === 10, 'المناسبات', oc); console.log(oc.slice(0, 4));

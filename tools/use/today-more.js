@@ -2,7 +2,7 @@
 const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
 (async () => {
   const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch();
-  const kd = n => { const d = new Date(Date.now() - n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) };
+  const { kd } = L;
   /* ---------- ذكر خاص في نص العدّ ---------- */
   let x = await H.open(b, sv.url, { ls: H.base, w: 390, h: 800 }), p = x.p; await sleep(500);
   await p.evaluate(() => { location.hash = '#adhkar' }); await sleep(350); await p.click('[data-acat="sabah"]'); await sleep(150);

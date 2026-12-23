@@ -1,6 +1,9 @@
 // بيئة مشتركة: سيرفر بيقدّم نسخة (قديمة/جديدة) على نفس الـorigin، وبيحقن __ev جوّه سكوب التطبيق
 const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp3':'audio/mpeg','.ogg':'audio/ogg','.wav':'audio/wav','.woff2':'font/woff2','.ttf':'font/ttf'};
+/* CLK=2027-04-30T01:20:00+03:00 مع أي تجربة: ساعة التجربة والصفحة بيتزحزحوا مع بعض، فنفس التجارب بتتعاد بعد نص الليل أو يوم جمعة أو في رمضان أو ليلة تغيير الساعة من غير ما نستنى الصدفة */
+const CLK=process.env.CLK?Math.round((new Date(process.env.CLK).getTime()-Date.now())/6e4)*6e4:0;if(Number.isNaN(CLK))throw Error('CLK مش تاريخ');   /* دقايق كاملة: التجارب اللي ساعتها واقفة على أول الدقيقة تفضل كده */
+const SHIFT=c=>{const D=Date;globalThis.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+c)}static now(){return D.now()+c}}};if(CLK)SHIFT(CLK);
 const OLD=process.env.OLD||'',NEW=path.join(__dirname,'../../www');   // OLD = فولدر www بتاع نسخة قديمة (run.sh بيطلّعه من git)
 exports.OLD=OLD;exports.NEW=NEW;
 exports.serve=(root,port=0,extra={})=>new Promise(res=>{const st={root};
@@ -49,6 +52,7 @@ exports.open=async(b,url,{w=390,h=800,native=true,ls={},init,tz='Africa/Cairo',n
   const p=await ctx.newPage();p.setDefaultTimeout(6000);const errs=[];p.on('pageerror',e=>errs.push('PE '+e.message+' '+(e.stack||'').split('\n')[1]));
   p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED|ERR_INTERNET|net::|404/.test(m.text()))errs.push('CE '+m.text().slice(0,300))});
   p.on('console',m=>{const t=m.text();if(m.type()==='debug'&&t.startsWith('SWAL '))SW.set(t.slice(5),(SW.get(t.slice(5))||0)+1)});await p.addInitScript(SWI);
+  if(CLK)await p.addInitScript(SHIFT,CLK);
   if(process.env.COVD)await cover(ctx,p);
   if(native)await p.addInitScript(exports.STUB);
   if(R)await p.addInitScript(r=>{window.__R=r},R);

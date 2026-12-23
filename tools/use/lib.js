@@ -1,8 +1,10 @@
 const H=require('../upgrade/h.js'),{sleep}=H;
 exports.H=H;
+/* «من n يوم» بتقويم القاهرة: مش بتوقيت السيرفر (بعد نص الليل عندنا بيقول امبارح)، ومش بطرح ٢٤ ساعة (يوم بداية التوقيت الصيفي ٢٣ ساعة، فبيتنطّ) */
+exports.kd=(n=0,d0=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date()))=>{const t=new Date(d0+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)};
 /* كتاب PDF فيه فهرس وصفحات بنص */
-exports.mkpdf=async(b,n=8)=>{const g=await b.newPage();
- await g.setContent(`<html lang="ar" dir="rtl"><style>@page{size:A5;margin:12mm}p{font:20px/1.9 serif;width:320px;margin:0}h1{font:26px serif;margin:0 0 10px}div{break-after:page}</style>${Array.from({length:n},(_,i)=>`<div><h1>الباب ${i+1}</h1><p>السطر الأول من صفحة رقم ${i+1} في الكتاب<br>والسطر الثاني فيه كلمة مميزة${i+1} للبحث<br>والسطر الثالث يكمل الكلام في نفس الصفحة<br>والسطر الرابع آخر الكلام هنا</p></div>`).join('')}</html>`);
+exports.mkpdf=async(b,n=8,ttl='الباب')=>{const g=await b.newPage();
+ await g.setContent(`<html lang="ar" dir="rtl"><style>@page{size:A5;margin:12mm}p{font:20px/1.9 serif;width:320px;margin:0}h1{font:26px serif;margin:0 0 10px}div{break-after:page}</style>${Array.from({length:n},(_,i)=>`<div><h1>${ttl} ${i+1}</h1><p>السطر الأول من صفحة رقم ${i+1} في الكتاب<br>والسطر الثاني فيه كلمة مميزة${i+1} للبحث<br>والسطر الثالث يكمل الكلام في نفس الصفحة<br>والسطر الرابع آخر الكلام هنا</p></div>`).join('')}</html>`);
  const d=await g.pdf({preferCSSPageSize:true,outline:true,tagged:true});await g.close();return d.toString('base64')};
 /* لمس حقيقي عن طريق CDP */
 exports.touch=async(ctx,p)=>{const c=await ctx.newCDPSession(p),ev=(type,pts)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:i}))});

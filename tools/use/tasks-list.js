@@ -2,7 +2,7 @@
 const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
 (async () => {
   const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch();
-  const kd = n => { const d = new Date(Date.now() - n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }, T = kd(0), Y = kd(3);
+  const { kd } = L, T = kd(0), Y = kd(3);
   const db = JSON.stringify({ 'config/tasks': { days: { [Y]: { t: [{ i: 'o1', x: 'شراء الدواء', d: 1 }, { i: 'o2', x: 'مهمة ما خلصتش', d: 0 }], g: [], p: ['', '', '', '', ''], pd: [0, 0, 0, 0, 0], w: 0, n: '' } }, hb: [], pf: {}, _t: 1 } });
   const x = await H.open(b, sv.url, { ls: { ...H.base, ui: { ...H.base.ui, addr: 'f', nm: '' }, 'daftari-db': db }, w: 390, h: 800 }), p = x.p; await sleep(500);
   await p.evaluate(() => { location.hash = '#tasks' }); await sleep(400); const txt = () => p.evaluate(() => document.querySelector('#tkRoot').innerText), day = () => p.ev(`JSON.parse(JSON.stringify(TK.days['${T}']||{}))`);

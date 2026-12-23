@@ -2,7 +2,7 @@
 const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
 (async () => {
   const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch();
-  const kd = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), T = kd(new Date()), Y = kd(new Date(Date.now() - 864e5));
+  const T = L.kd(0), Y = L.kd(1);
   const db = JSON.stringify({ ['days/' + T]: { d: T, note: 'ملاحظة اليوم', v: { p_fajr: 1, istighfar: 20 }, tb: { istg: 20 }, _t: 1 }, ['days/' + Y]: { d: Y, note: '', v: { p_isha: 1 }, _t: 1 } });
   const give = p => `(()=>{const q=${JSON.stringify(p)};let n=0;window.__R['AwbahNative.tbTake']=()=>n++?{p:{}}:{p:q}})()`;
   const x = await H.open(b, sv.url, { ls: { ...H.base, 'daftari-db': db }, w: 390, h: 800, R: { 'AwbahNative.takeGo': { go: 'adhkar-masaa' }, 'AwbahNative.tbTake': { p: {} } } }), p = x.p; await sleep(1700);

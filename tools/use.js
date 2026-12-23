@@ -2,7 +2,8 @@
    كل ملف في tools/use/ جزء لوحده (المصحف، الختمة، قارئ PDF، المشاركة، النسخة النصية، رمضان…). اتعملت ٢٣ ديسمبر ٢٠٢٦ بعد ما طلع إن حوالي خُمس الكود
    ولا تجربة كانت بتشغّله، وكان فيه أخطاء موجودة من ١٦٨.
    node tools/use.js [أسماء بفاصلة]
-   LOG=1 يطبع كل سطر · PAR=3 كام جزء مع بعض · WWW=فولدر نسخة قديمة من الصفحة (لمعرفة الخطأ من إمتى) · COVD=فولدر يسجّل السطور اللي اشتغلت */
+   LOG=1 يطبع كل سطر · PAR=3 كام جزء مع بعض · WWW=فولدر نسخة قديمة من الصفحة (لمعرفة الخطأ من إمتى) · COVD=فولدر يسجّل السطور اللي اشتغلت
+   CLK=2027-02-20T19:30:00+02:00 كل الأجزاء كأن دلوقتي الوقت ده (tools/upgrade/h.js) */
 const{spawn}=require('child_process'),fs=require('fs'),path=require('path'),D=path.join(__dirname,'use');
 const SLOW=['listen','ramadan','daily','ward-window','sebha','mushaf','adhkar'],PAR=+process.env.PAR||3,LIM=+process.env.LIM||240;
 const all=fs.readdirSync(D).filter(f=>f.endsWith('.js')&&f!=='lib.js').map(f=>f.slice(0,-3)),want=process.argv[2]?process.argv[2].split(','):all;

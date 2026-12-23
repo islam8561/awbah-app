@@ -14,8 +14,7 @@ const V = ['today', 'adhkar', 'quran', 'listen', 'sebha', 'alarms', 'qibla', 'ta
     ok(!bad.length && !errs.length && !nat.bad && nat.ev === 75 && nat.ord, n + ' (' + d.slice(0, 10) + '): كل الشاشات سليمة، و٧٥ أذان بالترتيب للهاتف', [bad, errs, nat]); await ctx.close() } };
   await Promise.all([1, 2, 3].map(one));
   /* تسجيل سنين: ١١٠٠ يوم ورا بعض، ومعاهم الامتنان */
-  /* الأيام بالتقويم مش بطرح ٢٤ ساعة: يوم بداية التوقيت الصيفي ٢٣ ساعة، فالطرح كان بينطّه لو التجربة اشتغلت بين ١١ و١٢ بالليل */
-  const key = (i, d0 = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())) => { const t = new Date(d0 + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - i); return t.toISOString().slice(0, 10) };
+  const key = L.kd;
   for (const [n, big, next] of [[364, 364, '٣٦٥'], [365, 365, '٤٠٠'], [366, 366, '٤٠٠'], [399, 399, '٤٠٠'], [400, 400, '٥٠٠'], [401, 401, '٥٠٠'], [1100, 1100, '١٢٠٠']]) {
     const db = {}; for (let i = 0; i < n; i++) { const k = key(i); db['days/' + k] = { d: k, v: { fajr: 1, dhuhr: 1, asr: 1, maghrib: 1, isha: 1 }, gr: ['الصحة'], note: '' } }
     const { p, errs, ctx } = await H.open(b, sv.url, { ls: { ...H.base, dySeen: '2099-01-01', 'daftari-db': db }, w: 390, h: 800 }); await sleep(500); const ar = x => String(x).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
