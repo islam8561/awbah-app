@@ -1,0 +1,44 @@
+فحص «sync» على e0b869f، تشغيل 51458952308، مهمة 159019110034 (٢٣ ديسمبر ٢٠٢٦). الناتج من غير سطور التنصيب.
+
+$ git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
+git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
+  TMAX: 300
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+From https://github.com/islam8561/awbah-app
+ * branch            0d7d9b70bff4e943b845f39a5e75d67bc38e8f48 -> FETCH_HEAD
+
+$ RT="$RUNNER_TEMP/rt" bash tools/sync/run.sh
+RT="$RUNNER_TEMP/rt" bash tools/sync/run.sh
+  TMAX: 300
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+delete: == 7 ok · 0 fail
+wipe: == 16 ok · 0 fail
+cut: == 48 ok · 0 fail
+reject: == 17 ok · 0 fail
+library: == 16 ok · 0 fail
+accounts: == 34 ok · 0 fail
+switch: == 9 ok · 0 fail
+✓ كله تمام
+
+$ RT="$RUNNER_TEMP/rt" bash tools/grp/run.sh
+RT="$RUNNER_TEMP/rt" bash tools/grp/run.sh
+  TMAX: 300
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+rules.log:ok 60 bad 0
+rules.log:168 paths: ok 142 bad 0
+core.log:core ok 18 bad 0
+ident.log:ident ok 10 bad 0
+typing.log:typing ok 4 bad 0
+anonoff.log:  رسالة: تحتاج إلى الاتصال بالإنترنت، ثم حاول مرة أخرى.
+anonoff.log:anonoff ok 1 bad 0
+lost.log:lost ok 11 bad 0
+wipe.log:wipe ok 11 bad 0
+many.log:many ok 9 bad 0
+watch.log:watch ok 13 bad 0
+✓ كله تمام

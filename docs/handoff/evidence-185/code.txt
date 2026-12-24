@@ -1,0 +1,63 @@
+فحص «code» على e0b869f، تشغيل 51458952308، مهمة 159019110264 (٢٣ ديسمبر ٢٠٢٦). الناتج من غير سطور التنصيب.
+
+$ node tools/lint.js
+node tools/lint.js
+== 5 سكربت · 0 مشكلة
+
+$ node tools/fields.js
+node tools/fields.js
+  TMAX: 300
+✓ الإعدادات (4/4): 12 صف
+✓ الإعدادات (2/4): 13 صف
+✓ الإعدادات (3/4): 13 صف
+✓ الإعدادات (1/4): 13 صف
+✓ hifz: 0 خانة
+✓ quran: 0 خانة
+✓ listen: 2 خانة
+✓ adhkar: 0 خانة
+✓ alarms: 1 خانة
+✓ tadhkirat: 0 خانة
+✓ today: 9 خانة
+✓ qibla: 2 خانة
+✓ nisa (مؤنث): 12 خانة
+✓ shukr: 0 خانة
+✓ sebha: 11 خانة
+✓ ramadan: 3 خانة
+✓ subs: 0 خانة
+✓ library: 0 خانة
+✓ settings: 3 خانة
+✓ tasks (مؤنث): 7 خانة
+✓ today (مؤنث): 8 خانة
+خانات اتجرّبت: 46
+== 21 ok · 0 fail
+
+$ node tools/reach.js 390 && node tools/reach.js 320 && UISC=130 node tools/reach.js 320
+node tools/reach.js 390 && node tools/reach.js 320 && UISC=130 node tools/reach.js 320
+  TMAX: 300
+== 231 شاشة ونافذة على 390px · 0 مشكلة · 27 ث
+== 231 شاشة ونافذة على 320px · 0 مشكلة · 27 ث
+== 231 شاشة ونافذة على 320px · 0 مشكلة · 27 ث
+
+$ node tools/reach.js 800 && UISC=130 node tools/reach.js 640
+node tools/reach.js 800 && UISC=130 node tools/reach.js 640
+  TMAX: 300
+  UIH: 360
+== 231 شاشة ونافذة على 800px · 0 مشكلة · 27 ث
+== 231 شاشة ونافذة على 640px · 0 مشكلة · 27 ث
+
+$ node tools/reach.js 390 && UISC=130 node tools/reach.js 320
+node tools/reach.js 390 && UISC=130 node tools/reach.js 320
+  TMAX: 300
+  MINI: 1
+== 231 شاشة ونافذة على 390px · 0 مشكلة · 28 ث
+== 231 شاشة ونافذة على 320px · 0 مشكلة · 28 ث
+
+$ node tools/robot.js 16 1 60
+node tools/robot.js 16 1 60
+  TMAX: 500
+
+== 16 بذرة، 960 حركة، 235 زرار مختلف، في 94 ثانية
+
+أزرار اتداست وما عملتش حاجة:
+· a«المصحف».on (3 مرة) «المصحف» #quran  بذرة 11
+✓ مفيش مشاكل

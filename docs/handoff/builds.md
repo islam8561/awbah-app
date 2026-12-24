@@ -1,0 +1,50 @@
+# كل بناء من أنهي كوميت
+
+> رقم النسخة = رقم تشغيل `build-apk.yml`. الجدول من سجل GitHub (٢٣ ديسمبر ٢٠٢٦). ملفات نسخ الاختبار بتتمسح بعد ٥ أيام؛ **الكوميت هو اللي بيفضل**.
+
+## ١٨٥ (الأحدث)
+| | |
+|---|---|
+| الكوميت | `e0b869f3a6bfb0631353b892493fc4586a868e8a` على `test/r8` |
+| التشغيل | [51460157458](https://github.com/islam8561/awbah-app/actions/runs/51460157458)، ٢٣ ديسمبر ٢٠٢٦، ٢٣:٠٧–٢٣:١١ UTC، نجح |
+| الملف | «awbah»، رقم 17716087748، 133,477,880 بايت، بيتمسح 2026-12-28 23:11 UTC |
+| بصمة الـzip (SHA-256) | `a7c861c7a8f8509bc2af52bd1a63021c4309f23d141af38e6f1b9dfb60c78823` |
+| بصمة `awbah.apk` | `b12a7720bac3dce95095d0e7e8bc53aaba891baf2b53587d66071377ed6929cb` (67,352,155 بايت) |
+| بصمة `awbah.aab` | `869592379f81e4ecf75f7371d88ce88efa1f1fff48a4c45ef9e47ab50a3168c7` (67,686,862 بايت) |
+| الأرقام | `versionCode 185` · `versionName 1.0.185` · أندرويد ٧ (API 24) وأحدث · target 36 |
+| التوقيع | `CN=Awbah, O=Awbah, C=EG`، SHA-1 `21:09:ED:C4:B3:99:95:FD:E4:39:31:E8:29:6C:7C:D6:F5:7A:62:E6` |
+
+لو حد بعت لك ملف وقال إنه ١٨٥، قارن البصمة. بناء جديد من نفس الكوميت هيطلع ببصمة ورقم مختلفين.
+
+## من ١٦١
+| النسخة | الكوميت | الفرع | التاريخ | التشغيل | ملاحظة |
+|---|---|---|---|---|---|
+| 185 | [`e0b869f`](https://github.com/islam8561/awbah-app/commit/e0b869f) | `test/r8` | ٢٣ ديسمبر | [51460157458](https://github.com/islam8561/awbah-app/actions/runs/51460157458) | ١٨٤ + ١٥ تصليح |
+| 184 | [`e52a457`](https://github.com/islam8561/awbah-app/commit/e52a457) | `test/r8` | ٢٣ ديسمبر | [51430680732](https://github.com/islam8561/awbah-app/actions/runs/51430680732) | قراية التطبيق كله، الودجت، الألوان، تقرير الجاهزية |
+| 183 | [`f67543d`](https://github.com/islam8561/awbah-app/commit/f67543d) | `test/r8` | ٢٢ ديسمبر | [51052817804](https://github.com/islam8561/awbah-app/actions/runs/51052817804) | يوم تغيير التوقيت، الصوت والمكالمات، الورد |
+| 182 | [`43b6258`](https://github.com/islam8561/awbah-app/commit/43b6258) | `test/r8` | ٢٢ ديسمبر | [51040795901](https://github.com/islam8561/awbah-app/actions/runs/51040795901) | مراجعة «مرتين تلاتة أربعة»، قواعد الورد الجديدة |
+| 181 | [`57ced48`](https://github.com/islam8561/awbah-app/commit/57ced48) | `test/r8` | ٢١ ديسمبر | [50907836367](https://github.com/islam8561/awbah-app/actions/runs/50907836367) | الهوية البصرية |
+| 180 | [`0d88db4`](https://github.com/islam8561/awbah-app/commit/0d88db4) | `test/r8` | ٢١ ديسمبر | [50736162598](https://github.com/islam8561/awbah-app/actions/runs/50736162598) | المشاركة على شكل المصحف، ٤٨، TalkBack |
+| 179 | [`9570553`](https://github.com/islam8561/awbah-app/commit/9570553) | `test/r8` | ٢٠ ديسمبر | [50690921329](https://github.com/islam8561/awbah-app/actions/runs/50690921329) | التلاوة ترجع بعد الأذان، edge-to-edge |
+| 178 | [`243aa45`](https://github.com/islam8561/awbah-app/commit/243aa45) | `test/r8` | ٢٠ ديسمبر | [50685181026](https://github.com/islam8561/awbah-app/actions/runs/50685181026) | المواقيت والإشعارات من الهاتف نفسه، الأذان المختصر |
+| 177 | [`16672e4`](https://github.com/islam8561/awbah-app/commit/16672e4) | `test/r8` | ٢٠ ديسمبر | [50662637040](https://github.com/islam8561/awbah-app/actions/runs/50662637040) | كارت الجاهزية الصادق |
+| 176 | [`4d5d79a`](https://github.com/islam8561/awbah-app/commit/4d5d79a) | `test/r8` | ٢٠ ديسمبر | [50617035960](https://github.com/islam8561/awbah-app/actions/runs/50617035960) | — |
+| 175 | [`95892eb`](https://github.com/islam8561/awbah-app/commit/95892eb) | `test/r8` | ١٨ ديسمبر | [50400804962](https://github.com/islam8561/awbah-app/actions/runs/50400804962) | — |
+| 174 | [`a0f73f0`](https://github.com/islam8561/awbah-app/commit/a0f73f0) | `test/r8` | ١٨ ديسمبر | [50293220595](https://github.com/islam8561/awbah-app/actions/runs/50293220595) | — |
+| 173 | [`339ea11`](https://github.com/islam8561/awbah-app/commit/339ea11) | `test/r8` | ١٧ ديسمبر | [50182981093](https://github.com/islam8561/awbah-app/actions/runs/50182981093) | — |
+| 172 | [`17f880c`](https://github.com/islam8561/awbah-app/commit/17f880c) | `test/r8` | ١٧ ديسمبر | [50166837609](https://github.com/islam8561/awbah-app/actions/runs/50166837609) | — |
+| 171 | [`da9e541`](https://github.com/islam8561/awbah-app/commit/da9e541) | `test/r8` | ١٦ ديسمبر | [49729451558](https://github.com/islam8561/awbah-app/actions/runs/49729451558) | تصليح تعطّل ١٦٨ اللي ظهر في Play Console |
+| 170 | [`b9dcb7d`](https://github.com/islam8561/awbah-app/commit/b9dcb7d) | `test/r8` | ١٦ ديسمبر | [49718482353](https://github.com/islam8561/awbah-app/actions/runs/49718482353) | — |
+| 169 | [`4aac403`](https://github.com/islam8561/awbah-app/commit/4aac403) | `test/r8` | ١٥ ديسمبر | [49541046929](https://github.com/islam8561/awbah-app/actions/runs/49541046929) | أول نسخة بـR8 |
+| **168** | [`0d7d9b7`](https://github.com/islam8561/awbah-app/commit/0d7d9b7) | `main` | ١٣ ديسمبر | [49168843428](https://github.com/islam8561/awbah-app/actions/runs/49168843428) | **الرسمية، على Google Play من ٢٢ ديسمبر** |
+| 167 | [`38586d9`](https://github.com/islam8561/awbah-app/commit/38586d9) | `main` | ١٣ ديسمبر | [49165838455](https://github.com/islam8561/awbah-app/actions/runs/49165838455) | — |
+| 166 | [`1f5719c`](https://github.com/islam8561/awbah-app/commit/1f5719c) | `main` | ١٣ ديسمبر | [49161404413](https://github.com/islam8561/awbah-app/actions/runs/49161404413) | — |
+| 165 | [`c578ea3`](https://github.com/islam8561/awbah-app/commit/c578ea3) | `test/v165` | ١٣ ديسمبر | [49146413829](https://github.com/islam8561/awbah-app/actions/runs/49146413829) | — |
+| 164 | [`440ec25`](https://github.com/islam8561/awbah-app/commit/440ec25) | `test/v164` | ١٣ ديسمبر | [49145872291](https://github.com/islam8561/awbah-app/actions/runs/49145872291) | — |
+| 163 | [`411a620`](https://github.com/islam8561/awbah-app/commit/411a620) | `test/v163` | ١٣ ديسمبر | [49142350985](https://github.com/islam8561/awbah-app/actions/runs/49142350985) | — |
+| 162 | [`a81fa2d`](https://github.com/islam8561/awbah-app/commit/a81fa2d) | `test/v162` | ١٣ ديسمبر | [49106079846](https://github.com/islam8561/awbah-app/actions/runs/49106079846) | أول نسخة بمفتاح الإصدار |
+| 161 | [`6037648`](https://github.com/islam8561/awbah-app/commit/6037648) | `test/v145` | ١٢ ديسمبر | [48968579443](https://github.com/islam8561/awbah-app/actions/runs/48968579443) | — |
+
+**ملفات محفوظة على طول (releases):** ١٥٢ · ١٥٤ · ١٥٥ · ١٦١ · ١٦٦ · ١٦٧ · ١٦٨ ([الصفحة](https://github.com/islam8561/awbah-app/releases)). مفيش release لأي نسخة اختبار بعد ١٦٨. **نشر ١٨٥ كـrelease بيخليها متاحة لأي حد**، فده قرار إسلام.
+
+**قبل ١٦١:** البناءات ١٢٨ و١٣٦–١٤٧ متكتوبة في [`../history.md`](../history.md) و[`../../CLAUDE.md`](../../CLAUDE.md)، وكانت موقّعة بمفتاح تجربة، فما بتتحدّثش فوق بعضها مع اللي بعد ١٦٢.

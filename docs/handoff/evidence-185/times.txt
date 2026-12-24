@@ -1,0 +1,73 @@
+فحص «times» على e0b869f، تشغيل 51458952308، مهمة 159019110175 (٢٣ ديسمبر ٢٠٢٦). الناتج من غير سطور التنصيب.
+
+$ # مكانين لنفس الملف: Maven Central بيرفض أحيانًا (429)، والبصمة تحت بتضمن إنه هو بالظبط
+# مكانين لنفس الملف: Maven Central بيرفض أحيانًا (429)، والبصمة تحت بتضمن إنه هو بالظبط
+for u in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+  curl -fsSL --retry 2 -o "$RUNNER_TEMP/json.jar" "$u/org/json/json/20240303/json-20240303.jar" && break
+done
+echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+/home/runner/work/_temp/json.jar: OK
+
+$ git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48 43b625897d1cb3d0d57dfb29b1078ea8c4a5a9f1 ff277a56d67f9cbf69010f5ed7973543ea1c6492
+git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48 43b625897d1cb3d0d57dfb29b1078ea8c4a5a9f1 ff277a56d67f9cbf69010f5ed7973543ea1c6492
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+From https://github.com/islam8561/awbah-app
+ * branch            0d7d9b70bff4e943b845f39a5e75d67bc38e8f48 -> FETCH_HEAD
+ * branch            43b625897d1cb3d0d57dfb29b1078ea8c4a5a9f1 -> FETCH_HEAD
+ * branch            ff277a56d67f9cbf69010f5ed7973543ea1c6492 -> FETCH_HEAD
+
+$ node tools/calc-parity.js "$RUNNER_TEMP/json.jar"
+node tools/calc-parity.js "$RUNNER_TEMP/json.jar"
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+✓ القاهرة · المصرية · أرقام عربية · تعديل دقايق: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ الرياض · أم القرى (عشاء ٩٠ + رمضان) · أرقام لاتيني: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ لندن · رابطة العالم · حنفي · توقيت صيفي: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ أوسلو · رابطة العالم · خط عرض عالي: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ نيويورك · ISNA: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ جاكرتا · سنغافورة وماليزيا: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ كراتشي · حنفي · +٦٠ صيفي يدوي: 399/399 يوم، 1995 صلاة، 798 ذكر
+✓ ترومسو · شمس منتصف الليل: 399/399 يوم، 1635 صلاة، 646 ذكر، 152 يوم فيه «—»
+✓ سفالبارد · ليل قطبي طويل: 399/399 يوم، 1312 صلاة، 519 ذكر، 279 يوم فيه «—»
+✓ القطب الجنوبي · ٩٠ درجة: 399/399 يوم، 399 صلاة، 0 ذكر، 399 يوم فيه «—»
+✓ الدوحة · قطر (عشاء ٩٠) · صلوات مقفولة وأصوات خاصة: 399/399 يوم، 1995 صلاة، 798 ذكر
+
+✓ التطابق كامل: صفر دقيقة وصفر حرف في كل الحالات
+
+$ node tools/notes-parity.js "$RUNNER_TEMP/json.jar"
+node tools/notes-parity.js "$RUNNER_TEMP/json.jar"
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+✓ لندن · تغيير التوقيت الصيفي في النص: 167 من 167 إشعار متطابق (20 نوع) — القديم كان هيقف عند ١٠٠ من 167
+✓ جاكرتا · من غير الصلاة على النبي ولا الثلث: 117 من 117 إشعار متطابق (17 نوع) — القديم كان هيقف عند ١٠٠ من 117
+✓ القاهرة · مذكر · أرقام عربية: 167 من 167 إشعار متطابق (20 نوع) — القديم كان هيقف عند ١٠٠ من 167
+✓ الرياض · مؤنث · لاتيني · رمضان (إمساك وإفطار): 179 من 179 إشعار متطابق (23 نوع) — القديم كان هيقف عند ١٠٠ من 179
+✓ الرياض · مؤنث · لاتيني · رمضان (إمساك وإفطار) · سنة كاملة: 9176 من 9176 إشعار متطابق (23 نوع)
+✓ لندن · تغيير التوقيت الصيفي في النص · سنة كاملة: 9176 من 9176 إشعار متطابق (23 نوع)
+✓ القاهرة · مذكر · أرقام عربية · سنة كاملة: 9179 من 9179 إشعار متطابق (23 نوع)
+✓ الرياض · مؤنث · لاتيني · رمضان (إمساك وإفطار) · مزامنة ١٢:٣٠ بعد نص الليل: الثلث الأخير الليلة دي
+✓ لندن · تغيير التوقيت الصيفي في النص · مزامنة ١٢:٣٠ بعد نص الليل: الثلث الأخير الليلة دي
+✓ القاهرة · مذكر · أرقام عربية · مزامنة ١٢:٣٠ بعد نص الليل: الثلث الأخير الليلة دي
+
+✓ الإشعارات من الموبايل بعد ٢٠ يوم من غير فتح = اللي كان التطبيق هيعمله بالظبط
+
+$ node tools/dst-saved.js "$RUNNER_TEMP/json.jar"
+node tools/dst-saved.js "$RUNNER_TEMP/json.jar"
+  JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+  MAVEN_ARGS: -ntp
+✓ القاهرة ربيع: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ القاهرة ربيع، آخر يوم محفوظ: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ الرياض (من غير تغيير): الجديد ما اتلمسش · 0d7d9b7: 0 أذان غلط ← ✓ اتصلّح · 43b6258: 0 أذان غلط ← ✓ اتصلّح
+✓ أوسلو ربيع: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ لندن ربيع: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ نيويورك خريف: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ لندن خريف: الجديد ما اتلمسش · 0d7d9b7: 5 أذان غلط ← ✓ اتصلّح · 43b6258: 5 أذان غلط ← ✓ اتصلّح
+✓ البيانات القديمة بترجع مظبوطة

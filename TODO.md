@@ -1,6 +1,7 @@
 # أوبة — المتبقّي
 
-> **آخر تحديث: ٢٣ ديسمبر ٢٠٢٦.** هنا اللي لسه ما خلصش بس. كل اللي اتعمل وتفاصيله في [`docs/history.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/history.md)، والجديد في كل نسخة في [`FEATURES.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/FEATURES.md).
+> **ملف التسليم الكامل (لأي حد هيكمّل المشروع): [`docs/HANDOFF.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/HANDOFF.md).**
+> **آخر تحديث: ٢٤ ديسمبر ٢٠٢٦.** هنا اللي لسه ما خلصش بس. كل اللي اتعمل وتفاصيله في [`docs/history.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/history.md)، والجديد في كل نسخة في [`FEATURES.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/FEATURES.md).
 > - **عند الناس دلوقتي:** ١٦٨ على Google Play (من ٢٢ ديسمبر).
 > - **آخر نسخة اختبار:** ١٨٥ (`test/r8` من `e0b869f`، ٢٣ ديسمبر): [صفحة البناء](https://github.com/islam8561/awbah-app/actions/runs/51460157458). الملف اسمه «awbah»، وبيتمسح من هناك يوم ٢٨ ديسمبر. فيها كل اللي في ١٨٤ + الـ١٥ تصليح اللي بعدها (القايمة في `docs/history.md`).
 > - **١٨٤ واللي قبلها (بعد ١٦٨) ما تتنشرش للعامة:** فيها أخطاء اتصلّحت في ١٨٥.
