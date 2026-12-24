@@ -212,9 +212,26 @@ final class WidgetUi {
 
     // ---------- drawing ----------
     static void update(Context c, JSONObject d, PrayerCore.State st, long now) {
+        update(c, d, st, now, null, null);
+    }
+
+    // A newly added widget may not appear in getAppWidgetIds yet. Keep both sources.
+    private static int[] includeRequested(int[] known, int[] requested) {
+        if (requested == null || requested.length == 0) return known;
+        java.util.LinkedHashSet<Integer> ids = new java.util.LinkedHashSet<>();
+        for (int id : known) ids.add(id);
+        for (int id : requested) if (id > 0) ids.add(id);
+        int[] result = new int[ids.size()];
+        int index = 0;
+        for (int id : ids) result[index++] = id;
+        return result;
+    }
+
+    static void update(Context c, JSONObject d, PrayerCore.State st, long now,
+                       int[] fullIds, int[] smallIds) {
         AppWidgetManager wm = AppWidgetManager.getInstance(c);
         SharedPreferences sp = c.getSharedPreferences(P, Context.MODE_PRIVATE);
-        for (int id : ids(c, PrayerWidget.class)) {
+        for (int id : includeRequested(ids(c, PrayerWidget.class), fullIds)) {
             try {
                 long last = sp.getLong("m_" + id, 0);
                 if (last > 0 && now - last < IDLE) wm.updateAppWidget(id, tasbih(c, d, id, now));
@@ -224,17 +241,19 @@ final class WidgetUi {
                 }
             } catch (Exception ignored) { }
         }
-        int[] small = ids(c, PrayerWidgetSmall.class);
+        int[] small = includeRequested(ids(c, PrayerWidgetSmall.class), smallIds);
         if (small.length > 0) {
             try { wm.updateAppWidget(small, small(c, d, st, now)); } catch (Exception ignored) { }
         }
     }
 
     /** draws the widgets again from the saved data (a tap, a resize, a setting) without the rest of PrayerCore.refresh */
-    static void redraw(Context c) {
+    static void redraw(Context c) { redraw(c, null); }
+
+    static void redraw(Context c, int[] fullIds) {
         JSONObject d = PrayerCore.load(c);
         long now = System.currentTimeMillis();
-        update(c, d, PrayerCore.state(d, now), now);
+        update(c, d, PrayerCore.state(d, now), now, fullIds, null);
     }
 
     static RemoteViews full(Context c, AppWidgetManager wm, JSONObject d, PrayerCore.State st, long now, int id) {

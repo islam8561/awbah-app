@@ -153,11 +153,20 @@ public final class PrayerCore {
 
     /** boot: جايين من BOOT_COMPLETED */
     static void refresh(Context c, BroadcastReceiver.PendingResult done, boolean boot) {
+        refresh(c, done, boot, null, null);
+    }
+
+    static void refreshWidgets(Context c, int[] fullIds, int[] smallIds) {
+        refresh(c, null, false, fullIds, smallIds);
+    }
+
+    private static void refresh(Context c, BroadcastReceiver.PendingResult done, boolean boot,
+                                int[] fullIds, int[] smallIds) {
         JSONObject d = load(c);
         long now = System.currentTimeMillis();
         State st = state(d, now);
         try { notifyNext(c, d, st); } catch (Exception ignored) {}
-        try { updateWidgets(c, d, st, now); } catch (Exception ignored) {}
+        try { WidgetUi.update(c, d, st, now, fullIds, smallIds); } catch (Exception ignored) {}
         try { adhanIfDue(c, d, now, boot); } catch (Exception ignored) {}
         try { scheduleAdhanAlarm(c, d, now); } catch (Exception ignored) {}
         try { scheduleDhikr(c, d, now); } catch (Exception ignored) {}

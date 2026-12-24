@@ -9,7 +9,7 @@ import android.os.Bundle;
 public class PrayerWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        PrayerCore.refresh(context);
+        PrayerCore.refreshWidgets(context, ids, null);
     }
     @Override
     public void onEnabled(Context context) {
@@ -18,7 +18,7 @@ public class PrayerWidget extends AppWidgetProvider {
     /** resized: rows are shown or hidden to fit the new height */
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
-        WidgetUi.redraw(context);
+        WidgetUi.redraw(context, new int[]{id});
     }
     @Override
     public void onDeleted(Context context, int[] ids) {

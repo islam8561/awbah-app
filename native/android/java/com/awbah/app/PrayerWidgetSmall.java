@@ -8,7 +8,7 @@ import android.content.Context;
 public class PrayerWidgetSmall extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        PrayerCore.refresh(context);
+        PrayerCore.refreshWidgets(context, null, ids);
     }
     @Override
     public void onEnabled(Context context) {
