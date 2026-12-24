@@ -1,22 +1,22 @@
 # تسليم مشروع «أوبة» — ابدأ من هنا
 
 > **اتكتب ٢٤ ديسمبر ٢٠٢٦** (بتوقيت القاهرة)، بطلب إسلام، عشان أي حد (Claude أو ChatGPT أو مبرمج) يكمّل من غير ما يرجع لأي محادثة قديمة.
-> **أحدث نسخة مبنية ومعتمدة كمرجع: ١٨٥.** المرحلة دي توثيق بس: ما اتغيّرش فيها سطر في التطبيق، وما اتعملش بناء ولا نشر ولا تجارب جديدة.
+> **آخر نسخة اختبار ١٨٦.** ننتظر تجربة الودجت على POCO X3 Pro. تفاصيل تجربة ١٨٥ في [المفكرة](../TODO.md).
 > لو الملف ده اتعارض مع الكود أو مع كوميت أحدث منه، **الكود هو الصح**، وحدّث الملف.
 
-**In one paragraph (English):** Awbah is an Arabic Islamic Android app (`com.awbah.app`): one large web page (`www/index.html`) inside Capacitor 8, plus native Java for adhan, notifications and widgets. Public release: **168** on Google Play. Latest test build: **185**, commit `e0b869f`, not merged to `main`, not published. Work happens on branch `claude/gracious-pascal-p3rh50`. Never build, merge to `main`, publish or change Firebase without the owner's (Islam's) explicit approval. Talk to him in simple Egyptian Arabic; app UI text is formal Arabic.
+**In one paragraph (English):** Awbah is an Arabic Islamic Android app (`com.awbah.app`): one large web page (`www/index.html`) inside Capacitor 8, plus native Java for adhan, notifications and widgets. Public release: **168** on Google Play. Latest test build: **186**, commit `7451c43`, not merged to `main`, not published. Work happens on branch `claude/gracious-pascal-p3rh50`. Never build, merge to `main`, publish or change Firebase without the owner's (Islam's) explicit approval. Talk to him in simple Egyptian Arabic; app UI text is formal Arabic.
 
 ## ١. الحالة في دقيقة
 
 | | |
 |---|---|
 | **عند الناس** | ١٦٨ على Google Play من ٢٢ ديسمبر ٢٠٢٦ (`main` @ `0d7d9b7`، [release](https://github.com/islam8561/awbah-app/releases/tag/build-168)) |
-| **آخر نسخة اختبار** | **١٨٥** من `e0b869f3a6bfb0631353b892493fc4586a868e8a` على `test/r8` ([صفحة البناء](https://github.com/islam8561/awbah-app/actions/runs/51460157458)) |
-| **⚠️ ملف ١٨٥** | GitHub بيمسحه **٢٨ ديسمبر ٢٠٢٦ ١١:١١ م بتوقيت عالمي (UTC)**. بعدها محتاج بناء جديد من نفس الكوميت، ورقمه هيبقى أكبر من ١٨٥ |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50`: كود التطبيق فيه هو كود ١٨٥ بالظبط، واللي بعد `e0b869f` وثائق بس |
-| **`main`** | كود تطبيق ١٦٨، ومعاه وثائق وكتب اتحدّثت بعدها. **١٨٥ مش مدموجة فيه** |
-| **فحوص ١٨٥** | الـ٨ مهام خضرا على نفس الكوميت ([التشغيل](https://github.com/islam8561/awbah-app/actions/runs/51458952308)، والأرقام محفوظة في [`handoff/evidence-185.md`](handoff/evidence-185.md)) |
-| **اللي واقف عليه الشغل** | إسلام يجرّب ١٨٥ على موبايل حقيقي، وبعدها يوافق على الإصدار |
+| **آخر نسخة اختبار** | **١٨٦** من `7451c434618aa54411d4e983e796eb27022921ac` على `test/r8` ([البناء](https://github.com/islam8561/awbah-app/actions/runs/51621873426)) |
+| **ملف ١٨٦** | ينتهي 2026-12-29 16:13 UTC |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50`: كود التطبيق فيه هو كود ١٨٦ بالظبط، واللي بعد `7451c43` وثائق بس |
+| **`main`** | كود تطبيق ١٦٨، ومعاه وثائق وكتب اتحدّثت بعدها. **١٨٦ مش مدموجة فيه** |
+| **فحوص ١٨٦** | نجحت [المهام الثماني](https://github.com/islam8561/awbah-app/actions/runs/51620801552)، ومنها محاكاة تأخر قائمة الودجت في أندرويد ١٢ |
+| **اللي واقف عليه الشغل** | إسلام يجرّب ١٨٦ على بوكو، وبعدها يوافق على الإصدار |
 
 **١٦٩ لـ١٨٤ ما يتنشروش للعامة:** نسخ اختبار فيها أخطاء اتصلّحت بعدها.
 
@@ -128,7 +128,7 @@ node tools/check.js --quick
 **نسخة اختبار (بإذن إسلام):** الفحوص خضرا ← حدّث `WN.v` في الصفحة لرقم البناء الجاي ← ادفع نفس الكوميت لـ`test/r8` ← الملف «awbah» (APK وAAB) بيطلع في صفحة التشغيل وبيتمسح بعد ٥ أيام. رقم النسخة = رقم التشغيل. أي تشغيل فاشل بياخد رقم، فـ`WN.v` لازم يتراجع عليه.
 
 **الإصدار الرسمي (بعد التجربة والموافقة)** بالترتيب اللي في [`TODO.md`](../TODO.md): دمج في `main` ومعاه `privacy.html` و`delete.html` ← الاختبار المغلق، وتحديث موبايل عليه ١٦٨ من المتجر ← ٢٠٪ ← ١٠٠٪ ← `play.latest`.
-> **انتبه:** الدمج في `main` بيبني من جديد **برقم أكبر**، فالملف اللي بيترفع لجوجل مش هو ملف ١٨٥ نفسه. والبناء على `main` بينشر release للعامة على GitHub لوحده.
+> **انتبه:** الدمج في `main` بيبني من جديد **برقم أكبر**، فالملف اللي بيترفع لجوجل مش هو ملف ١٨٦ نفسه. والبناء على `main` بينشر release للعامة على GitHub لوحده.
 
 **المفاتيح والحسابات** (ولا واحد منهم في الريبو):
 
@@ -139,10 +139,10 @@ node tools/check.js --quick
 | إعداد Firebase للصفحة | `www/firebase-config.js` و`firebase/google-services.json` (معرّفات عامة، والحماية في `firestore.rules`) |
 
 ## ٨. المفتوح
-**مستني إسلام** (التفاصيل في [`TODO.md`](../TODO.md)): تجربة ١٨٥ على الموبايل · موافقته على الإصدار · خطوات Play Console · زرار «تثبيت» على هونر وبوكو · كتب PDF اللي نصها بيتنسخ غلط.
+**مستني إسلام** (التفاصيل في [`TODO.md`](../TODO.md)): تجربة ١٨٦ على بوكو · موافقته على الإصدار · خطوات Play Console · زرار «تثبيت» على هونر وبوكو · كتب PDF اللي نصها بيتنسخ غلط.
 
 **مش مثبت:**
-- **الودجت على بوكو وهونر:** السكوت اتصلّح، بس سبب الهاتف نفسه لسه. نص الرسالة اللي هتظهر بيحدد السبب:
+- **الودجت على بوكو وهونر:** نجحت الإضافة على هونر في ١٨٥. على بوكو ظهرت الخانات فارغة بعد الإضافة اليدوية. اختبر في ١٨٦ ظهور المواقيت وفتح نافذة الإضافة كلًّا على حدة. نص الرسالة اللي هتظهر بيحدد السبب:
 
 | الرسالة | معناها |
 |---|---|
