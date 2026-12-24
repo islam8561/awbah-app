@@ -1,14 +1,14 @@
 # أوبة — المتبقّي
 
-> **آخر تحديث: ٢٣ ديسمبر ٢٠٢٦.** هنا اللي لسه ما خلصش بس. كل اللي اتعمل وتفاصيله في [`docs/history.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/history.md)، والجديد في كل نسخة في [`FEATURES.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/FEATURES.md).
+> **ملف التسليم الكامل (لأي حد هيكمّل المشروع): [`docs/HANDOFF.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/HANDOFF.md).**
+> **آخر تحديث: ٢٤ ديسمبر ٢٠٢٦.** هنا اللي لسه ما خلصش بس. كل اللي اتعمل وتفاصيله في [`docs/history.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/history.md)، والجديد في كل نسخة في [`FEATURES.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/FEATURES.md).
 > - **عند الناس دلوقتي:** ١٦٨ على Google Play (من ٢٢ ديسمبر).
-> - **آخر نسخة اختبار:** ١٨٤ (`test/r8` من `e52a457`، ٢٣ ديسمبر): [صفحة البناء](https://github.com/islam8561/awbah-app/actions/runs/51430680732). الملف اسمه «awbah»، وبيتمسح من هناك يوم ٢٨ ديسمبر.
-> - **بعد ١٨٤ على فرع الشغل (مش جوّه ١٨٤، وتنزل مع البناء الجاي):** ١٥ تصليح صغير من سؤال «الهاتف ردّ متأخر أو المستخدم ضغط مرتين؟». أهمهم: اللي يختار مدينته باليد والهاتف لسه بيدوّر على الموقع، اختياره بقى هو اللي يفضل. القايمة كلها في `docs/history.md` («بعد البناء»).
-> - **١٨٣ واللي قبلها (بعد ١٦٨) ما تتنشرش للعامة:** فيها أخطاء اتصلّحت في ١٨٤.
+> - **آخر نسخة اختبار:** ١٨٥ (`test/r8` من `e0b869f`، ٢٣ ديسمبر): [صفحة البناء](https://github.com/islam8561/awbah-app/actions/runs/51460157458). الملف اسمه «awbah»، وبيتمسح من هناك يوم ٢٨ ديسمبر. فيها كل اللي في ١٨٤ + الـ١٥ تصليح اللي بعدها (القايمة في `docs/history.md`).
+> - **١٨٤ واللي قبلها (بعد ١٦٨) ما تتنشرش للعامة:** فيها أخطاء اتصلّحت في ١٨٥.
 > - **فرع الشغل:** `claude/gracious-pascal-p3rh50` (اللينكات هنا بتفتح منه، ومع الإصدار الرسمي كله بينزل على `main`).
 
 ## ١. الطريق للتحديث الجاي (بالترتيب)
-- [ ] **(١) إسلام يجرّب ١٨٤ على الموبايل:** القايمة في (٢) تحت.
+- [ ] **(١) إسلام يجرّب ١٨٥ على الموبايل:** القايمة في (٢) تحت.
 - [ ] **(٢) موافقة إسلام على الإصدار.** لحد ما يقولها مفيش دمج في `main` ولا نشر.
 - [ ] **(٣) إصدار رسمي على `main`** (من عندنا): التطبيق، و`docs/privacy.html` و`docs/delete.html`، و`docs/version.json`.
 - [ ] **(٤) Play Console** (إسلام، والإجابات جاهزة في [`docs/play-launch.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/play-launch.md)): «أمان البيانات» ناقص فيه «الملفات والمستندات» · استبيان التصنيف العمري عشان «ورد مشترك» · إقرار المنبّه الدقيق والشاشة الكاملة لو ظهروا.
