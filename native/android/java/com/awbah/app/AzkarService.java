@@ -200,6 +200,13 @@ public class AzkarService extends Service {
             }
         }
         String t = evening ? "أذكار المساء" : "أذكار الصباح";
+        // An inexact alarm may wake this foreground service inside the quiet window.
+        // Satisfy Android's foreground requirement without vibrating or showing actions before rescheduling.
+        if (withStop && !fs) {
+            return new androidx.core.app.NotificationCompat.Builder(this, CH)
+                .setSmallIcon(R.drawable.ic_stat_awbah).setContentTitle(t)
+                .setSilent(true).setOnlyAlertOnce(true).build();
+        }
         Intent open = new Intent(this, MainActivity.class)
             .putExtra(WidgetUi.GO, evening ? "adhkar-masaa" : "adhkar-sabah")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

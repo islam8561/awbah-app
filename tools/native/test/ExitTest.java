@@ -56,8 +56,26 @@ public class ExitTest extends Sim{
     ShadowMediaPlayer.setMediaInfoProvider(ds->new ShadowMediaPlayer.MediaInfo(12000,0));Intent iq=new Intent(app,IqamaService.class).putExtra("name","العصر").putExtra("at",now());send(iq);ok(shown(IqamaService.ID),"الإقامة ظهرت");go(13000);ok(!shown(IqamaService.ID)&&!live.containsKey(IqamaService.class.getName()),"وراحت مع آخر الصوت");
     au.setRingerMode(AudioManager.RINGER_MODE_SILENT);send(new Intent(app,IqamaService.class).putExtra("name","العصر").putExtra("at",now()));ok(shown(IqamaService.ID)&&((IqamaService)live.get(IqamaService.class.getName()).s).mp==null,"إقامة والموبايل صامت: إشعار من غير صوت");go(13000);ok(!shown(IqamaService.ID),"وبيروح بعد ١٢ ثانية");au.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
     send(new Intent(app,IqamaService.class).putExtra("name","العصر").putExtra("at",now()-6*MIN));ok(!shown(IqamaService.ID),"إقامة متأخرة");PrayerCore.foreground=true;send(new Intent(app,IqamaService.class).putExtra("name","العصر").putExtra("at",now()));ok(!shown(IqamaService.ID),"إقامة والتطبيق مفتوح");PrayerCore.foreground=false;
-    // الأذكار: تفضل كتذكير بعد الصوت، وزر الإيقاف بيشيلها
-    send(new Intent(app,AzkarService.class).putExtra("k","s").putExtra("at",now()));ok(shown(AzkarService.ID),"الأذكار");go(13000);Notification z=shadowOf(nm).getNotification(AzkarService.ID);ok(z!=null&&(z.actions==null||z.actions.length==0)&&!live.containsKey(AzkarService.class.getName()),"التذكير بيفضل من غير زرار");nm.cancel(AzkarService.ID);
+    // ينتهي اختبار الإقامة داخل فترة الهدوء. تنبيه متأخر يصل هنا لا يتكلم ثم يُستأنف مرة واحدة.
+    long quietUntil = PrayerCore.afterPrayer(d, now());
+    ok(quietUntil > now(), "وقت الاختبار داخل الصلاة");
+    send(new Intent(app,AzkarService.class).putExtra("k","s").putExtra("at",now()));
+    ok(!shown(AzkarService.ID) && !live.containsKey(AzkarService.class.getName()), "سكون الأذكار أثناء الصلاة");
+    ok(sp().getLong("azLater",0)==quietUntil,"التأجيل لنهاية فترة الهدوء");
+    Intent afterPrayer = null;
+    for (ShadowAlarmManager.ScheduledAlarm alarm : sa.getScheduledAlarms()) {
+      Intent i = shadowOf(alarm.operation).getSavedIntent();
+      if (i.getLongExtra("once",0)==quietUntil && alarm.getTriggerAtMs()==quietUntil) afterPrayer=new Intent(i);
+    }
+    assertNotNull("منبّه الأذكار بعد الصلاة",afterPrayer);
+    go(quietUntil - now());
+    send(afterPrayer);
+    ok(shown(AzkarService.ID) && sp().getLong("azLater",0)==0,"عودة الأذكار بعد الصلاة");
+    go(13000);
+    Notification z=shadowOf(nm).getNotification(AzkarService.ID);
+    ok(z!=null && z.actions!=null && z.actions.length==1 && "تأجيل ٣٠ دقيقة".contentEquals(z.actions[0].title)
+        && !live.containsKey(AzkarService.class.getName()),"بعد الصوت يظل التأجيل وحده دون زر الإيقاف");
+    nm.cancel(AzkarService.ID);
     send(new Intent(app,AzkarService.class).putExtra("k","m").putExtra("at",now()));go(2000);send(new Intent(app,AzkarService.class).setAction(AzkarService.A_STOP));ok(!shown(AzkarService.ID)&&!live.containsKey(AzkarService.class.getName()),"إيقاف صوت الأذكار");
     // والموبايل صامت: التذكير بيوصل ويفضل، ومن غير صوت
     au.setRingerMode(AudioManager.RINGER_MODE_SILENT);send(new Intent(app,AzkarService.class).putExtra("k","s").putExtra("at",now()));ok(shown(AzkarService.ID)&&!live.containsKey(AzkarService.class.getName()),"الأذكار والموبايل صامت: التذكير بيفضل");z=shadowOf(nm).getNotification(AzkarService.ID);ok(z!=null&&(z.flags&Notification.FLAG_ONLY_ALERT_ONCE)!=0,"من غير اهتزاز تاني");nm.cancel(AzkarService.ID);au.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
