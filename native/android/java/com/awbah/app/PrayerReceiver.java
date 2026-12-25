@@ -15,6 +15,10 @@ public class PrayerReceiver extends BroadcastReceiver {
             WidgetUi.onAction(context, intent);
             return;
         }
+        if (AzkarService.SNOOZE.equals(a)) {
+            AzkarService.snooze(context, intent);
+            return;
+        }
         if (SalatService.STOP.equals(a)) {
             SalatService.dismiss(intent.getLongExtra("at", 0));
             return;

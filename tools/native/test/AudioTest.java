@@ -20,6 +20,94 @@ public class AudioTest extends Sim{
   Intent iq(){return new Intent(app,IqamaService.class).putExtra("name","الظهر").putExtra("at",now());}
   boolean on(Class<?> c){Live L=live.get(c.getName());if(L==null)return false;try{java.lang.reflect.Field f=c.getDeclaredField("mp");f.setAccessible(true);return f.get(L.s)!=null;}catch(Exception e){throw new RuntimeException(e);}}
   void quit(){for(Live L:new ArrayList<>(live.values()))L.c.destroy();live.clear();nm.cancelAll();au.setMode(AudioManager.MODE_NORMAL);Am.held=null;PrayerCore.adhanFocus(app,false);}
+  private Intent nextAzkar(long when) {
+    Intent found = null;
+    for (ShadowAlarmManager.ScheduledAlarm alarm : sa.getScheduledAlarms()) {
+      Intent intent = shadowOf(alarm.operation).getSavedIntent();
+      if (intent.getComponent() == null || !AzkarService.class.getName().equals(intent.getComponent().getClassName())) continue;
+      assertNull("Only one alarm for this reminder", found);
+      assertEquals(when, alarm.getTriggerAtMs());
+      found = new Intent(intent);
+    }
+    assertNotNull("Missing azkar alarm", found);
+    return found;
+  }
+
+  @Test @Config(sdk=31) public void snoozeAndQuietWindow() throws Exception {
+    init();
+    long start = now();
+    JSONObject d = J(read("new_rp.json"));
+    // A reminder 30 minutes from now lands in a prayer starting at +10 with iqama at +25.
+    d.put("dqOn", true).put("dq", 15).put("ev", new JSONArray().put(
+        new JSONObject().put("t", start + 10*MIN).put("iq", 15)));
+    d.getJSONObject("azk").put("ts", new JSONArray().put(
+        new JSONObject().put("k","m").put("t",start + 3*HOUR)));
+    PrayerCore.save(app, d.toString());
+    send(az());
+    assertTrue(on(AzkarService.class));
+    Notification note = shadowOf(nm).getNotification(AzkarService.ID);
+    assertEquals(2, note.actions.length);
+    assertEquals("تأجيل ٣٠ دقيقة", note.actions[1].title.toString());
+    Intent click = new Intent(shadowOf(note.actions[1].actionIntent).getSavedIntent());
+    new PrayerReceiver().onReceive(app,click);
+    assertFalse(on(AzkarService.class));
+    assertFalse(shown(AzkarService.ID));
+    assertEquals(start + 30*MIN, sp().getLong("azLater",0));
+    assertEquals(start + 40*MIN, PrayerCore.afterPrayer(d,start + 30*MIN));
+    assertFalse(PrayerCore.prayerQuiet(d,start + 40*MIN));
+    assertFalse(PrayerCore.prayerQuiet(d,start + 10*MIN - 1));
+    assertTrue(PrayerCore.prayerQuiet(d,start + 10*MIN));
+    nextAzkar(start + 40*MIN);
+    go(1000);
+    new PrayerReceiver().onReceive(app,click);
+    PrayerCore.scheduleAzkar(app,PrayerCore.load(app),now());
+    Intent delayed = nextAzkar(start + 40*MIN);
+    assertEquals("s", delayed.getStringExtra("k"));
+    advance(start + 40*MIN);
+    send(delayed);
+    assertTrue(on(AzkarService.class));
+    assertEquals(0,sp().getLong("azLater",0));
+    nextAzkar(start + 3*HOUR);
+    AzkarService.inst.end(true);
+    note = shadowOf(nm).getNotification(AzkarService.ID);
+    assertEquals(1,note.actions.length);
+    new PrayerReceiver().onReceive(app, shadowOf(note.actions[0].actionIntent).getSavedIntent());
+    nextAzkar(now()+30*MIN);
+    d.getJSONObject("rx").getJSONObject("az").put("s",false);
+    PrayerCore.scheduleAzkar(app,d,now());
+    assertEquals(0,sp().getLong("azLater",0));
+    nextAzkar(start + 3*HOUR);
+    quit();
+  }
+
+  @Test @Config(sdk=31) public void localNamesAndPrayerProtection() throws Exception {
+    init();
+    android.location.Address address = new android.location.Address(new Locale("ar"));
+    address.setAddressLine(0,"private");
+    assertEquals("", AwbahNativePlugin.areaLabel(address));
+    address.setSubLocality("صندفا");
+    address.setLocality("صندفا");
+    address.setSubAdminArea("بني مزار");
+    address.setAdminArea("المنيا");
+    assertEquals("صندفا، بني مزار، المنيا", AwbahNativePlugin.areaLabel(address));
+    long t = now();
+    JSONObject d = J(read("new_full.json"));
+    d.put("dqOn",true).put("dq",15).put("ev",new JSONArray().put(new JSONObject().put("t",t).put("iq",20)));
+    JSONArray fx = new JSONArray();
+    for (String id : new String[]{"al-rm_nawm","al-personal"})
+        fx.put(new JSONObject().put("id",id).put("at",t+2*MIN).put("ti",id));
+    d.getJSONObject("rx").put("fx",fx).put("nr",new JSONArray());
+    List<PrayerNotes.Ev> notes = PrayerNotes.delivery(d,t,t+HOUR,TimeZone.getDefault());
+    assertEquals(2,notes.size());
+    assertEquals("al-personal",notes.get(0).id);
+    assertEquals(t+2*MIN,notes.get(0).at);
+    assertEquals(t+35*MIN,notes.get(1).at);
+    assertEquals(1,PrayerNotes.delivery(d,t+20*MIN,t+HOUR,TimeZone.getDefault()).size());
+    d.put("dqOn",false);
+    assertEquals(t+2*MIN,PrayerCore.afterPrayer(d,t+2*MIN));
+    quit();
+  }
+
   void all()throws Exception{init();
     // ١) الترتيب: خدمة في المقدمة ← الصوت ← التشغيل
     long at=now();send(adhan(at));ok(AdhanService.playing&&PrayerCore.adhanFocusHeld()&&Am.refused==0,"الأذان ماسك الصوت من أول طلب (مرفوض "+Am.refused+")");

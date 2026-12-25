@@ -27,6 +27,42 @@ public class AwbahNativePlugin extends Plugin {
     @Override
     protected void handleOnDestroy() { if (INST == this) INST = null; super.handleOnDestroy(); }
 
+    // Never use the full address, street, house number, POI or a plus code as the area label.
+    static String areaLabel(android.location.Address a) {
+        if (a == null) return "";
+        java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+        for (String part : new String[]{a.getSubLocality(), a.getLocality(), a.getSubAdminArea(), a.getAdminArea()}) {
+            if (part == null) continue;
+            String v = part.trim();
+            if (v.isEmpty() || v.length() > 48 || v.contains("+") || v.contains("\n")) continue;
+            names.add(v);
+            if (names.size() == 3) break;
+        }
+        return android.text.TextUtils.join("، ", names);
+    }
+
+    @PluginMethod
+    public void areaName(PluginCall call) {
+        Double lat = call.getDouble("lat"), lng = call.getDouble("lng");
+        if (lat == null || lng == null || !(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) {
+            call.resolve();
+            return;
+        }
+        Context app = getContext().getApplicationContext();
+        // The bridge and the prayer schedule never wait on the system's geocoding provider.
+        new Thread(() -> {
+            JSObject result = new JSObject();
+            try {
+                if (android.location.Geocoder.isPresent()) {
+                    android.location.Geocoder geo = new android.location.Geocoder(app, new java.util.Locale("ar"));
+                    java.util.List<android.location.Address> rows = geo.getFromLocation(lat, lng, 1);
+                    if (rows != null && !rows.isEmpty()) result.put("name", areaLabel(rows.get(0)));
+                }
+            } catch (Exception unavailable) { /* Offline or no provider: keep the city from the device's list. */ }
+            call.resolve(result);
+        }, "awbah-area").start();
+    }
+
     /** a button of the media notification was pressed: tell the page */
     static void emit(String a) {
         AwbahNativePlugin p = INST;

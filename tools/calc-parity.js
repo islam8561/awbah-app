@@ -48,22 +48,31 @@ const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='ob
     const noon=pk(today());noon.setHours(12);return JSON.stringify({data,X,noon:noon.getTime(),t0:today()})})()`),[N]);
   const {data,X,noon}=JSON.parse(J);
   // لا نكتفي بتطابق المنصّتين إن أخطأتا بنفس المقدار.
-  const saved=C.pr.azk||{},morning=saved.off??30,evening=saved.offM??saved.off??60;
+  const saved=C.pr.azk||{},morning=saved.off??45,evening=saved.offM??saved.off??60;
   if(!C.gap){
     const p=data.days[1].p,[s,m]=data.azk.ts;
     if(s.k!=='s'||s.t!==p[0][2]+morning*60000||m.k!=='m'||m.t!==p[3][2]+evening*60000)throw Error(C.name+' · موعد الأذكار');
   }
   if(C===CASES[0]){
+    const protection=await pg.evaluate(()=>__T(`(()=>{const t=ptimes(today()),m=60000,f=+t.fajr;
+      const old=[PR.dqOn,PR.dq,PR.iq];try{
+        PR.dqOn=true;PR.dq=15;PR.iq={...PR.iq,fajr:40};
+        const protectedTime=quietEnd(f+45*m);
+        const preview=azWin(azCfg()).includes(t12(hm(new Date(f+55*m))));
+        PR.dqOn=false;return [protectedTime===f+55*m,preview,quietEnd(f+45*m)===f+45*m];
+      }finally{[PR.dqOn,PR.dq,PR.iq]=old}
+    })()`));
+    if(!protection.every(Boolean))throw Error('فترة هدوء التذكيرات ومعاينتها '+protection);
     await pg.setViewportSize({width:360,height:720});
     await pg.evaluate(()=>__T('renderAzk();ssOpen("azk")'));
     const choose=(key,n)=>pg.locator(`#ssB [data-ssr="${key}"][data-ssrv="${n}"]`).evaluate(el=>el.click());
     const selected=()=>pg.locator('#ssB [data-ssr][aria-checked=true]').evaluateAll(xs=>xs.map(x=>+x.dataset.ssrv).join(','));
-    if(await selected()!=='30,60')throw Error('القيم الافتراضية للأذكار');
-    await choose('offM',15);await choose('off',45);
+    if(await selected()!=='45,60')throw Error('القيم الافتراضية للأذكار');
+    await choose('offM',15);await choose('off',30);
     await pg.locator('#ssOk').evaluate(el=>el.click());
     const result=await pg.evaluate(()=>__T(`(()=>{const t=ptimes(today()),[s,m]=azNat().ts;
       return [(s.t-t.fajr)/60000,(m.t-t.asr)/60000,slAsrMin(60),JSON.parse(localStorage.getItem('prayer')).azk.offM]})()`));
-    if(result.join(',')!=='45,15,60,15')throw Error('حفظ موعدين منفصلين للأذكار '+result);
+    if(result.join(',')!=='30,15,60,15')throw Error('حفظ موعدين منفصلين للأذكار '+result);
   }
   await ctx.close();
   // الموبايل بيبدأ من يوم واحد بس (كأن الصفحة اتفتحت آخر مرة النهارده) وبعدين بيتسأل في أيام قدّام لحد ٤٠٠

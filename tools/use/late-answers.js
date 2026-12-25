@@ -10,6 +10,21 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   const LATE = `window.__w={};const late=(n,v)=>()=>new Promise((ok,no)=>{(window.__w[n]=window.__w[n]||[]).push({ok:x=>ok(x===undefined?v:x),no:m=>no(Error(m||'timeout'))})});window.__R=window.__R||{};`, wait = (p, n, k = 1) => H.until(() => p.evaluate(([n, k]) => (window.__w[n] || []).length >= k, [n, k]), 7000), rep = (p, n, i = 0, how = 'ok', v) => p.evaluate(([n, i, how, v]) => { window.__w[n][i][how](v === null ? undefined : v) }, [n, i, how, v === undefined ? null : v]);
   const GPS = LATE + `__R['Geolocation.checkPermissions']={coarseLocation:'granted'};__R['Geolocation.getCurrentPosition']=late('geo',{coords:{latitude:24.7136,longitude:46.6753}});`;
 
+  part('اسم القرية للعرض فقط', async (ok, p) => {
+    await go(p, '#qibla'); await p.click('[data-gps]'); await wait(p, 'geo');
+    await rep(p, 'geo', 0, 'ok', {coords:{latitude:28.4964,longitude:30.8003}});
+    ok(await wait(p, 'area'), 'بدأ طلب اسم المنطقة');
+    const prior=await PR(p);
+    ok(prior.city==='بني مزار' && prior.gps===1, 'المدينة متاحة قبل رد الخدمة', prior);
+    await rep(p, 'area', 0, 'ok', {name:'صندفا، بني مزار، المنيا'}); await sleep(250);
+    ok((await p.innerText('#qbSet')).includes('صندفا، بني مزار، المنيا'), 'ظهر اسم القرية مع المركز');
+    ok(await p.ev('natPrayerData().city')==='صندفا', 'اسم قصير للودجت');
+    ok(JSON.stringify(prior)===JSON.stringify(await PR(p)) && !(await p.evaluate(()=>localStorage.getItem('prayer'))).includes('صندفا'), 'حُفظت نفس الإحداثيات دون اسم المنطقة');
+    await p.click('[data-gps]'); await wait(p, 'geo', 2); await rep(p, 'geo', 1); await wait(p,'area',2);
+    await p.selectOption('#ptCC','tr'); await sleep(150); const selected=await PR(p);
+    await rep(p,'area',1,'ok',{name:'اسم متأخر'}); await sleep(200);
+    ok(selected.gps===0 && await p.ev('geoLabel()')===selected.city, 'الرد المتأخر لا يغيّر الاختيار اليدوي');
+  }, { init: GPS + `__R['AwbahNative.areaName']=late('area',{});` });
   part('الموقع بيتحدّث وهو بيختار مدينة', async (ok, p) => {
     ok(await wait(p, 'geo'), 'الهاتف بيدوّر'); await go(p, '#qibla'); await p.selectOption('#ptCC', 'sa'); await sleep(150); const V = await p.evaluate(() => [...document.querySelector('#ptCity').options].map(o => o.value)); await p.selectOption('#ptCity', V.find(v => /المدينة/.test(v))); await sleep(200); const m = await PR(p); ok(m.gps === 0 && /المدينة/.test(m.city), 'اختار المدينة المنورة باليد', m);
     await rep(p, 'geo'); await sleep(400); const n = await PR(p); ok(n.city === m.city && n.gps === 0 && n.lat === m.lat, 'والهاتف ردّ بعدها: اختياره هو اللي يفضل', n)

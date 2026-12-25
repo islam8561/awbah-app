@@ -44,12 +44,13 @@ public class AzkarService extends Service {
     static final String CH = "awbah-azkar-rem";
     static final int ID = 7414;
     static final String A_STOP = "com.awbah.app.AZKAR_STOP";
+    static final String SNOOZE = "com.awbah.app.AZKAR_SNOOZE";
     static final String[] ROT = {"sayyid-istighfar", "hasbiya", "radeetu"};
     MediaPlayer mp;
     AudioFocusRequest focus;
     final Handler h = new Handler(Looper.getMainLooper());
     long at0 = 0, start0 = 0;
-    boolean evening = false;
+    boolean evening = false, test;
     static AzkarService inst;
 
     /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) «إسكات ٣٠ دقيقة» والأذكار شغالة: الصوت بيقف والتذكير بيفضل */
@@ -73,6 +74,24 @@ public class AzkarService extends Service {
         catch (Exception e) { return ""; }
     }
 
+    // Works both during playback and after the foreground service has detached.
+    static void snooze(Context c, Intent action) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(PrayerCore.PREFS, MODE_PRIVATE);
+        long at = action.getLongExtra("at", 0);
+        String k = action.getStringExtra("k");
+        if (at <= 0 || sp.getLong("azShown", 0) != at || !("s".equals(k) || "m".equals(k))) return;
+        JSONObject d = PrayerCore.load(c);
+        long now = System.currentTimeMillis();
+        sp.edit().remove("azShown").apply();
+        if (inst != null && inst.at0 == at) inst.end(false);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(ID);
+        if (!PrayerCore.azEnabled(d, k)) return;
+        sp.edit().putLong("azLater", now + 30 * 60000L).putString("azLaterKind", k).apply();
+        log(c, at, "snooze");
+        PrayerCore.scheduleAzkar(c, d, now);
+    }
+
     @Override public IBinder onBind(Intent i) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
@@ -87,16 +106,31 @@ public class AzkarService extends Service {
         evening = intent != null && "m".equals(intent.getStringExtra("k"));
         long at = intent == null ? 0 : intent.getLongExtra("at", 0);
         at0 = at;
-        fs = true; startFg(true); fs = false;   // the reminder's own notification, from the first moment, with its stop button
+        test = intent != null && intent.getBooleanExtra("test", false);
+        long once = intent == null ? 0 : intent.getLongExtra("once", 0);
+        String kind = evening ? "m" : "s";
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(this);
-        // the next reminder is armed first, so the chain never depends on this run
-        try { PrayerCore.scheduleAzkar(this, d, now + 60000L); } catch (Exception ignored) { }
+        android.content.SharedPreferences sp = getSharedPreferences(PrayerCore.PREFS, MODE_PRIVATE);
+        boolean stale = once != 0 && once != sp.getLong("azLater", 0);
+        boolean off = !test && !PrayerCore.azEnabled(d, kind);
+        boolean late = at > 0 && now > at + 5 * 60000L;
+        long safe = test ? now : PrayerCore.afterPrayer(d, now);
+        boolean defer = !off && !late && !stale && safe > now;
+        fs = !off && !late && !stale && !defer;
+        startFg(true); fs = false;
+        if (!stale && once != 0) sp.edit().remove("azLater").remove("azLaterKind").apply();
+        // An inexact alarm can arrive inside a prayer even if its scheduled time was safe.
+        if (defer) sp.edit().putLong("azLater", safe).putString("azLaterKind", kind).apply();
+        try { PrayerCore.scheduleAzkar(this, d, now); } catch (Exception ignored) { }
+        if (off || late || stale || defer) {
+            if (!stale) log(this, at, off ? "off" : late ? "late" : "prayer");
+            end(false);
+            return START_NOT_STICKY;
+        }
+        sp.edit().putLong("azShown", test ? 0 : at).apply();
         JSONObject az = d == null ? null : d.optJSONObject("azk");
-        boolean test = intent != null && intent.getBooleanExtra("test", false);
-        if (test && az == null) az = new JSONObject();   // a test plays the sound even before the first sync, or with the reminder off
-        if (!test && (az == null || !az.optBoolean("on", false))) { log(this, at, "off"); end(false); return START_NOT_STICKY; }
-        if (at > 0 && now > at + 5 * 60000L) { log(this, at, "late"); end(false); return START_NOT_STICKY; }
+        if (az == null) az = new JSONObject();
         String quiet = PrayerCore.silentMode(this) ? "silent" : PrayerCore.muted(this) ? "muted" : AdhanService.playing ? "adhan"
             : AdhanService.inCall(this) ? "call" : null;   // (بعد ١٨٢)
         // the reminder still arrives: only the sound is skipped
@@ -187,6 +221,15 @@ public class AzkarService extends Service {
             b.setFullScreenIntent(DhikrActivity.intent(this, 7418, t, "حان وقت " + t, evening ? "adhkar-masaa" : "adhkar-sabah", "azk"), true);
         if (withStop) b.addAction(new Notification.Action.Builder(
             Icon.createWithResource(this, android.R.drawable.ic_media_pause), "إيقاف الصوت", stopIt).build());
+        if (!test && at0 > 0) {
+            Intent later = new Intent(this, PrayerReceiver.class).setAction(SNOOZE)
+                .setData(android.net.Uri.parse("awbah://azkar/later/" + at0))
+                .putExtra("at", at0).putExtra("k", evening ? "m" : "s");
+            PendingIntent pi = PendingIntent.getBroadcast(this, 7419, later,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(new Notification.Action.Builder(Icon.createWithResource(this,
+                android.R.drawable.ic_lock_idle_alarm), "تأجيل ٣٠ دقيقة", pi).build());
+        }
         return b.build();
     }
 

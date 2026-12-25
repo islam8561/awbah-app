@@ -312,7 +312,7 @@ final class PrayerCalc {
         if (ts == null) { ts = new JSONArray(); az.put("ts", ts); }
         long mx = 0;
         for (int i = 0; i < ts.length(); i++) { JSONObject e = ts.optJSONObject(i); if (e != null) mx = Math.max(mx, e.optLong("t")); }
-        long o = (long) (raz.optDouble("off", 30) * 60000L);
+        long o = (long) (raz.optDouble("off", 45) * 60000L);
         // A cached schedule from before separate offsets used the same delay for both.
         long evening = (long) (raz.optDouble("offM", raz.optDouble("off", 60)) * 60000L);
         boolean s = raz.optBoolean("s", true), m = raz.optBoolean("m", true);

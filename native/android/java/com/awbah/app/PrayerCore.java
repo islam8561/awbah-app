@@ -315,20 +315,40 @@ public final class PrayerCore {
     }
 
     // ---------- (build 98) the sound of the morning / evening adhkar reminder: one alarm for the next one, straight to AzkarService ----------
-    static void scheduleAzkar(Context c, JSONObject d, long from) {
+    static boolean azEnabled(JSONObject d, String k) {
+        JSONObject az = d == null ? null : d.optJSONObject("azk");
+        JSONObject rx = d == null ? null : d.optJSONObject("rx");
+        JSONObject rule = rx == null ? null : rx.optJSONObject("az");
+        return az != null && az.optBoolean("on", false) && (rule == null || rule.optBoolean(k, true));
+    }
+
+    static synchronized void scheduleAzkar(Context c, JSONObject d, long from) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         JSONObject az = d == null ? null : d.optJSONObject("azk");
         JSONArray ts = az == null ? null : az.optJSONArray("ts");
-        long best = 0; String k = "s";
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        long later = sp.getLong("azLater", 0);
+        String k = sp.getString("azLaterKind", "s");
+        long best = 0;
+        // Fold the one-off snooze into the existing alarm. Refresh, clock changes and reboots use the same slot.
+        if (later > 0) {
+            long due = afterPrayer(d, later);
+            if (!azEnabled(d, k) || due < from - 5 * 60000L) {
+                sp.edit().remove("azLater").remove("azLaterKind").apply();
+            } else {
+                best = due;
+            }
+        }
+        long once = best > 0 ? later : 0;
         if (az != null && az.optBoolean("on", false) && ts != null) for (int i = 0; i < ts.length(); i++) {
             JSONObject e = ts.optJSONObject(i);
             if (e == null) continue;
-            long t = e.optLong("t");
+            long t = afterPrayer(d, e.optLong("t"));
             // (مراجعة ٢٢ ديسمبر) refresh في آخر ثانية قبل التذكير: منبّهه محطوط خلاص، فما نستبدلوش باللي بعده (كان بيضيع)
             if (t > from && t <= from + 1000) return;
-            if (t > from + 1000 && (best == 0 || t < best)) { best = t; k = e.optString("k", "s"); }
+            if (t > from + 1000 && (best == 0 || t < best)) { best = t; k = e.optString("k", "s"); once = 0; }
         }
         Intent x = new Intent(c, AzkarService.class);
         if (best == 0) {
@@ -336,7 +356,7 @@ public final class PrayerCore {
             am.cancel(none);
             return;
         }
-        x.putExtra("k", k).putExtra("at", best);
+        x.putExtra("k", k).putExtra("at", best).putExtra("once", once);
         PendingIntent pi = Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 7413, x, fl) : PendingIntent.getService(c, 7413, x, fl);
         try { am.setAlarmClock(new AlarmManager.AlarmClockInfo(best, openApp(c)), pi); }
         catch (Exception e) {
@@ -789,21 +809,26 @@ public final class PrayerCore {
         try { return ((AudioManager) c.getSystemService(Context.AUDIO_SERVICE)).getStreamVolume(AudioManager.STREAM_ALARM); } catch (Throwable e) { return -1; }
     }
 
-    /** (build 98) from the adhan until a while after the iqama («dq» minutes, 15 by default) the repeated dhikr keeps quiet:
-     *  the phone in a pocket must not speak during the prayer */
-    static boolean prayerQuiet(JSONObject d, long now) {
-        if (d == null || !d.optBoolean("dqOn", true)) return false;
-        int dq = d.optInt("dq", 15);
+    // Keep the requested time intact. Compute a delivery time from the latest prayer calendar.
+    static long afterPrayer(JSONObject d, long at) {
+        if (d == null || !d.optBoolean("dqOn", true)) return at;
         JSONArray ev = d.optJSONArray("ev");
-        if (ev == null) return false;
-        for (int i = 0; i < ev.length(); i++) {
-            JSONObject e = ev.optJSONObject(i);
-            if (e == null) continue;
-            long t = e.optLong("t");
-            if (t <= now && now < t + (long) (e.optInt("iq", 0) + dq) * 60000L) return true;
-        }
-        return false;
+        if (ev == null) return at;
+        int dq = d.optInt("dq", 15);
+        long previous;
+        do {
+            previous = at;
+            for (int i = 0; i < ev.length(); i++) {
+                JSONObject e = ev.optJSONObject(i);
+                if (e == null) continue;
+                long t = e.optLong("t");
+                if (t > 0 && t <= at) at = Math.max(at, t + (e.optInt("iq", 0) + (long)dq) * 60000L);
+            }
+        } while (at > previous);
+        return at;
     }
+
+    static boolean prayerQuiet(JSONObject d, long now) { return afterPrayer(d, now) > now; }
 
     static PendingIntent muteIntent(Context c, boolean mute) {
         Intent i = new Intent(c, PrayerReceiver.class).setAction(mute ? ACTION_MUTE : ACTION_UNMUTE);

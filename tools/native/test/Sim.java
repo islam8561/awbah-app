@@ -84,8 +84,8 @@ abstract class Sim{
   // ---------- المتوقّع: يوم بيوم من نفس الحساب (متطابق مع الصفحة في parity)، من غير أي جدولة ----------
   List<Rec> expected(String raw,long from,long to)throws Exception{TreeMap<Long,JSONObject> ev=new TreeMap<>();TreeMap<String,Rec> out=new TreeMap<>();
     for(long t=from-DAY;t<to+DAY;t+=DAY/2){JSONObject o=J(raw);PrayerCalc.extend(o,t);JSONArray a=o.getJSONArray("ev");for(int i=0;i<a.length();i++){JSONObject e=a.getJSONObject(i);ev.put(e.getLong("t"),e);}
-      JSONArray az=o.getJSONObject("azk").getJSONArray("ts");if(o.getJSONObject("azk").optBoolean("on"))for(int i=0;i<az.length();i++){JSONObject e=az.getJSONObject(i);long x=e.getLong("t");put(out,new Rec("AZK",x,x,e.getString("k")),from,to);}
-      for(PrayerNotes.Ev e:PrayerNotes.events(o,t-DAY,t+DAY,TimeZone.getDefault()))put(out,new Rec("NOTE",e.at,e.at,e.kind+"|"+e.title+"|"+e.body+"|"+(Build.VERSION.SDK_INT>=26?e.ch:"")),from,to);}
+      JSONArray az=o.getJSONObject("azk").getJSONArray("ts");if(o.getJSONObject("azk").optBoolean("on"))for(int i=0;i<az.length();i++){JSONObject e=az.getJSONObject(i);long x=PrayerCore.afterPrayer(o,e.getLong("t"));put(out,new Rec("AZK",x,x,e.getString("k")),from,to);}
+      for(PrayerNotes.Ev e:PrayerNotes.delivery(o,t-DAY,t+DAY,TimeZone.getDefault()))put(out,new Rec("NOTE",e.at,e.at,e.kind+"|"+e.title+"|"+e.body+"|"+(Build.VERSION.SDK_INT>=26?e.ch:"")),from,to);}
     JSONObject o=J(raw);boolean adhan=o.optBoolean("adhan",true),iq=o.optBoolean("iqn")&&o.optBoolean("iqs",true);int spk=o.optInt("sp",0);
     for(JSONObject e:ev.values()){long t=e.getLong("t");if(adhan&&e.optInt("v",1)!=0)put(out,new Rec("ADHAN",t,t,e.optString("n")+"|"+PrayerCore.voiceOf(o,e,"fajr".equals(e.optString("k")))),from,to);
       if(iq&&e.optInt("iq")>0){long x=t+e.optInt("iq")*MIN;put(out,new Rec("IQAMA",x,x,e.optString("n")),from,to);}

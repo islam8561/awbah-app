@@ -3380,15 +3380,24 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id,k){fired[id]=k||today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
 function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
-function fire(a){markFired(a.id);showAlert(a.label,t12(a.time),a.say!==false)}
+function fire(a,day){markFired(a.id,day);showAlert(a.label,t12(a.time),a.say!==false)}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
 const natOwns=()=>!!(NAT.ready&&document.visibilityState==='hidden');
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
-  S.alarms.forEach(a=>{if(a.on!==false&&a.time===hm&&fired[a.id]!==k&&alMatch(a,k)){if(natOwns())markFired(a.id);else fire(a)}});
+  S.alarms.forEach(a=>{
+    if(a.on===false)return;
+    if(!/^rm_/.test(a.id)){if(a.time===hm&&fired[a.id]!==k&&alMatch(a,k)){if(natOwns())markFired(a.id);else fire(a)}return}
+    for(const day of [k,addD(k,-1)]){
+      if(fired[a.id]===day)continue;
+      const at=new Date(day+'T'+a.time+':00').getTime();
+      if(at>+n||+n-at>6*3600e3||!alMatch(a,day)||Math.floor(quietEnd(at,day)/60000)!==Math.floor(+n/60000))continue;
+      if(natOwns())markFired(a.id,day);else fire(a,day)
+    }
+  });
   try{prayerTick()}catch(e){}
   try{if(S.view==='ramadan')smTick()}catch(e){}
-  try{if(duhaOn()){const d=new Date(ptimes(k).dhuhr.getTime()-duhaOff()*60000);if(pad(d.getHours())+':'+pad(d.getMinutes())===hm&&fired.duha!==k){markFired('duha');if(!natOwns())showAlert('صلاة الضحى','حان وقت صلاة الضحى',true)}}}catch(e){}
+  try{if(duhaOn()){const d=new Date(quietEnd(ptimes(k).dhuhr.getTime()-duhaOff()*60000,k));if(pad(d.getHours())+':'+pad(d.getMinutes())===hm&&fired.duha!==k){markFired('duha');if(!natOwns())showAlert('صلاة الضحى','حان وقت صلاة الضحى',true)}}}catch(e){}
   if(RP.on&&!natOwns()&&Date.now()-RP.last>=RP.ev*60000){RP.last=Date.now();const it=tbAll().find(x=>x.id===RP.id);if(!prayQuiet())isSilent().then(q=>{if(!q)voice(it)})}}
 
 /* ---------- prayer times ---------- */
@@ -3571,6 +3580,20 @@ if(!PR.ong2){PR.ong=true;PR.ong2=1}
 const savePR=()=>{try{localStorage.setItem('prayer',JSON.stringify(PR))}catch(e){}put('config/prayer',JSON.parse(JSON.stringify(PR)),400);PTc={};renderPrayer();try{natPrayer()}catch(e){}};
 let PTc={};
 /* (بعد ١٧٥) الموقع بتاع كل جهاز لوحده: موبايلين على نفس الحساب كان موقع واحد فيهم بيتكتب على التاني من المزامنة */
+// اسم المنطقة للعرض على هذا الجهاز فقط، لا يدخل في اختيار طريقة الحساب أو مزامنة إعدادات الصلاة.
+let geoArea=null;
+function geoLabel(short=false){
+  if(!PR.gps||!geoArea||geoArea.lat!==PR.lat||geoArea.lng!==PR.lng)return PR.city;
+  return short?geoArea.name.split('،')[0]:geoArea.name}
+async function geoAreaLookup(lat,lng,old){
+  try{
+    const P=AN();if(!P||!P.areaName)return;
+    if(geoArea&&geoArea.lat===lat&&geoArea.lng===lng&&Date.now()-geoArea.at<6*3600e3)return;
+    const r=await P.areaName({lat,lng});
+    if(old()||!PR.gps||PR.lat!==lat||PR.lng!==lng||!r||typeof r.name!=='string')return;
+    const name=r.name.trim();if(!name||name.length>150)return;
+    geoArea={name,lat,lng,at:Date.now()};renderPrayer();natPrayer()
+  }catch(e){/* المدينة المحفوظة تظل متاحة دون اتصال */}}
 const PRLOC=['city','lat','lng','cc','gps','gpsDay','gpsAt','asked'];
 /* (بعد ١٧٥، طلب إسلام) تعديل يدوي لكل صلاة بالدقائق (PR.adj) + التوقيت الصيفي/الشتوي (PR.dst = ٠ تلقائي، ٦٠ تقديم ساعة، −٦٠ تأخير ساعة).
    بيدخلوا في الحساب نفسه (PT o.adj)، فكل حاجة بعده (الأذان، الإقامة، الودجت، الإشعار) بتتبعهم */
@@ -3726,7 +3749,7 @@ function iqDefs(){return[
   opts:()=>[{v:0,l:'إيقاف'},{v:1,l:'بصوت التنبيه العادي'},{v:2,l:'بصوت «قد قامت الصلاة»',d:'بصوت الشيخ مشاري العفاسي.'}]},
 ]}
 function mosqDefs(){return[
- {id:'dq',ico:'quiet',t:'إسكات الذكر المتكرر وقت الصلاة',x:'الذكر الصوتي المتكرر يسكت من وقت الأذان حتى بعد الإقامة '+G('بالمدة التي تختارها','بالمدة التي تختارينها')+'، ثم يعود وحده.',sx:'يسكت من الأذان حتى بعد الإقامة.',
+ {id:'dq',ico:'quiet',t:'هدوء التذكيرات وقت الصلاة',x:'يسكت الذكر المتكرر، وتتأجّل أذكار الصباح والمساء والتذكيرات التعبدية من الأذان حتى بعد الإقامة '+G('بالمدة التي تختارها','بالمدة التي تختارينها')+'. لا يتغيّر الأذان أو الإقامة أو المنبّهات الشخصية.',sx:'هدوء من الأذان حتى بعد الإقامة.',
   get:()=>PR.dqOn!==false?(+PR.dq||15):0,set:v=>{PR.dqOn=v>0;if(v>0)PR.dq=v},val:()=>PR.dqOn!==false?'حتى بعد الإقامة بـ'+minW(+PR.dq||15):'لا يسكت',off:()=>PR.dqOn===false,
   opts:()=>[{v:0,l:'لا يسكت'},...[10,15,20,30].map(m=>({v:m,l:'حتى بعد الإقامة بـ'+minW(m),d:m===15?'(الافتراضي)':''}))]},
  {id:'fdnd',ico:'moon',t:'أذان الفجر مع «عدم الإزعاج»',x:'يُسمَع أذان الفجر حتى مع تفعيل «عدم الإزعاج»، بشرط أن يسمح هذا الوضع بالمنبهات في إعدادات هاتفك، وهو المعتاد. أما إذا كان الهاتف على الصامت أو الاهتزاز فلا يصدر صوتًا.',sx:'يُسمَع أذان الفجر رغم «عدم الإزعاج»، إن كان يسمح بالمنبهات.',
@@ -3872,14 +3895,14 @@ const ptChips=n=>{const k=today(),t=ptimes(k);return Object.keys(PN).map(p=>`<sp
 function prAuto(){const e=$('#ptNx'),v=S.view,ty=typIn('#ptFull,#qbSet');if(!e||PTLK!==today()&&!ty||!ty&&!['alarms','qibla','settings'].includes(v)){renderPrayer();return}
   const n=nextPrayer();ptLine();e.innerHTML=ptNx(n);$('#ptFull .pts').innerHTML=ptChips(n);if(v==='settings'){muteShow();adhanLogFetch()}}
 function renderPrayer(){const k=today(),t=ptimes(k),n=nextPrayer();PTLK=k;
-  const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span id="ptNx">${ptNx(n)}</span><span class="sub">${PR.gps?'📍 ':''}${esc(PR.city)} · <a href="#qibla" class="lkx">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}${ptGap(t)?`<p class="sub" id="ptGap">الشمس لا تغرب أو لا تشرق في موقعك هذه الأيام، فلا يُحسب بعض المواقيت. ${G('اتبع ما يعتمده المركز الإسلامي في بلدك، ويمكنك أن تختار من «تغيير» المدينة التي يُعمل بتوقيتها.','اتبعي ما يعتمده المركز الإسلامي في بلدكِ، ويمكنكِ أن تختاري من «تغيير» المدينة التي يُعمل بتوقيتها.')}</p>`:''}<div class="pts">${ptChips(n)}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b><small>احتياطًا قبل الفجر بـ</small></span><span class="sub"><input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> ${plL(imkMin(),['دقيقة','دقيقتين','دقائق','دقيقة'])}</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${G('اضغط','اضغطي')} لفتح البوصلة</small></span></button>`;
+  const ptF=$('#ptFull');if(ptF)ptF.innerHTML=`<div class="row" style="justify-content:space-between"><span id="ptNx">${ptNx(n)}</span><span class="sub">${PR.gps?'📍 ':''}${esc(geoLabel())} · <a href="#qibla" class="lkx">تغيير</a></span></div>${geoMsg&&!PR.asked?`<p class="sub">${esc(geoMsg)}</p>`:''}${ptGap(t)?`<p class="sub" id="ptGap">الشمس لا تغرب أو لا تشرق في موقعك هذه الأيام، فلا يُحسب بعض المواقيت. ${G('اتبع ما يعتمده المركز الإسلامي في بلدك، ويمكنك أن تختار من «تغيير» المدينة التي يُعمل بتوقيتها.','اتبعي ما يعتمده المركز الإسلامي في بلدكِ، ويمكنكِ أن تختاري من «تغيير» المدينة التي يُعمل بتوقيتها.')}</p>`:''}<div class="pts">${ptChips(n)}</div><div class="imk"><span>الإمساك <b>${t12(hm(new Date(t.fajr.getTime()-imkMin()*60000)))}</b><small>احتياطًا قبل الفجر بـ</small></span><span class="sub"><input type="text" id="ptImk" inputmode="numeric" maxlength="2" value="${NUM(String(imkMin()))}" aria-label="دقائق الإمساك قبل الفجر"> ${plL(imkMin(),['دقيقة','دقيقتين','دقائق','دقيقة'])}</span></div><button class="qbBtn" data-qb="1"><span class="qbI">🧭</span><span><b>اتجاه القبلة</b><small>${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${G('اضغط','اضغطي')} لفتح البوصلة</small></span></button>`;
   ptLine();
   const box=$('#ptSet');if(!box)return;
   const q=qibla(PR.lat,PR.lng),dir=['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'][Math.round(q/45)%8];
-  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(PR.city)}${PR.gps?(PR.gpsAt?' · تحدّد '+esc(ptAgo(+PR.gpsAt)):''):' · مدينة مختارة يدويًا'} · <a href="#qibla" class="lkx" style="color:var(--teal2)">تغيير</a>`;
-  const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&!inL;if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 موقعي الحالي (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
+  const loc=$('#ptLoc');if(loc)loc.innerHTML=`الموقع: ${PR.gps?'📍 ':''}${esc(geoLabel())}${PR.gps?(PR.gpsAt?' · تحدّد '+esc(ptAgo(+PR.gpsAt)):''):' · مدينة مختارة يدويًا'} · <a href="#qibla" class="lkx" style="color:var(--teal2)">تغيير</a>`;
+  const qb=$('#qbSet'),cc=curCC(),inL=!!cityIn(cc,PR.city),gpsHere=PR.gps&&(!inL||geoLabel()!==PR.city);if(qb)qb.innerHTML=`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn sm" data-gps="1">📍 حدّد موقعي تلقائيًا</button><button type="button" class="btn ghost sm" data-qb="1">🧭 بوصلة القبلة</button></div>${geoMsg?`<p class="sub" style="margin:-4px 0 10px">${esc(geoMsg)}</p>`:''}<div class="fg"><label class="f">الدولة<select id="ptCC">${ccOpts(cc)}</select></label><label class="f">المدينة<select id="ptCity">${gpsHere?'<option value="__gps" selected>📍 '+esc(geoLabel())+' (تلقائي)</option>':''}${cityOpts(cc,gpsHere?null:PR.city,1)}</select></label>
    <label class="f"${inL||gpsHere?' style="display:none"':''}>خط العرض<input type="text" id="ptLat" dir="ltr" style="text-align:right" maxlength="12" value="${NUM(PR.lat)}"></label><label class="f"${inL||gpsHere?' style="display:none"':''}>خط الطول<input type="text" id="ptLng" dir="ltr" style="text-align:right" maxlength="12" value="${NUM(PR.lng)}"></label></div>
-   <p class="sub mt">القبلة من ${esc(PR.city)}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
+   <p class="sub mt">القبلة من ${esc(geoLabel())}: <strong>${Math.round(q)}°</strong> من الشمال (جهة ${dir}).</p>`;
   box.innerHTML=`${BATH}<h3 class="sgh">المواقيت</h3>${srowsHtml(ptTimeDefs())}
    <h3 class="sgh">الأذان والتنبيهات</h3>${srowsHtml(prDefs().filter(d=>d.id!=='third'))}
    <div class="stact"><button type="button" class="btn ghost sm" data-tadhan="1">▶ ${G('جرّب','جرّبي')} الأذان بعد دقيقة</button></div>
@@ -4026,7 +4049,7 @@ function slTimes(k,L,mn){const t=ptimes(k),out=[],m=mn||slMin();L=L||slPs();   /
     for(let g=0;g<3;g++){let moved=false;
       for(const q of P5){const s0=t[q].getTime()-10*60e3,s1=t[q].getTime()+(iqMin(q)+10)*60e3;if(x>=s0&&x<s1){x=s1+5*60e3;moved=true}}
       if(!moved)break}
-    out.push({p,d:new Date(x)})}
+    out.push({p,d:new Date(quietEnd(x,k))})}
   return out}
 /* (مراجعة ٢٢ ديسمبر ٢٠٢٦) دي بقت لمنصة مفيهاش إضافة أوبة الأصلية (iOS لاحقًا) بس. في أندرويد المواعيد الثابتة كلها من الهاتف: natFixed ←
    PrayerNotes.fixed. (Capacitor كان بيجدول ٧ أيام و١٠٠ إشعار بحد أقصى، وبيتلغوا كل ما التطبيق يتفتح.) */
@@ -4063,7 +4086,7 @@ function natPrayerData(){const ev=[],days=[];for(let i=-1;i<14;i++){const k=addD
   /* وقت ما اتحسبش (أقصى الشمال): «—» وصفر في الجدول، ومن غير أذان ولا تنبيه */
   days.push({d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()||0]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''});
   P5.forEach(p=>isFinite(+t[p])&&ev.push({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}))}
-  return{tv:2,on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:PR.city,look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
+  return{tv:2,on:!!PR.ong,iqn:!!PR.iqN,sp:+PR.spk||0,nm:nmShow(12),city:geoLabel(true),look:UI.look||'awbah',theme:UI.theme||'awbah',mode:UI.mode||'auto',
     rp:(()=>{const it=RP.on&&tbAll().find(x=>x.id===RP.id);return it&&it.a?{on:true,a:String(it.a),ev:RP.ev,t:it.t||''}:{on:false}})(),
     adhan:!!PR.adhan,fsz:PR.fsz||'',voice:PR.voice||'qatami',fvoice:PR.fvoice||'fajr-makkah',powStop:!!PR.powStop,iqs:iqSOn(),ev,days,
     dqOn:PR.dqOn!==false,dq:+PR.dq||15,fdnd:PR.fdnd!==false,azk:azNat(),rx:natRules(),
@@ -4160,7 +4183,7 @@ const GEO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation
 let geoMsg='',geoB=0;
 /* (بعد ١٨٤) الهاتف ممكن يردّ بالموقع بعد ٢٠ ثانية: لو المستخدم اختار مكانه بنفسه في النص (geoHand)، لا الموقع ولا رسالة الفشل بيتكتبوا فوق اختياره.
    geoB = بحث المستخدم طلبه بنفسه لسه شغّال، فالتلقائي ما يلغيهوش. gpsLocate بترجّع true لو نجح، و-1 لو اتلغى */
-const geoJ=lateBox(),geoHand=()=>{if(geoB){$('#geoSt').hidden=true;$('#geoGo').disabled=false}geoJ.stop();geoB=0;geoMsg=''};
+const geoJ=lateBox(),geoHand=()=>{geoArea=null;if(geoB){$('#geoSt').hidden=true;$('#geoGo').disabled=false}geoJ.stop();geoB=0;geoMsg=''};
 async function gpsLocate(quiet){if(quiet&&geoB)return -1;const old=geoJ();geoB=quiet?0:1;geoMsg=quiet?'':'جارِ تحديد موقعك…';if(!quiet)renderPrayer();
   try{let pos;const GP=GEO();
     if(GP){let p=await GP.checkPermissions();if(!old()&&p.coarseLocation!=='granted'){if(quiet)return;p=await GP.requestPermissions({permissions:['coarseLocation']})}if(old())return -1;
@@ -4170,7 +4193,7 @@ async function gpsLocate(quiet){if(quiet&&geoB)return -1;const old=geoJ();geoB=q
       pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}))}
     if(old())return -1;const lat=+pos.coords.latitude.toFixed(3),lng=+pos.coords.longitude.toFixed(3);
     const [best,bd]=nearCity(lat,lng);
-    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();return true}
+    PR.lat=lat;PR.lng=lng;PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();geoMsg=quiet?'':'✓ تم تحديد موقعك';savePR();geoAreaLookup(lat,lng,old);return true}
   catch(e){if(old())return -1;geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()}
   finally{if(!old())geoB=0}}
 // location is automatic by default: asked once on first start, then refreshed silently on every app start.
@@ -4184,7 +4207,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let geoLater=false;
 async function geoAsk(){await waitFree();if(PR.gps||PR.asked||geoLater)return;geoOpen()}
 function geoFill(cc,sel){$('#geoCC').innerHTML=ccOpts(cc);$('#geoCity').innerHTML=cityOpts(cc,sel)}
-function geoOpen(){$('#geoSub').textContent=G('يُستخدم موقعك التقريبي لحساب المواقيت والقبلة فقط. يُحفظ على هاتفك، ومع حسابك إن سجّلت الدخول بجوجل. ويتحدّث تلقائيًا كلما فتحت التطبيق، ويمكنك تغييره في أي وقت من صفحة القبلة.','يُستخدم موقعكِ التقريبي لحساب المواقيت والقبلة فقط. يُحفظ على هاتفكِ، ومع حسابكِ إن سجّلتِ الدخول بجوجل. ويتحدّث تلقائيًا كلما فتحتِ التطبيق، ويمكنكِ تغييره في أي وقت من صفحة القبلة.');
+function geoOpen(){$('#geoSub').textContent=G('يُستخدم موقعك التقريبي لحساب المواقيت والقبلة، وقد تستعين خدمة الهاتف بالإنترنت لمعرفة اسم المنطقة. يُحفظ الموقع التقريبي على هاتفك، ومع حسابك إن سجّلت الدخول بجوجل. ويتحدّث تلقائيًا كلما فتحت التطبيق، ويمكنك تغييره في أي وقت من صفحة القبلة.','يُستخدم موقعكِ التقريبي لحساب المواقيت والقبلة، وقد تستعين خدمة الهاتف بالإنترنت لمعرفة اسم المنطقة. يُحفظ الموقع التقريبي على هاتفكِ، ومع حسابكِ إن سجّلتِ الدخول بجوجل. ويتحدّث تلقائيًا كلما فتحتِ التطبيق، ويمكنكِ تغييره في أي وقت من صفحة القبلة.');
   $('#geoSt').hidden=true;$('#geoBtns').hidden=false;$('#geoPick').hidden=true;$('#geoGo').disabled=false;$('#geoOv').hidden=false}
 function geoPick(msg){const cc=(!PR.asked&&!PR.gps&&tzCC())||curCC(),c=ccOf(cc);geoFill(cc,cityIn(cc,PR.city)?PR.city:c[3][0][0]);$('#geoBtns').hidden=true;$('#geoPick').hidden=false;
   const st=$('#geoSt');st.textContent=msg||'';st.hidden=!msg}
@@ -4209,7 +4232,7 @@ function qbDraw(){const q=qibla(PR.lat,PR.lng),el=$('#qbNeedle'),st=$('#qbSt');i
     :ok?G('✓ أنت متّجه إلى القبلة','✓ أنتِ متّجهة إلى القبلة'):(off>0?G('استدر قليلًا إلى اليمين','استديري قليلًا إلى اليمين'):G('استدر قليلًا إلى اليسار','استديري قليلًا إلى اليسار'))}
 /* القراية القديمة بتتمسح مع كل فتح ومع الرجوع للتطبيق، ولو مفيش قراية خالص بعد ٦ ثواني بنقول الاتجاه بالرقم */
 function qbWait(){QB.h=null;QB.no=0;clearTimeout(QB.t);QB.t=setTimeout(()=>{if(QB.on&&QB.h==null){QB.no=1;qbDraw()}},6000);qbDraw()}
-async function qbOpen(){$('#qbOv').hidden=false;$('#qbDeg').textContent=`${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${PR.city}`;qbWait();
+async function qbOpen(){$('#qbOv').hidden=false;$('#qbDeg').textContent=`${Math.round(qibla(PR.lat,PR.lng))}° من الشمال · ${geoLabel()}`;qbWait();
   try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
   if($('#qbOv').hidden)return;if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}}
 function qbClose(){$('#qbOv').hidden=true;$('#qbOv').classList.remove('ok');clearTimeout(QB.t);if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
@@ -4253,7 +4276,7 @@ async function adhanLogFetch(){const P=AN();if(!P||!P.adhanLog)return;const now=
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */
 /* الإصدارات القديمة تحفظ مدة واحدة عند الحفظ فقط. نحترمها للوردين حتى يختار المستخدم لكل منهما مدة. */
-const azCfg=()=>{const a=PR.azk||{};return{on:1,s:1,m:1,off:30,...a,offM:a.offM??a.off??60}};
+const azCfg=()=>{const a=PR.azk||{};return{on:1,s:1,m:1,off:45,...a,offM:a.offM??a.off??60}};
 /* (build 98) the reminder's sound: «أذكار الصباح / المساء» (recorded voice) then one dhikr in the reader's voice, a different one
    each day; or always Sayyid al-Istighfar, the old «رضيت بالله ربًّا», the user's own file, or vibration only. Played by the app. */
 const AZS=[['rot','يتبدّل يوميًّا (الافتراضي)'],['sayyid','سيد الاستغفار دائمًا'],['radee','«رضيتُ بالله ربًّا» (الصوت السابق)'],['custom','صوت من هاتفك'],['vib','اهتزاز فقط']];
@@ -4271,16 +4294,16 @@ async function fszCheck(){if(!PR.fsz)return;const P=AN();if(!P||!P.fsiState){say
   try{const r=await P.fsiState();if(r&&r.allowed===false&&confirm('يحتاج هاتفك إذنًا لعرض التذكير بشاشة كاملة. '+G('افتح الإعدادات وفعّل','افتحي الإعدادات وفعّلي')+' «السماح بالإشعارات بملء الشاشة» لأوبة.'))phSet('fsiSettings')}catch(e){}}
 function azWin(a){try{const t=ptimes(today()),o=a.off*60000,L=[];
   const ln=(n,s0,s1,x)=>`<div class="azw"><b>${n}</b> من ${t12(hm(s0))} إلى ${t12(hm(s1))}<span>يصلك التذكير ${t12(hm(x))}${x>=s1?' — بعد انتهاء الوقت، '+G('اختر مدة أقصر','اختاري مدة أقصر'):''}</span></div>`;
-  if(a.s)L.push(ln('أذكار الصباح',t.fajr,t.sunrise,new Date(t.fajr.getTime()+o)));if(a.m)L.push(ln('أذكار المساء',t.asr,t.maghrib,new Date(t.asr.getTime()+a.offM*60000)));
+  if(a.s)L.push(ln('أذكار الصباح',t.fajr,t.sunrise,new Date(quietEnd(t.fajr.getTime()+o))));if(a.m)L.push(ln('أذكار المساء',t.asr,t.maghrib,new Date(quietEnd(t.asr.getTime()+a.offM*60000))));
   return L.length?`<div class="azws"><div class="sub" style="margin:0 0 4px">الوقت اليوم في مدينتك:</div>${L.join('')}</div>`:''}catch(e){return''}}
 /* (بعد ١٦١) تذكير الأذكار وصوته بنفس شكل الصفوف */
 function azDefs(){
   const sum=a=>!a.on||(!a.s&&!a.m)?'متوقف':[a.s&&'بعد الفجر بـ'+minW(a.off),a.m&&'بعد العصر بـ'+minW(a.offM)].filter(Boolean).join('، ');
   const delay=(key,label,value,def)=>`<div role="radiogroup" aria-label="${label}">${[15,30,45,60].map(n=>ssR(key,n,minW(n),+value===n,n===def?'(الافتراضي)':'')).join('')}</div>`;
   return[
- {id:'azk',ico:'bell',t:'تذكير أذكار الصباح والمساء',x:'تنبيه يقول «أذكار الصباح» أو «أذكار المساء» ثم ذكرًا بصوت قارئ حصن المسلم، وعند الضغط عليه تُفتح الأذكار. الصباح بعد أذان الفجر، والمساء بعد أذان العصر.',sx:'تنبيه بصوت قارئ حصن المسلم.',
+ {id:'azk',ico:'bell',t:'تذكير أذكار الصباح والمساء',x:'تنبيه يقول «أذكار الصباح» أو «أذكار المساء» ثم ذكرًا بصوت قارئ حصن المسلم، وعند الضغط عليه تُفتح الأذكار. الصباح بعد أذان الفجر، والمساء بعد أذان العصر. يمكن تأجيل التذكير نصف ساعة من الإشعار.',sx:'تنبيه بصوت قارئ حصن المسلم.',
   get:()=>azCfg(),set:v=>{PR.azk={...azCfg(),...v,on:v.on&&(v.s||v.m)?1:0}},val:()=>sum(azCfg()),off:()=>sum(azCfg())==='متوقف',
-  form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`${ssB('s','أذكار الصباح','بعد أذان الفجر',v.s)}${v.s?delay('off','بعد أذان الفجر',v.off,30):''}
+  form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`${ssB('s','أذكار الصباح','بعد أذان الفجر',v.s)}${v.s?delay('off','بعد أذان الفجر',v.off,45):''}
     ${ssB('m','أذكار المساء','بعد أذان العصر',v.m)}${v.m?delay('offM','بعد أذان العصر',v.offM,60):''}${azWin(v)}`:'')},
  {id:'azsnd',ico:'sound',t:'صوت تذكير الأذكار',x:'الصوت الذي يصاحب تذكير الأذكار. '+G('اضغط «استمع» لتسمعه قبل أن تختار.','اضغطي «استمعي» لتسمعيه قبل أن تختاري.'),sx:'ذكر بصوت قارئ حصن المسلم، أو صوتك، أو اهتزاز.',
   get:()=>PR.azSnd||'rot',set:v=>{PR.azSnd=v},val:()=>{const k=PR.azSnd||'rot';return(AZS.find(x=>x[0]===k)||AZS[0])[1].replace(' (الافتراضي)','')},
@@ -4294,7 +4317,7 @@ function renderAzk(){const el=$('#azSet');if(!el)return;
    ${AN()&&AN().testAzkar?`<div class="stact"><button type="button" class="btn ghost sm" data-aztest="1">▶ ${G('جرّب','جرّبي')} التذكير بعد دقيقة</button></div><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
-const AZKWHY={play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'توقّف أو لم يعمل: كان الأذان يعمل',call:'لم يعمل: كانت هناك مكالمة هاتفية',focus:'أوقفته مكالمة أو صوت تطبيق آخر',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
+const AZKWHY={snooze:'تأجّل نصف ساعة',prayer:'تأجّل حتى انتهاء فترة الصلاة',play:'يعمل الآن',done:'عمل صوته',stop:'أُوقف من الإشعار',silent:'لم يعمل: الهاتف صامت أو على الاهتزاز أو «عدم الإزعاج»',muted:'لم يعمل: «إسكات ٣٠ دقيقة»',adhan:'توقّف أو لم يعمل: كان الأذان يعمل',call:'لم يعمل: كانت هناك مكالمة هاتفية',focus:'أوقفته مكالمة أو صوت تطبيق آخر',vib:'بلا صوت (حسب اختيارك)',late:'لم يعمل: أخّره الهاتف',off:'التذكير متوقف',err:'لم يعمل: خطأ في ملف الصوت'};
 async function azkLogFetch(){const P=AN();if(!P||!P.azkLog)return;let r;try{r=await P.azkLog()}catch(e){return}const m=$('#azkLog');if(!m||!r)return;
   let o=null;try{o=r.log?JSON.parse(r.log):null}catch(e){}
   const parts=[];if(o&&o.t)parts.push(`آخر تذكير ${t12(hm(new Date(o.at||o.t)))}: ${AZKWHY[o.why]||o.why}`);
@@ -7098,9 +7121,15 @@ setTimeout(()=>{S._al=1;S._pr=1;rmTry()},20000);   // offline or local only: the
 /* ---------- (build 94) silent / vibrate / Do Not Disturb = no sound; background-activity prompt ---------- */
 async function isSilent(fajr){const P=AN();if(!P||!P.silent)return false;try{const r=await P.silent();if(r&&+r.muteUntil>Date.now())return true;
   if(fajr&&r&&r.dnd&&PR.fdnd!==false)return false;return !!(r&&r.silent)}catch(e){return false}}
-/* (build 98) from the adhan until a while after the iqama: no repeated dhikr out loud */
-function prayQuiet(now){if(PR.dqOn===false)return false;now=now||Date.now();const dq=+PR.dq||15;try{
-  return ptDays(-1,0).some(k=>{const t=ptimes(k);return P5.some(p=>{const a=t[p].getTime();return a<=now&&now<a+(iqMin(p)+dq)*60000})})}catch(e){return false}}   // cannot tell: plays as before
+/* نفس نهاية فترة الهدوء في PrayerCore.afterPrayer. المدة المختارة لا تتغيّر. */
+function quietEnd(at,k=today()){
+  if(PR.dqOn===false||!isFinite(at))return at;
+  const dq=+PR.dq||15;
+  try{let prev;do{prev=at;for(const day of [addD(k,-1),k,addD(k,1)]){
+    const t=ptimes(day);for(const p of P5){const a=+t[p];if(a<=at)at=Math.max(at,a+(iqMin(p)+dq)*60000)}
+  }}while(at>prev)}catch(e){}
+  return at}
+function prayQuiet(now=Date.now()){return quietEnd(now)>now}
 async function batState(){const P=AN();if(!P||!P.batteryState)return null;try{return await P.batteryState()}catch(e){return null}}
 function batBody(){return`<p class="sub" style="margin:0 0 10px">بعض الهواتف، ومنها أوبو، توقف التطبيقات المغلقة لتوفير البطارية، فقد يتأخر الأذان والتنبيهات أو لا تصل.</p>
  <p style="margin:0 0 6px"><b>الخطوات:</b></p>

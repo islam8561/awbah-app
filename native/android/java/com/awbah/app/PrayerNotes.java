@@ -206,13 +206,33 @@ final class PrayerNotes {
      *  زي ما Capacitor كان بيعمل بعد إعادة التشغيل */
     static final long LATE = 10 * 60000L, LATE_FX = 12 * 3600000L;
 
+    // Only devotional reminders can move. In particular never move a personal alarm, iqama or iftar.
+    static boolean flexible(Ev e) {
+        return "sl".equals(e.kind) || "duha".equals(e.kind) || "third".equals(e.kind)
+            || (FX.equals(e.kind) && ("dm".equals(e.id) || "gh".equals(e.id)
+                || e.id.startsWith("kh-") || e.id.startsWith("al-rm_")));
+    }
+
+    static List<Ev> delivery(JSONObject d, long from, long to, java.util.TimeZone zone) {
+        if (d == null || !d.optBoolean("dqOn", true)) return events(d, from, to, zone);
+        // A prior day's event may move across midnight. Filtering on the original time would lose it
+        // when another notification fires or the app is opened during the quiet window.
+        List<Ev> out = new ArrayList<>();
+        for (Ev e : events(d, from - DAY, to, zone)) {
+            if (flexible(e)) e.at = PrayerCore.afterPrayer(d, e.at);
+            if (e.at >= from && e.at < to) out.add(e);
+        }
+        java.util.Collections.sort(out, (a, b) -> Long.compare(a.at, b.at));
+        return out;
+    }
+
     /** اللي لسه ما اتنشرش لحد to: بعد آخر إشعار اتنشر (noteLast)، ومش أقدم من مهلة نوعه */
     private static List<Ev> pending(JSONObject d, SharedPreferences sp, long now, long to) {
         long last = sp.getLong("noteLast", 0);
         // أول مرة (تحديث من نسخة كانت إشعاراتها من Capacitor)، أو ساعة الموبايل كانت سابقة واتظبطت: نبدأ من دلوقتي،
         // وإلا كل الإشعارات كانت هتقف لحد ما الوقت الغلط ده ييجي
         if (last <= 0 || last > now + 60000L) { last = now; sp.edit().putLong("noteLast", now).apply(); }
-        List<Ev> L = events(d, Math.max(now - LATE_FX, last + 1), to, java.util.TimeZone.getDefault()), out = new ArrayList<>();
+        List<Ev> L = delivery(d, Math.max(now - LATE_FX, last + 1), to, java.util.TimeZone.getDefault()), out = new ArrayList<>();
         for (Ev e : L) if (FX.equals(e.kind) || e.at >= now - LATE) out.add(e);
         return out;
     }
@@ -271,7 +291,7 @@ final class PrayerNotes {
         long last = sp.getLong("noteLast", 0), mx = last;
         for (Ev e : L) {
             mx = Math.max(mx, e.at);
-            if (!PrayerCore.foreground) post(c, e);
+            if (!PrayerCore.foreground) post(c, e, (flexible(e) || "post".equals(e.kind)) && PrayerCore.prayerQuiet(d, now));
         }
         if (mx > last) sp.edit().putLong("noteLast", mx).apply();
     }
@@ -283,10 +303,12 @@ final class PrayerNotes {
         return 7100;
     }
 
-    static void post(Context c, Ev e) {
+    static void post(Context c, Ev e) { post(c, e, false); }
+
+    private static void post(Context c, Ev e, boolean duringPrayer) {
         try {
             boolean salat = "sl".equals(e.kind) && "awbah-salat".equals(e.ch);
-            boolean quiet = salat ? SalatService.quiet(c) : PrayerCore.muted(c);
+            boolean quiet = duringPrayer || (salat ? SalatService.quiet(c) : PrayerCore.muted(c));
             if (salat && !quiet && SalatService.start(c, e)) return;
             NotificationManagerCompat.from(c).notify(idOf(e), reminder(c, e).setSilent(quiet).build());
         } catch (Exception ignored) { }   // notification permission revoked
