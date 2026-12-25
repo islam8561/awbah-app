@@ -654,6 +654,7 @@ public final class PrayerCore {
     static void hush(Context c) {
         final Context app = c.getApplicationContext();
         if (Looper.myLooper() != Looper.getMainLooper()) { new Handler(Looper.getMainLooper()).post(() -> hush(app)); return; }
+        SalatService.hush();
         DhikrService.stopNow();
         IqamaService.stopNow();
         AzkarService.hush();

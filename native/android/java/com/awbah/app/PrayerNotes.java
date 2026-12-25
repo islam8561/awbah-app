@@ -284,8 +284,15 @@ final class PrayerNotes {
 
     static void post(Context c, Ev e) {
         try {
-            int id = idOf(e);
-            NotificationCompat.Builder b = new NotificationCompat.Builder(c, e.ch)
+            boolean salat = "sl".equals(e.kind) && "awbah-salat".equals(e.ch);
+            boolean quiet = salat ? SalatService.quiet(c) : PrayerCore.muted(c);
+            if (salat && !quiet && SalatService.start(c, e)) return;
+            NotificationManagerCompat.from(c).notify(idOf(e), reminder(c, e).setSilent(quiet).build());
+        } catch (Exception ignored) { }   // notification permission revoked
+    }
+
+    static NotificationCompat.Builder reminder(Context c, Ev e) {
+        return new NotificationCompat.Builder(c, e.ch)
                 .setSmallIcon(R.drawable.ic_stat_awbah)
                 .setColor(0xFF0F3D2E)
                 .setContentTitle(e.title)
@@ -295,10 +302,7 @@ final class PrayerNotes {
                 .setWhen(e.at)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setSilent(PrayerCore.muted(c))   // «إسكات ٣٠ دقيقة»: الإشعار بيوصل من غير صوت ولا اهتزاز، أيًّا كانت قناته
-                .setContentIntent(open(c, e.go, id));
-            NotificationManagerCompat.from(c).notify(id, b.build());
-        } catch (Exception ignored) { }   // من غير إذن الإشعارات: أندرويد بيرفض بهدوء
+                .setContentIntent(open(c, e.go, idOf(e)));
     }
 
     /** الدوسة بتفتح الصفحة المطلوبة (go)، بنفس طريق الودجت: MainActivity.go ← takeGo ← natGo */

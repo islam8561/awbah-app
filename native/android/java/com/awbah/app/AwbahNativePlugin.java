@@ -607,7 +607,21 @@ public class AwbahNativePlugin extends Plugin {
     public void widgetInfo(PluginCall call) {
         Context c = getContext();
         JSObject r = new JSObject();
-        r.put("count", WidgetUi.count(c));
+        if (Boolean.TRUE.equals(call.getBoolean("refresh", false))) {
+            try {
+                android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(c);
+                int[] full = manager.getAppWidgetIds(new android.content.ComponentName(c, PrayerWidget.class));
+                int[] small = manager.getAppWidgetIds(new android.content.ComponentName(c, PrayerWidgetSmall.class));
+                r.put("full", full.length);
+                r.put("small", small.length);
+                r.put("count", full.length + small.length);
+                r.put("delivery", WidgetUi.refreshStatus(c, full, small));
+            } catch (RuntimeException unavailable) {
+                r.put("delivery", "unavailable");
+            }
+        } else {
+            r.put("count", WidgetUi.count(c));
+        }
         boolean pin = false;
         try {
             if (android.os.Build.VERSION.SDK_INT >= 26)

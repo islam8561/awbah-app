@@ -22,6 +22,7 @@ public class WidgetDeliveryTest extends Sim {
     @Implements(AppWidgetManager.class)
     public static class DelayedList extends ShadowAppWidgetManager {
         static RemoteViews delivered;
+        static boolean reject;
 
         @Implementation
         public int[] getAppWidgetIds(ComponentName provider) {
@@ -30,12 +31,30 @@ public class WidgetDeliveryTest extends Sim {
 
         @Implementation
         public void updateAppWidget(int id, RemoteViews views) {
+            if (reject) throw new IllegalStateException("Launcher unavailable");
             if (id == 42) delivered = views;
         }
 
         @Implementation
         public void updateAppWidget(int[] ids, RemoteViews views) {
             for (int id : ids) updateAppWidget(id, views);
+        }
+    }
+
+    @Test public void helpDistinguishesEmptyDataAndRejectedUpdate() throws Exception {
+        String data = read("new_full.json");
+        boot(day0(J(data), 0, 30));
+        int[] none = new int[0], widget = {42};
+        assertEquals("absent", WidgetUi.refreshStatus(app, none, none));
+        assertEquals("missing", WidgetUi.refreshStatus(app, widget, none));
+        PrayerCore.save(app, data);
+        assertEquals("sent", WidgetUi.refreshStatus(app, none, widget));
+        DelayedList.reject = true;
+        try {
+            assertEquals("failed", WidgetUi.refreshStatus(app, widget, none));
+            assertEquals("failed", WidgetUi.refreshStatus(app, none, widget));
+        } finally {
+            DelayedList.reject = false;
         }
     }
 

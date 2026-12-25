@@ -105,6 +105,7 @@ public class AdhanService extends Service {
             if (sp.getLong("adhanEnd", 0) == at) { quietExit(); return START_NOT_STICKY; }
             sp.edit().putLong("adhanAt", at).apply();
         }
+        SalatService.hush();
         DhikrService.stopNow();   // the adhan has priority over the repeating dhikr
         file = f;
         release();              // a second adhan while one is playing: the old one goes, and so do its watchers

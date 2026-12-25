@@ -1462,7 +1462,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
       <div class="row mt" id="wgAddR" style="gap:8px;flex-wrap:wrap"><button class="btn" id="wgAdd" data-gm="+ أضف الودجت للشاشة الرئيسية" data-gf="+ أضيفي الودجت للشاشة الرئيسية">+ أضف الودجت للشاشة الرئيسية</button><button class="btn ghost" id="wgAddS">+ الودجت الصغير</button></div>
       <div id="wgMsg" role="status"></div>
       <p class="sub" id="wgHint" style="margin:8px 0 0"></p>
-      <details id="wgHelp"><summary>لا يظهر الودجت؟</summary><div id="wgHelpB"></div></details></div>
+      <details id="wgHelp"><summary>لا يظهر الودجت؟</summary><p class="sub" id="wgStatus" role="status" hidden></p><div id="wgHelpB"></div></details></div>
     </details>
     <details class="card mt stgp" data-sg="look"><summary><span class="sgi">🎨</span>الشكل والخط</summary>
     <div class="sts"><h3 style="font-size:20px">الشكل</h3><div id="stLookR"></div></div>
@@ -3220,6 +3220,29 @@ function wgPaint(){const r=WG.r||{},pin=!!r.pin,ad=G('أضفه','أضيفيه'),
   const B=$('#wgHelpB'),h=(!pin?'':WGSC.test(r.mk||'')?`<p><b>${G('ضغطت زر الإضافة ولم يحدث شيء؟','ضغطتِ زر الإضافة ولم يحدث شيء؟')}</b>${G('افتح أذونات أوبة من الزر التالي، واسمح بـ«اختصارات الشاشة الرئيسية» (قد تجدها داخل «أذونات أخرى»)، ثم ارجع واضغط زر الإضافة مرة أخرى.','افتحي أذونات أوبة من الزر التالي، واسمحي بـ«اختصارات الشاشة الرئيسية» (قد تجدينها داخل «أذونات أخرى»)، ثم ارجعي واضغطي زر الإضافة مرة أخرى.')}</p><p><button type="button" class="btn ghost" id="wgPerm">أذونات أوبة في الهاتف</button></p>`
     :`<p><b>${G('ضغطت زر الإضافة ولم يحدث شيء؟','ضغطتِ زر الإضافة ولم يحدث شيء؟')}</b>${G('أضفه من الشاشة الرئيسية كما في الشرح أعلاه.','أضيفيه من الشاشة الرئيسية كما في الشرح أعلاه.')}</p>`)
     +`<p><b>${G('لم تجد «أوبة» في القائمة؟','لم تجدي «أوبة» في القائمة؟')}</b>${G('أعد تشغيل الهاتف، ثم ابحث عنها مرة أخرى.','أعيدي تشغيل الهاتف، ثم ابحثي عنها مرة أخرى.')}</p>`;if(B._h!==h){B._h=h;B.innerHTML=h}}
+/* إعادة إرسال الودجت الموجود من دون تغيير المواعيد أو إزالة أي نسخة من الشاشة. */
+const wgCheck = lateBox();
+$('#wgHelp').addEventListener('toggle', async () => {
+  const stale = wgCheck(), status = $('#wgStatus'), plugin = AN();
+  status.hidden = true;
+  if (!$('#wgHelp').open || !plugin || !plugin.widgetInfo) return;
+  status.textContent = 'جارٍ فحص الودجت…';
+  status.hidden = false;
+  let result;
+  try { result = await plugin.widgetInfo({refresh:true}) }
+  catch (e) { result = null }
+  if (stale() || !$('#wgHelp').open) return;
+  const messages = {
+    absent:'لم يعثر الهاتف على ودجت مضاف إلى الشاشة الرئيسية.',
+    failed:'تعذّر إرسال التحديث إلى بعض عناصر الودجت.',
+    missing:'مواقيت الصلاة غير مكتملة. يمكن التحقق من المدينة في صفحة الصلاة.',
+    tasbih:'السبحة مفتوحة في الودجت. تظهر المواقيت عند الرجوع منها.',
+    sent:'أُرسلت المواقيت إلى الهاتف. هل ظهرت على الشاشة الرئيسية؟'
+  };
+  const counts = result && Number.isInteger(result.full) && Number.isInteger(result.small)
+    ? 'الودجت الكبير '+AR(result.full)+'، والصغير '+AR(result.small)+'. ' : '';
+  status.textContent = counts + (result && messages[result.delivery] || 'تعذّر التحقق من حالة الودجت.');
+});
 async function wgInfo(){const P=AN();if(!P||!P.widgetInfo)return;let r=null;try{r=await P.widgetInfo()}catch(e){}if(!r)return;
   if(WG.was!=null&&r.count>WG.was){WG.was=null;WG.m='ok';$('#wgHelp').open=false}WG.r=r;wgPaint()}
 async function wgAdd(k){const P=AN();if(!P||!P.widgetPin||WG.busy)return;WG.busy=1;WG.m='';wgPaint();const w=setTimeout(()=>{WG.m='wait';wgPaint()},700);let r=null;

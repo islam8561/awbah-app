@@ -229,9 +229,17 @@ final class WidgetUi {
 
     static void update(Context c, JSONObject d, PrayerCore.State st, long now,
                        int[] fullIds, int[] smallIds) {
+        send(c, d, st, now, includeRequested(ids(c, PrayerWidget.class), fullIds),
+            includeRequested(ids(c, PrayerWidgetSmall.class), smallIds));
+    }
+
+    // A completed update means Android received RemoteViews. Only the launcher can display them.
+    private static boolean send(Context c, JSONObject d, PrayerCore.State st, long now,
+                                int[] fullIds, int[] smallIds) {
         AppWidgetManager wm = AppWidgetManager.getInstance(c);
         SharedPreferences sp = c.getSharedPreferences(P, Context.MODE_PRIVATE);
-        for (int id : includeRequested(ids(c, PrayerWidget.class), fullIds)) {
+        boolean sent = true;
+        for (int id : fullIds) {
             try {
                 long last = sp.getLong("m_" + id, 0);
                 if (last > 0 && now - last < IDLE) wm.updateAppWidget(id, tasbih(c, d, id, now));
@@ -239,12 +247,35 @@ final class WidgetUi {
                     if (last > 0) sp.edit().remove("m_" + id).apply();
                     wm.updateAppWidget(id, full(c, wm, d, st, now, id));
                 }
-            } catch (Exception ignored) { }
+            } catch (Exception failed) { sent = false; }
         }
-        int[] small = includeRequested(ids(c, PrayerWidgetSmall.class), smallIds);
-        if (small.length > 0) {
-            try { wm.updateAppWidget(small, small(c, d, st, now)); } catch (Exception ignored) { }
+        if (smallIds.length > 0) {
+            try { wm.updateAppWidget(smallIds, small(c, d, st, now)); }
+            catch (Exception failed) { sent = false; }
         }
+        return sent;
+    }
+
+    static String refreshStatus(Context c, int[] fullIds, int[] smallIds) {
+        if (fullIds.length + smallIds.length == 0) return "absent";
+        JSONObject data = PrayerCore.load(c);
+        long now = System.currentTimeMillis();
+        PrayerCore.State state = PrayerCore.state(data, now);
+        if (!send(c, data, state, now, fullIds, smallIds)) return "failed";
+        if (state.target == 0) return "missing";
+        if (fullIds.length > 0) {
+            SharedPreferences sp = c.getSharedPreferences(P, Context.MODE_PRIVATE);
+            for (int id : fullIds) {
+                long last = sp.getLong("m_" + id, 0);
+                if (last > 0 && now - last < IDLE) return "tasbih";
+            }
+            JSONArray times = prayerRows(data, now);
+            for (int row : ROW) {
+                JSONArray entry = times == null ? null : times.optJSONArray(row);
+                if (entry == null || entry.optString(1).isEmpty()) return "missing";
+            }
+        }
+        return "sent";
     }
 
     /** draws the widgets again from the saved data (a tap, a resize, a setting) without the rest of PrayerCore.refresh */
@@ -322,19 +353,7 @@ final class WidgetUi {
         v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (st.target - now), null, true);
         v.setChronometerCountDown(R.id.w_count, true);
 
-        // the day table: today, or tomorrow once today's isha (and its iqama) is over
-        JSONArray days = d.optJSONArray("days");
-        JSONArray day = null;
-        if (days != null) {
-            for (int i = 0; i < days.length() && day == null; i++) {
-                JSONObject o = days.optJSONObject(i);
-                JSONArray pr = o == null ? null : o.optJSONArray("p");
-                if (pr == null || pr.length() == 0) continue;
-                long end = 0;   // آخر وقت محسوب في اليوم: العشاء، أو العصر لو المغرب والعشاء ما اتحسبوش (أقصى الشمال)
-                for (int k = 0; k < pr.length(); k++) { JSONArray r = pr.optJSONArray(k); if (r != null) end = Math.max(end, r.optLong(2)); }
-                if (end + 30 * 60000L > now) day = pr;
-            }
-        }
+        JSONArray day = prayerRows(d, now);
         for (int i = 0; i < NAME.length; i++) {
             JSONArray r = day == null ? null : day.optJSONArray(ROW[i]);
             String n = r == null ? "" : r.optString(0), s = r == null ? "" : r.optString(1);
@@ -348,6 +367,23 @@ final class WidgetUi {
             v.setTextColor(TIME[i], next ? p.accText : p.text);
         }
         return v;
+    }
+
+    private static JSONArray prayerRows(JSONObject d, long now) {
+        // the day table: today, or tomorrow once today's isha (and its iqama) is over
+        JSONArray days = d.optJSONArray("days");
+        JSONArray day = null;
+        if (days != null) {
+            for (int i = 0; i < days.length() && day == null; i++) {
+                JSONObject o = days.optJSONObject(i);
+                JSONArray pr = o == null ? null : o.optJSONArray("p");
+                if (pr == null || pr.length() == 0) continue;
+                long end = 0;   // آخر وقت محسوب في اليوم: العشاء، أو العصر لو المغرب والعشاء ما اتحسبوش (أقصى الشمال)
+                for (int k = 0; k < pr.length(); k++) { JSONArray r = pr.optJSONArray(k); if (r != null) end = Math.max(end, r.optLong(2)); }
+                if (end + 30 * 60000L > now) day = pr;
+            }
+        }
+        return day;
     }
 
     static RemoteViews small(Context c, JSONObject d, PrayerCore.State st, long now) {

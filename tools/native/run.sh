@@ -33,4 +33,4 @@ J=$A/src/main/java/com/awbah/app; cp -r "$R/native/android/res/." "$A/src/main/r
 cp "$D"/test/*.java "$A/src/test/java/com/awbah/app/"; cp "$R/www/index.html" "$A/src/main/assets/public/index.html"
 cd "$W/p/android"; T=(); for t in "$@"; do T+=(--tests "*$t*"); done; r=0
 ./gradlew --init-script "$D/init.gradle" :app:testDebugUnitTest "${T[@]}" --console=plain > "$W/run.log" 2>&1 || r=1
-grep -E "^ *(✓|✗|ناقص|مكرر|زيادة)|PASSED|FAILED|error:|^BUILD" "$W/run.log" | cut -c1-300; exit $r
+grep -E "^ *(✓|✗|ناقص|مكرر|زيادة|نزل والتطبيق مفتوح|في وقت غلط)|AssertionError|Exception at |at com.awbah.app.*Test.*java:|PASSED|FAILED|error:|^BUILD" "$W/run.log" | cut -c1-300; exit $r

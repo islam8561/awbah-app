@@ -21,11 +21,20 @@ public class LifeTest extends Sim{
       android.os.SystemClock.sleep(1);long down=(long)(30000+rnd.nextDouble()*8*MIN);ShadowLooper.idleMainLooper(down,java.util.concurrent.TimeUnit.MILLISECONDS);long b=now();
       app.sendBroadcast(new Intent(Intent.ACTION_BOOT_COMPLETED));after();off.add(new long[]{a-1000,b+1000});}
     runUntil(end-10*MIN-1,true);
-    // المواعيد الثابتة (منبه، دواء…) اللي وقعت والموبايل مقفول بتنزل مرة واحدة أول ما يفتح
-    int lf=0;for(Iterator<Rec> it=exp.iterator();it.hasNext();){Rec e=it.next();if(!e.info.startsWith("fx|"))continue;for(long[] w:off)if(e.at>=w[0]&&e.at<=w[1]){int k=0;for(Iterator<Rec> l=log.iterator();l.hasNext();){Rec r=l.next();if(r.due==e.due&&r.info.equals(e.info)){k++;Assert.assertTrue("متأخر عن الفتح: "+r,r.at<=w[1]+1000);l.remove();}}
-      Assert.assertEquals("موعد ثابت وقع والموبايل مقفول: "+e,1,k);lf++;it.remove();break;}}System.out.println("✓   مواعيد ثابتة وقعت والموبايل مقفول ونزلت بعد الفتح: "+lf);
-    // اللي وقع والموبايل مقفول: الأذان بيلحق لو أقل من ٤ دقايق، والإشعارات لو أقل من ١٠؛ المهم مفيش ضياع بره الفترة دي ولا تكرار
-    Assert.assertEquals("",compare(exp,1000,off,new HashSet<>(Arrays.asList("NOTE","IQAMA","ADHAN","AZK","SPEAK"))));}
+    // فترة انطفاء الهاتف تختلف عن فتح التطبيق. كل انطفاء هنا أقل من ١٠ دقائق،
+    // فكل إشعار حلّ موعده خلالها يجب أن يصل مرة واحدة عند الإقلاع مع وقت الموعد الأصلي.
+    for (Rec event : exp) {
+      if (!"NOTE".equals(event.kind)) continue;
+      for (long[] window : off) {
+        long shutdown = window[0] + 1000, bootTime = window[1] - 1000;
+        if (event.due <= shutdown || event.due > bootTime) continue;
+        Assert.assertTrue(bootTime - event.due <= PrayerNotes.LATE);
+        event.at = bootTime;
+        System.out.println("✓ موعد أثناء الإغلاق: " + event);
+        break;
+      }
+    }
+    Assert.assertEquals("", compare(exp,1000,off,new HashSet<>(Arrays.asList("IQAMA","ADHAN","AZK","SPEAK"))));}
   @Test @Config(sdk=34) public void upgrade()throws Exception{String o=read("old_full.json"),n=read("new_full.json");long t0=day0(J(n),9,0);boot(t0);name="تحديث من ١٦٨";
     // بيانات ١٦٨ من غير rx: الأذان والإقامة والأذكار مكمّلين، ومن غير إشعارات من الموبايل (كانت من Capacitor)
     PrayerCore.save(app,o);app.sendBroadcast(new Intent(Intent.ACTION_MY_PACKAGE_REPLACED));after();runUntil(t0+3*DAY-10*MIN-1,true);

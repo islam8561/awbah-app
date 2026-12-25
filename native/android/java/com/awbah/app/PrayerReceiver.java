@@ -15,6 +15,10 @@ public class PrayerReceiver extends BroadcastReceiver {
             WidgetUi.onAction(context, intent);
             return;
         }
+        if (SalatService.STOP.equals(a)) {
+            SalatService.dismiss(intent.getLongExtra("at", 0));
+            return;
+        }
         if (PrayerCore.ACTION_TEST.equals(a)) {
             PrayerCore.startAdhan(context, intent.getStringExtra("file"), "",
                 intent.getStringExtra("title"), true, intent.getLongExtra("sched", 0), false);
