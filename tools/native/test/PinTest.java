@@ -41,6 +41,12 @@ public class PinTest extends Sim{
       // ضافه على طول من غير نافذة، وبعدها فيه ودجت موجود: ما نلمسوش
       P.widgetPin(pc("widgetPin","{}"));go(300);sw.createWidget(PrayerWidget.class,R.layout.widget_prayer);go(300);is("على طول",one("على طول"),true,false,1);
       P.widgetPin(pc("widgetPin","{}"));go(3000);is("فيه واحد قبل كده",one("تاني"),true,false,1);WmShadow.ok=false;P.widgetPin(pc("widgetPin","{}"));is("رفض وفيه واحد",one("رفض"),false,false,1);read("فيه ودجت على الشاشة: ممنوع اللمس",s,false);
+      PrayerCore.save(app,read("new_full.json"));
+      P.widgetInfo(pc("widgetInfo","{\"refresh\":true}"));
+      JSONObject report=one("refresh");
+      assertEquals(1,report.getInt("full"));
+      assertEquals(0,report.getInt("small"));
+      assertEquals("sent",report.getString("delivery"));
       // الشاشة اتقفلت في النص: رد واحد ومفيش وقعة
       WmShadow.ok=true;P.widgetPin(pc("widgetPin","{}"));go(100);c.pause().stop().destroy();c=null;go(3000);assertTrue(PlugTest.resp.size()<=1);
     }else{P.widgetPin(pc("widgetPin","{}"));is("قبل أندرويد ٨",one("قبل ٨"),false,false,0);}
