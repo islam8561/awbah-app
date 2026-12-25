@@ -1,7 +1,7 @@
 # تسليم مشروع «أوبة» — ابدأ من هنا
 
 > **اتكتب ٢٤ ديسمبر ٢٠٢٦** (بتوقيت القاهرة)، بطلب إسلام، عشان أي حد (Claude أو ChatGPT أو مبرمج) يكمّل من غير ما يرجع لأي محادثة قديمة.
-> **آخر نسخة اختبار ١٨٦.** استمر بلاغ POCO X3 Pro. تغييرات الصوت وتشخيص الودجت على فرع العمل بعد ١٨٦ في انتظار إذن البناء. تفاصيل التجربة في [المفكرة](../TODO.md).
+> **آخر نسخة اختبار ١٨٦.** استمر بلاغ POCO X3 Pro. تغييرات مواعيد الأذكار والصوت وتشخيص الودجت على فرع العمل بعد ١٨٦ في انتظار إذن البناء. تفاصيل التجربة في [المفكرة](../TODO.md).
 > لو الملف ده اتعارض مع الكود أو مع كوميت أحدث منه، **الكود هو الصح**، وحدّث الملف.
 
 **In one paragraph (English):** Awbah is an Arabic Islamic Android app (`com.awbah.app`): one large web page (`www/index.html`) inside Capacitor 8, plus native Java for adhan, notifications and widgets. Public release: **168** on Google Play. Latest test build: **186**, commit `7451c43`, not merged to `main`, not published. Work happens on branch `claude/gracious-pascal-p3rh50`. Never build, merge to `main`, publish or change Firebase without the owner's (Islam's) explicit approval. Talk to him in simple Egyptian Arabic; app UI text is formal Arabic.
@@ -13,7 +13,7 @@
 | **عند الناس** | ١٦٨ على Google Play من ٢٢ ديسمبر ٢٠٢٦ (`main` @ `0d7d9b7`، [release](https://github.com/islam8561/awbah-app/releases/tag/build-168)) |
 | **آخر نسخة اختبار** | **١٨٦** من `7451c434618aa54411d4e983e796eb27022921ac` على `test/r8` ([البناء](https://github.com/islam8561/awbah-app/actions/runs/51621873426)) |
 | **ملف ١٨٦** | ينتهي 2026-12-29 16:13 UTC |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50`: بعد ١٨٦ أُضيف التحكم في تذكير الصلاة على النبي وفحص الودجت. [الفحوص](https://github.com/islam8561/awbah-app/actions/runs/51699645575) |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50`: بعد ١٨٦ أُضيف التحكم في تذكير الصلاة على النبي وفحص الودجت، ثم فُصل موعد أذكار المساء عن الصباح. [فحوص الصوت والودجت](https://github.com/islam8561/awbah-app/actions/runs/51699645575) |
 | **`main`** | كود تطبيق ١٦٨، ومعاه وثائق وكتب اتحدّثت بعدها. **١٨٦ مش مدموجة فيه** |
 | **فحوص ١٨٦** | نجحت [المهام الثماني](https://github.com/islam8561/awbah-app/actions/runs/51620801552)، ومنها محاكاة تأخر قائمة الودجت في أندرويد ١٢ |
 | **اللي واقف عليه الشغل** | موافقة إسلام على بناء تجربة التغييرات، ثم التحقق على الهاتف قبل قرار الإصدار |

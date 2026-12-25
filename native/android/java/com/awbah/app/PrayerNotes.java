@@ -90,10 +90,11 @@ final class PrayerNotes {
                 if ("sl".equals(k)) {
                     // slTimes في www/index.html: بعد الصلاة بـm دقيقة، وما يقعش من ١٠ دقايق قبل أذان لحد ١٠ دقايق بعد إقامته (لحد ٣ مرات)
                     JSONArray ps = r.optJSONArray("ps");
-                    long M = r.optLong("m", 60) * 60000L;
+                    long minutes = r.optLong("m", 60);
+                    long asrMinutes = r.optLong("mAsr", minutes); // slAsrMin may separate the two voices
                     for (int j = 0; j < 5; j++) {
                         if (ps == null || ps.optInt(j, 0) != 1 || t5[j] <= 0) continue;
-                        long x = t5[j] + M;
+                        long x = t5[j] + (j == 2 ? asrMinutes : minutes) * 60000L;
                         for (int g = 0; g < 3; g++) {
                             boolean moved = false;
                             for (int q = 0; q < 5; q++) {

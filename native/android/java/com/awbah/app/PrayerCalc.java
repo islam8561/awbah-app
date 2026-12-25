@@ -313,6 +313,8 @@ final class PrayerCalc {
         long mx = 0;
         for (int i = 0; i < ts.length(); i++) { JSONObject e = ts.optJSONObject(i); if (e != null) mx = Math.max(mx, e.optLong("t")); }
         long o = (long) (raz.optDouble("off", 30) * 60000L);
+        // A cached schedule from before separate offsets used the same delay for both.
+        long evening = (long) (raz.optDouble("offM", raz.optDouble("off", 60)) * 60000L);
         boolean s = raz.optBoolean("s", true), m = raz.optBoolean("m", true);
         for (int i = 0; i < days.length(); i++) {
             JSONObject dy = days.optJSONObject(i);
@@ -321,7 +323,7 @@ final class PrayerCalc {
             long fj = p.optJSONArray(0).optLong(2), as = p.optJSONArray(3).optLong(2);
             // أول يوم بعد آخر ذكر من الصفحة بس، بنفس ترتيب azNat (الصباح ثم المساء)
             if (s && fj > 0 && fj + o > mx) { ts.put(new JSONObject().put("t", fj + o).put("k", "s").put("x", 1)); }
-            if (m && as > 0 && as + o > mx) { ts.put(new JSONObject().put("t", as + o).put("k", "m").put("x", 1)); }
+            if (m && as > 0 && as + evening > mx) { ts.put(new JSONObject().put("t", as + evening).put("k", "m").put("x", 1)); }
         }
     }
 }

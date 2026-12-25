@@ -3733,7 +3733,7 @@ function mosqDefs(){return[
   get:()=>PR.fdnd!==false?1:0,set:v=>{PR.fdnd=!!v},val:()=>PR.fdnd!==false?'يُسمَع':'لا يُسمَع',off:()=>PR.fdnd===false,
   opts:()=>[{v:1,l:'يُسمَع',d:'(الافتراضي)'},{v:0,l:'لا يُسمَع'}]}]}
 function remDefs(){return[
- {id:'sl',ico:'heart',t:'الصلاة على النبي ﷺ',x:'تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم '+G('بعد الصلوات التي تختارها','بعد الصلوات التي تختارينها')+'. وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة.',sx:G('بعد الصلوات التي تختارها','بعد الصلوات التي تختارينها')+'.',
+ {id:'sl',ico:'heart',t:'الصلاة على النبي ﷺ',x:'تذكير بالصلاة على النبي ﷺ بصوت حصن المسلم '+G('بعد الصلوات التي تختارها','بعد الصلوات التي تختارينها')+'. وقته يتغيّر وحده مع تغيّر مواقيت الصلاة، ولا يكون بين الأذان والإقامة. إذا وافق تذكير أذكار المساء الصوتي، يتأخّر خمس دقائق.',sx:G('بعد الصلوات التي تختارها','بعد الصلوات التي تختارينها')+'.',
   get:()=>({on:slOn()?1:0,m:slMin(),...Object.fromEntries(P5.map(p=>[p,slPs().includes(p)?1:0]))}),
   set:v=>{PR.slOn=!!v.on;PR.slM=v.m;PR.slP=P5.filter(p=>v[p])},
   valid:v=>v.on&&!P5.some(p=>v[p])?G('اختر صلاة واحدة على الأقل، أو أوقف التذكير','اختاري صلاة واحدة على الأقل، أو أوقفي التذكير'):'',
@@ -4019,8 +4019,10 @@ const slPs=()=>Array.isArray(PR.slP)?P5.filter(p=>PR.slP.includes(p)):P5.slice()
 const slMin=()=>[30,60,90].includes(+PR.slM)?+PR.slM:60;
 const slMinT=n=>n===60?'ساعة':n===90?'ساعة ونصف':minW(n);
 const rpSal=()=>{try{return!!(RP.on&&RP.id==='salat')}catch(e){return false}};
-function slTimes(k,L,mn){const t=ptimes(k),out=[],M=(mn||slMin())*60e3;L=L||slPs();   // ولا تكون بين أذان وإقامة
-  for(const p of L){let x=t[p].getTime()+M;
+/* نترك خمس دقائق بين الصوتين، ثم نطبّق حماية وقت الصلاة كالمعتاد. */
+const slAsrMin=m=>{const a=azCfg();return a.on&&a.m&&PR.azSnd!=='vib'&&+a.offM===m?m+5:m};
+function slTimes(k,L,mn){const t=ptimes(k),out=[],m=mn||slMin();L=L||slPs();   // ولا تكون بين أذان وإقامة
+  for(const p of L){let x=t[p].getTime()+(p==='asr'?slAsrMin(m):m)*60e3;
     for(let g=0;g<3;g++){let moved=false;
       for(const q of P5){const s0=t[q].getTime()-10*60e3,s1=t[q].getTime()+(iqMin(q)+10)*60e3;if(x>=s0&&x<s1){x=s1+5*60e3;moved=true}}
       if(!moved)break}
@@ -4081,7 +4083,7 @@ function natNotes(){const R=[],L=p=>!!PR.list[p],ch=chN;
   if(PR.pre)R.push({k:'pre',o:P5.map(p=>L(p)?-PR.before:null),ti:NUM(`بقي ${minW(PR.before)} على أذان {n}`),b:NUM(G('استعدّ','استعدّي')+' للصلاة'),ch:ch('awbah-pre'),go:''});
   if(postMin())R.push({k:'post',o:P5.map(p=>L(p)&&!(PR.iqN&&iqMin(p)===postMin())?postMin():null),ti:NUM(`مضت ${minW(postMin())} على أذان {n}`),b:NUM(G('هل صلّيت؟','هل صلّيتِ؟')),ch:ch('awbah-pre'),go:'today'});
   if(PR.iqN&&!iqSOn())R.push({k:'iq',o:P5.map(p=>L(p)&&iqMin(p)>0?iqMin(p):null),ti:NUM('حان وقت إقامة صلاة {n}'),b:NUM('تراصّوا واعتدلوا'),ch:ch('awbah-pre'),go:''});
-  if(slOn()&&!rpSal()){const ps=slPs();R.push({k:'sl',ps:P5.map(p=>ps.includes(p)?1:0),m:slMin(),ti:NUM('اللهم صل وسلم على نبينا محمد'),b:NUM(G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ')),ch:ch('awbah-salat'),go:'today'})}
+  if(slOn()&&!rpSal()){const ps=slPs();R.push({k:'sl',ps:P5.map(p=>ps.includes(p)?1:0),m:slMin(),mAsr:slAsrMin(slMin()),ti:NUM('اللهم صل وسلم على نبينا محمد'),b:NUM(G('لا تنسَ الصلاة على النبي ﷺ','لا تنسَي الصلاة على النبي ﷺ')),ch:ch('awbah-salat'),go:'today'})}
   if(duhaOn())R.push({k:'duha',o:[null,-duhaOff(),null,null,null],ti:NUM('صلاة الضحى'),b:NUM('حان وقت صلاة الضحى · {t}'),ch:ch(vrsOn()?'awbah-r-duha':'awbah-alarm'),go:'today'});
   if(PR.third){const c=natCal(),q=c.g.map((_,i)=>{const k=addD(c.c0,i);return S.alarms.some(a=>a.on!==false&&alMatch(a,k)&&alCh(a)==='awbah-r-qiyam')?'1':'0'}).join('');
     R.push({k:'third',q,ti:NUM('بدأ الثلث الأخير من الليل'),b:NUM(G('وقت مبارك لقيام الليل والدعاء والاستغفار','وقت مبارك لقيام الليل والدعاء والاستغفار')),ch:ch(vrsOn()?'awbah-r-qiyam':'awbah-alarm'),go:'today'})}
@@ -4116,7 +4118,7 @@ const natLd=b=>{NAT.ld|=b;if(NAT.ld===7)NAT.db=1;natPrayer()};
 function natRules(){const M=METHODS[curMethod()],a=ptAdj(),az=azCfg();
   return{lat:PR.lat,lng:PR.lng,fa:M[1],ia:M[2],im:M[3]||0,asr:PR.hanafi?2:1,adj:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>+a[k]||0),
     v:P5.map(p=>PR.list[p]?1:0),vo:P5.map(vOf),cut:P5.map(p=>Math.round(cutFor(p)*1000)),iq:P5.map(iqMin),nar:numAR(),
-    az:{on:!!az.on&&(!!az.s||!!az.m),s:!!az.s,m:!!az.m,off:+az.off||0},nr:natNotes(),...(NAT.db?{fx:natFixed()}:NAT.sw?{fx:[]}:{}),...natCal()}}
+    az:{on:!!az.on&&(!!az.s||!!az.m),s:!!az.s,m:!!az.m,off:+az.off||0,offM:+az.offM||0},nr:natNotes(),...(NAT.db?{fx:natFixed()}:NAT.sw?{fx:[]}:{}),...natCal()}}
 /* (build 113) the home-screen widgets: the day line, a shortcut's page, and the taps of the widget's tasbih */
 const wgDay=k=>{try{return(wgWd?wgWd.format(pk(k))+'، ':'')+fmtS.format(pk(k))}catch(e){return''}};
 /* a dhikr counted on another day (the widget, while the app was closed) joins that day's count, like sbAdd does for today */
@@ -4250,14 +4252,15 @@ async function adhanLogFetch(){const P=AN();if(!P||!P.adhanLog)return;const now=
 
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */
-const azCfg=()=>Object.assign({on:1,s:1,m:1,off:30},PR.azk||{});
+/* الإصدارات القديمة تحفظ مدة واحدة عند الحفظ فقط. نحترمها للوردين حتى يختار المستخدم لكل منهما مدة. */
+const azCfg=()=>{const a=PR.azk||{};return{on:1,s:1,m:1,off:30,...a,offM:a.offM??a.off??60}};
 /* (build 98) the reminder's sound: «أذكار الصباح / المساء» (recorded voice) then one dhikr in the reader's voice, a different one
    each day; or always Sayyid al-Istighfar, the old «رضيت بالله ربًّا», the user's own file, or vibration only. Played by the app. */
 const AZS=[['rot','يتبدّل يوميًّا (الافتراضي)'],['sayyid','سيد الاستغفار دائمًا'],['radee','«رضيتُ بالله ربًّا» (الصوت السابق)'],['custom','صوت من هاتفك'],['vib','اهتزاز فقط']];
 const AZROT=['sayyid-istighfar','hasbiya','radeetu'];
 const azFile=(k,snd,at)=>snd==='radee'?'adhkar_rem':'azkar/'+(k==='m'?'masaa-':'sabah-')+(snd==='sayyid'?AZROT[0]:AZROT[Math.floor((at||Date.now())/864e5)%3]);
 function azNat(){const a=azCfg(),ts=[];if(a.on){const o=a.off*60000;for(let i=0;i<8;i++){const k=addD(today(),i),t=ptimes(k);
-    if(a.s&&isFinite(+t.fajr))ts.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))ts.push({t:t.asr.getTime()+o,k:'m'})}}
+    if(a.s&&isFinite(+t.fajr))ts.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))ts.push({t:t.asr.getTime()+a.offM*60000,k:'m'})}}
   return{on:!!a.on&&(!!a.s||!!a.m),snd:PR.azSnd||'rot',cs:PR.azCs||'',cm:PR.azCm||'',ts}}
 /* (١٦٢) تحت مواعيد الأذكار: وقت كل ورد اليوم (الصباح من الفجر للشروق، والمساء من العصر للمغرب) وموعد التذكير جوّاه */
 /* (١٦٢) «الذكر في شاشة كاملة» (طلب مستخدمين): نفس إشعار التذكير بيفتح شاشة فوق القفل (DhikrActivity)، مقفول افتراضيًا */
@@ -4268,13 +4271,17 @@ async function fszCheck(){if(!PR.fsz)return;const P=AN();if(!P||!P.fsiState){say
   try{const r=await P.fsiState();if(r&&r.allowed===false&&confirm('يحتاج هاتفك إذنًا لعرض التذكير بشاشة كاملة. '+G('افتح الإعدادات وفعّل','افتحي الإعدادات وفعّلي')+' «السماح بالإشعارات بملء الشاشة» لأوبة.'))phSet('fsiSettings')}catch(e){}}
 function azWin(a){try{const t=ptimes(today()),o=a.off*60000,L=[];
   const ln=(n,s0,s1,x)=>`<div class="azw"><b>${n}</b> من ${t12(hm(s0))} إلى ${t12(hm(s1))}<span>يصلك التذكير ${t12(hm(x))}${x>=s1?' — بعد انتهاء الوقت، '+G('اختر مدة أقصر','اختاري مدة أقصر'):''}</span></div>`;
-  if(a.s)L.push(ln('أذكار الصباح',t.fajr,t.sunrise,new Date(t.fajr.getTime()+o)));if(a.m)L.push(ln('أذكار المساء',t.asr,t.maghrib,new Date(t.asr.getTime()+o)));
+  if(a.s)L.push(ln('أذكار الصباح',t.fajr,t.sunrise,new Date(t.fajr.getTime()+o)));if(a.m)L.push(ln('أذكار المساء',t.asr,t.maghrib,new Date(t.asr.getTime()+a.offM*60000)));
   return L.length?`<div class="azws"><div class="sub" style="margin:0 0 4px">الوقت اليوم في مدينتك:</div>${L.join('')}</div>`:''}catch(e){return''}}
 /* (بعد ١٦١) تذكير الأذكار وصوته بنفس شكل الصفوف */
-function azDefs(){const sum=a=>{if(!a.on||(!a.s&&!a.m))return'متوقف';return(a.s&&a.m?'الصباح والمساء':a.s?'الصباح':'المساء')+' · بعد الأذان بـ'+minW(a.off)};return[
+function azDefs(){
+  const sum=a=>!a.on||(!a.s&&!a.m)?'متوقف':[a.s&&'بعد الفجر بـ'+minW(a.off),a.m&&'بعد العصر بـ'+minW(a.offM)].filter(Boolean).join('، ');
+  const delay=(key,label,value,def)=>`<div role="radiogroup" aria-label="${label}">${[15,30,45,60].map(n=>ssR(key,n,minW(n),+value===n,n===def?'(الافتراضي)':'')).join('')}</div>`;
+  return[
  {id:'azk',ico:'bell',t:'تذكير أذكار الصباح والمساء',x:'تنبيه يقول «أذكار الصباح» أو «أذكار المساء» ثم ذكرًا بصوت قارئ حصن المسلم، وعند الضغط عليه تُفتح الأذكار. الصباح بعد أذان الفجر، والمساء بعد أذان العصر.',sx:'تنبيه بصوت قارئ حصن المسلم.',
   get:()=>azCfg(),set:v=>{PR.azk={...azCfg(),...v,on:v.on&&(v.s||v.m)?1:0}},val:()=>sum(azCfg()),off:()=>sum(azCfg())==='متوقف',
-  form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`<h4 class="ssdh">الأوقات</h4>${ssB('s','أذكار الصباح','بعد أذان الفجر',v.s)}${ssB('m','أذكار المساء','بعد أذان العصر',v.m)}<h4 class="ssdh">بعد الأذان بـ</h4>${[15,30,45,60].map(n=>ssR('off',n,minW(n),+v.off===n,n===30?'(الافتراضي)':'')).join('')}${azWin(v)}`:'')},
+  form:v=>ssB('on',G('فعّل التذكير','فعّلي التذكير'),'',v.on)+(v.on?`${ssB('s','أذكار الصباح','بعد أذان الفجر',v.s)}${v.s?delay('off','بعد أذان الفجر',v.off,30):''}
+    ${ssB('m','أذكار المساء','بعد أذان العصر',v.m)}${v.m?delay('offM','بعد أذان العصر',v.offM,60):''}${azWin(v)}`:'')},
  {id:'azsnd',ico:'sound',t:'صوت تذكير الأذكار',x:'الصوت الذي يصاحب تذكير الأذكار. '+G('اضغط «استمع» لتسمعه قبل أن تختار.','اضغطي «استمعي» لتسمعيه قبل أن تختاري.'),sx:'ذكر بصوت قارئ حصن المسلم، أو صوتك، أو اهتزاز.',
   get:()=>PR.azSnd||'rot',set:v=>{PR.azSnd=v},val:()=>{const k=PR.azSnd||'rot';return(AZS.find(x=>x[0]===k)||AZS[0])[1].replace(' (الافتراضي)','')},
   opts:()=>AZS.map(([v,l])=>({v,l})),

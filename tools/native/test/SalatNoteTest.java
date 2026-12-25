@@ -71,6 +71,19 @@ public class SalatNoteTest extends Sim {
         assertNull(shadowOf(nm).getNotification(7104));
     }
 
+    @Test public void eveningAdhkarAndSalatHaveSeparateSlots() throws Exception {
+        org.json.JSONObject d = J(read("new_full.json"));
+        long asr = d.getJSONArray("days").getJSONObject(1).getJSONArray("p").getJSONArray(3).getLong(2);
+        assertEquals(asr + 60 * MIN, d.getJSONObject("azk").getJSONArray("ts").getJSONObject(1).getLong("t"));
+        int count = 0;
+        for (PrayerNotes.Ev ev : PrayerNotes.events(d, asr, asr + 90 * MIN, java.util.TimeZone.getDefault())) {
+            if (!"sl".equals(ev.kind)) continue;
+            assertEquals(asr + 65 * MIN, ev.at);
+            count++;
+        }
+        assertEquals(1, count);
+    }
+
     @Test public void volumeAndStopAction() throws Exception {
         remind();
         assertNotNull(AudioTest.Am.held);

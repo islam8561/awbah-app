@@ -14,8 +14,8 @@ fs.copyFileSync(path.join(__dirname,'parity/Run.java'),path.join(SRC,'Run.java')
 execFileSync('javac',['-encoding','UTF-8','-cp',JAR,'-d',path.join(TMP,'cls'),path.join(SRC,'PrayerCalc.java'),path.join(SRC,'Run.java')],{stdio:'inherit'});
 const CASES=[
  {name:'القاهرة · المصرية · أرقام عربية · تعديل دقايق',tz:'Africa/Cairo',pr:{city:'القاهرة',lat:30.0444,lng:31.2357,method:'egypt',adj:{fajr:2,isha:-1}},num:'ar'},
- {name:'الرياض · أم القرى (عشاء ٩٠ + رمضان) · أرقام لاتيني',tz:'Asia/Riyadh',pr:{city:'الرياض',lat:24.7136,lng:46.6753,method:'makkah'},num:'lat'},
- {name:'لندن · رابطة العالم · حنفي · توقيت صيفي',tz:'Europe/London',pr:{city:'لندن',lat:51.5074,lng:-0.1278,method:'mwl',hanafi:true},num:'ar'},
+ {name:'الرياض · أم القرى (عشاء ٩٠ + رمضان) · أرقام لاتيني',tz:'Asia/Riyadh',pr:{city:'الرياض',lat:24.7136,lng:46.6753,method:'makkah',azk:{off:45}},num:'lat'},
+ {name:'لندن · رابطة العالم · حنفي · توقيت صيفي',tz:'Europe/London',pr:{city:'لندن',lat:51.5074,lng:-0.1278,method:'mwl',hanafi:true,azk:{off:15,offM:45}},num:'ar'},
  {name:'أوسلو · رابطة العالم · خط عرض عالي',tz:'Europe/Oslo',pr:{city:'أوسلو',lat:59.9139,lng:10.7522,method:'mwl'},num:'ar'},
  {name:'نيويورك · ISNA',tz:'America/New_York',pr:{city:'نيويورك',lat:40.7128,lng:-74.006,method:'isna'},num:'ar'},
  {name:'جاكرتا · سنغافورة وماليزيا',tz:'Asia/Jakarta',pr:{city:'جاكرتا',lat:-6.2088,lng:106.8456,method:'sea'},num:'ar'},
@@ -44,9 +44,28 @@ const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='ob
     for(let i=0;i<${n};i++){const k=addD(today(),i),t=ptimes(k);
       X.days[k]={d:k,p:['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(p=>[pname(p,k),t12(hm(t[p])),t[p].getTime()||0]),g:wgDay(k),h:fmtH?fmtH.format(pk(k)):''};
       X.ev[k]=P5.filter(p=>isFinite(+t[p])).map(p=>({n:pname(p,k),k:spkKey(p,k),s:t12(hm(t[p])),t:t[p].getTime(),iq:iqMin(p),v:PR.list[p]?1:0,vo:vOf(p),cut:Math.round(cutFor(p)*1000)}));
-      if(a.on){if(a.s&&isFinite(+t.fajr))X.az.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))X.az.push({t:t.asr.getTime()+o,k:'m'})}if(i===13)X.az14=X.az.length}
+      if(a.on){if(a.s&&isFinite(+t.fajr))X.az.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))X.az.push({t:t.asr.getTime()+a.offM*60000,k:'m'})}if(i===13)X.az14=X.az.length}
     const noon=pk(today());noon.setHours(12);return JSON.stringify({data,X,noon:noon.getTime(),t0:today()})})()`),[N]);
-  const {data,X,noon}=JSON.parse(J);await ctx.close();
+  const {data,X,noon}=JSON.parse(J);
+  // لا نكتفي بتطابق المنصّتين إن أخطأتا بنفس المقدار.
+  const saved=C.pr.azk||{},morning=saved.off??30,evening=saved.offM??saved.off??60;
+  if(!C.gap){
+    const p=data.days[1].p,[s,m]=data.azk.ts;
+    if(s.k!=='s'||s.t!==p[0][2]+morning*60000||m.k!=='m'||m.t!==p[3][2]+evening*60000)throw Error(C.name+' · موعد الأذكار');
+  }
+  if(C===CASES[0]){
+    await pg.setViewportSize({width:360,height:720});
+    await pg.evaluate(()=>__T('renderAzk();ssOpen("azk")'));
+    const choose=(key,n)=>pg.locator(`#ssB [data-ssr="${key}"][data-ssrv="${n}"]`).evaluate(el=>el.click());
+    const selected=()=>pg.locator('#ssB [data-ssr][aria-checked=true]').evaluateAll(xs=>xs.map(x=>+x.dataset.ssrv).join(','));
+    if(await selected()!=='30,60')throw Error('القيم الافتراضية للأذكار');
+    await choose('offM',15);await choose('off',45);
+    await pg.locator('#ssOk').evaluate(el=>el.click());
+    const result=await pg.evaluate(()=>__T(`(()=>{const t=ptimes(today()),[s,m]=azNat().ts;
+      return [(s.t-t.fajr)/60000,(m.t-t.asr)/60000,slAsrMin(60),JSON.parse(localStorage.getItem('prayer')).azk.offM]})()`));
+    if(result.join(',')!=='45,15,60,15')throw Error('حفظ موعدين منفصلين للأذكار '+result);
+  }
+  await ctx.close();
   // الموبايل بيبدأ من يوم واحد بس (كأن الصفحة اتفتحت آخر مرة النهارده) وبعدين بيتسأل في أيام قدّام لحد ٤٠٠
   // (الصفحة بتبعت امبارح كمان من مراجعة ٢٢ ديسمبر، فالنهارده هو التاني)
   const d1=JSON.parse(JSON.stringify(data));const T0=Object.keys(X.days)[0];

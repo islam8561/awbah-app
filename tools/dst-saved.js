@@ -22,7 +22,8 @@ const CASES=[['القاهرة ربيع','Africa/Cairo','2027-04-27','2027-04-30'
  ['الرياض (من غير تغيير)','Asia/Riyadh','2027-04-27','',{city:'الرياض',lat:24.7136,lng:46.6753,method:'makkah'},'ar']];
 const core=d=>JSON.stringify({p:d.days.map(x=>[x.d,x.p]),e:d.ev.map(x=>[x.k,x.t,x.s]),a:((d.azk||{}).ts||[]).map(x=>[x.k,x.t])});
 (async()=>{await new Promise(r=>srv.listen(0,r));const base=`http://127.0.0.1:${srv.address().port}`,br=await chromium.launch();let bad=0;
- const data=async(u,[,tz,day,,pr,num])=>{const ctx=await br.newContext({timezoneId:tz,locale:'ar'});await ctx.addInitScript(([pr,num])=>{localStorage.setItem('onb1','1');localStorage.setItem('prayer',JSON.stringify({asked:1,...pr}));localStorage.setItem('ui',JSON.stringify({num}))},[pr,num]);
+ // نقارن تصحيح التوقيت الصيفي بنفس إعداد ٣٠ دقيقة المحفوظ قديمًا، مع اختلاف الافتراضي الجديد للمساء.
+ const data=async(u,[,tz,day,,pr,num])=>{const ctx=await br.newContext({timezoneId:tz,locale:'ar'});await ctx.addInitScript(([pr,num])=>{localStorage.setItem('onb1','1');localStorage.setItem('prayer',JSON.stringify({asked:1,azk:{off:30},...pr}));localStorage.setItem('ui',JSON.stringify({num}))},[pr,num]);
    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());const g=await ctx.newPage();await g.clock.setFixedTime(new Date(day+'T12:00:00Z'));await g.goto(base+u);await g.waitForFunction(()=>typeof window.__T==='function');const j=JSON.parse(await g.evaluate(()=>__T('JSON.stringify(natPrayerData())')));await ctx.close();return j};
  await Promise.all(CASES.map(async(C,n)=>{const[nm,tz,day,ch]=C,now=new Date(day+'T12:00:00Z').getTime();const N=await data('/new.html',C);
    const run=(d,k)=>{const a=path.join(TMP,`i${n}${k}.json`),b=path.join(TMP,`o${n}${k}.json`);fs.writeFileSync(a,JSON.stringify({tz,data:d,nows:[now]}));execFileSync('java',['-cp',JAR+path.delimiter+path.join(TMP,'cls'),'com.awbah.app.Run',a,b],Q);return JSON.parse(fs.readFileSync(b,'utf8'))[0]};
