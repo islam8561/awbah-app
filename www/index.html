@@ -572,6 +572,10 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .ocard:last-child{border-bottom:0}
 .ocard b{font-size:17px}.ocard .ocd{font-size:15px;color:var(--teal2);white-space:nowrap;font-weight:700}
 .ocd.now{color:var(--coral)}
+#nowCard{padding-block:10px}
+#nowCard:not([hidden]){display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#nowCard .btn{min-height:48px;min-width:76px}
+#nowCard>div{min-width:0;overflow-wrap:anywhere}
 .pt.on{background:var(--teal2);color:var(--onaccent)}.pt.on small{color:inherit}
 .ptbar a{color:var(--teal2)}
 .qbBtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:8px 14px;border-radius:14px;border:2px solid var(--teal2);background:color-mix(in srgb,var(--teal2) 10%,var(--card));color:var(--ink);text-align:start}
@@ -1167,6 +1171,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
       <div class="card arches" id="arches" aria-label="الفروض"></div>
       <div class="card score" hidden><div class="ring" id="ring" style="--p:0"><span id="pct">0%</span></div><div><div id="fardSum" style="font-weight:600"></div><div class="sub" id="fardHint"></div></div></div>
     </div>
+    <div class="card mt" id="nowCard" hidden></div>
     <div class="card dmc mt" id="dmCard" hidden></div>
     <div class="card hvc mt" id="hvCard" hidden></div>
     <div class="card grcard mt" id="grCard" hidden></div>
@@ -1556,7 +1561,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="alov" id="nlOv" hidden><div class="card" style="text-align:right;max-height:calc(86vh / var(--uz,1));overflow:auto"><h2 style="font-size:24px;margin:0">مؤقت الإيقاف</h2><p class="sub" style="margin:2px 0 6px">إيقاف الصوت بعد:</p><div class="chips" id="nlT"></div><p class="sub" id="nlH" style="margin:14px 0 6px;padding-top:10px;border-top:1px dashed var(--line)" data-gm="أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:" data-gf="أو اختاري سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:">أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:</p><div class="chips" id="nlP"></div><div class="row mt" style="gap:8px;flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0;margin:0">من سورة<select id="nlA"></select></label><label class="f" style="flex:1;min-width:0;margin:0">إلى سورة<select id="nlB"></select></label></div><p class="sub mt" id="nlR" style="margin-bottom:0"></p><p class="sub" id="nlM" style="margin:4px 0 0;color:var(--coral)"></p><button class="btn mt" id="nlGo" style="width:100%" data-gm="ابدأ" data-gf="ابدئي">ابدأ</button><button class="btn ghost sm" id="nlX" style="margin-top:8px;border:0;width:100%">إلغاء</button></div></div>
 <div class="alov" id="wnOv" hidden><div class="card" style="text-align:right;max-height:calc(86vh / var(--uz,1));overflow:auto"><h2 style="font-size:24px;margin:0 0 4px">ما الجديد في أوبة</h2><p class="sub" id="wnV" style="margin:0 0 10px"></p><ul id="wnL" style="margin:0;padding-inline-start:20px;line-height:1.9"></ul><p class="sub mt" style="margin-bottom:0">كل ميزة جديدة مفعّلة لك، ويمكنك إيقاف ما <span data-gm="لا تريده" data-gf="لا تريدينه">لا تريده</span> من الإعدادات.</p><button class="btn mt" id="wnOk" style="width:100%">حسنًا</button></div></div>
 <div class="alov" id="upOv" hidden><div class="card" style="text-align:center"><h2 style="font-size:24px;margin:0 0 8px">يوجد تحديث جديد لأوبة</h2><p id="upTx" style="margin:0 0 6px;line-height:1.8"></p><p class="sub" id="upSub" style="margin:0 0 16px"></p><button class="btn" id="upGo" style="width:100%">تحديث الآن</button><button class="btn ghost mt" id="upLater" style="width:100%">لاحقًا</button></div></div>
-<div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
+<div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn ghost" id="alGo" style="width:100%;margin-bottom:8px" hidden>عرض المناسبة</button><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
 <button class="lsmini" id="lsMini" hidden aria-label="مشغّل الاستماع"></button>
 <div class="libreader" id="libReader" hidden>
@@ -1939,7 +1944,8 @@ function frac(i,v){if(i.k==='count')return Math.min((+v||0)/tgt(i),1);return v?1
 function score(k){const d=day(k),its=shown().filter(i=>applies(i,k)&&!(udDay(k)&&UDI.has(i.id)));if(!its.length)return 0;return Math.round(its.reduce((a,i)=>a+frac(i,d.v[i.id]),0)/its.length*100)}
 /* k = اليوم اللي العلامة بتتسجل فيه. النوافذ اللي بتتفتح من «المحاسبة» (الصلاة، سنن الجمعة، القيام…) بتبعت اليوم اللي اتفتحت عليه، عشان لو اليوم اتغيّر وهي مفتوحة */
 function setV(id,v,k=S.cur){const was=+day(k).v[id]||0;if(v&&!was&&k===today()){try{const it=allItems().find(i=>i.id===id);if(it)cheer('d:'+id,it.s==='fard'?'صلاة '+it.l:'«'+it.l+'»',it.s==='fard'?'done':'mark')}catch(e){}}
-  dayPut(k,d=>{d.v[id]=v});renderToday(true)}
+  dayPut(k,d=>{d.v[id]=v});renderToday(true);
+  if(k===today()&&(id==='a_sabah'||id==='a_masaa'))natPrayer()}
 /* (مراجعة ٢٢ ديسمبر ٢٠٢٦، وقرار إسلام) S._t = «النهارده» آخر مرة اتسألنا. واقف على النهارده واليوم اتغيّر (نص الليل، أو رجع للتطبيق تاني يوم، أو سافر):
    الشاشة بتنتقل لليوم الجديد. كانت بتفضل على امبارح وعنوانها بيتغيّر، وكل علامة جديدة بتتسجل فيه. واليوم القديم اللي اختاره بنفسه بيفضل زي ما هو،
    إلا لو رجع بعد غياب (زي ما التطبيق يتفتح من الأول). ولو بيكتب في الشاشة نفسها بنستنى لما يخلص (back = غاب قد إيه) */
@@ -2002,6 +2008,20 @@ function renderDate(){
 function hint(i,k){const d=pk(k),wd=d.getDay(),h=hDay(k);
   if(i.id==='siyam'){if(wd===1)return'اليوم الاثنين';if(wd===4)return'اليوم الخميس';if(h>=13&&h<=15)return'من الأيام البيض'}
   return''}
+/* بطاقة واحدة لليوم فقط. نفس أزرار المحاسبة ومسار الختمة، من غير إنشاء وِرد أو تغيير جلسة القراءة. */
+function renderNow(k,d,items,t,n){
+  const box=$('#nowCard');box.hidden=true;box.textContent='';
+  if(UI.nowCard===0||k!==today()||!t)return;
+  const can=id=>!d.v[id]&&items.some(x=>x.id===id&&applies(x,k));
+  const show=(name,attr,label)=>{box.innerHTML=`<div><span class="sub">الآن · </span><b>${esc(name)}</b></div><button type="button" class="btn sm" ${attr} aria-label="${esc(label+' '+name)}">${label}</button>`;box.hidden=false};
+  const cat=n>=t.isha?'nawm':n>=t.asr&&n<t.maghrib?'masaa':n>=t.fajr&&n<t.dhuhr?'sabah':null;
+  if(cat&&can('a_'+cat)){
+    const z=zl(cat),left=aRemaining(cat,aStorageKey({c:cat,d:k}),z);
+    if(left.some(x=>x>0))return show(getCat(cat).n,`data-rdo="${cat}" data-rdi="a_${cat}"`,left.some((v,i)=>v<z[i].n)?'استكمال':G('اقرأ','اقرئي'))}
+  if(pk(k).getDay()===5&&n>=t.fajr&&n<t.maghrib&&can('kahf'))return show('سورة الكهف','data-frdo="kahf"',G('اقرأ','اقرئي'));
+  const x=khA();
+  if(x&&items.some(i=>i.id==='wird')&&x.st<=k&&khRd(x,k)&&!(x.wd&&x.wd.d===k&&khWok(x,x.wd)))
+    show('وِرد الختمة · صفحة '+NUM(String(x.p)),'data-resume-kh="'+esc(x.id)+'"','استكمال')}
 function renderToday(soft){
   renderDate();const k=S.cur,d=day(k),its=shown();
   const lab=[G('سجّل','سجّلي'),'صليت ✓','جماعة ✓✓','قضاء'];
@@ -2012,6 +2032,7 @@ function renderToday(soft){
   $('#arches').innerHTML=FARD.map(i=>{const v=+d.v[i.id]||0,L=pIt(i.id),fu=!v&&k===today()&&pt&&pt[i.id]>now;
     return`<button class="arch s${v}${i.id===sel?' sel':''}${fu?' fu':''}" data-arc="${i.id}" aria-expanded="${i.id===sel}" aria-label="${pname(i.id,k)}: ${lab[v]}"><b>${pname(i.id,k)}</b><small>${!v&&pt&&pt[i.id]?t12(hm(pt[i.id])):lab[v]}</small>${L.length&&!ud?`<span class="dts" aria-hidden="true">${L.map(x=>`<i class="${frac(x,d.v[x.id])>=1?'f':''}"></i>`).join('')}</span>`:''}</button>`}).join('')
     +(sel?psecH(SECS.find(x=>x.p===sel),pIt(sel),d,k)+'':'');
+  try{renderNow(k,d,its,pt,now)}catch(e){$('#nowCard').hidden=true}
   const done=FARD.filter(i=>d.v[i.id]).length,jm=FARD.filter(i=>d.v[i.id]==2).length,p=score(k);
   $('#ring').style.setProperty('--p',p);$('#pct').textContent=p+'%';
   $('#fardHint').textContent=G('اضغط على الصلاة لتسجّلها وترى أعمالها','اضغطي على الصلاة لتسجّليها وتري أعمالها');
@@ -2482,10 +2503,21 @@ function aSes(){if(A.s&&A.s.c===A.cat)return A.s;const s={c:A.cat,d:today(),p:nu
 /* رجع بعد غياب: القايمة بتبدأ من صلاة ويوم دلوقتي، إلا لو صوتها شغال */
 function aFresh(){if(A.mark||LR.on||AU.el||!A.s)return false;A.s=null;A.left=null;return aShown()}
 const aStop=()=>{lrStop(1);stopAU()};
-const aKey=()=>{const s=aSes();return'adh:'+s.d+':'+s.c+(s.p?':'+s.p:'')};
+const aStorageKey=s=>'adh:'+s.d+':'+s.c+(s.p?':'+s.p:'');
+const aKey=()=>aStorageKey(aSes());
 /* المحفوظ أقصر أو أطول من القايمة = ذكر خاص اتضاف أو اتحذف (مكانهم آخر القايمة دايمًا): اللي اتعدّ من الباقي ما يضيعش (٢٣ ديسمبر ٢٠٢٦، كان كله بيبدأ من الأول) */
-function aLoad(){const z=zl(A.cat),b=(getCat(A.cat).z||[]).length;let v=null;try{v=JSON.parse(localStorage.getItem(aKey()))}catch(e){}
-  const k=!Array.isArray(v)||v.length<b?0:v.length<=z.length?v.length:b;A.left=z.map((x,i)=>i<k&&typeof v[i]==='number'?Math.min(v[i],x.n):x.n)}
+function aRemaining(cat,key,z){const b=(getCat(cat).z||[]).length;let v=null;try{v=JSON.parse(localStorage.getItem(key))}catch(e){}
+  const k=!Array.isArray(v)||v.length<b?0:v.length<=z.length?v.length:b;return z.map((x,i)=>i<k&&typeof v[i]==='number'?Math.min(v[i],x.n):x.n)}
+function aLoad(){A.left=aRemaining(A.cat,aKey(),zl(A.cat))}
+/* انتظر إظهار القسم واسترجاع تمرير الصفحة في route. لا تحرّك القائمة عند كل عدّة أو عند التبديل اليدوي. */
+function aResume(){
+  const session=A.s;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(!aShown()||A.s!==session||!A.left)return;
+    const i=A.left.findIndex(v=>v>0),el=$('#aList').children[i];if(!el||i===0)return;
+    el.scrollIntoView({block:'start',inline:'center',behavior:'instant'});
+    const h=$('#aHead');if(getComputedStyle(h).position==='sticky')scrollBy(0,-Math.ceil(h.getBoundingClientRect().bottom+6))
+  }))}
 const aShown=()=>S.view==='adhkar';
 function aSave(){try{localStorage.setItem(aKey(),JSON.stringify(A.left))}catch(e){}}
 function renderAdhkar(){
@@ -2520,10 +2552,12 @@ const ck=()=>A.mark||getCat(A.cat).k||(A.cat==='salah'?'as_'+aSes().p:null);
 /* القايمة خلصت: التهنئة، والعلامة في المحاسبة على يوم وصلاة الجلسة نفسها */
 function aDone(){if(!A.left.every(n=>n===0))return;cheer('a:'+A.cat,getCat(A.cat).n,'done');const k=ck(),d=aSes().d;if(k&&!day(d).v[k])setV(k,1,d)}
 // «اقرأها» in المحاسبة is a shortcut: it opens the adhkar page on that list; finishing it ticks the item on the day being viewed
-function azOpen(cat,id){aStop();A.cat=cat;A.left=null;A.mark=id||null;A._sc=null;
+function azOpen(cat,id,date=S.cur){aStop();A.cat=cat;A.left=null;A.mark=id||null;A._sc=null;
   // «أذكار بعد الصلاة» of a given prayer: show and count that prayer's list, not the current prayer's
-  A.s={c:cat,d:S.cur,p:cat!=='salah'?null:/^as_/.test(id||'')&&P5.includes(id.slice(3))?id.slice(3):(prayNow()||{}).p||'fajr'};
-  S.sc=S.sc||{};S.sc.adhkar=0;if(S.view==='adhkar'){renderAdhkar();scrollTo(0,0)}else location.hash='#adhkar'}
+  A.s={c:cat,d:date,p:cat!=='salah'?null:/^as_/.test(id||'')&&P5.includes(id.slice(3))?id.slice(3):(prayNow()||{}).p||'fajr'};
+  S.sc=S.sc||{};S.sc.adhkar=0;
+  if(S.view==='adhkar'){renderAdhkar();scrollTo(0,0);aResume()}
+  else{window.addEventListener('hashchange',aResume,{once:true});location.hash='#adhkar'}}
 const azDrop=()=>{A.mark=A.s=A.left=null};
 /* ---------- lifetime tally: every dhikr said in «الأذكار» or on the سبحة is added and never reset ---------- */
 let TL={all:0,az:0,sb:0,by:{}};try{TL={...TL,...JSON.parse(localStorage.getItem('tally')||'{}')}}catch(e){}
@@ -3192,6 +3226,9 @@ function stGenDefs(){const vis=()=>TABN.filter(([k])=>!['nisa','tasks'].includes
   valid:v=>Object.values(v).some(Boolean)?'':G('اترك قسمًا واحدًا على الأقل','اتركي قسمًا واحدًا على الأقل'),
   val:()=>{const H=UI.hideTabs||[],h=vis().filter(([k])=>H.includes(k));return h.length?'مخفي: '+h.map(x=>x[1]).join('، '):'كل الأقسام ظاهرة'},
   opts:()=>vis().map(([v,l])=>({v,l})),save:uiS()},
+ {id:'nowCard',ico:'list',t:'بطاقة «الآن»',x:'اختصار واحد في المحاسبة لأذكار الوقت أو سورة الكهف أو متابعة الختمة النشطة من موضع القراءة.',
+  get:()=>UI.nowCard!==0?1:0,set:v=>{UI.nowCard=v?1:0},val:()=>UI.nowCard!==0?'تظهر':'مخفية',off:()=>UI.nowCard===0,
+  opts:()=>[{v:1,l:'تظهر',d:'(الافتراضي)'},{v:0,l:'مخفية'}],save:uiS(()=>renderToday(true))},
  {id:'hv',ico:'list',t:'حصاد الأسبوع',x:'ملخص أسبوعك من السبت إلى الجمعة: الصلوات والأذكار والورد والتسبيح والقراءة. يظهر في «المحاسبة» يومي الجمعة والسبت، ويُفتح أي يوم من «عرض الأسبوع كاملًا».',sx:'ملخص الأسبوع يوم الجمعة والسبت.',
   get:()=>UI.hv!==0?1:0,set:v=>{UI.hv=v?1:0},val:()=>UI.hv!==0?'يظهر':'مخفي',off:()=>UI.hv===0,opts:()=>[{v:1,l:'يظهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{try{renderHv();renderWeek()}catch(e){}})},
  {id:'gr',ico:'list',t:'ورد مشترك',x:G('ابدأ وردًا (سورة البقرة، ختمة، الصلاة على النبي ﷺ بعدد تجمعونه معًا، صدقة…) وادعُ أصحابك برمزه','ابدئي وردًا (سورة البقرة، ختمة، الصلاة على النبي ﷺ بعدد تجمعونه معًا، صدقة…) وادعي صاحباتك برمزه')+'، فيسجّل كلٌّ ما أتمّه. يظهر العدد فقط، ولا يظهر اسم أحد.',sx:'ورد مشترك بالرمز، بلا أسماء.',
@@ -3371,6 +3408,30 @@ alf.addEventListener('submit',e=>{e.preventDefault();const E=alf.elements,id=edi
   S.alarms=S.alarms.filter(x=>x.id!==id).concat(a);put('alarms/'+id,a,0);editAl=null;$('#alFT').textContent='+ منبه جديد';alf.reset();$('#alBox').open=false;renderAlarms()});
 $('#alCancel').onclick=()=>{editAl=null;alf.reset();$('#alBox').open=false;$('#alFT').textContent='+ منبه جديد'};
 function alMatch(a,k){const wd=pk(k).getDay();if(a.rep==='days')return(a.days||[]).includes(wd);if(a.rep==='bid'){const h=hDay(addD(k,1));return h>=13&&h<=15}if(a.rep==='once')return a.date===k;return true}
+/* نفس يوم الصيام في المحاسبة والصفحة وجدول الهاتف. لا نغيّر منبّهًا شخصيًا أو قالبًا أعاد صاحبه تخصيصه. */
+function autoFast(a){if(!/^rm_(fast_mon|fast_thu|bid)$/.test(a.id))return false;
+  const r=RM_ALS.find(x=>x.id===a.id);return !!r&&(a.rep!=='days'||Array.isArray(a.days))&&alRepK(a)===alRepK(r)&&alNorm(a.label)===alNorm(r.label)}
+function calendarReminders(k,fast,oc){
+  const next=addD(k,1),out=[];
+  if(fast.length&&!sunDay(next).noFast){
+    for(const a of fast){if(!alMatch(a,k))continue;
+      const i=out.findIndex(x=>x.time===a.time);
+      if(i<0)out.push(a);
+      else{const day=a.id==='rm_bid'?out[i]:a,mon=day.id==='rm_fast_mon';
+        out[i]={...day,id:day.id+'_bid',label:'غدًا '+(mon?'الاثنين':'الخميس')+' من الأيام البيض — نية الصيام'}}}}
+  if(oc.on){const m=hMonth(next),d=hDay(next),o=OCC.find(x=>x[0]===m&&x[1]===d);
+    if(o&&oc[ocKey(o)])out.push({id:'rm_oc_'+ocKey(o),time:'20:30',label:NUM(o[2]),body:'حسب تقويم أم القرى · قد يختلف الموعد وفق إعلان بلدك',go:'occasions'})}
+  return out}
+const fastOn=()=>S.alarms.filter(a=>a.on!==false&&autoFast(a));
+function alarmsOn(k){return S.alarms.filter(a=>a.on!==false&&!autoFast(a)&&alMatch(a,k)).concat(calendarReminders(k,fastOn(),ocCfg()))}
+function calendarMasks(){
+  const c=natCal(),fast=fastOn(),oc=ocCfg(),key=JSON.stringify([c.c0,c.g.length,fast,oc,numAR()]);
+  if(calendarMasks.key===key)return calendarMasks.value;
+  const rows=new Map();
+  if(fast.length||oc.on)c.g.forEach((_,i)=>{for(const a of calendarReminders(addD(c.c0,i),fast,oc)){
+    if(!rows.has(a.id))rows.set(a.id,{a,bits:Array(c.g.length).fill('0')});
+    rows.get(a.id).bits[i]='1'}});
+  calendarMasks.key=key;return calendarMasks.value=Array.from(rows.values(),r=>({a:r.a,q:r.bits.join('')}))}
 function alDesc(a){return a.rep==='days'?(a.days||[]).map(i=>WDN[i]).join('، '):a.rep==='bid'?'ليلة الأيام البيض':a.rep==='once'?fmtS.format(pk(a.date||today())):'كل يوم'}
 const t12=t=>{const [h,m]=String(t).split(':').map(Number);if(!isFinite(h)||!isFinite(m))return'—';/* وقت ما اتحسبش (أقصى الشمال) */return NUM(((h%12)||12)+':'+pad(m))+(h<12?' ص':' م')};
 function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
@@ -3379,22 +3440,21 @@ function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1)
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id,k){fired[id]=k||today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
-function showAlert(label,sub,kind){$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
-function fire(a,day){markFired(a.id,day);showAlert(a.label,t12(a.time),a.say!==false)}
+function showAlert(label,sub,kind){$('#alGo').hidden=true;$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
+function fire(a,day){markFired(a.id,day);showAlert(a.label,a.body||t12(a.time),a.say!==false);
+  if(a.go==='occasions')$('#alGo').hidden=false}
+$('#alGo').onclick=()=>{$('#alOv').hidden=true;natGo('occasions')};
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
 const natOwns=()=>!!(NAT.ready&&document.visibilityState==='hidden');
 function tick(){const n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes()),k=today();
-  S.alarms.forEach(a=>{
-    if(a.on===false)return;
-    if(!/^rm_/.test(a.id)){if(a.time===hm&&fired[a.id]!==k&&alMatch(a,k)){if(natOwns())markFired(a.id);else fire(a)}return}
-    for(const day of [k,addD(k,-1)]){
-      if(fired[a.id]===day)continue;
-      const at=new Date(day+'T'+a.time+':00').getTime();
-      if(at>+n||+n-at>6*3600e3||!alMatch(a,day)||Math.floor(quietEnd(at,day)/60000)!==Math.floor(+n/60000))continue;
-      if(natOwns())markFired(a.id,day);else fire(a,day)
-    }
-  });
+  for(const day of [k,addD(k,-1)])for(const a of alarmsOn(day)){
+    if(fired[a.id]===day)continue;
+    if(!/^rm_/.test(a.id)){if(day===k&&a.time===hm){if(natOwns())markFired(a.id);else fire(a)}continue}
+    const at=new Date(day+'T'+a.time+':00').getTime();
+    if(at>+n||+n-at>6*3600e3||Math.floor(quietEnd(at,day)/60000)!==Math.floor(+n/60000))continue;
+    if(natOwns())markFired(a.id,day);else fire(a,day)
+  }
   try{prayerTick()}catch(e){}
   try{if(S.view==='ramadan')smTick()}catch(e){}
   try{if(duhaOn()){const d=new Date(quietEnd(ptimes(k).dhuhr.getTime()-duhaOff()*60000,k));if(pad(d.getHours())+':'+pad(d.getMinutes())===hm&&fired.duha!==k){markFired('duha');if(!natOwns())showAlert('صلاة الضحى','حان وقت صلاة الضحى',true)}}}catch(e){}
@@ -3996,7 +4056,23 @@ function hcRender(){const box=$('#hcGrid');if(!box)return;
   let k=s,g=0;
   while(g++<31){const isT=k===today();cells+=`<span class="hc${isT?' t':''}"><b>${hDay(k)}</b><small>${pk(k).getDate()}</small></span>`;k=addD(k,1);if(hDay(k)===1)break}
   box.innerHTML=cells}
-const OCC=[[1,1,'رأس السنة الهجرية'],[1,10,'عاشوراء'],[3,12,'المولد النبوي'],[7,27,'الإسراء والمعراج'],[9,1,'بداية رمضان'],[10,1,'عيد الفطر'],[12,9,'يوم عرفة'],[12,10,'عيد الأضحى'],[12,11,'أيام التشريق'],[9,27,'ليلة القدر (يُتحرّاها في الوتر من العشر الأواخر)']];
+const OCC=[[1,1,'رأس السنة الهجرية'],[1,10,'عاشوراء'],[3,12,'المولد النبوي'],[7,27,'الإسراء والمعراج'],[9,1,'بداية رمضان'],[10,1,'عيد الفطر'],[12,9,'يوم عرفة'],[12,10,'عيد الأضحى'],[12,11,'أيام التشريق'],[1,9,'تاسوعاء'],[12,1,'بداية عشر ذي الحجة'],
+  [9,21,'بداية العشر الأواخر من رمضان'],...[23,25,27,29].map(d=>[9,d,'ليلة '+d+' من رمضان'])];
+const ocKey=([m,d])=>'h'+m+'_'+d;
+const OC_DEFAULT={on:0,...Object.fromEntries(OCC.map(o=>[ocKey(o),1]))};
+const ocCfg=()=>({...OC_DEFAULT,...PR.oc});
+function ocDef(){return{id:'occasions',ico:'bell',t:'إشعارات المناسبات الإسلامية',
+  x:'تنبيه واحد في الثامنة والنصف مساءً بالتوقيت المحلي، في اليوم السابق لكل مناسبة، مع مراعاة هدوء الصلاة. التواريخ تقديرية حسب تقويم أم القرى، والمرجع إعلان بلدك.',
+  sx:'التذكير مساء اليوم السابق للمناسبات المحدّدة.',
+  get:ocCfg,set:v=>{PR.oc=v},off:()=>!ocCfg().on,
+  val:()=>{const v=ocCfg();return v.on?NUM(OCC.filter(o=>v[ocKey(o)]).length+' من '+OCC.length):'متوقف'},
+  valid:v=>v.on&&!OCC.some(o=>v[ocKey(o)])?'يلزم اختيار مناسبة واحدة على الأقل':'',
+  form:v=>ssB('on','تفعيل الإشعارات','',v.on)+(v.on?OCC.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(o=>ssB(ocKey(o),NUM(o[2]),o[0]===9&&o[1]===21?'تحرّي ليلة القدر في الوتر من العشر الأواخر':'',v[ocKey(o)])).join(''):''),
+  after:()=>{if($('#ocBox').open)ocRender()}}}
+function ocOpen(){
+  const open=()=>{if(S.view!=='alarms')return;const box=$('#ocBox');box.open=true;ocRender();
+    requestAnimationFrame(()=>{if(S.view==='alarms')box.scrollIntoView({block:'start'})})};
+  if(S.view==='alarms')open();else{window.addEventListener('hashchange',open,{once:true});location.hash='#alarms'}}
 function ocNext(){const T=today();if(ocNext.k===T)return ocNext.v;
   const map=new Map(OCC.map(o=>[o[0]+'-'+o[1],o[2]])),res=[],seen=new Set();
   for(let i=0;i<=400&&seen.size<OCC.length;i++){const k=addD(T,i),id=hMonth(k)+'-'+hDay(k);
@@ -4004,8 +4080,8 @@ function ocNext(){const T=today();if(ocNext.k===T)return ocNext.v;
   res.sort((a,b)=>a.left-b.left);ocNext.k=T;ocNext.v=res;return res}
 function ocRender(){const box=$('#ocList');if(!box)return;
   const L=ocNext();
-  box.innerHTML=L.length?L.map(o=>{const when=o.left===0?'اليوم':o.left===1?'غدًا':'بعد '+dayW(o.left);
-    return`<div class="ocard"><div><b>${o.name}</b><div class="sub">${fmtH?fmtH.format(pk(o.k)):o.k} · ${fmtS.format(pk(o.k))}</div></div><div class="ocd${o.left<=1?' now':''}">${when}</div></div>`}).join(''):'<p class="sub">لا توجد مناسبات في السنة القادمة.</p>'}
+  box.innerHTML=srowsHtml([ocDef()])+(L.length?L.map(o=>{const when=o.left===0?'اليوم':o.left===1?'غدًا':'بعد '+dayW(o.left);
+    return`<div class="ocard"><div><b>${NUM(o.name)}</b><div class="sub">${fmtH?fmtH.format(pk(o.k)):o.k} · ${fmtS.format(pk(o.k))}</div></div><div class="ocd${o.left<=1?' now':''}">${when}</div></div>`}).join(''):'<p class="sub">لا توجد مناسبات في السنة القادمة.</p>')}
 document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.id)return;
   try{if(t.id==='mtBox'&&t.open)mtRender();else if(t.id==='hcalBox'&&t.open)hcRender();else if(t.id==='ocBox'&&t.open)ocRender()}catch(err){}},true);
 /* البلد والمدينة والإحداثيات (#qbSet)، والإمساك (#ptFull). باقي إعدادات الصلاة صفوف srow بتتحفظ من نافذتها */
@@ -4108,7 +4184,8 @@ async function natSched(){if(!LN||AN()||!NAT.ready)return;if(document.visibility
 
   if(FEM()&&UD.gh===today()){const d=new Date(Date.now()+2*3600e3);add(d,'تذكير من أوبة','لديكِ تذكير في ركن المرأة','awbah-alarm',{go:'nisa'})}
   for(let i=0;i<7;i++){const k=addD(today(),i);
-    S.alarms.forEach(a=>{if(a.on===false||!alMatch(a,k))return;const[h,m]=a.time.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);add(d,a.label,t12(a.time),alCh(a),{go:alGo(a)})});
+    alarmsOn(k).forEach(a=>{const[h,m]=a.time.split(':').map(Number),d=pk(k);d.setHours(h,m,0,0);
+      add(/^rm_/.test(a.id)?new Date(quietEnd(+d,k)):d,a.label,a.body||t12(a.time),a.go?'awbah-daily':alCh(a),{go:a.go||alGo(a)})});
     if(UI.dm!==0){const[h,m]=(UI.dmt||'09:00').split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);const x=dmOf(k);add(d,'رسالة اليوم من أوبة',x.t+' — '+x.s,'awbah-daily',{go:'today'})}
     KH.list.forEach(x=>{if(x.done||!x.t||k<x.st||!khRd(x,k))return;const[h,m]=x.t.split(':').map(Number);const d=pk(k);d.setHours(h,m,0,0);
       const i=khIdx(x,k),n=x.d?khSess(x.days,x.st,x.d):0;add(d,'بدأ الآن وقت وردك','ختمة: '+x.n+(n&&i<=n?' (الورد: '+i+' من '+n+')':' (صفحة '+x.p+')'),vrsOn()?'awbah-r-wird':'awbah-alarm',{go:'kh-'+x.id})});
@@ -4174,8 +4251,9 @@ function natFixed(){const R=[],T=today(),C=natCal().c0,W='1111111',wk=f=>[0,1,2,
     tm=s=>{const m=/^(\d\d?):(\d\d)$/.exec(s||'');return m&&+m[1]<24&&+m[2]<60?{h:+m[1],m:+m[2]}:null},
     add=(id,t,o,ti,b,ch,go)=>{if(t)R.push({id,...t,...o,ti:NUM(ti),b:NUM(b),ch:chN(ch),go})},
     each=(L,f)=>(L||[]).forEach(x=>{try{f(x)}catch(e){}});   /* سجل واحد بياناته ناقصة ما يوقّفش الباقي، ولا مواقيت الأذان اللي رايحة معاه */
-  each(S.alarms,a=>{if(a.on===false||(a.rep==='once'&&!(a.date>=T)))return;
+  each(S.alarms,a=>{if(autoFast(a)||a.on===false||(a.rep==='once'&&!(a.date>=T)))return;
     add('al-'+a.id,tm(a.time),a.rep==='once'?{d:a.date}:a.rep==='bid'?{q:natBid()}:{w:a.rep==='days'?wk(i=>(a.days||[]).includes(i)):W},a.label||'',t12(a.time),alCh(a),alGo(a))});
+  each(calendarMasks(),({a,q})=>add('al-'+a.id,tm(a.time),{q},a.label,a.body||t12(a.time),a.go?'awbah-daily':alCh(a),a.go||alGo(a)));
   if(UI.dm!==0)add('dm',tm(UI.dmt||'09:00'),{w:W,bl:DM.map(x=>NUM(x.t+' — '+x.s)),bi:((diff(C,'2026-01-01')%DM.length)+DM.length)%DM.length},'رسالة اليوم من أوبة','','awbah-daily','today');
   each(KH.list,x=>{if(x.done||!x.t||!x.st)return;const n=x.d?khSess(x.days,x.st,x.d):0;
     add('kh-'+x.id,tm(x.t),{w:wk(i=>!x.days||!x.days.length||x.days.includes(i)),f:x.st,...(n?{n,i0:khIdx(x,addD(C,-1)),bp:[NUM('ختمة: '+x.n+' (الورد: '),NUM(' من '+n+')')]}:{})},
@@ -4197,11 +4275,11 @@ const wgDay=k=>{try{return(wgWd?wgWd.format(pk(k))+'، ':'')+fmtS.format(pk(k))}
 /* a dhikr counted on another day (the widget, while the app was closed) joins that day's count, like sbAdd does for today */
 function tbAddOn(k,id,n){const d=JSON.parse(JSON.stringify(day(k)));d.tb=d.tb||{};d.v=d.v||{};const lk=TBLINK[id],cur=lk?(+d.v[lk]||0):(+d.tb[id]||0),nv=Math.max(0,cur+n);
   d.tb[id]=nv;if(lk)d.v[lk]=nv;S.days[k]=d;put('days/'+k,d,1500)}
-function natGo(gn){if(!gn)return;allClose();if(gn==='adhkar'){let sab=new Date().getHours()<15;try{const t=ptimes(today()),n=new Date();sab=n>=t.fajr&&n<t.asr}catch(e){}
-    aStop();azDrop();A.cat=sab?'sabah':'masaa';if(S.view==='adhkar'){renderAdhkar();scrollTo(0,0)}else location.hash='#adhkar';return}
+function natGo(gn){if(!gn)return;allClose();if(gn==='occasions'){ocOpen();return}if(gn==='adhkar'){let sab=new Date().getHours()<15;try{const t=ptimes(today()),n=new Date();sab=n>=t.fajr&&n<t.asr}catch(e){}
+    azOpen(sab?'sabah':'masaa',null,today());return}
   if(gn.startsWith('kh-')){location.hash='#quran';setTimeout(()=>{try{if(!khOpen(gn.slice(3)))qRender()}catch(e){}},400);return}
   if(gn==='quran'){location.hash='#quran';return}if(gn==='times'){location.hash='#alarms';return}
-  if(gn.startsWith('adhkar-')){aStop();azDrop();A.cat=gn.slice(7);location.hash='#adhkar';try{renderAdhkar()}catch(e){}}else if(gn.startsWith('surah-')){const s=+gn.slice(6);location.hash='#quran';setTimeout(()=>{try{const g=QM.SL[s][0];qGo(gpage(g),0,g)}catch(e){}},400)}else location.hash='#'+gn}
+  if(gn.startsWith('adhkar-')){const cat=gn.slice(7);if(ADHKAR.some(x=>x.id===cat))azOpen(cat,null,today())}else if(gn.startsWith('surah-')){const s=+gn.slice(6);location.hash='#quran';setTimeout(()=>{try{const g=QM.SL[s][0];qGo(gpage(g),0,g)}catch(e){}},400)}else location.hash='#'+gn}
 async function wgPoll(){const P=AN();if(!P)return;
   try{if(P.takeGo){const r=await P.takeGo();if(r&&r.go)natGo(r.go)}}catch(e){}
   try{if(!P.tbTake)return;const r=await P.tbTake(),p=(r&&r.p)||{};let any=0;
@@ -4356,7 +4434,8 @@ const AZROT=['sayyid-istighfar','hasbiya','radeetu'];
 const azFile=(k,snd,at)=>snd==='radee'?'adhkar_rem':'azkar/'+(k==='m'?'masaa-':'sabah-')+(snd==='sayyid'?AZROT[0]:AZROT[Math.floor((at||Date.now())/864e5)%3]);
 function azNat(){const a=azCfg(),ts=[];if(a.on){const o=a.off*60000;for(let i=0;i<8;i++){const k=addD(today(),i),t=ptimes(k);
     if(a.s&&isFinite(+t.fajr))ts.push({t:t.fajr.getTime()+o,k:'s'});if(a.m&&isFinite(+t.asr))ts.push({t:t.asr.getTime()+a.offM*60000,k:'m'})}}
-  return{on:!!a.on&&(!!a.s||!!a.m),snd:PR.azSnd||'rot',cs:PR.azCs||'',cm:PR.azCm||'',ts}}
+  const v=day(today()).v;
+  return{doneS:v.a_sabah?today():'',doneM:v.a_masaa?today():'',on:!!a.on&&(!!a.s||!!a.m),snd:PR.azSnd||'rot',cs:PR.azCs||'',cm:PR.azCm||'',ts}}
 /* (١٦٢) تحت مواعيد الأذكار: وقت كل ورد اليوم (الصباح من الفجر للشروق، والمساء من العصر للمغرب) وموعد التذكير جوّاه */
 /* (١٦٢) «الذكر في شاشة كاملة» (طلب مستخدمين): نفس إشعار التذكير بيفتح شاشة فوق القفل (DhikrActivity)، مقفول افتراضيًا */
 function fszDef(){return{id:'fsz',ico:'screen',t:'الذكر في شاشة كاملة',x:'عند وقت التذكير تظهر شاشة كاملة فوق شاشة القفل فيها الذكر، بدل إشعار صغير أعلى الشاشة. '+G('إن كنت تستخدم الهاتف','إن كنتِ تستخدمين الهاتف')+' يظهر إشعار في الأعلى كالمعتاد. تُغلق وحدها بعد دقيقتين.',
@@ -4385,7 +4464,7 @@ function azDefs(){
    +(AN()?'':'<p class="sub" style="margin:8px 0 0">الصوت يعمل في تطبيق أندرويد.</p>')}]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssazp]');if(!b||!SS.d)return;playA(azFile(b.dataset.ssazp,SS.v),'azp'+b.dataset.ssazp)});
 function renderAzk(){const el=$('#azSet');if(!el)return;
-  el.innerHTML=`<h3 class="sgh" style="margin-top:0">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml(azDefs())}
+  el.innerHTML=`<h3 class="sgh" style="margin-top:0">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml([...azDefs(),ocDef()])}
    ${AN()&&AN().testAzkar?`<div class="stact"><button type="button" class="btn ghost sm" data-aztest="1">▶ ${G('جرّب','جرّبي')} التذكير بعد دقيقة</button></div><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
@@ -5271,6 +5350,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(ds.sread){const pg=gpage(QM.SL[+ds.sread][0]);Q.page=pg;Q.hi=0;try{localStorage.setItem('qpage',pg)}catch(e){}location.hash='#quran'}
   else if(ds.frdo){ds.frdo==='kahf'?kahfSheet():frOpen()}
   else if(ds.rdo){azOpen(ds.rdo,ds.rdi)}
+  else if(ds.resumeKh){natGo('kh-'+ds.resumeKh)}
   else if(ds.afs){A.fs=!A.fs;renderAdhkar()}
   else if(ds.apr){aStop();azDrop();A.s={c:'salah',d:prayDay(ds.apr),p:ds.apr};renderAdhkar()}
   else if(ds.areset){A.left=zl(A.cat).map(z=>z.n);aSave();subSave({});renderAdhkar()}
@@ -7363,7 +7443,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   const err=()=>{clearTimeout(timer);setSave('تعذّر تحميل البيانات')};
   /* قائمة المهام ما بتتعادش والمستخدم بيكتب فيها */
   const tkDraw=()=>{if(S.view==='tasks')drawLater('#tkRoot',()=>{if(S.view==='tasks')renderTasks()})};
-  db.collection('days').onSnapshot(s=>{const tb=()=>JSON.stringify((S.days[today()]||{}).tb||0),t0=tb();s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();renderToday(true);if(S.view==='shukr')renderShukr();if(S.view==='sebha'&&tb()!==t0)renderSebha()},err);
+  db.collection('days').onSnapshot(s=>{const done=()=>{const v=day(today()).v;return !!v.a_sabah+'|'+!!v.a_masaa},prev=done();const tb=()=>JSON.stringify((S.days[today()]||{}).tb||0),t0=tb();s.docs.forEach(d=>{if(!dirty('days/'+d.id))S.days[d.id]=d.data()});if(!s.metadata.fromCache)ok();if(done()!==prev)natPrayer();renderToday(true);if(S.view==='shukr')renderShukr();if(S.view==='sebha'&&tb()!==t0)renderSebha()},err);
   db.collection('subs').onSnapshot(s=>{S.subs=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)ok();/* قبل الرسم: اشتراك بياناته ناقصة ما يمنعش مواعيد الهاتف */natLd(2);renderSubs()},err);
   db.doc('config/custom').onSnapshot(s=>{if(dirty('config/custom'))return;const c=s.exists?s.data():{};CU.adhkar=(c.adhkar||[]).map(x=>({...x}));CU.tasbih=(c.tasbih||[]).map(x=>({...x}));A.left=null;if(aShown())renderAdhkar();renderSebha();renderRp()},err);
   db.doc('config/ui').onSnapshot(s=>{if(dirty('config/ui')||!s.exists)return;const a0=UI.addr,hadNm=(UI.nm||'').trim(),hadSrc=UI.nms;UI={...UI0,...s.data()};if(!UI.nms)UI.nms=hadSrc||(UI.nm?((UI.nm||'').trim()===hadNm?'u':'g'):'');if(UI.addr==null&&a0!=null)UI.addr=a0;if(!UI.brand1){UI.theme='awbah';UI.brand1=1};if(!UI.font3){UI.font='Amiri';UI.font3=1};try{localStorage.setItem('ui',JSON.stringify(UI))}catch(e){}applyUI();renderSettings();reAddr(1);tkDraw()},err);
@@ -7374,7 +7454,7 @@ sfReset();renderVault();route();renderToday();renderSubs();renderNotes();natInit
   db.doc('config/nisa').onSnapshot(s=>{if(dirty('config/nisa')){natLd(4);return}const c=s.exists?s.data():{};UD.log=(Array.isArray(c.log)?c.log:[]).filter(x=>x&&dOk(x.s)&&(!x.e||dOk(x.e))).map(x=>({...x}));udSort();UD.qa={...(c.qa||{})};UD.qd={...(c.qd||{})};UD.gh=c.gh||null;UD.u1=c.u1||0;udFix();natLd(4);renderToday(true);if(S.view==='nisa')drawLater('#udTrack',renderUdTrack)},err);
   db.doc('config/ramadan').onSnapshot(s=>{if(dirty('config/ramadan'))return;const c=s.exists?s.data():{};RM.done=JSON.parse(JSON.stringify(c.done||{}));RM.custom=(c.custom||[]).map(x=>({...x}));if(c.kh)RM.kh=c.kh;if(c.qi)RM.qi=c.qi;if(c.sm&&typeof c.sm==='object')RM.sm={...c.sm};try{localStorage.setItem('ramadan',JSON.stringify(RM))}catch(e){}renderRamCard();if(S.view==='ramadan')drawLater('#khCard',renderRamadan);natPrayer()},err);
   db.doc('config/tally').onSnapshot(s=>{if(dirty('config/tally')||!s.exists)return;tlMerge(s.data());document.querySelectorAll('.tlAll').forEach(e=>e.textContent=tnf(TL.all));if(S.view==='sebha')renderSebha()},err);
-  db.doc('config/khatmat').onSnapshot(s=>{if(dirty('config/khatmat')||!s.exists)return;KH={list:[],a:'',...s.data()};try{khFix()}catch(e){}try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}try{khRow();if(!$('#qKhBox').hidden)khRender()}catch(e){}natPrayer()},err);
+  db.doc('config/khatmat').onSnapshot(s=>{if(dirty('config/khatmat')||!s.exists)return;KH={list:[],a:'',...s.data()};try{khFix()}catch(e){}try{localStorage.setItem('khatmat',JSON.stringify(KH))}catch(e){}try{khRow();if(S.view==='today')renderToday(true);if(!$('#qKhBox').hidden)khRender()}catch(e){}natPrayer()},err);
   db.doc('config/hifz').onSnapshot(s=>{if(dirty('config/hifz')||!s.exists)return;HF={...HF0,...s.data()};try{localStorage.setItem('hifz',JSON.stringify(HF))}catch(e){};if(S.view==='hifz')renderHifz()},err);
   db.doc('config/vault').onSnapshot(s=>{if(dirty('config/vault'))return;V.cfg=s.exists?s.data():null;if(!V.cfg)V.key=null;drawLater('#vault',renderVault)},err);
   db.collection('notes').onSnapshot(s=>{S.notes=s.docs.map(d=>({...d.data(),id:d.id}));renderNotes()},err);

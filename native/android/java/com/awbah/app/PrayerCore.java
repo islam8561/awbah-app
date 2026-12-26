@@ -315,11 +315,22 @@ public final class PrayerCore {
     }
 
     // ---------- (build 98) the sound of the morning / evening adhkar reminder: one alarm for the next one, straight to AzkarService ----------
+    // The daily completion key expires at local midnight. Never disable the recurring rule.
+    private static boolean azCompleted(JSONObject az, String k, long at) {
+        if (az == null) return false;
+        String done = az.optString("m".equals(k) ? "doneM" : "doneS", "");
+        if (done.isEmpty()) return false;
+        java.util.Calendar day = java.util.Calendar.getInstance();
+        day.setTimeInMillis(at);
+        return done.equals(PrayerCalc.key(day));
+    }
+
     static boolean azEnabled(JSONObject d, String k) {
         JSONObject az = d == null ? null : d.optJSONObject("azk");
         JSONObject rx = d == null ? null : d.optJSONObject("rx");
         JSONObject rule = rx == null ? null : rx.optJSONObject("az");
-        return az != null && az.optBoolean("on", false) && (rule == null || rule.optBoolean(k, true));
+        return az != null && az.optBoolean("on", false) && (rule == null || rule.optBoolean(k, true))
+            && !azCompleted(az, k, System.currentTimeMillis());
     }
 
     static synchronized void scheduleAzkar(Context c, JSONObject d, long from) {
@@ -345,6 +356,7 @@ public final class PrayerCore {
         if (az != null && az.optBoolean("on", false) && ts != null) for (int i = 0; i < ts.length(); i++) {
             JSONObject e = ts.optJSONObject(i);
             if (e == null) continue;
+            if (azCompleted(az, e.optString("k", "s"), e.optLong("t"))) continue;
             long t = afterPrayer(d, e.optLong("t"));
             // (مراجعة ٢٢ ديسمبر) refresh في آخر ثانية قبل التذكير: منبّهه محطوط خلاص، فما نستبدلوش باللي بعده (كان بيضيع)
             if (t > from && t <= from + 1000) return;

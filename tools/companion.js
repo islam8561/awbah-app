@@ -1,0 +1,89 @@
+// Run with node tools/companion.js. Same simulated Android bridge as upgrade tests.
+const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
+(async()=>{
+  const b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), server=await H.serve(H.NEW);
+  try{
+    const {p,errs}=await H.open(b,server.url+'#today',{w:360,ls:{onb1:1,wnSeen:999,wfSeen:Date.now()},init:()=>localStorage.setItem('dySeen',new Date().toLocaleDateString('en-CA'))});
+    const ev=f=>p.ev('('+f.toString()+')()');
+    const stats=await ev(()=>{
+      S.alarms=RM_ALS.map(x=>({...x,on:true}));
+      const c=natCal(), fx=natFixed(),active=(a,i,k)=>a.q?a.q[i]==='1':a.w?.[pk(k).getDay()]==='1';
+      let blocked=0,duplicates=0,missed=0;
+      for(let i=1;i<c.g.length;i++){
+        const k=addD(c.c0,i),t=addD(k,1),n=fx.filter(a=>/^al-rm_(fast|bid)/.test(a.id)&&active(a,i,k)).length;
+        const expected=sunDay(t).h.some(h=>['monthu','bid'].includes(h));
+        if(n&&!expected)blocked++;if(n>1)duplicates++;if(!n&&expected)missed++;
+      }
+      return {blocked,duplicates,missed};
+    });
+    console.log('400 days',stats);
+    assert.deepEqual(stats,{blocked:0,duplicates:0,missed:0});
+    const calendar=await ev(()=>{
+      const get=()=>natFixed().filter(x=>x.go==='occasions');
+      const before=get().length;
+      PR.oc={on:1};
+      const all=get(),c=natCal();
+      const pair=natFixed().filter(a=>/^al-rm_(fast|bid|oc_)/.test(a.id));
+      for(let i=1;i<c.g.length;i++){
+        const k=addD(c.c0,i),next=addD(k,1);
+        const native=pair.filter(a=>a.q[i]==='1').map(a=>a.id).sort();
+        const ui=alarmsOn(k).filter(a=>/^rm_(fast|bid|oc_)/.test(a.id)).map(a=>'al-'+a.id).sort();
+        if(String(native)!==String(ui))throw Error('calendar mismatch '+k);
+        const occ=OCC.some(o=>o[0]===hMonth(next)&&o[1]===hDay(next));
+        if(native.filter(id=>id.startsWith('al-rm_oc_')).length!==Number(occ))throw Error('occasion '+k);
+      }
+      PR.oc.h9_1=0;
+      if(get().some(a=>a.id==='al-rm_oc_h9_1'))throw Error('muted Ramadan');
+      const active=get().length;PR.oc.on=0;
+      const a=S.alarms.find(a=>a.id==='rm_fast_mon');a.on=false;
+      if(natFixed().some(r=>r.id.startsWith('al-rm_fast_mon')))throw Error('disabled fast');
+      S.alarms.push({id:'mine',label:'موعد',time:'21:00',rep:'days',days:[0]});
+      if(natFixed().find(r=>r.id==='al-mine').w!=='1000000')throw Error('personal alarm');
+      return [before,all.length===OCC.length,active===all.length-1,get().length]
+    });
+    console.log('calendar',calendar);
+    assert.deepEqual(calendar,[0,true,true,0]);
+    await p.ev("natGo('occasions')");
+    await p.waitForSelector('#ocBox[open] [data-srow="occasions"]');
+    await p.click('#ocBox [data-srow="occasions"]');
+    await p.click('[data-ssb="on"]');
+    await p.click('[data-ssb="h1_10"]');
+    await p.click('#ssOk');
+    assert.deepEqual(await p.ev('[PR.oc.on,PR.oc.h1_10,PR.oc.h9_1]'),[1,0,0]);
+    await p.ev("location.hash='#today'");
+    await p.waitForSelector('#v-today.on');
+    for(const [cat,mode] of [['sabah','list'],['masaa','cards']]){
+      await p.ev(`(()=>{
+        const k=today(),t=ptimes(k),cat='${cat}';UI.zv='${mode}';S.cur=k;
+        const left=zl(cat).map((x,i)=>i<3?0:x.n);
+        localStorage.setItem('adh:'+k+':'+cat,JSON.stringify(left));
+        renderNow(k,day(k),shown(),t,cat==='sabah'?t.fajr:t.asr)
+      })()`);
+      assert.equal(await p.textContent('#nowCard button'),'استكمال');
+      await p.click('#nowCard button');
+      await p.waitForSelector('#v-adhkar.on .zw');
+      await p.waitForFunction(()=>window.__ev("(()=>{const r=$('#aList').children[3].getBoundingClientRect();return r.top>=$('#aHead').getBoundingClientRect().bottom-2&&r.top<innerHeight&&r.left>=-1&&r.left<innerWidth/2})()"));
+      assert.deepEqual(await p.ev('[A.cat,A.left[2],A.left[3]>0,aSes().d===today()]'),[cat,0,true,true]);
+      await p.ev("S.cur=addD(today(),-1);natGo('adhkar-"+cat+"')");
+      assert.equal(await p.ev('aSes().d===today()&&A.left[2]===0'),true);
+      await p.ev('A.left.fill(0);aSave();aDone()');
+      assert.equal(await p.ev(cat==='sabah'?'azNat().doneS===today()&&!azNat().doneM':'azNat().doneM===today()'),true);
+      await p.ev("location.hash='#today'");
+      await p.waitForSelector('#v-today.on');
+      assert.equal(await p.ev("$('#nowCard').hidden"),true);
+    }
+    await ev(()=>{
+      S.cur=today();KH.list=[{id:'plan',n:'ختمتي',p:125,st:today(),d:30}];KH.a='plan';
+      const t=ptimes(today());
+      renderNow(today(),day(today()),shown(),t,t.dhuhr)
+    });
+    for(const width of [320,390]){
+      await p.setViewportSize({width,height:780});
+      assert.equal(await p.ev("(()=>{const b=$('#nowCard button').getBoundingClientRect();return b.width>=48&&b.height>=48&&b.left>=0&&b.right<=innerWidth})()"),true);
+    }
+    await p.click('#nowCard [data-resume-kh]');
+    await p.waitForFunction(()=>window.__ev("S.view==='quran'&&Q.page===125&&KH.list.length===1"));
+    assert.deepEqual(errs,[]);
+    console.log('OK settings, routes, counters, list and cards, completion');
+  }finally{server.close();await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
