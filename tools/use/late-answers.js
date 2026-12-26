@@ -10,6 +10,28 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   const LATE = `window.__w={};const late=(n,v)=>()=>new Promise((ok,no)=>{(window.__w[n]=window.__w[n]||[]).push({ok:x=>ok(x===undefined?v:x),no:m=>no(Error(m||'timeout'))})});window.__R=window.__R||{};`, wait = (p, n, k = 1) => H.until(() => p.evaluate(([n, k]) => (window.__w[n] || []).length >= k, [n, k]), 7000), rep = (p, n, i = 0, how = 'ok', v) => p.evaluate(([n, i, how, v]) => { window.__w[n][i][how](v === null ? undefined : v) }, [n, i, how, v === undefined ? null : v]);
   const GPS = LATE + `__R['Geolocation.checkPermissions']={coarseLocation:'granted'};__R['Geolocation.getCurrentPosition']=late('geo',{coords:{latitude:24.7136,longitude:46.6753}});`;
 
+  part('الدقة واسم القرية على الهاتف فقط', async (ok,p)=>{
+    await go(p,'#qibla');
+    await p.click('#qbSet details:first-of-type summary');await p.click('[data-precise]');
+    ok(await H.until(()=>p.isVisible('#geoEdit'),5000),'ظهرت أدوات الاسم');
+    const q=await p.evaluate(()=>window.__calls.filter(c=>c[0].startsWith('Geolocation.')));
+    ok(q.some(([k,v])=>k.endsWith('requestPermissions')&&v.permissions.includes('location')),'إذن الدقة باختيار المستخدم',q);
+    ok(q.some(([k,v])=>k.endsWith('getCurrentPosition')&&v.maximumAge===0&&v.enableHighAccuracy),'قراءة جديدة دقيقة',q);
+    const times=()=>p.ev('JSON.stringify(ptimes(today()))'),before=await times();
+    ok(await p.ev('geoLabel(true)')==='مركز بني مزار','سقط الجزء التالف فقط');
+    ok(await p.ev('natRules().lat===28.4964 && natRules().lng===30.8003'),'الإحداثيات الأدق لجدول الهاتف');
+    await p.click('#geoEdit summary');await p.fill('#geoAlias','صندفا');await p.click('[data-area-edit="save"]');
+    ok(await p.ev('natPrayerData().city')==='صندفا'&&before===await times(),'تغيير الاسم وحده في الودجت والإشعار');
+    ok(await p.ev('!/(صندفا|28[.]496|30[.]800)/.test(localStorage.getItem("prayer"))'),'الاسم والإحداثيات الدقيقة خارج الإعدادات المشتركة');
+    ok(await p.ev('geoRestore().alias')==='صندفا','استعادة الاسم محليًا');
+    await p.click('#geoEdit summary');await p.click('[data-area-edit="reset"]');
+    ok(await p.ev('natPrayerData().city')==='مركز بني مزار','العودة للاسم التلقائي');
+    await p.selectOption('#ptCC','sa');
+    ok(await p.ev('localStorage.getItem("geoDevice")===null'),'الاختيار اليدوي يمسح نقطة الهاتف')
+  },{R:{'Geolocation.checkPermissions':{coarseLocation:'granted',location:'prompt'},
+    'Geolocation.requestPermissions':{coarseLocation:'granted',location:'granted'},
+    'Geolocation.getCurrentPosition':{coords:{latitude:28.49643,longitude:30.80032,accuracy:16}},
+    'AwbahNative.areaName':{name:'البهنسا الغربية وكفر المنصÙ، مركز بني مزار، محافظة المنيا'}}});
   part('اسم القرية للعرض فقط', async (ok, p) => {
     await go(p, '#qibla'); await p.click('[data-gps]'); await wait(p, 'geo');
     await rep(p, 'geo', 0, 'ok', {coords:{latitude:28.4964,longitude:30.8003}});
