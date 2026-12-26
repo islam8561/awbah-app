@@ -30,7 +30,12 @@ public class WidgetColorsTest extends Sim {
                 float density = app.getResources().getDisplayMetrics().density;
                 root.measure(View.MeasureSpec.makeMeasureSpec(Math.round(340 * density), View.MeasureSpec.EXACTLY),
                         View.MeasureSpec.makeMeasureSpec(Math.round(h * density), View.MeasureSpec.EXACTLY));
-                assertTrue(root.findViewById(R.id.w_cells).getMeasuredHeight() > 0);
+                android.view.ViewGroup group = (android.view.ViewGroup) root;
+                StringBuilder heights = new StringBuilder("height in pixels");
+                for (int i=0; i<group.getChildCount(); i++) heights.append(' ').append(group.getChildAt(i).getMeasuredHeight());
+                assertTrue(heights.toString(), root.findViewById(R.id.w_cells).getMeasuredHeight() > 0);
+                assertTrue(heights.toString(), root.findViewById(R.id.w_sc).getMeasuredHeight() > 0);
+                assertTrue(heights.toString(), root.findViewById(R.id.w_palette).getMeasuredHeight() > 0);
                 for (int id : WidgetUi.SC) assertTrue(root.findViewById(id).hasOnClickListeners());
             }
         }

@@ -4083,7 +4083,7 @@ function geoOptions(){
     ${GEO()?`<details><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تحسين دقة الموقع</summary>
     <p class="sub">الموقع الدقيق اختياري. تُحفظ القراءة الأدق على الهاتف ولا تُزامَن مع الحساب. للبحث عن اسم القرية قد يتّصل أندرويد بمزوّد الخدمة عبر الإنترنت بإحداثيات مقرّبة قد تحدّد منطقة صغيرة. قد لا يتوفّر الاسم.</p>
     <button type="button" class="btn ghost mt" style="width:100%;min-height:48px" data-precise="1">تحديد الموقع بدقة أعلى</button></details>`:''}
-    ${here?`${!g.alias&&/^(مركز|محافظة)\s/.test(g.name)?'<p class="sub">أظهر الهاتف اسم المنطقة الإدارية فقط. يمكن إدخال اسم القرية يدويًّا أدناه.</p>':''}<details id="geoEdit"><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تعديل اسم المنطقة</summary>
+    ${here?`${!g.alias&&/^(مركز|محافظة)\s/.test(g.name)?'<p class="sub">لم يتوفّر اسم القرية من الهاتف. يمكن إدخاله يدويًّا أدناه.</p>':''}<details id="geoEdit"><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تعديل اسم المنطقة</summary>
     <label class="f">اسم القرية أو الحي<input type="text" id="geoAlias" style="min-height:48px" maxlength="40" autocomplete="off" value="${esc(g.alias||'')}" placeholder="${esc((g.name||PR.city).split('،')[0])}"></label>
     <p class="sub">يتغيّر الاسم على هذا الهاتف في التطبيق والودجت والإشعار، وتبقى المواقيت والقبلة كما هي.</p>
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-area-edit="save" style="min-height:48px">حفظ الاسم</button>${g.alias?'<button type="button" class="btn ghost" data-area-edit="reset" style="min-height:48px">الاسم التلقائي</button>':''}</div></details>`:''}

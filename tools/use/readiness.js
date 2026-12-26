@@ -42,7 +42,9 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   const hc = await p.evaluate(() => [document.querySelectorAll('#hcGrid .hc:not(.e)').length, document.querySelectorAll('#hcGrid .t').length, document.querySelector('#hcTitle').textContent]); ok(hc[0] >= 29 && hc[0] <= 30 && hc[1] === 1, 'الهجري', hc);
   const oc = await p.evaluate(() => [...document.querySelectorAll('#ocList .ocard')].map(e => e.innerText.replace(/\s+/g, ' ')));
   const expected = await p.ev("OCC.map(o => NUM(o[2]))");
-  ok(oc.length === 16 && expected.length === oc.length && expected.every(name => oc.filter(row => row.startsWith(name + ' ')).length === 1), 'المناسبات', oc);
+  ok(oc.length === 13 && expected.length === oc.length && expected.every(name => oc.filter(row => row.startsWith(name + ' ')).length === 1)
+    && oc.every(row => /صحيح مسلم|صحيح البخاري|سنن أبي داود/.test(row))
+    && !oc.some(row => /المولد النبوي|رأس السنة الهجرية|الإسراء والمعراج/.test(row)), 'مواسم الطاعات ومصادرها', oc);
   console.log(oc.slice(0, 4));
   for (let i = 0; i < 14; i++) { await p.evaluate(() => { const b = document.querySelectorAll('#mtBox button'); b[b.length - 1].click(); const h = document.querySelectorAll('#hcalBox button'); h[h.length - 1].click() }); await sleep(15) } const m2 = await p.evaluate(() => [document.querySelectorAll('#mtWrap tbody tr:not(.hsep)').length, document.querySelector('#mtTitle').textContent, document.querySelectorAll('#hcGrid .hc:not(.e)').length, document.querySelector('#hcTitle').textContent]); ok(m2[0] >= 28 && m2[2] >= 29 && !/undefined|NaN/.test(m2.join()), 'بعد ١٤ شهر قدّام', m2);
   ok(!x.errs.length,'من غير أخطاء في الكود',x.errs); await b.close(); sv.close(); await H.done()

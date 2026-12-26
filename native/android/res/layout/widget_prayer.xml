@@ -64,9 +64,10 @@
             android:includeFontPadding="false"
             android:layoutDirection="ltr" />
         <!-- Only use the old spacer: the clock, label and chronometer keep their intrinsic width. -->
+        <!-- A match_parent child inside the wrap_content row can consume the height of the cells below. -->
         <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="22dp"
             android:layout_weight="1">
             <ImageView
                 android:id="@+id/w_palette"
