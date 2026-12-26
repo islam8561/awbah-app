@@ -332,7 +332,9 @@ final class WidgetUi {
         boolean showCells = h == 0 || h >= base + cells;
         // Keep every row at full text size. Only reclaim vertical padding on borderline heights.
         float needed = base + cells + sc;
-        boolean compact = scOn && showCells && h > 0 && h < needed && h >= needed - 12;
+        // The clock and 22dp palette may be taller than the countdown with reduced padding.
+        float compactBase = 8 + 13 * L + 5 + Math.max(22, Math.max(17 * L, 15 * L + 2));
+        boolean compact = scOn && showCells && h > 0 && h < needed && h >= compactBase + cells + sc;
         boolean showSc = scOn && showCells && (h == 0 || h >= needed || compact);
         float density = c.getResources().getDisplayMetrics().density;
         int side = Math.round(10 * density), edge = Math.round((compact ? 4 : 8) * density);

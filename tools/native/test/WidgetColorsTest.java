@@ -17,6 +17,10 @@ import static org.junit.Assert.*;
 @LooperMode(LooperMode.Mode.PAUSED)
 @Config(application=Application.class, instrumentedPackages={"com.awbah.app"}, shadows={Sim.FgShadow.class})
 public class WidgetColorsTest extends Sim {
+    // Real font metrics are needed for layout: the legacy graphics shadow returned a 35px
+    // line for all three rows, regardless of their different font sizes.
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Config(sdk=34, qualifiers="ar-rEG-mdpi")
     @Test public void compactLayoutKeepsShortcutsOnlyIfTheyFitAndAreEnabled() throws Exception {
         JSONObject d = J(read("new_rp.json"));
         boot(day0(d, 5, 0));
@@ -33,7 +37,8 @@ public class WidgetColorsTest extends Sim {
                 android.view.ViewGroup group = (android.view.ViewGroup) root;
                 StringBuilder heights = new StringBuilder("height in pixels");
                 for (int i=0; i<group.getChildCount(); i++) heights.append(' ').append(group.getChildAt(i).getMeasuredHeight());
-                assertTrue(heights.toString(), root.findViewById(R.id.w_cells).getMeasuredHeight() > 0);
+                assertTrue(heights.toString(), root.findViewById(R.id.w_cells).getMeasuredHeight() >= 32 * density);
+                for (int id : WidgetUi.TIME) assertTrue(heights.toString(), root.findViewById(id).getMeasuredHeight() >= 12 * density);
                 assertTrue(heights.toString(), root.findViewById(R.id.w_sc).getMeasuredHeight() > 0);
                 assertTrue(heights.toString(), root.findViewById(R.id.w_palette).getMeasuredHeight() > 0);
                 for (int id : WidgetUi.SC) assertTrue(root.findViewById(id).hasOnClickListeners());
