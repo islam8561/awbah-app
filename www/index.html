@@ -3189,7 +3189,7 @@ function wgDefs(){return[
   get:()=>UI.wgsc!==0?1:0,set:v=>{UI.wgsc=v?1:0},val:()=>UI.wgsc!==0?'ظاهرة':'مخفية',off:()=>UI.wgsc===0,
   opts:()=>[{v:1,l:'ظاهرة',d:'(الافتراضي)'},{v:0,l:'مخفية'}],save:uiS()}]}
 const WGM=[['auto','تلقائي حسب الوقت'],['light','فاتح'],['dark','داكن'],['rose','وردي'],['lilac','بنفسجي'],['peach','خوخي'],
-  ...THEMES.filter(t=>t.id!=='rose').map(t=>['fixed-'+t.id,t.n])];
+  ...THEMES.filter(theme=>theme.id!=='rose').map(theme=>['fixed-'+theme.id,theme.n])];
 /* ألوان WidgetUi.pal. العرض يقرأ المسوّدة فقط، ولا يغيّر مظهر التطبيق أو يطلب مزامنة الهاتف. */
 function wgPaintColors(mode){
   const fixed=mode.startsWith('fixed-'),h=fixed?mode.slice(6):UI.look==='paper'?'sand':UI.look==='rose'?'rosy':UI.theme;
@@ -3201,7 +3201,7 @@ function wgPaintColors(mode){
   if(mode==='rose'||(!fixed&&h==='rosy'&&(mode==='auto'||mode==='light')))return ['#fff0f4','#4a1d2c','#a53a62','#fff'];
   if(mode==='lilac')return ['#f4eefc','#2e2146','#6b40ae','#fff'];
   if(mode==='peach')return ['#fff3ea','#4a2b1a','#9a4519','#fff'];
-  const t=THEMES.find(t=>t.id===h)||THEMES[0];return ['#fbf7ec','#1b2a21',t.id==='sand'?'#7a5326':t.id==='awbah'?'#1b6e47':t.l,'#fff']}
+  const theme=THEMES.find(x=>x.id===h)||THEMES[0];return ['#fbf7ec','#1b2a21',theme.id==='sand'?'#7a5326':theme.id==='awbah'?'#1b6e47':theme.l,'#fff']}
 function wgPreview(mode){
   const [bg,ink,ac,on]=wgPaintColors(mode),t=ptimes(today()),now=new Date(),next=P5.find(p=>t[p]>now)||'fajr';
   return `<div class="wgSample" style="background:${bg};color:${ink};--wa:${ac};--wo:${on}" aria-live="polite">
@@ -3416,7 +3416,7 @@ $('#sbf').addEventListener('submit',e=>{e.preventDefault();const t=e.target.elem
 /* ---------- alarms ---------- */
 const WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const PRE=[{label:'السحور',time:'03:30',rep:'daily'},{label:'غدًا الاثنين — نية الصيام',time:'21:00',rep:'days',days:[0]},{label:'غدًا الخميس — نية الصيام',time:'21:00',rep:'days',days:[3]},{label:'غدًا من الأيام البيض — نية الصيام',time:'21:00',rep:'bid'},{label:'قيام الليل',time:'03:00',rep:'daily'},{label:'أذكار الصباح',time:'06:30',rep:'daily'},{label:'أذكار المساء',time:'16:30',rep:'daily'},{label:'سورة الكهف',time:'10:00',rep:'days',days:[5]},{label:'الورد اليومي',time:'21:30',rep:'daily'}];
-S.alarms=[];let editAl=null;
+S.alarms=[];let editAl=null,showAlarmId=null;
 /* ---------- one alarm per reminder: no duplicates ----------
    The same reminder can arrive twice: the user adds it himself from the suggestions, then an update switches it on for
    everyone (and the list on this phone was still empty because the account's copy hadn't come down yet), or a backup is
@@ -3478,8 +3478,11 @@ function calendarMasks(){
   calendarMasks.key=key;return calendarMasks.value=Array.from(rows.values(),r=>({a:r.a,q:r.bits.join('')}))}
 function alDesc(a){return a.rep==='days'?(a.days||[]).map(i=>WDN[i]).join('، '):a.rep==='bid'?'ليلة الأيام البيض':a.rep==='once'?fmtS.format(pk(a.date||today())):'كل يوم'}
 const t12=t=>{const [h,m]=String(t).split(':').map(Number);if(!isFinite(h)||!isFinite(m))return'—';/* وقت ما اتحسبش (أقصى الشمال) */return NUM(((h%12)||12)+':'+pad(m))+(h<12?' ص':' م')};
-function renderAlarms(){const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
-  $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div></div>
+function renderAlarms(){
+  if(showAlarmId&&!S.alarms.some(a=>a.id===showAlarmId&&a.on!==false))showAlarmId=null;
+  if(ADP.sampleBtn&&$('#alList').contains(ADP.sampleBtn))sampleStop();
+  const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
+  $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div>${showAlarmId&&showAlarmId===a.id?alarmSample(a):''}</div>
    <div class="acts"><button class="chk" role="switch" aria-checked="${a.on!==false}" data-alon="${esc(a.id)}" aria-label="تشغيل"></button><button class="btn ghost sm" data-aled="${esc(a.id)}">تعديل</button><button class="btn ghost sm" data-aldel="${esc(a.id)}">حذف</button></div></div>`).join('')
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
@@ -3603,14 +3606,16 @@ const PR0={city:'القاهرة',lat:30.0444,lng:31.2357,pre:true,before:10,adha
    (كان بيطلع صوتين مع بعض، أو أذان بعد قفل النافذة من غير زرار يوقفه) */
 const ADP={el:null,key:'',rq:0};
 /* الزرار بيقول الحقيقة حتى بعد ما القايمة تترسم من جديد والصوت شغال */
-const sampleLab=()=>document.querySelectorAll('[data-nsample]').forEach(b=>{const on=ADP.key==='sample:'+b.dataset.nsample;b.textContent=on?'■ إيقاف':G('▶ استمع','▶ استمعي');b.setAttribute('aria-label',b.textContent+' · '+b.closest('.notifySample').querySelector('b').textContent)});
-const adpLab=()=>{sampleLab();document.querySelectorAll('[data-adp]').forEach(b=>{b.textContent=b.dataset.adk===ADP.key?'■ إيقاف':G('▶ استمع','▶ استمعي')})};
-function stopAdhan(){ADP.rq++;if(ADP.el){try{ADP.el.pause()}catch(e){}}if(ADP.previewUrl){URL.revokeObjectURL(ADP.previewUrl);ADP.previewUrl=''}ADP.el=null;ADP.key='';natAdhanRelease();adpLab()}
+function sampleLab(on){const b=ADP.sampleBtn;if(!b)return;
+  const label=on?'إيقاف':G('استمع','استمعي');
+  b.textContent=(on?'■ ':'▶ ')+label;b.setAttribute('aria-label',label+' · '+b.closest('.notifySample').querySelector('b').textContent)}
+const adpLab=()=>{document.querySelectorAll('[data-adp]').forEach(b=>{b.textContent=b.dataset.adk===ADP.key?'■ إيقاف':G('▶ استمع','▶ استمعي')})};
+function stopAdhan(){ADP.rq++;if(ADP.el){try{ADP.el.pause()}catch(e){}}if(ADP.previewUrl){URL.revokeObjectURL(ADP.previewUrl);ADP.previewUrl=''}ADP.el=null;ADP.key='';sampleLab(false);ADP.sampleBtn=null;natAdhanRelease();adpLab()}
 /* معاينات داخل الصفحة فقط. نفس مشغل المعاينة وقاعدة الصوت الواحد، من غير لمس جدول التنبيهات. */
 function sampleStop(){if(ADP.key.startsWith('sample:'))stopAdhan()}
 async function sampleListen(btn){
-  const clip=btn.dataset.nsample,key='sample:'+clip,same=key===ADP.key;
-  stopAdhan();if(same)return;solo('ad');const rq=ADP.rq;ADP.key=key;sampleLab();
+  const clip=btn.dataset.nsample,key='sample:'+clip,same=btn===ADP.sampleBtn;
+  stopAdhan();if(same)return;solo('ad');const rq=ADP.rq;ADP.key=key;ADP.sampleBtn=btn;sampleLab(true);
   try{
     let url;
     if(/^raw:(wird|duha|kahf|qiyam)$/.test(clip)||/^custom\/[\w-]+$/.test(clip)){
@@ -4566,7 +4571,9 @@ $('#alBox').addEventListener('toggle',()=>{if(!$('#alBox').open)sampleStop()});
 for(const id of ['khRm','khN','khT'])$('#'+id).addEventListener('input',khPreview);
 document.addEventListener('input',e=>{if(e.target.id==='ssDmT'&&SS.d&&SS.d.id==='daily'){
   const el=$('#ssB .notifySample time');if(el)el.textContent=t12(e.target.value)}});
-function azWin(a,kind){try{
+function azWin(a,kind){
+  if(!kind)return (a.s?azWin(a,'s'):'')+(a.m?azWin(a,'m'):'');
+  try{
   const t=ptimes(today()),am=kind==='s',start=am?t.fajr:t.asr,end=am?t.sunrise:t.maghrib;
   const at=new Date(quietEnd(+start+(am?a.off:a.offM)*60000));
   return `<div class="azws"><div class="azw"><b>${am?'أذكار الصباح':'أذكار المساء'}</b> من ${t12(hm(start))} إلى ${t12(hm(end))}<span>يصلك التذكير ${t12(hm(at))}${at>=end?' — بعد انتهاء الوقت، '+G('اختر مدة أقصر','اختاري مدة أقصر'):''}</span>${azSample(kind,PR.azSnd||'rot',at)}</div></div>`}catch(e){return''}}
@@ -5490,7 +5497,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(ds.sbt!=null&&ds.sbt!==undefined&&b.hasAttribute('data-sbt')){sbFree();SB.target=+ds.sbt;renderSebha()}
   else if(ds.sbrm){askSure(b,()=>{CU.tasbih=CU.tasbih.filter(x=>x.id!==ds.sbrm);if(SB.sel===ds.sbrm)SB.sel='subhan';saveCU();renderSebha();renderRp()})}
   else if(ds.pre){const i=+ds.pre;editAl=null;$('#alFT').textContent='+ منبه جديد';alFill(i<0?{rep:'daily'}:PRE[i])}
-  else if(ds.alon){const a=S.alarms.find(x=>x.id===ds.alon);if(!a)return;const n={...a,on:a.on===false};if(n.on&&alPast(a))return;S.alarms=S.alarms.map(x=>x.id===a.id?n:x);put('alarms/'+a.id,n,0);renderAlarms();if(n.on){const b=document.querySelector('[data-alon="'+CSS.escape(n.id)+'"]');if(b)b.closest('.note').querySelector('div').insertAdjacentHTML('beforeend',alarmSample(n))}}
+  else if(ds.alon){const a=S.alarms.find(x=>x.id===ds.alon);if(!a)return;const n={...a,on:a.on===false};if(n.on&&alPast(a))return;S.alarms=S.alarms.map(x=>x.id===a.id?n:x);put('alarms/'+a.id,n,0);showAlarmId=n.on?n.id:null;renderAlarms()}
   else if(ds.aled){const a=S.alarms.find(x=>x.id===ds.aled);if(!a)return;editAl=a.id;$('#alFT').textContent='تعديل: '+a.label;alFill(a)}
   else if(ds.aldel){askSure(b,()=>{S.alarms=S.alarms.filter(x=>x.id!==ds.aldel);del('alarms/'+ds.aldel);renderAlarms()})}
   else if(ds.qg){const g=+ds.qg;qGo(gpage(g),g)}
