@@ -11,11 +11,14 @@ const H=require('./upgrade/h.js'),assert=require('node:assert/strict');
     await p.waitForSelector('.wgSample');
     await p.evaluate(()=>window.__R['AwbahNative.takeGo']={});
     const ev=s=>p.ev(s),snap=()=>ev('JSON.stringify([UI.wgm,UI.theme,UI.look,PR.azk,PR.azSnd,S.alarms,KH])');
+    assert.equal(await p.locator('.wgSample .wgLinks>span').count(),4);
+    assert.ok(await p.locator('.wgSample .wgTimer').innerText());
+    assert.equal(await ev("(()=>{const sc=UI.wgsc;UI.wgsc=0;const off=!wgPreview('auto').includes('wgLinks');UI.wgsc=sc;return off})()"),true);
     const original=await snap();
     for(const m of ['auto','dark','light','rose','lilac','peach','fixed-sand','fixed-blue']){
       await p.click('#ssB [data-sso="'+m+'"]');
       assert.equal(await ev("SS.v"),m);assert.equal(await p.locator('.wgTimes>div').count(),5);
-      assert.equal(await p.locator('.wgNext').count(),1);assert.equal(await snap(),original);
+      assert.equal(await p.locator('.wgNext').count(),await ev("curIqama()||nextPrayer()?.p!=='sunrise'?1:0"));assert.equal(await snap(),original);
     }
     await p.click('#ssNo');assert.equal(await snap(),original);
     await ev("ssOpen('wgm')");await p.click('#ssB [data-sso="fixed-teal"]');await p.click('#ssOk');

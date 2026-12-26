@@ -28,15 +28,22 @@ const run = () => vm.runInNewContext(code+'\n;({gpsLocate,geoLabel})',env);
  assert(!JSON.stringify(env.PR).includes('28.496'));
  assert(!JSON.stringify(env.PR).includes('30.800'));
  assert.equal(vm.runInNewContext('geoPoint().lat',env),28.4964);
- const before=JSON.stringify(env.PR);
+
  assert.equal(runAfterRestart().geoLabel(true),'مركز بني مزار');
  function runAfterRestart(){const clone={...env};clone.window=clone;return vm.runInNewContext(code+'\n;({geoLabel})',clone)}
+ env.AN=()=>({areaName:async()=>({name:'مركز بني مزار، محافظة المنيا',areas:['صندفا، مركز بني مزار، محافظة المنيا','العمارية، مركز آخر، محافظة المنيا']})});
+ await api.gpsLocate(false,true);await new Promise(setImmediate);
+ assert.equal(api.geoLabel(true),'صندفا','Use a village in the same district when the first result only names the district');
+ env.AN=()=>({areaName:async()=>({name:'مركز بني مزار، محافظة المنيا',areas:['قرية أخرى، مركز آخر، محافظة المنيا']})});
+ await api.gpsLocate(false,true);await new Promise(setImmediate);
+ assert.equal(api.geoLabel(true),'صندفا','Do not replace a good local name with an administrative fallback');
+ const after=JSON.stringify(env.PR);
  pos={};
  await api.gpsLocate(false,true);
- assert.equal(JSON.stringify(env.PR),before,'Empty native response must keep the last fix');
+ assert.equal(JSON.stringify(env.PR),after,'Empty native response must keep the last fix');
  pos={coords:{latitude:99,longitude:20}};
  await api.gpsLocate(false);
- assert.equal(JSON.stringify(env.PR),before,'Invalid reading must preserve the last fix');
+ assert.equal(JSON.stringify(env.PR),after,'Invalid reading must preserve the last fix');
  grant=next={coarseLocation:'granted',location:'denied'};
  pos={coords:{latitude:24.71,longitude:46.67,accuracy:1900}};
  await api.gpsLocate(false,true);

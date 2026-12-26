@@ -17,6 +17,28 @@ import static org.junit.Assert.*;
 @LooperMode(LooperMode.Mode.PAUSED)
 @Config(application=Application.class, instrumentedPackages={"com.awbah.app"}, shadows={Sim.FgShadow.class})
 public class WidgetColorsTest extends Sim {
+    @Test public void compactLayoutKeepsShortcutsOnlyIfTheyFitAndAreEnabled() throws Exception {
+        JSONObject d = J(read("new_rp.json"));
+        boot(day0(d, 5, 0));
+        JSONObject wg = new JSONObject().put("sc", 1);
+        d.put("wg", wg);
+        FrameLayout host = new FrameLayout(app);
+        for (int h : new int[]{140, 200, 90, 140}) {
+            View root = WidgetUi.full(app, d, PrayerCore.state(d, now()), now(), 1, h).apply(app, host);
+            assertEquals(h == 90 ? View.GONE : View.VISIBLE, root.findViewById(R.id.w_sc).getVisibility());
+            if (h == 140) {
+                float density = app.getResources().getDisplayMetrics().density;
+                root.measure(View.MeasureSpec.makeMeasureSpec(Math.round(340 * density), View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(Math.round(h * density), View.MeasureSpec.EXACTLY));
+                assertTrue(root.findViewById(R.id.w_cells).getMeasuredHeight() > 0);
+                for (int id : WidgetUi.SC) assertTrue(root.findViewById(id).hasOnClickListeners());
+            }
+        }
+        wg.put("sc", 0);
+        View root = WidgetUi.full(app, d, PrayerCore.state(d, now()), now(), 1, 200).apply(app, host);
+        assertEquals(View.GONE, root.findViewById(R.id.w_sc).getVisibility());
+    }
+
     @Test public void paletteShortcutStaysSeparateAndFixedColorDoesNotFollowTheme() throws Exception {
         JSONObject d = J(read("new_rp.json"));
         boot(day0(d, 5, 0));

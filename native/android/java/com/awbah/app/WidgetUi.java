@@ -330,7 +330,15 @@ final class WidgetUi {
         float cells = 6 + 7 + 13 * L + 12 * L;                        // a name over a time of at least 12sp
         float sc = 6 + 10 + 16 * 1.2f;                                // an icon beside a word, one line, sized in dp so the phone font does not grow it
         boolean showCells = h == 0 || h >= base + cells;
-        boolean showSc = scOn && showCells && (h == 0 || h >= base + cells + sc);
+        // Keep every row at full text size. Only reclaim vertical padding on borderline heights.
+        float needed = base + cells + sc;
+        boolean compact = scOn && showCells && h > 0 && h < needed && h >= needed - 12;
+        boolean showSc = scOn && showCells && (h == 0 || h >= needed || compact);
+        float density = c.getResources().getDisplayMetrics().density;
+        int side = Math.round(10 * density), edge = Math.round((compact ? 4 : 8) * density);
+        int chip = Math.round((compact ? 1 : 3) * density);
+        v.setViewPadding(R.id.w_root, side, edge, side, edge);
+        v.setViewPadding(R.id.w_chip, side, chip, side, chip);
         v.setViewVisibility(R.id.w_sc, showSc ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.w_cells, showCells ? View.VISIBLE : View.GONE);
         for (int i = 0; i < SC.length; i++) {

@@ -55,8 +55,17 @@ public class AwbahNativePlugin extends Plugin {
             try {
                 if (android.location.Geocoder.isPresent()) {
                     android.location.Geocoder geo = new android.location.Geocoder(app, new java.util.Locale("ar"));
-                    java.util.List<android.location.Address> rows = geo.getFromLocation(lat, lng, 1);
-                    if (rows != null && !rows.isEmpty()) result.put("name", areaLabel(rows.get(0)));
+                    java.util.List<android.location.Address> rows = geo.getFromLocation(lat, lng, 5);
+                    if (rows != null && !rows.isEmpty()) {
+                        result.put("name", areaLabel(rows.get(0)));
+                        // Pass only locality and administrative names. No street, POI or house number.
+                        org.json.JSONArray areas = new org.json.JSONArray();
+                        for (android.location.Address row : rows) {
+                            String label = areaLabel(row);
+                            if (!label.isEmpty()) areas.put(label);
+                        }
+                        result.put("areas", areas);
+                    }
                 }
             } catch (Exception unavailable) { /* Offline or no provider: keep the city from the device's list. */ }
             call.resolve(result);

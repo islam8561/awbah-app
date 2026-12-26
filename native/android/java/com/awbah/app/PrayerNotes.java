@@ -154,6 +154,11 @@ final class PrayerNotes {
         for (int ri = 0; ri < fx.length(); ri++) {
             JSONObject r = fx.optJSONObject(ri);
             if (r == null) continue;
+            // An upgrade can run the cached schedule before the app has synced new calendar masks.
+            if ("occasions".equals(r.optString("go"))) {
+                String id = r.optString("id");
+                if ("al-rm_oc_h1_1".equals(id) || "al-rm_oc_h3_12".equals(id) || "al-rm_oc_h7_27".equals(id)) continue;
+            }
             String ti = r.optString("ti", ""), b = r.optString("b", ""), w = r.optString("w", ""), q = r.optString("q", ""),
                 d1 = r.optString("d", ""), f = r.optString("f", "");
             long at0 = r.optLong("at", 0);
