@@ -1,0 +1,38 @@
+package com.awbah.app;
+
+import android.app.Application;
+import android.app.PendingIntent;
+import android.view.View;
+import android.widget.FrameLayout;
+import static org.robolectric.Shadows.shadowOf;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.LooperMode;
+import static org.junit.Assert.*;
+
+@RunWith(RobolectricTestRunner.class)
+@LooperMode(LooperMode.Mode.PAUSED)
+@Config(application=Application.class, instrumentedPackages={"com.awbah.app"}, shadows={Sim.FgShadow.class})
+public class WidgetColorsTest extends Sim {
+    @Test public void paletteShortcutStaysSeparateAndFixedColorDoesNotFollowTheme() throws Exception {
+        JSONObject d = J(read("new_rp.json"));
+        boot(day0(d, 5, 0));
+        d.put("look", "rose");
+        JSONObject wg = new JSONObject().put("m", "fixed-blue");
+        d.put("wg", wg);
+        assertEquals(0xFF2F5FB3, WidgetUi.pal(d, now()).acc);
+        assertEquals(0xFF2F5FB3, WidgetUi.pal(d, now() + 12 * HOUR).acc);
+        PendingIntent colors = WidgetUi.open(app, "widget-colors");
+        for (String go : new String[]{"", "times", "adhkar", "quran"})
+            assertNotEquals(colors, WidgetUi.open(app, go));
+        View root = WidgetUi.full(app, d, PrayerCore.state(d, now()), now(), 1, 200)
+                .apply(app, new FrameLayout(app));
+        assertTrue(root.findViewById(R.id.w_palette).hasOnClickListeners());
+        assertEquals("widget-colors", shadowOf(colors).getSavedIntent().getStringExtra(WidgetUi.GO));
+        wg.put("m", "auto");
+        assertEquals(WidgetUi.pal(WidgetUi.phase(d, now()), "rosy").acc, WidgetUi.pal(d, now()).acc);
+    }
+}

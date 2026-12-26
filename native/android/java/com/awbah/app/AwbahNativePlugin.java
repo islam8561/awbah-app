@@ -442,6 +442,32 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** Only the short reminder clips packaged in res/raw, never paths supplied by the page. */
+    @PluginMethod
+    public void reminderClip(PluginCall call) {
+        String name = call.getString("name", "");
+        if (!("duha_ayah".equals(name) || "wird_ayah".equals(name)
+                || "kahf_ayah".equals(name) || "qiyam_ayah".equals(name))) {
+            call.reject("Unknown reminder");
+            return;
+        }
+        android.content.res.Resources res = getContext().getResources();
+        int id = res.getIdentifier(name, "raw", getContext().getPackageName());
+        if (id == 0) { call.reject("Missing reminder"); return; }
+        try (java.io.InputStream in = res.openRawResource(id);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                if (out.size() + n > 1024 * 1024) { call.reject("Clip too large"); return; }
+                out.write(buf, 0, n);
+            }
+            JSObject result = new JSObject();
+            result.put("data", android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP));
+            call.resolve(result);
+        } catch (Exception e) { call.reject("Clip unavailable"); }
+    }
+
     /** is the app exempt from battery optimisation (so the phone does not stop it in the background)? */
     @PluginMethod
     public void batteryState(PluginCall call) {

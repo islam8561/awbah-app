@@ -63,11 +63,20 @@
             android:maxLines="1"
             android:includeFontPadding="false"
             android:layoutDirection="ltr" />
-        <!-- a spacer: a plain View element is not allowed in a widget (build 117 showed «حدث خطأ عند تحميل التطبيق المصغر») -->
-        <TextView
+        <!-- Only use the old spacer: the clock, label and chronometer keep their intrinsic width. -->
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+            <ImageView
+                android:id="@+id/w_palette"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_widget_palette"
+                android:contentDescription="تخصيص ألوان الودجت" />
+        </FrameLayout>
         <LinearLayout
             android:id="@+id/w_chip"
             android:layout_width="wrap_content"

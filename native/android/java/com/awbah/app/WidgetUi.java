@@ -79,7 +79,12 @@ final class WidgetUi {
         return "rose".equals(look) ? "rosy" : "paper".equals(look) ? "sand" : d == null ? "" : d.optString("theme");
     }
 
-    static Pal pal(JSONObject d, long now) { return pal(phase(d, now), hue(d)); }
+    static Pal pal(JSONObject d, long now) {
+        JSONObject wg = d == null ? null : d.optJSONObject("wg");
+        String mode = wg == null ? "" : wg.optString("m");
+        if (mode.startsWith("fixed-")) return pal(0, mode.substring(6));
+        return pal(phase(d, now), hue(d));
+    }
 
     static Pal pal(int phase, String hue) {
         Pal p = new Pal();
@@ -199,7 +204,8 @@ final class WidgetUi {
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (!go.isEmpty()) i.putExtra(GO, go);
         // a request code for each page keeps the four intents apart (PendingIntent ignores extras when it compares them)
-        int rc = "adhkar".equals(go) ? 7422 : "quran".equals(go) ? 7423 : "times".equals(go) ? 7424 : 7420;
+        int rc = "adhkar".equals(go) ? 7422 : "quran".equals(go) ? 7423 : "times".equals(go) ? 7424
+            : "widget-colors".equals(go) ? 7467 : 7420;
         return PendingIntent.getActivity(c, rc, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -302,6 +308,7 @@ final class WidgetUi {
         Pal p = pal(d, now);
         v.setInt(R.id.w_root, "setBackgroundResource", p.bg);
         v.setOnClickPendingIntent(R.id.w_root, open(c, ""));
+        v.setOnClickPendingIntent(R.id.w_palette, open(c, "widget-colors"));
         v.setTextColor(R.id.w_clock, p.text);
         v.setTextColor(R.id.w_city, p.acc);
         v.setTextColor(R.id.w_date, p.dim);
