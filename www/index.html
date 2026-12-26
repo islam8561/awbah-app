@@ -2516,7 +2516,7 @@ function aResume(){
     if(!aShown()||A.s!==session||!A.left)return;
     const i=A.left.findIndex(v=>v>0),el=$('#aList').children[i];if(!el||i===0)return;
     el.scrollIntoView({block:'start',inline:'center',behavior:'instant'});
-    const h=$('#aHead');if(getComputedStyle(h).position==='sticky')scrollBy(0,-Math.ceil(h.getBoundingClientRect().bottom+6))
+    const h=$('#aHead');if(getComputedStyle(h).position==='sticky')window.scrollBy(0,-Math.ceil(h.getBoundingClientRect().bottom+6))
   }))}
 const aShown=()=>S.view==='adhkar';
 function aSave(){try{localStorage.setItem(aKey(),JSON.stringify(A.left))}catch(e){}}
@@ -3861,7 +3861,7 @@ const SS={d:null,v:null,tg:'all'};
 const ssB=(k,l,dd,on)=>`<div class="sso sq${on?' on':''}" role="checkbox" aria-checked="${!!on}" tabindex="0" data-ssb="${k}"><span class="sor"></span><span class="srb"><b>${l}</b>${dd?`<small>${dd}</small>`:''}</span></div>`;
 const ssR=(k,val,l,on,dd)=>`<div class="sso${on?' on':''}" role="radio" aria-checked="${!!on}" tabindex="0" data-ssr="${k}" data-ssrv="${esc(String(val))}"><span class="sor"></span><span class="srb"><b>${l}</b>${dd?`<small>${dd}</small>`:''}</span></div>`;
 const onOff=(dOn,dOff,def)=>[{v:1,l:'يعمل',d:((dOn||'')+(def===1?' (الافتراضي)':'')).trim()},{v:0,l:'متوقف',d:((dOff||'')+(def===0?' (الافتراضي)':'')).trim()}];
-function ssOpen(id){const d=SRD[id];if(!d)return;SS.d=d;SS.v=d.get();if(SS.v&&typeof SS.v==='object')SS.v=JSON.parse(JSON.stringify(SS.v));SS.tg='all';$('#ssIco').innerHTML=SIC[d.ico];$('#ssT').textContent=d.t;$('#ssX').textContent=d.x;ssPaint();$('#cheer').hidden=true;$('#ssOv').hidden=false}   /* كارت التشجيع كان بيغطي «حفظ» و«إلغاء» */
+function ssOpen(id){const d=SRD[id];if(!d)return;SS.d=d;SS.v=d.get();if(SS.v&&typeof SS.v==='object')SS.v=JSON.parse(JSON.stringify(SS.v));SS.tg='all';$('#ssIco').innerHTML=SIC[d.ico];$('#ssT').textContent=d.t;$('#ssX').textContent=d.x;$('#ssOk').textContent=id==='occasions'?'حفظ':'حفظ وتفعيل';ssPaint();$('#cheer').hidden=true;$('#ssOv').hidden=false}   /* كارت التشجيع كان بيغطي «حفظ» و«إلغاء» */
 function ssClose(){$('#ssOv').hidden=true;try{stopAdhan()}catch(e){}SS.d=null}
 function ssPaint(){const d=SS.d;if(!d)return;const v=SS.v;let h='';
   if(d.tabs)h+=`<div class="sstg">${['all',...P5N.slice(1)].map(p=>`<button type="button" data-sstg="${p}" class="${SS.tg===p?'on':''}">${p==='all'?'كل الصلوات':PN[p]}</button>`).join('')}</div>`;
@@ -3890,7 +3890,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-srow]');if
     else if(d.okey){if(d.read)SS.v=d.read(SS.v);SS.v={...SS.v,[d.okey]:val}}
     else SS.v=val;ssPaint();return}
   if(e.target.closest('#ssOk')){const d=SS.d;if(d.read)SS.v=d.read(SS.v);if(d.valid){const m=d.valid(SS.v);if(m){sayMsg(m);return}}
-    d.set(SS.v);ssClose();if(d.save)d.save();else{savePR();try{renderAzk()}catch(x){}}sayMsg('تم الحفظ والتفعيل');if(d.after)d.after();return}
+    d.set(SS.v);ssClose();if(d.save)d.save();else{savePR();try{renderAzk()}catch(x){}}sayMsg(d.id==='occasions'?'تم حفظ إعدادات المناسبات':'تم الحفظ والتفعيل');if(d.after)d.after();return}
   if(e.target.closest('#ssNo')||e.target.id==='ssOv')ssClose()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.sso!=null||e.target.dataset.ssb!=null||e.target.dataset.ssr!=null||e.target.dataset.ssbar!=null)){e.preventDefault();e.target.click()}});
 const ptAgo=t=>{const k=new Date(t).toLocaleDateString('en-CA');return(k===today()?'اليوم ':k===addD(today(),-1)?'أمس ':fmtS.format(pk(k))+' ')+t12(hm(new Date(t)))};
