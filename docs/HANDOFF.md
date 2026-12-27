@@ -2,21 +2,21 @@
 
 > **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢٧ ديسمبر ٢٠٢٦**.
 
-**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Public release: 168. Last test build: [189](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). The work branch is ahead of 189 with new app features that have not been built or tried on a phone. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
+**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Public release: 168. Last test build: [190](https://github.com/islam8561/awbah-app/commit/36b5f2d30c50162399c30f68ee06ac17a52a449e), not yet tried on a phone. The work branch only adds docs and tests on top of 190. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
 
 ## ١. الحالة في دقيقة
 
 | | |
 |---|---|
 | **عند الناس** | [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) على Google Play من ٢٢ ديسمبر ٢٠٢٦ (`0d7d9b7`، ولا يلزم أن يساوي رأس `main`). |
-| **آخر نسخة تجربة** | [١٨٩](https://github.com/islam8561/awbah-app/actions/runs/52019697238) على `test/r8` من [`e285f12`](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). [الملف](https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573) بيتمسح ٣١ ديسمبر. [الأدلة](handoff/evidence-189.md) · [سجل البناءات](handoff/builds.md). |
+| **آخر نسخة تجربة** | [١٩٠](https://github.com/islam8561/awbah-app/actions/runs/52138936990) على `test/r8` من [`36b5f2d`](https://github.com/islam8561/awbah-app/commit/36b5f2d30c50162399c30f68ee06ac17a52a449e). [الملف](https://github.com/islam8561/awbah-app/actions/runs/52138936990/artifacts/17987228217) بيتمسح ١ يناير ٢٠٢٧. **لسه ما اتجرّبتش على هاتف.** [سجل البناءات](handoff/builds.md) · [المراجعات](handoff/reviews.md). |
 | **رأي إسلام في ١٨٩** (٢٧ ديسمبر) | الودجت «ظبطت، شغال تمام» · التنبيهات «شغالة إن شاء الله» (مبدئي) · **اسم القرية ما ظهرش** (اتعمل حل بعدها، ولسه ما اتجرّبش). |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. **سابق ١٨٩ بتعديلات في التطبيق نفسه.** لا تعمل على `main` أو `test/r8`. |
-| **خلص بعد ١٨٩** (في الكود، **ومش على هاتف إسلام**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
-| **فحوص آخر كود** | [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52103090133) على `2170078`. اللي بعده وثائق بس لحد ٢٧ ديسمبر (اتأكد بـ`git log`). ولا حاجة من الجديد اتجرّبت على هاتف أو في عربية. |
-| **مستني قرار إسلام** | (١) بناء نسخة تجربة بالجديد. قبلها المراجعات الثلاث (`CLAUDE.md`) ورقم `WN.v`. (٢) ترتيب [التصاميم الباقية](mockups.md): اقتراحنا التكرار الدائري للحفظ، ثم حصاد الأسبوع، ثم ثيمات المواسم قبل رمضان. (٣) وقت وتنبيه للمهمة في المحاسبة. |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. زيادة عن ١٩٠: وثائق وتجربة بس، والتطبيق نفسه زي ١٩٠. لا تعمل على `main` أو `test/r8`. |
+| **الجديد في ١٩٠** (**مستني تجربة إسلام على الهاتف**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
+| **فحوص آخر كود** | [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52138065264) على `36b5f2d`، والمراجعات الثلاث خلصت. ولا حاجة من الجديد اتجرّبت على هاتف أو في عربية. |
+| **مستني إسلام** | (١) رأيه في ١٩٠ بعد التجربة ([القايمة](testing-checklist.md)). (٢) ترتيب [التصاميم الباقية](mockups.md): اقتراحنا التكرار الدائري للحفظ، ثم حصاد الأسبوع، ثم ثيمات المواسم قبل رمضان. (٣) وقت وتنبيه للمهمة في المحاسبة. |
 | **مؤجّل بقراره** | رجوع التلاوة لوحدها بعد الأذان. |
-| **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن ١٨٩ خلص. الباقي في القسم ٣. |
+| **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن ١٩٠ خلص. الباقي في القسم ٣. |
 
 **١٦٩ لـ١٨٤ ما يتنشروش للعامة:** نسخ اختبار فيها أخطاء اتصلّحت بعدها.
 
@@ -51,7 +51,7 @@
 - حذف فروع أو ملفات مهمة، أو force push.
 - نص شرعي من الذاكرة، أو صوت ذكاء اصطناعي (غير «Rami» المعتمد)، أو تعديل نص المصحف وخطه.
 - كتابة أي سر أو كلمة مرور أو مفتاح في الكود أو في كوميت.
-- إذن بناء ١٨٩ استُخدم وانتهى. لا تنقل التزامًا يحمل `[skip ci]` إلى فرع الاختبار لتوليد نسخة، فالعلامة تمنع التشغيل. لا تغيّر `main` أو صفحات GitHub Pages لهذا التسليم.
+- إذن بناء ١٩٠ استُخدم وانتهى. لا تنقل التزامًا يحمل `[skip ci]` إلى فرع الاختبار لتوليد نسخة، فالعلامة تمنع التشغيل. لا تغيّر `main` أو صفحات GitHub Pages لهذا التسليم.
 
 ## ٤. خريطة التطبيق
 
@@ -137,7 +137,7 @@ node tools/check.js --quick
 **نسخة اختبار (بإذن إسلام):** الفحوص خضرا ← حدّث `WN.v` في الصفحة لرقم البناء الجاي ← ادفع نفس الكوميت لـ`test/r8` ← الملف «awbah» (APK وAAB) بيطلع في صفحة التشغيل وبيتمسح بعد ٥ أيام. رقم النسخة = رقم التشغيل. أي تشغيل فاشل بياخد رقم، فـ`WN.v` لازم يتراجع عليه.
 
 **الإصدار الرسمي (بعد التجربة والموافقة)** بالترتيب اللي في [`TODO.md`](../TODO.md): دمج في `main` ومعاه `privacy.html` و`delete.html` ← الاختبار المغلق، وتحديث موبايل عليه ١٦٨ من المتجر ← ٢٠٪ ← ١٠٠٪ ← `play.latest`.
-> موافقة البناء التجريبي لا تشمل الإصدار الرسمي. الدفع إلى `main` قد ينشئ بناءً جديدًا برقم أكبر وينشر GitHub Release. ملف ١٨٩ الحالي للتجربة فقط.
+> موافقة البناء التجريبي لا تشمل الإصدار الرسمي. الدفع إلى `main` قد ينشئ بناءً جديدًا برقم أكبر وينشر GitHub Release. ملف ١٩٠ الحالي للتجربة فقط.
 
 **المفاتيح والحسابات** (ولا واحد منهم في الريبو):
 

@@ -2,7 +2,13 @@
 
 > سجل حتى ٢٧ ديسمبر ٢٠٢٦. الرقم هو رقم تشغيل `build-apk.yml`. مدة الاحتفاظ المعتادة بالحزمة خمسة أيام. تبقى هوية الكود ونتائج التنفيذ في [سجل التشغيل](runs-187-189.json). البصمة تخصّ الأرشيف المضغوط كاملًا.
 
-## ١٨٩ (الأحدث)
+## ١٩٠ (الأحدث)
+
+- نسخة اختبار على `test/r8` من [`36b5f2d30c50162399c30f68ee06ac17a52a449e`](https://github.com/islam8561/awbah-app/commit/36b5f2d30c50162399c30f68ee06ac17a52a449e). [البناء](https://github.com/islam8561/awbah-app/actions/runs/52138936990) · [الفحوص](https://github.com/islam8561/awbah-app/actions/runs/52138065264) · [المراجعات](reviews.md).
+- `versionCode 190` · `versionName 1.0.190` · [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/52138936990/artifacts/17987228217) رقم `17987228217`، 141182629 بايت. تنتهي `2027-01-01T16:41:17Z` بالتوقيت العالمي. الـAPK ٧١ ميجا، بمفتاح الإصدار، و`index.html` جواه مطابق للكوميت.
+- بصمة الأرشيف من GitHub `sha256:a6ab87a475a500416a34e57705af053a7ea6fa75a9b72d1a96614e2e7c146854`.
+
+## ١٨٩
 
 - نسخة اختبار على `test/r8` من [`e285f127a8e44e5ec122b49bab4c1ff6cc7261a1`](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). [البناء](https://github.com/islam8561/awbah-app/actions/runs/52019697238) · [الفحوص](https://github.com/islam8561/awbah-app/actions/runs/52018179615) · [أدلة الدفعة](evidence-189.md).
 - `versionCode 189` · `versionName 1.0.189` · [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573) رقم `17939128573`، 133519271 بايت. تنتهي `2026-12-31T22:44:08Z` بالتوقيت العالمي. التطبيق وحزمة المتجر داخل الأرشيف. تخطّى التشغيل خطوة النشر.
