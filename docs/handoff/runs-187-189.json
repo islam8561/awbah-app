@@ -1,0 +1,2648 @@
+{
+  "repository": "islam8561/awbah-app",
+  "handoff_date_cairo": "2026-12-27",
+  "branch": "claude/gracious-pascal-p3rh50",
+  "baseline": "e285f127a8e44e5ec122b49bab4c1ff6cc7261a1",
+  "latest_test_build": 189,
+  "production_last_reported": 168,
+  "scope": "Historical push runs for build 187 and the subsequent branch commits through build 189. Step pairs are [name, conclusion]. Runner housekeeping omitted. No raw logs or credentials. Times in UTC.",
+  "commits": [
+    {
+      "sha": "9b030b447bda2aa11285334ca0d98cd878fd77a2",
+      "subject": "Set the What’s New marker for test build 187",
+      "created_at": "2026-12-25T09:42:50Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/9b030b447bda2aa11285334ca0d98cd878fd77a2",
+      "runs": [
+        {
+          "name": "Build APK",
+          "number": 187,
+          "id": 51765743417,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/51765743417",
+          "branch": "test/r8",
+          "artifact": {
+            "name": "awbah",
+            "id": 17840866727,
+            "digest": "sha256:65088298eb6b46410f89c74ae5a2fce35e84f918f4cc3b528d4914e6ceec17cc",
+            "created_at": "2026-12-25T09:52:13Z",
+            "expires_at": "2026-12-30T09:52:09Z",
+            "size_in_bytes": 133494398,
+            "digest_scope": "GitHub Actions artifact ZIP",
+            "files": [
+              "awbah.apk",
+              "awbah.aab"
+            ],
+            "url": "https://github.com/islam8561/awbah-app/actions/runs/51765743417/artifacts/17840866727"
+          },
+          "jobs": [
+            {
+              "name": "build",
+              "id": 160031147803,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51765743417/job/160031147803",
+              "steps": [
+                [
+                  "Install",
+                  "success"
+                ],
+                [
+                  "Add Android platform",
+                  "success"
+                ],
+                [
+                  "Native code, icons, widget and splash (from native/android)",
+                  "success"
+                ],
+                [
+                  "Configure Android project",
+                  "success"
+                ],
+                [
+                  "Sync web files",
+                  "success"
+                ],
+                [
+                  "Build (signed release APK + AAB for Google Play)",
+                  "success"
+                ],
+                [
+                  "Run actions/upload-artifact@v6",
+                  "success"
+                ],
+                [
+                  "Publish release",
+                  "skipped"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 141,
+          "id": 51764893900,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900",
+          "jobs": [
+            {
+              "name": "use",
+              "id": 160028415001,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415001",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160028415255,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415255",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160028415277,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415277",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160028415296,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415296",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160028415318,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415318",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160028415332,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415332",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160028415345,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415345",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160028415472,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51764893900/job/160028415472",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "93318db5b516b760dc4d5cc0195809a65bb5c770",
+      "subject": "Record test build 187 and POCO widget confirmation [skip ci]",
+      "created_at": "2026-12-25T09:52:49Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/93318db5b516b760dc4d5cc0195809a65bb5c770",
+      "runs": []
+    },
+    {
+      "sha": "97de4ca02cff8cf81e0f88b33e2fb856cba35e89",
+      "subject": "Request fresh fixes and optional precise location, keep the calculation point and village label out of account sync",
+      "created_at": "2026-12-26T15:16:45Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/97de4ca02cff8cf81e0f88b33e2fb856cba35e89",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 142,
+          "id": 51966865037,
+          "result": "failure",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037",
+          "jobs": [
+            {
+              "name": "looks",
+              "id": 160672539517,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539517",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160672539713,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539713",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160672539732,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539732",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "failure"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160672539761,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539761",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "failure"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "failure"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160672539820,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539820",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160672539828,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539828",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160672539847,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539847",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160672539916,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51966865037/job/160672539916",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "failure"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "d361fe29081ce96a2482bde8db92e39afe238249",
+      "subject": "Keep the last location on empty device replies and exercise expanded area controls across screen sizes",
+      "created_at": "2026-12-26T15:23:26Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/d361fe29081ce96a2482bde8db92e39afe238249",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 143,
+          "id": 51967674953,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953",
+          "jobs": [
+            {
+              "name": "native",
+              "id": 160675112039,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112039",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160675112315,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112315",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160675112327,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112327",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160675112378,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112378",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160675112381,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112381",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160675112415,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112415",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160675112444,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112444",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160675112528,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51967674953/job/160675112528",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "a20c2ed3c2b4489be2fd6385fc745c2098fe174a",
+      "subject": "Document optional location accuracy, local area naming, release disclosures and device checks [skip ci]",
+      "created_at": "2026-12-26T15:30:16Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/a20c2ed3c2b4489be2fd6385fc745c2098fe174a",
+      "runs": []
+    },
+    {
+      "sha": "356364b06ff739fec7d746016d41a69b071baac4",
+      "subject": "وحّد تذكيرات الصيام وأضف إشعارات المناسبات واستكمال الورد في أقسام أوبة الحالية",
+      "created_at": "2026-12-26T17:49:28Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/356364b06ff739fec7d746016d41a69b071baac4",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 144,
+          "id": 51985182546,
+          "result": "failure",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546",
+          "jobs": [
+            {
+              "name": "sync",
+              "id": 160730503838,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730503838",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160730504058,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504058",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160730504062,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504062",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "failure"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160730504074,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504074",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160730504179,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504179",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160730504191,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504191",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160730504213,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504213",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "failure"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "failure"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160730504238,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/51985182546/job/160730504238",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "dc97beb931f81290afd81be02a76e4b0b5987851",
+      "subject": "اختبر ظهور المناسبات الست عشرة وأزرارها وصحّح تمرير الأذكار وعرض زر الحفظ",
+      "created_at": "2026-12-26T20:21:27Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/dc97beb931f81290afd81be02a76e4b0b5987851",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 145,
+          "id": 52003449080,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080",
+          "jobs": [
+            {
+              "name": "fixes",
+              "id": 160788844050,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844050",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160788844310,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844310",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160788844314,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844314",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160788844344,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844344",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160788844424,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844424",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160788844429,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844429",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160788844527,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844527",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160788844630,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52003449080/job/160788844630",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "210ba906dc9bf9ce1d6e4378708b7b1c748decb9",
+      "subject": "معاينة ألوان الودجت من الشاشة الرئيسية والإعدادات وتجربة شكل التذكيرات وصوتها قبل الحفظ",
+      "created_at": "2026-12-26T20:58:11Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/210ba906dc9bf9ce1d6e4378708b7b1c748decb9",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 146,
+          "id": 52007708228,
+          "result": "failure",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228",
+          "jobs": [
+            {
+              "name": "looks",
+              "id": 160802490898,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802490898",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "failure"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160802491038,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491038",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160802491127,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491127",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160802491141,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491141",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160802491149,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491149",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160802491167,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491167",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "failure"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160802491173,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491173",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "failure"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160802491177,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52007708228/job/160802491177",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "failure"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "d404b9bfeb20145be3d61157996982a806b86b0c",
+      "subject": "حافظ على وقت الهدوء في معاينة الأذكار واعزل زر الاستماع النشط واختبر موارد الصوت على أندرويد",
+      "created_at": "2026-12-26T21:05:35Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/d404b9bfeb20145be3d61157996982a806b86b0c",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 147,
+          "id": 52008592934,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934",
+          "jobs": [
+            {
+              "name": "looks",
+              "id": 160805379223,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379223",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160805379502,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379502",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160805379622,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379622",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160805379683,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379683",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160805379715,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379715",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160805379721,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379721",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160805379752,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379752",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160805379832,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52008592934/job/160805379832",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "e1e226ae8e2d831b534a9c9c2894089c54143a9a",
+      "subject": "تحديث رقم «ما الجديد» للنسخة التجريبية 188",
+      "created_at": "2026-12-26T21:14:00Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/e1e226ae8e2d831b534a9c9c2894089c54143a9a",
+      "runs": [
+        {
+          "name": "Build APK",
+          "number": 188,
+          "id": 52009602992,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52009602992",
+          "branch": "test/r8",
+          "artifact": {
+            "id": 17936141112,
+            "expires_at": "2026-12-31T21:17:34Z",
+            "name": "awbah",
+            "size_in_bytes": 133515009,
+            "digest": "sha256:38e102a08e4c09374d9cd88d1dce51080291acfa3cb6c67c5c5bcf31a35d3545",
+            "created_at": "2026-12-26T21:17:39Z",
+            "digest_scope": "GitHub Actions artifact ZIP",
+            "files": [
+              "awbah.apk",
+              "awbah.aab"
+            ],
+            "url": "https://github.com/islam8561/awbah-app/actions/runs/52009602992/artifacts/17936141112"
+          },
+          "jobs": [
+            {
+              "name": "build",
+              "id": 160808625379,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009602992/job/160808625379",
+              "steps": [
+                [
+                  "Install",
+                  "success"
+                ],
+                [
+                  "Add Android platform",
+                  "success"
+                ],
+                [
+                  "Native code, icons, widget and splash (from native/android)",
+                  "success"
+                ],
+                [
+                  "Configure Android project",
+                  "success"
+                ],
+                [
+                  "Sync web files",
+                  "success"
+                ],
+                [
+                  "Build (signed release APK + AAB for Google Play)",
+                  "success"
+                ],
+                [
+                  "Run actions/upload-artifact@v6",
+                  "success"
+                ],
+                [
+                  "Publish release",
+                  "skipped"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 148,
+          "id": 52009593186,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186",
+          "jobs": [
+            {
+              "name": "looks",
+              "id": 160808594201,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594201",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160808594404,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594404",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160808594438,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594438",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160808594451,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594451",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160808594452,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594452",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160808594514,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594514",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160808594527,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594527",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160808594552,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52009593186/job/160808594552",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "90399bd416652ad0b4e86c325adf9d1d33a78c6f",
+      "subject": "وثّق مواسم الطاعات ومصادرها واضبط تنبيهاتها، وحسّن فتح ألوان الودجت واختصاراته واختيار اسم القرية",
+      "created_at": "2026-12-26T22:13:49Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/90399bd416652ad0b4e86c325adf9d1d33a78c6f",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 149,
+          "id": 52016519670,
+          "result": "failure",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670",
+          "jobs": [
+            {
+              "name": "check",
+              "id": 160830735109,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735109",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160830735286,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735286",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "failure"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160830735323,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735323",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160830735341,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735341",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160830735346,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735346",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "failure"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160830735362,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735362",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160830735435,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735435",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "failure"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160830735471,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52016519670/job/160830735471",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "b0af89b729c8b08367631c1f3e32d796d19b2839",
+      "subject": "امنع تمدّد أيقونة الألوان فوق المواقيت وافحص مصادر المواسم الثلاثة عشر وصياغة المنطقة",
+      "created_at": "2026-12-26T22:21:07Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/b0af89b729c8b08367631c1f3e32d796d19b2839",
+      "runs": [
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 150,
+          "id": 52017373796,
+          "result": "cancelled",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796",
+          "jobs": [
+            {
+              "name": "times",
+              "id": 160833447573,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447573",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160833447869,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447869",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160833447899,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447899",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160833447904,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447904",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160833447922,
+              "result": "cancelled",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447922",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "cancelled"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "skipped"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "skipped"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "skipped"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160833447931,
+              "result": "failure",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833447931",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "failure"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160833448027,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833448027",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "looks",
+              "id": 160833448035,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52017373796/job/160833448035",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sha": "e285f127a8e44e5ec122b49bab4c1ff6cc7261a1",
+      "subject": "احسب حدود الصف المضغوط وقِس الأوقات الخمسة بمحرّك رسم أندرويد والخط العربي",
+      "created_at": "2026-12-26T22:28:13Z",
+      "url": "https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1",
+      "runs": [
+        {
+          "name": "Build APK",
+          "number": 189,
+          "id": 52019697238,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52019697238",
+          "branch": "test/r8",
+          "artifact": {
+            "id": 17939128573,
+            "expires_at": "2026-12-31T22:44:08Z",
+            "name": "awbah",
+            "size_in_bytes": 133519271,
+            "digest": "sha256:eda711e40fe67b685db05795619decf5860c06e49c0d7dc965870f6770c12b45",
+            "created_at": "2026-12-26T22:44:12Z",
+            "digest_scope": "GitHub Actions artifact ZIP",
+            "files": [
+              "awbah.apk",
+              "awbah.aab"
+            ],
+            "url": "https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573"
+          },
+          "jobs": [
+            {
+              "name": "build",
+              "id": 160840923642,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52019697238/job/160840923642",
+              "steps": [
+                [
+                  "Install",
+                  "success"
+                ],
+                [
+                  "Add Android platform",
+                  "success"
+                ],
+                [
+                  "Native code, icons, widget and splash (from native/android)",
+                  "success"
+                ],
+                [
+                  "Configure Android project",
+                  "success"
+                ],
+                [
+                  "Sync web files",
+                  "success"
+                ],
+                [
+                  "Build (signed release APK + AAB for Google Play)",
+                  "success"
+                ],
+                [
+                  "Run actions/upload-artifact@v6",
+                  "success"
+                ],
+                [
+                  "Publish release",
+                  "skipped"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "name": "فحص سريع (من غير APK)",
+          "number": 151,
+          "id": 52018179615,
+          "result": "success",
+          "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615",
+          "jobs": [
+            {
+              "name": "looks",
+              "id": 160836149969,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836149969",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "فحص الألوان",
+                  "success"
+                ],
+                [
+                  "كل إعداد بكل اختياراته",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "sync",
+              "id": 160836150131,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150131",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "المزامنة بين الأجهزة",
+                  "success"
+                ],
+                [
+                  "القواعد والورد المشترك",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "native",
+              "id": 160836150143,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150143",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "النسخة المنشورة (١٦٨)",
+                  "success"
+                ],
+                [
+                  "تجارب كود الهاتف",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "times",
+              "id": 160836150224,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150224",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "org.json (نفس مكتبة JSON بتاعة أندرويد)",
+                  "success"
+                ],
+                [
+                  "النسخ القديمة",
+                  "success"
+                ],
+                [
+                  "المواقيت (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "الإشعارات (صفر اختلاف)",
+                  "success"
+                ],
+                [
+                  "المواقيت المحفوظة من نسخة قديمة",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "fixes",
+              "id": 160836150265,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150265",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "تجارب التصليحات",
+                  "success"
+                ],
+                [
+                  "كل الشاشات بتتحدّث بعد الحفظ",
+                  "success"
+                ],
+                [
+                  "كل زرار حذف وكل فورم إضافة وتعديل",
+                  "success"
+                ],
+                [
+                  "التحديث من ١٦٨",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "use",
+              "id": 160836150267,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150267",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "استعمال كل جزء",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "code",
+              "id": 160836150298,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150298",
+              "steps": [
+                [
+                  "Playwright وESLint",
+                  "success"
+                ],
+                [
+                  "قواعد الكود",
+                  "success"
+                ],
+                [
+                  "كل خانة بقيم غريبة",
+                  "success"
+                ],
+                [
+                  "كل زرار في كل شاشة (٣٩٠ و٣٢٠، وأصغر شاشة بأكبر خط)",
+                  "success"
+                ],
+                [
+                  "والهاتف بالعرض",
+                  "success"
+                ],
+                [
+                  "والتلاوة شغّالة (المشغّل الصغير و«إيقاف الصوت» ظاهرين)",
+                  "success"
+                ],
+                [
+                  "الروبوت (١٦ هاتف مختلف)",
+                  "success"
+                ]
+              ]
+            },
+            {
+              "name": "check",
+              "id": 160836150312,
+              "result": "success",
+              "url": "https://github.com/islam8561/awbah-app/actions/runs/52018179615/job/160836150312",
+              "steps": [
+                [
+                  "Playwright",
+                  "success"
+                ],
+                [
+                  "خطوة البناء والتوقيع (بمفتاح تجربة، من غير بناء)",
+                  "success"
+                ],
+                [
+                  "مواقيت يوم تغيير التوقيت",
+                  "success"
+                ],
+                [
+                  "صوت واحد للأذان والتطبيق مفتوح",
+                  "success"
+                ],
+                [
+                  "فحص التطبيق",
+                  "success"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,20 @@
 # كل بناء من أنهي كوميت
 
-> رقم النسخة = رقم تشغيل `build-apk.yml`. الجدول من سجل GitHub (٢٥ ديسمبر ٢٠٢٦). ملفات نسخ الاختبار بتتمسح بعد ٥ أيام؛ **الكوميت هو اللي بيفضل**.
+> سجل حتى ٢٧ ديسمبر ٢٠٢٦. الرقم هو رقم تشغيل `build-apk.yml`. مدة الاحتفاظ المعتادة بالحزمة خمسة أيام. تبقى هوية الكود ونتائج التنفيذ في [سجل التشغيل](runs-187-189.json). البصمة تخصّ الأرشيف المضغوط كاملًا.
 
-## ١٨٧ (الأحدث)
+## ١٨٩ (الأحدث)
+
+- نسخة اختبار على `test/r8` من [`e285f127a8e44e5ec122b49bab4c1ff6cc7261a1`](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). [البناء](https://github.com/islam8561/awbah-app/actions/runs/52019697238) · [الفحوص](https://github.com/islam8561/awbah-app/actions/runs/52018179615) · [أدلة الدفعة](evidence-189.md).
+- `versionCode 189` · `versionName 1.0.189` · [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573) رقم `17939128573`، 133519271 بايت. تنتهي `2026-12-31T22:44:08Z` بالتوقيت العالمي. التطبيق وحزمة المتجر داخل الأرشيف. تخطّى التشغيل خطوة النشر.
+- بصمة الأرشيف من GitHub `sha256:eda711e40fe67b685db05795619decf5860c06e49c0d7dc965870f6770c12b45`.
+
+## ١٨٨
+
+- نسخة اختبار على `test/r8` من [`e1e226ae8e2d831b534a9c9c2894089c54143a9a`](https://github.com/islam8561/awbah-app/commit/e1e226ae8e2d831b534a9c9c2894089c54143a9a). [البناء](https://github.com/islam8561/awbah-app/actions/runs/52009602992) · [الفحوص](https://github.com/islam8561/awbah-app/actions/runs/52009593186) · [أدلة الدفعة](evidence-189.md).
+- `versionCode 188` · `versionName 1.0.188` · [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/52009602992/artifacts/17936141112) رقم `17936141112`، 133515009 بايت. تنتهي `2026-12-31T21:17:34Z` بالتوقيت العالمي. التطبيق وحزمة المتجر داخل الأرشيف. تخطّى التشغيل خطوة النشر.
+- بصمة الأرشيف من GitHub `sha256:38e102a08e4c09374d9cd88d1dce51080291acfa3cb6c67c5c5bcf31a35d3545`.
+
+## ١٨٧
 - نسخة اختبار من `9b030b447bda2aa11285334ca0d98cd878fd77a2` على `test/r8`، [البناء](https://github.com/islam8561/awbah-app/actions/runs/51765743417) و[الفحوص](https://github.com/islam8561/awbah-app/actions/runs/51764893900).
 - `versionCode 187` · `versionName 1.0.187` · [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/51765743417/artifacts/17840866727) (APK وAAB) رقم 17840866727، 133494398 بايت. تنتهي 2026-12-30 09:52 UTC.
 - بصمة الحزمة من GitHub `sha256:65088298eb6b46410f89c74ae5a2fce35e84f918f4cc3b528d4914e6ceec17cc`.
