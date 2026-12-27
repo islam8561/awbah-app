@@ -676,13 +676,18 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 .hzl{display:grid;gap:4px;padding:10px 14px}.hza{margin:0;padding:8px 10px;border-radius:12px;font-family:"Hafs","Amiri Quran",serif;font-size:var(--qs,26px);line-height:2;cursor:pointer}
 .hza.on{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:inset 0 0 0 1px var(--gold)}
 /* «التكرار الدائري» في صفحة الحفظ */
-.rkon>:not(#hfCyc){display:none}#hfCyc .hzl{padding:10px 0 0}#hfCyc .hza{cursor:default;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}#hfCyc .hza.mem{color:var(--mute)}
+.rkon>:not(#hfCyc),.tsmon>:not(#hfDay){display:none}#v-hifz.rkon>#hfDay{display:none}#hfCyc .hzl{padding:10px 0 0}#hfCyc .hza{cursor:default;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}#hfCyc .hza.mem{color:var(--mute)}
 .rkbx{background:var(--soft);border-radius:14px;padding:12px 12px 8px;margin-top:10px}.rkbx .row{justify-content:space-between;gap:8px}
 .rkst{display:flex;gap:6px;overflow-x:auto;position:relative;margin-top:8px;padding:2px 2px 6px;scrollbar-width:none}.rkst::-webkit-scrollbar{display:none}
 .rkst button{flex:none;min-width:48px;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
 .rkst button.ok{background:var(--done);border-color:var(--done);color:var(--onaccent)}.rkst button.on{background:color-mix(in srgb,var(--gold) 26%,var(--card));border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .rkctl{position:sticky;bottom:calc(var(--bnh,66px) + var(--sab));display:grid;grid-template-columns:minmax(50px,1fr) 1.5fr minmax(50px,1fr);gap:8px;padding:8px 0;background:var(--card);z-index:2}.rkctl .btn{padding-inline:4px}
-.sayon .rkctl{bottom:calc(var(--bnh,66px) + 66px + var(--sab))}#hfCyc{container-type:inline-size}@container (max-width:250px){.rkctl{grid-template-columns:1fr 1fr}#rkPl{grid-column:1/-1;order:-1}.sayon .rkctl{position:static}#hfCyc .hza{scroll-margin-bottom:calc(var(--bnh,66px) + 132px + var(--sab))}}
+.sayon .rkctl{bottom:calc(var(--bnh,66px) + 66px + var(--sab))}
+/* التسميع: الآية مخفية لحد ما المستخدم يقولها */
+.tsmr{padding:12px 0;border-top:1px solid var(--line)}.tsmr:first-of-type{margin-top:10px}.tsmr>p{margin:0 0 8px}.tsmr .btn{width:100%;margin-top:8px}
+.tsmh{border:1px dashed var(--gold);border-radius:14px;padding:14px 12px;min-height:92px;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}#hfDay .hza{cursor:default;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}
+#hfDay .hza.ok{background:none;box-shadow:none;color:var(--mute)}#hfDay .hza.bad{border-inline-start:3px solid var(--coral);border-radius:0}.tsm2{grid-template-columns:1fr 1fr}
+#hfCyc{container-type:inline-size}@container (max-width:250px){.rkctl{grid-template-columns:1fr 1fr}#rkPl{grid-column:1/-1;order:-1}.sayon .rkctl{position:static}#hfCyc .hza{scroll-margin-bottom:calc(var(--bnh,66px) + 132px + var(--sab))}}
 .tabs{display:none}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:34;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
 .bnav a,.bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border:0;background:transparent;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600;border-radius:12px;padding:2px 0}
@@ -1358,7 +1363,8 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
   </section>
   <section class="view" id="v-hifz">
     <nav class="chips mineBar"></nav>
-    <div class="card" id="hfPlan"></div>
+    <div class="card" id="hfDay"></div>
+    <div class="card mt" id="hfPlan"></div>
     <div class="card mt" id="hfCyc"></div>
     <div class="card mt" id="hfRev"></div>
     <div class="card mt" id="hfQuiz"></div>
@@ -3935,7 +3941,7 @@ const geoValid=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=90&&M
 function geoRestore(){try{
   const g=JSON.parse(localStorage.getItem('geoDevice'));
   if(!g||!PR.gps||!PR.gpsAt||g.stamp!==PR.gpsAt||g.a!==PR.lat||g.b!==PR.lng||!geoValid(g.lat,g.lng))return null;
-  g.name=geoClean(g.name);g.alias=geoClean(g.alias);
+  g.name=geoClean(g.name);g.alias=geoClean(g.alias);if(g.base!==undefined)g.base=geoClean(g.base);
   return g
 }catch(e){return null}}
 geoArea=geoRestore();
@@ -3946,9 +3952,8 @@ function geoLabel(short=false){
   const name=g.alias?[g.alias,...g.name.split('،').map(s=>s.trim()).filter(s=>/^(مركز |محافظة )/.test(s)&&s!==g.alias)].join('، '):g.name||PR.city;
   return short?name.split('،')[0]:name
 }
-function geoNear(g,lat,lng){
-  return g&&geoValid(g.lat,g.lng)&&Math.hypot((g.lat-lat)*111,(g.lng-lng)*111*Math.cos(lat*Math.PI/180))<2
-}
+const geoKm=(g,lat,lng)=>Math.hypot((g.lat-lat)*111,(g.lng-lng)*111*Math.cos(lat*Math.PI/180));
+function geoNear(g,lat,lng){return g&&geoValid(g.lat,g.lng)&&geoKm(g,lat,lng)<2}
 // لا ننقل اسم قرية من مركز أو محافظة أخرى، ولا نختار عشوائيًا بين قريتين.
 function geoBest(r,last){
   const first=geoClean(r.name),parts=s=>s.split('، '),admin=s=>/^(مركز|محافظة|قسم|مديرية|ولاية)\s/.test(s);
@@ -3977,8 +3982,11 @@ async function geoPlaces(g){
   if(geoPoint()!==g)return;
   const L=geoRank(p,g.lat,g.lng),top=L[0],seen=new Set();
   geoCand={at:g.stamp,L:L.filter(x=>x.n&&x.d<=5&&!seen.has(x.n)&&seen.add(x.n)).slice(0,6).map(x=>x.n)};
-  const own=top&&top.n&&top.d<=3&&geoAdmin(g.name)&&g.fine&&g.meters>0&&g.meters<=500;
-  if(own){g.name=geoClean([top.n,...g.name.split('،')].join('،'));geoStore()}
+  /* (بعد ١٩٠، بلاغ إسلام: «منشأة اليوسفي» بدل صندفا، وبينهم كيلو) هامش القراءة لازم يكون أصغر من الفرق بين أقرب قريتين.
+     g.base = الاسم من غير القرية اللي جت من القايمة، عشان قراءة أدق بعدها تختار من جديد */
+  const base=g.base??g.name,sure=top&&(g.meters<=100||(L[1]?L[1].d:9)-top.d>g.meters/1e3);
+  const own=top&&top.n&&top.d<=3&&geoAdmin(base)&&g.fine&&g.meters>0&&g.meters<=500&&sure;
+  if(own){g.base=base;g.name=geoClean([top.n,...base.split('،')].join('،'));geoStore()}
   if(!$('#geoEdit')?.open&&!$('#villPick')?.open)drawLater('#ptFull,#qbSet',renderPrayer);
   if(own&&!g.alias)natPrayer()
 }
@@ -3989,7 +3997,7 @@ async function geoSystemName(g,old){
     const r=await P.areaName({lat:+g.lat.toFixed(3),lng:+g.lng.toFixed(3)});
     if(old()||geoPoint()!==g||!r)return;
     const name=geoBest(r,g.name);if(!name)return;
-    g.name=name;geoStore();if(!g.alias){if(!$('#geoEdit')?.open)renderPrayer();natPrayer()}
+    g.name=name;delete g.base;geoStore();if(!g.alias){if(!$('#geoEdit')?.open)renderPrayer();natPrayer()}
   }catch(e){/* Offline: retain the last name nearby, or the nearest known city. */}}
 const PRLOC=['city','lat','lng','cc','gps','gpsDay','gpsAt','asked'];
 /* (بعد ١٧٥، طلب إسلام) تعديل يدوي لكل صلاة بالدقائق (PR.adj) + التوقيت الصيفي/الشتوي (PR.dst = ٠ تلقائي، ٦٠ تقديم ساعة، −٦٠ تأخير ساعة).
@@ -4657,15 +4665,24 @@ async function gpsLocate(quiet,precise=false){if(quiet&&geoB)return -1;const old
   const unavailable=()=>{if(old())return -1;geoMsg=quiet?'':G('تعذّر تحديد الموقع. تأكّد أن خدمة الموقع (GPS) مفعّلة وحاول مرة أخرى، أو اختر مدينتك من القائمة.','تعذّر تحديد الموقع. تأكّدي أن خدمة الموقع (GPS) مفعّلة وحاولي مرة أخرى، أو اختاري مدينتك من القائمة.');renderPrayer()};
   try{let pos,fine=false;const GP=GEO(),opts={enableHighAccuracy:false,timeout:20000,maximumAge:quiet?300000:0};
     if(GP){let p=await GP.checkPermissions();if(old())return -1;
-      if(!quiet&&precise&&p.location!=='granted'){
-        // Capacitor's location alias requests COARSE and FINE together. Approximate is a valid choice.
+      /* الدقيق من أول مرة (طلب إسلام بعد ١٩٠). «location» بيطلب الاتنين مع بعض، والمستخدم يقدر يختار التقريبي من نافذة الهاتف نفسها.
+         اللي اختار التقريبي ما بيتسألش تاني إلا لو داس «تحديد الموقع بدقة أعلى» */
+      if(!quiet&&p.location!=='granted'&&(precise||p.coarseLocation!=='granted')){
         try{p=await GP.requestPermissions({permissions:['location']})}catch(e){p=await GP.checkPermissions()}
-      }else if(!quiet&&p.coarseLocation!=='granted')p=await GP.requestPermissions({permissions:['coarseLocation']});
+      }
       if(old())return -1;
       if(p.coarseLocation!=='granted'&&p.location!=='granted'){if(quiet)return;
         PR.asked=1;savePR();geoMsg=G('يلزم إذن الوصول إلى الموقع، ويمكنك بدلًا من ذلك اختيار مدينتك من القائمة.','يلزم إذن الوصول إلى الموقع، ويمكنكِ بدلًا من ذلك اختيار مدينتك من القائمة.');renderPrayer();return}
       fine=p.location==='granted';
-      pos=await GP.getCurrentPosition({...opts,enableHighAccuracy:fine&&!quiet})}
+      const at=x=>x&&x.coords&&geoValid(x.coords.latitude,x.coords.longitude)?x.coords:null,acc=x=>at(x)?+at(x).accuracy||1e6:1e9;
+      /* 0007/0009 = خدمة الموقع مقفولة، أو رفض يفتحها من نافذة الهاتف: قراءة تانية هتفتح نفس النافذة تاني */
+      const high=async()=>{try{return await GP.getCurrentPosition({...opts,enableHighAccuracy:true,timeout:12000,maximumAge:0})}catch(e){if(!quiet&&/000[79]$/.test(e&&e.code||''))throw e;return null}};
+      if(fine&&!quiet)pos=await high();   /* جوّه البيت أو الـGPS مقفول: التقريبي أحسن من رسالة فشل */
+      if(old())return -1;
+      if(!at(pos))pos=await GP.getCurrentPosition(fine&&!quiet?{...opts,timeout:8000}:opts);   /* ١٢ + ٨ = نفس الـ٢٠ ثانية القديمة */
+      /* في السكوت: القراءة السريعة الأول، والدقيقة بس لو مفيش قراءة مضبوطة محفوظة للمكان ده (البطارية) */
+      if(quiet&&fine&&acc(pos)>50&&at(pos)){const v=geoPoint(),c=at(pos);
+        if(!(v!==PR&&v.fine&&v.meters>0&&v.meters<=100&&geoNear(v,c.latitude,c.longitude)&&geoKm(v,c.latitude,c.longitude)*1e3<=acc(pos))){if(old())return -1;const h=await high();if(acc(h)<acc(pos))pos=h}}}
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع غير متاح هنا';renderPrayer();return}
       pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,opts))}
     if(old())return -1;
@@ -4673,14 +4690,16 @@ async function gpsLocate(quiet,precise=false){if(quiet&&geoB)return -1;const old
     const lat=+latitude.toFixed(fine?4:3),lng=+longitude.toFixed(fine?4:3);
     const prev=geoPoint(),near=prev!==PR&&geoNear(prev,lat,lng);
     const meters=Number.isFinite(accuracy)&&accuracy>0?Math.ceil(accuracy):0;
-    if(quiet&&near&&prev.fine&&fine&&prev.meters&&(!meters||meters>Math.max(200,prev.meters*3))){geoPlaces(prev);return true}
+    if(quiet&&near&&prev.fine&&fine&&prev.meters&&(!meters||meters>Math.max(200,prev.meters*3)||meters>prev.meters&&geoKm(prev,lat,lng)*1e3<=meters)){geoPlaces(prev);return true}
     const [best,bd]=nearCity(lat,lng);
     // Only a coarse grid goes into shared PR. The phone retains the calculation point separately.
     const scale=Math.max(1,Math.round(20*Math.cos(lat*Math.PI/180)));
     PR.lat=fine?Math.round(lat*20)/20:lat;PR.lng=fine?+(Math.round(lng*scale)/scale).toFixed(5):lng;
     PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();
     const anchor=near&&prev.alias&&geoNear(prev.anchor,lat,lng)?prev.anchor:null;
-    const g=geoArea={lat,lng,a:PR.lat,b:PR.lng,stamp:PR.gpsAt,meters,fine,anchor,alias:anchor?prev.alias:'',name:near&&Math.abs(prev.lat-lat)<0.003&&Math.abs(prev.lng-lng)<0.003?prev.name:''};
+    /* اسم من نسخة ١٩٠ بقراءة واسعة ممكن يكون القرية اللي جنبها: بيتاخد من جديد */
+    const kept=prev.base??(prev.fine&&prev.meters>100?'':prev.name);
+    const g=geoArea={lat,lng,a:PR.lat,b:PR.lng,stamp:PR.gpsAt,meters,fine,anchor,alias:anchor?prev.alias:'',name:near&&Math.abs(prev.lat-lat)<0.003&&Math.abs(prev.lng-lng)<0.003?kept:''};
     geoStore();geoMsg=quiet?'':precise&&!fine?'تم استخدام الموقع التقريبي. يمكن تفعيل الموقع الدقيق من أذونات أوبة.':'✓ تم تحديد موقعك';
     savePR();geoAreaLookup(g,old);return true}
   catch(e){return unavailable()}
@@ -4696,7 +4715,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 let geoLater=false;
 async function geoAsk(){await waitFree();if(PR.gps||PR.asked||geoLater)return;geoOpen()}
 function geoFill(cc,sel){$('#geoCC').innerHTML=ccOpts(cc);$('#geoCity').innerHTML=cityOpts(cc,sel)}
-function geoOpen(){$('#geoSub').textContent='يتحدّث الموقع عند فتح التطبيق. يُحفظ الموقع التقريبي مع الإعدادات وقد يُزامَن مع الحساب. لتسمية المنطقة قد تستعين خدمة أندرويد بالإنترنت. يمكن طلب دقة أعلى من «القبلة والموقع».';
+function geoOpen(){$('#geoSub').textContent='يتحدّث الموقع عند فتح التطبيق. يُحفظ الموقع التقريبي مع الإعدادات وقد يُزامَن مع الحساب. لتسمية المنطقة قد تستعين خدمة أندرويد بالإنترنت. الموقع الدقيق يُظهر اسم القرية أو الحي ويبقى على الهاتف، ويكفي التقريبي لحساب المواقيت.';
   $('#geoSt').hidden=true;$('#geoBtns').hidden=false;$('#geoPick').hidden=true;$('#geoGo').disabled=false;$('#geoOv').hidden=false}
 function geoPick(msg){const cc=(!PR.asked&&!PR.gps&&tzCC())||curCC(),c=ccOf(cc);geoFill(cc,cityIn(cc,PR.city)?PR.city:c[3][0][0]);$('#geoBtns').hidden=true;$('#geoPick').hidden=false;
   const st=$('#geoSt');st.textContent=msg||'';st.hidden=!msg}
@@ -5888,7 +5907,7 @@ const TFS='001 002-1-25 002-26-43 002-44-59 002-60-74 002-75-91 002-92-105 002-1
 const LS=Object.assign({m:'q',r:'husary_r1',auto:1,rep:0,pos:null,wird:null,h:null},(()=>{try{return JSON.parse(localStorage.getItem('listen'))||{}}catch(e){return{}}})());
 LS.h=Object.assign({r:'husary_r1',s:1,a:1,b:7,ra:3,rr:1},LS.h||{});
 /* مقطع «التكرار الدائري»: ra مرات كل آية، rl مرات الربط، i وrep = وقف فين (بيكمّل منها)، d = آخر يوم اختار فيه بنفسه */
-LS.c=Object.assign({r:'husary_r6',s:1,a:1,b:5,ra:3,rl:3,i:0,rep:1,d:''},LS.c||{});
+LS.c=Object.assign({r:'husary_r6',s:1,a:1,b:5,ra:3,rl:3,gp:1,i:0,rep:1,d:''},LS.c||{});
 const lsSave=()=>{try{localStorage.setItem('listen',JSON.stringify(LS))}catch(e){}};
 const LP={el:null,it:null,obj:'',q:'',saved:new Set(),dl:{},msg:'',sleep:null,hz:null,intent:'pause',tries:0,ok:0,pt:0,at:0,seek:0,src:'',u:'',wake:null};
 const p3=n=>String(n).padStart(3,'0');
@@ -6126,7 +6145,9 @@ function hzAdvance(ended){const H=LP.hz,el=LP.el;if(!H||!el)return;
   LP.hzScroll=1;hzDraw();lsBar()}
 function hzJump(d){const H=LP.hz;if(!H)return;if(H.cy){rkGo(H.i+d);return}H.cur=Math.min(H.b,Math.max(H.a,H.cur+d));H.rep=1;hzSeek((H.T[H.cur]||[0])[0]);LP.hzScroll=1;if(S.view==='listen'&&LS.m==='h')renderHz();lsBar()}
 /* بيشتغل من أول «الحفظ والتكرار» لحد ما يتقفل بس (كان بيلف ١٦ مرة في الثانية طول ما التطبيق مفتوح) */
-let HZT=0;function hzTick(){const H=LP.hz,el=LP.el;if(!H){clearInterval(HZT);HZT=0;return}if(!el||el.paused||!LP.it||LP.it.m!=='h')return;const e=(H.T[H.cur]||[])[1];if(e&&el.currentTime>=e-0.05)hzAdvance(false)}
+let HZT=0;function hzTick(){const H=LP.hz,el=LP.el;if(!H){clearInterval(HZT);HZT=0;return}if(!el||el.paused||!LP.it||LP.it.m!=='h')return;const e=(H.T[H.cur]||[])[1];if(!e)return;
+  if(H.gp){const g=el.currentTime>=e-0.05?1:0;if(g!==(H.g||0)){H.g=g;hzDraw()}}
+  if(el.currentTime>=e+(H.gp?rkGap(H.T,H.cur):0)-0.05)hzAdvance(false)}
 // from the mushaf: listen from an ayah to the end of the surah, or repeat one ayah to memorise it
 function hzFromAyah(g,mem){const s=gs(g),a=g-QM.SL[s][0]+1;Object.assign(LS.h,{s,a,b:mem?a:hzCnt(s),ra:mem?5:1,rr:1});if(mem)LS.m='h';lsSave();hzStart(a);if(mem)location.hash='#listen'}
 
@@ -7641,6 +7662,8 @@ function hfDrawQ(){
    الصوت من مشغّل «الحفظ والتكرار» نفسه (LP.hz)، والخطوات في LP.hz.cy = [[من، إلى]، …]، وi الخطوة، وrep التكرار جوّاها ---------- */
 const RKMX=20,RKV={k:'',ld:0};   /* ٢٠ آية في المقطع: عدد مرات القراءة بيكبر بمربع عدد الآيات، فالمقطع الأطول بيبقى ساعات */
 const rkSteps=c=>{const L=[];for(let a=c.a;a<=c.b;a++){L.push([a,a]);if(a>c.a)L.push([c.a,a])}return L};
+/* الحصري المعلّم سايب بعد كل آية سكوت (٣ لـ٦ ثواني) للترديد: بنسيبه يكمّل بدل ما ننطّ للآية اللي بعدها. بقية التسجيلات مفيهاش السكوت ده */
+const rkGR=r=>r==='husary_r6',rkGap=(T,a)=>T[a]&&T[a+1]?Math.min(8,Math.max(0,T[a+1][0]-T[a][1])):4;
 const rkLab=([x,y])=>x===y?AR(x):AR(x)+(y-x===1?'+':'–')+AR(y);
 const rkTxt=H=>{const[x,y]=H.cy[H.i],n=x===y?H.ra:H.rl;return[`الخطوة ${AR(H.i+1)} من ${AR(H.cy.length)}`,`التكرار ${AR(H.rep)} من ${AR(n)}`]};
 /* من غير اختيار النهارده ومن غير مقطع واقف في نصه: المقطع هو ورد اليوم من «خطة الحفظ» */
@@ -7652,13 +7675,14 @@ function rkFix(){const c=LS.c,p=HF.plan;if(!RCTH().some(r=>r[0]===c.r))c.r='husa
 function rkSecs(c){const rc=lsRc(c.r),d={};let T=null;try{const v=JSON.parse(localStorage.getItem('tm:'+rc[4]+':'+c.s));if(v)T=hzT(v)}catch(e){}
   if(!T&&!Q.data)return 0;const v=rc[2]==='مجوّد'?.52:rc[0]==='minshawi_r3'?.6:/^husary/.test(rc[0])?.43:.34;
   for(let a=c.a;a<=c.b;a++)d[a]=T&&T[a]?T[a][1]-T[a][0]:hfT(QM.SL[c.s][0]+a-1).replace(/[^\u0621-\u063a\u0641-\u064a\u0671]/g,'').length*v;
+  if(c.gp&&rkGR(c.r))for(const a in d)d[a]+=T?rkGap(T,+a):4.5;
   return rkSteps(c).reduce((s,[x,y])=>{let t=0;for(let a=x;a<=y;a++)t+=d[a];return s+t*(x===y?c.ra:c.rl)},0)}
 const rkMin=n=>khCnt(n,'دقيقة','دقيقتان','دقائق','دقيقة');
 function rkDur(c){const m=Math.round(rkSecs(c)/60),h=m/60|0;if(!rkSecs(c))return'';if(m<1)return'المدة المتوقعة: أقل من دقيقة';
   return'المدة المتوقعة: '+(h?khCnt(h,'ساعة','ساعتان','ساعات','ساعة')+(m%60?' و'+rkMin(m%60):''):rkMin(m))+' تقريبًا'}
 function rkDraw(){const el=$('#hfCyc');if(!el)return;const H=hzCy();$('#v-hifz').classList.toggle('rkon',!!H);
   const k=[H?H.id:'f',UI.addr,UI.num,!!Q.data].join('|');if(RKV.k!==k||!el.firstChild){RKV.k=k;el.innerHTML=H?rkRunH(H):rkFormH()}
-  if(H)rkRunU(H);else rkFormU()}
+  if(H)rkRunU(H);else{rkFormU();tsmDraw()}}
 const rkSel=(L,v,k)=>`<div class="chips">${L.map(x=>`<button type="button" class="chip" data-rkn="${k}:${x}">${AR(x)}</button>`).join('')}</div>`;
 function rkFormH(){return`<h3>التكرار الدائري</h3><p class="sub" style="margin:4px 0 10px">تُكرَّر الآية الأولى، ثم الثانية، ثم الاثنتان معًا، ثم الثالثة، ثم الثلاث معًا، وهكذا حتى يكتمل المقطع.</p>
   <label class="f">السورة<select id="rkS">${Array.from({length:114},(_,i)=>`<option value="${i+1}">${AR(i+1)}. ${QM.N[i+1]}</option>`).join('')}</select></label>
@@ -7666,9 +7690,10 @@ function rkFormH(){return`<h3>التكرار الدائري</h3><p class="sub" s
   <div class="sub mt">مرات تكرار كل آية</div>${rkSel([1,3,5,7],0,'ra')}
   <div class="sub mt">مرات تكرار الربط</div>${rkSel([1,2,3],0,'rl')}
   <label class="f mt">القارئ<select id="rkR">${RCTH().map(r=>`<option value="${r[0]}">${r[1]} — ${r[2]}</option>`).join('')}</select></label>
+  <label class="row mt" id="rkGl" style="gap:8px;min-height:48px"><input type="checkbox" id="rkG" style="width:22px;height:22px"> <span>وقت للترديد بعد كل آية</span></label>
   <p class="mt" id="rkT" style="margin-bottom:0"></p><div class="row mt" id="rkGo"></div>`}
 function rkFormU(){rkFix();const c=LS.c,has=hzHas(c.r,c.s),al=has?null:hzAlt(c),V=(q,v)=>{const e=$(q);if(e!==document.activeElement)e.value=v};
-  $('#rkS').value=c.s;V('#rkA',NUM(c.a));V('#rkB',NUM(c.b));$('#rkR').value=c.r;document.querySelectorAll('#hfCyc [data-rkn]').forEach(b=>{const[k,v]=b.dataset.rkn.split(':');b.classList.toggle('on',c[k]===+v)});
+  $('#rkS').value=c.s;V('#rkA',NUM(c.a));V('#rkB',NUM(c.b));$('#rkR').value=c.r;$('#rkGl').hidden=!rkGR(c.r);$('#rkG').checked=!!c.gp;document.querySelectorAll('#hfCyc [data-rkn]').forEach(b=>{const[k,v]=b.dataset.rkn.split(':');b.classList.toggle('on',c[k]===+v)});
   $('#rkT').textContent=al?`سورة ${QM.N[c.s]} غير متوفرة بصوت ${lsRc(c.r)[1]}. ${G('اختر قارئًا آخر، أو:','اختاري قارئًا آخر، أو:')}`:rkDur(c);
   const L=rkSteps(c).length,h=al?`<button type="button" class="btn" data-rkal="${al[0]}">بصوت ${esc(al[1])} — ${esc(al[2])}</button>`
    :RKV.ld?'<button type="button" class="btn" disabled>جارٍ التحميل…</button>'
@@ -7681,7 +7706,7 @@ function rkRunH(H){const g0=QM.SL[H.s][0];return`<div class="row" style="justify
   <div class="hzl">${Q.data?H.cy.filter(x=>x[0]===x[1]).map(([a])=>`<p class="hza" data-rky="${a}">${esc(Q.data.t[g0+a-2])}</p>`).join(''):'<p class="sub">جارِ تحميل الآيات…</p>'}</div>
   <div class="rkctl"><button type="button" class="btn ghost" id="rkPv">السابق</button><button type="button" class="btn" id="rkPl"></button><button type="button" class="btn ghost" id="rkNx">التالي</button></div>`}
 function rkRunU(H){const pl=!!LP.el&&!LP.el.paused,[n,r]=rkTxt(H),y=H.cy[H.i][1],T=(q,t)=>{const e=$(q);if(e.textContent!==t)e.textContent=t};
-  T('#rkN',H.done?'اكتمل المقطع ✓':n);T('#rkP',H.done?'':r);T('#rkPl',H.done?'↺ إعادة':pl?'❚❚ إيقاف مؤقت':'▶ متابعة');T('#rkNx',H.done?'مقطع جديد':'التالي');T('#rkM',LP.msg||'');$('#rkM').hidden=!LP.msg;
+  T('#rkN',H.done?'اكتمل المقطع ✓':n);T('#rkP',H.done?'':H.g?G('ردّد الآن','ردّدي الآن'):r);T('#rkPv',H.done?'↺ إعادة':'السابق');T('#rkPl',H.done?G('سمّع من حفظك','سمّعي من حفظكِ'):pl?'❚❚ إيقاف مؤقت':'▶ متابعة');T('#rkNx',H.done?'مقطع جديد':'التالي');T('#rkM',LP.msg||'');$('#rkM').hidden=!LP.msg;
   $('#rkPv').disabled=!H.done&&!H.i;$('#rkNx').disabled=!H.done&&H.i>=H.cy.length-1;
   let c=null;document.querySelectorAll('#hfCyc [data-rki]').forEach(b=>{const i=+b.dataset.rki,on=!H.done&&i===H.i;b.classList.toggle('ok',!!H.done||i<H.i);b.classList.toggle('on',on);if(on){c=b;b.setAttribute('aria-current','step')}else b.removeAttribute('aria-current')});
   if(c&&RKV.i!==H.id+':'+H.i){RKV.i=H.id+':'+H.i;const s=c.parentElement;s.scrollTo({left:c.offsetLeft-(s.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
@@ -7689,15 +7714,15 @@ function rkRunU(H){const pl=!!LP.el&&!LP.el.paused,[n,r]=rkTxt(H),y=H.cy[H.i][1]
   if(e&&LP.hzScroll){LP.hzScroll=0;const R=q=>q.getBoundingClientRect(),top=R(e).bottom-R($('#hfCyc')).top<=R($('.rkctl')).top;   /* الآية تبان مع العنوان والخطوات لو الشاشة سايعاهم */
     (top?$('#hfCyc'):e).scrollIntoView({block:top?'start':'nearest',behavior:'smooth'})}}
 async function rkStart(i,rep){const c=LS.c;rkFix();if(RKV.ld)return;c.i=i;c.rep=rep||1;c.d=today();lsSave();const cy=rkSteps(c);RKV.ld=1;hzDraw();
-  try{await hzStart(cy[i][0],{cy,i,rep:c.rep,rl:c.rl,id:Date.now(),done:0})}finally{RKV.ld=0;hzDraw()}}
+  try{await hzStart(cy[i][0],{cy,i,rep:c.rep,rl:c.rl,gp:c.gp&&rkGR(c.r)?1:0,id:Date.now(),done:0})}finally{RKV.ld=0;hzDraw()}}
 const rkKeep=H=>{LS.c.i=H.done?0:H.i;LS.c.rep=H.done?1:H.rep;lsSave()};
 /* آية خلصت: اللي بعدها في نفس الخطوة، أو تكرار الخطوة، أو الخطوة الجاية، أو المقطع اكتمل */
-function rkStep(H,el,ended){const [x,y]=H.cy[H.i];
+function rkStep(H,el,ended){const [x,y]=H.cy[H.i];H.g=0;
   if(H.cur<y)H.cur++;else if(H.rep<(x===y?H.ra:H.rl)){H.rep++;H.cur=x}else if(H.i<H.cy.length-1){H.i++;H.rep=1;H.cur=H.cy[H.i][0]}
-  else{LP.intent='pause';el.pause();H.i=0;H.rep=1;H.cur=H.a;H.done=1;hzSeek(hzStartAt(H,H.a));LP.msg='';if(LP.sleep&&LP.sleep.end)LP.sleep=null;rkKeep(H);return}
+  else{LP.intent='pause';el.pause();H.i=0;H.rep=1;H.cur=H.a;H.done=1;LS.c.hd=[H.s,H.a,H.b].join(':');hzSeek(hzStartAt(H,H.a));LP.msg='';if(LP.sleep&&LP.sleep.end)LP.sleep=null;rkKeep(H);return}
   const t=(H.T[H.cur]||[0])[0];if(ended||Math.abs(el.currentTime-t)>.35)hzSeek(t);if(ended)el.play().catch(()=>{});rkKeep(H)}
-function rkGo(i){const H=hzCy();if(!H)return;H.i=Math.min(H.cy.length-1,Math.max(0,i));H.rep=1;H.cur=H.cy[H.i][0];H.done=0;hzSeek((H.T[H.cur]||[0])[0]);rkKeep(H);LP.hzScroll=1;hzDraw();lsBar()}
-$('#hfCyc').onchange=e=>{const t=e.target,c=LS.c,len=c.b-c.a;if(!/^rk[SABR]$/.test(t.id))return;if(RKV.ld)SOLON++;   /* غيّر والتوقيت لسه بيتحمّل: ما نبدأش بالمقطع القديم */
+function rkGo(i){const H=hzCy();if(!H)return;H.i=Math.min(H.cy.length-1,Math.max(0,i));H.rep=1;H.cur=H.cy[H.i][0];H.done=0;H.g=0;hzSeek((H.T[H.cur]||[0])[0]);rkKeep(H);LP.hzScroll=1;hzDraw();lsBar()}
+$('#hfCyc').onchange=e=>{const t=e.target,c=LS.c,len=c.b-c.a;if(t.id==='rkG'){c.gp=t.checked?1:0;lsSave();rkFormU();return}if(!/^rk[SABR]$/.test(t.id))return;if(RKV.ld)SOLON++;   /* غيّر والتوقيت لسه بيتحمّل: ما نبدأش بالمقطع القديم */
   if(t.id==='rkR')c.r=t.value;if(t.id==='rkS'){c.s=+t.value;c.a=1;c.b=Math.min(hzCnt(c.s),5)}
   if(t.id==='rkA'){c.a=nInt(t.value)||1;if(c.b<c.a)c.b=c.a+len}if(t.id==='rkB'){c.b=nInt(t.value)||c.a;if(c.b<c.a)c.a=c.b}
   c.d=today();if(t.id!=='rkR')c.i=0;if(c.i===0)c.rep=1;if(c.b-c.a>=RKMX&&hzCnt(c.s)-c.a>=RKMX)toast(`المقطع حتى ${khCnt(RKMX,'آية','آيتان','آيات','آية')}. ${G('قسّم','قسّمي')} السورة إلى مقاطع.`,4000);t.blur();rkFix();lsSave();rkFormU();rkTm()};
@@ -7707,11 +7732,66 @@ $('#hfCyc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=
   else if(D.rkgo)rkStart(+D.rkgo,+D.rkgo?c.rep:1);
   else if(D.rki)rkGo(+D.rki);
   else if(b.id==='rkX'||b.id==='rkNx'&&H&&H.done){if(H&&H.done){const n=hzCnt(c.s),l=c.b-c.a;if(c.b<n){c.a=c.b+1;c.b=Math.min(n,c.a+l)}lsSave()}LP.msg='';lsStopAll();scrollTo(0,0)}
-  else if(b.id==='rkPl'){if(LP.el.paused){if(H.done){H.done=0;LP.hzScroll=1}lsGo()}else lsPause()}
-  else if(b.id==='rkPv')rkGo(H.done?H.cy.length-1:H.i-1);
+  else if(b.id==='rkPl'){if(H.done)tsmStart({s:H.s,a:H.a,b:H.b},'new');else if(LP.el.paused)lsGo();else lsPause()}
+  else if(b.id==='rkPv'){if(H.done){rkGo(0);lsGo()}else rkGo(H.i-1)}
   else if(b.id==='rkNx')rkGo(H.i+1)};
 /* بعد ما المستخدم يغيّر السورة أو القارئ: نجيب التوقيت، فالمدة تبقى بصوته هو والبداية أسرع */
 let RKT=0;function rkTm(){clearTimeout(RKT);RKT=setTimeout(()=>{const c=LS.c,id=lsRc(c.r)[4],s=c.s;if(navigator.onLine===false||!hzHas(c.r,s)||localStorage.getItem('tm:'+id+':'+s))return;hzTiming(id,s).then(()=>{if(S.view==='hifz')rkDraw()}).catch(()=>{})},700)}
+/* ---------- «حفظ اليوم» (٢٧ ديسمبر ٢٠٢٦، طلب إسلام): المراجعة الأول، وبعدها الجديد: استمع وردّد، ثم سمّع من حفظك. المستخدم نفسه هو اللي بيحكم.
+   HF.seg = المقاطع المحفوظة [{s,a,b,n: المرحلة، nx: يوم المراجعة، d}]. تسميع من غير خطأ = الموعد يبعد (TSMD)، وفيه خطأ = بكرة من الأول ---------- */
+const TSMD=[1,3,7,14,30];let TSM=null;
+const tsmL=()=>(Array.isArray(HF.seg)?HF.seg:[]).filter(x=>x&&x.s>=1&&x.s<=114&&x.a>=1&&x.b>=x.a&&x.b<=hzCnt(x.s)&&/^\d{4}-\d\d-\d\d$/.test(x.nx||''));
+const tsmR=o=>QM.N[o.s]+' '+(o.a===o.b?AR(o.a):AR(o.a)+'–'+AR(o.b));
+/* مقطع اتحفظ: اللي جوّاه من القديم بيتشال، واللي داخل عليه بيتقص، فمفيش آية بتتراجع مرتين */
+function tsmAdd(o){const L=[];for(const x of tsmL()){if(x.s!==o.s||x.b<o.a||x.a>o.b){L.push(x);continue}if(x.a<o.a)L.push({...x,b:o.a-1});if(x.b>o.b)L.push({...x,a:o.b+1})}
+  L.push({s:o.s,a:o.a,b:o.b,n:0,nx:addD(today(),1),d:today()});HF.seg=L.sort((x,y)=>x.s-y.s||x.a-y.a)}
+/* المستحق النهارده: المقاطع اللي ورا بعض بتتسمّع مرة واحدة، لحد ٢٠ آية */
+function tsmDue(){const T=today(),R=[];for(const x of tsmL().filter(x=>x.nx<=T).sort((x,y)=>x.s-y.s||x.a-y.a)){const l=R[R.length-1];if(l&&l.s===x.s&&x.a<=l.b+1&&x.b-l.a<RKMX)l.b=Math.max(l.b,x.b);else R.push({s:x.s,a:x.a,b:x.b})}return R}
+function tsmNext(){const p=HF.plan;if(!p)return null;const a=p.a+(+p.done||0);return a>p.b?null:{s:p.s,a,b:Math.min(p.b,a+(+p.per||1)-1)}}
+function tsmPlan(o){const p=HF.plan,n=tsmNext();if(!n||o.s!==n.s||o.a>n.a||o.b<n.a)return;p.done=Math.min(p.b,o.b)-p.a+1;if(HF.last!==today()){HF.days=(+HF.days||0)+1;HF.last=today()}}
+function tsmStart(o,k){solo('tsm');if(hzCy())lsStopAll();LP.msg='';TSM={s:o.s,a:o.a,b:o.b,k,L:Array.from({length:o.b-o.a+1},(_,i)=>o.a+i),i:0,o:0,h:0,w:[],n:0,rd:1};tsmDraw();scrollTo(0,0)}
+function tsmEnd(){const t=TSM,bad=t.w.length;t.end=1;
+  if(t.rd===1){const m=t.w.map(a=>QM.SL[t.s][0]+a-1);HF.wrong=HF.wrong||{};m.forEach(g=>{HF.wrong[String(g)]=0});
+    if(t.k==='rev')HF.seg=tsmL().map(x=>{if(x.s!==t.s||x.a<t.a||x.b>t.b||x.nx>today())return x;const n=t.w.some(a=>a>=x.a&&a<=x.b)?0:Math.min(TSMD.length-1,(+x.n||0)+1);return{...x,n,nx:addD(today(),TSMD[n])}})}
+  if(t.k==='new'&&!bad){tsmAdd(t);tsmPlan(t);t.sv=1}
+  hfSave();if((t.sv||t.k==='rev')&&!day(today()).v.hifz)try{setV('hifz',1,today())}catch(e){}
+  if(t.sv||t.k==='rev'){const n=tsmNext();if(n&&LS.c.i===0)LS.c.d=''}}
+const tsmWhen=k=>{const d=Math.round((pk(k)-pk(today()))/864e5);return d<=1?'غدًا':'بعد '+khCnt(d,'يوم','يومين','أيام','يومًا')};
+function tsmRun(){const t=TSM,g0=QM.SL[t.s][0],N=t.L.length,A=a=>esc(Q.data.t[g0+a-2]);
+  let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div style="min-width:0"><h3>التسميع · ${tsmR(t)}</h3><p class="sub" style="margin:2px 0 0">${t.end?'النتيجة':`الآية ${AR(t.i+1)} من ${AR(N)}`}</p></div><button type="button" class="btn ghost sm" data-tsm="x" style="flex:none">إنهاء</button></div>`;
+  if(!Q.data)return h+'<p class="sub mt">جارِ تحميل الآيات…</p>';
+  if(t.end){const ok=N-t.w.length,nx=tsmL().filter(x=>x.s===t.s&&x.a>=t.a&&x.b<=t.b).map(x=>x.nx).sort()[0];
+    return h+`<p class="mt" style="font-size:20px;margin-bottom:6px"><b>${t.w.length?`أتقنت ${AR(ok)} من ${AR(N)}`:'أحسنت ✓'}</b></p>
+    <p class="sub" style="margin:0">${t.w.length?(t.k==='new'?'يُسجَّل المقطع محفوظًا بعد تسميعه دون خطأ.':'هذه الآيات في مراجعة الغد.'):t.k==='new'&&!t.sv?'':nx?'المراجعة القادمة '+tsmWhen(nx)+'.':''}</p>
+    ${t.w.length?`<div class="hzl">${t.w.map(a=>`<p class="hza bad">${A(a)}</p>`).join('')}</div>`:''}
+    <div class="row mt" style="gap:8px">${t.w.length?`<button type="button" class="btn" data-tsm="again">${G('أعد تسميعها','أعيدي تسميعها')}</button><button type="button" class="btn ghost" data-tsm="hear">${G('استمع إلى المقطع','استمعي إلى المقطع')}</button>`:'<button type="button" class="btn" data-tsm="x" style="min-width:120px">تم</button>'}</div>`}
+  const a=t.L[t.i],W=hfW(g0+a-1);
+  h+=`<p class="sub mt" style="margin-bottom:0">${G('اقرأ الآية من حفظك، ثم أظهرها وتأكّد.','اقرئي الآية من حفظكِ، ثم أظهريها وتأكّدي.')}</p><div class="hzl">${t.L.slice(0,t.i).map(x=>`<p class="hza ${t.w.includes(x)?'bad':'ok'}">${A(x)}</p>`).join('')}
+   ${t.o?`<p class="hza on" id="tsmC">${A(a)}</p>`:`<div class="tsmh" id="tsmC"><span class="sub">الآية ${AR(a)}</span>${t.h?`<p class="hza">${esc(W.slice(0,t.h).join(' '))} …</p>`:''}</div>`}</div>`;
+  return h+`<div class="rkctl tsm2">${t.o?`<button type="button" class="btn ghost" data-tsm="bad">أخطأت فيها</button><button type="button" class="btn" data-tsm="ok">أتقنتها ✓</button>`
+   :`<button type="button" class="btn ghost" data-tsm="hint"${t.h>=W.length-1?' disabled':''}>تلميح</button><button type="button" class="btn" data-tsm="show">${G('أظهر الآية','أظهري الآية')}</button>`}</div>`}
+function tsmDay(){const D=tsmDue(),n=tsmNext(),p=HF.plan,L=tsmL(),c=LS.c,row=(t,b)=>`<div class="tsmr"><p>${t}</p>${b}</div>`;let h='<h3>حفظ اليوم</h3>';
+  if(!p&&!L.length)return h+`<p class="sub" style="margin:4px 0 6px">كل يوم مقطع صغير، على ثلاث خطوات:</p><ol style="margin:0;padding-inline-start:22px;line-height:2;list-style-type:arabic-indic"><li><b>${G('استمع وردّد','استمعي وردّدي')}:</b> تتكرّر الآيات بصوت القارئ، آيةً آية ثم مجتمعة.</li><li><b>${G('سمّع من حفظك','سمّعي من حفظكِ')}:</b> الآيات مخفية، ${G('تقرؤها ثم تُظهرها لتتأكّد','تقرئينها ثم تُظهرينها لتتأكّدي')}.</li><li><b>${G('راجع','راجعي')}:</b> يعود إليك ما حفظت بعد يوم، ثم ثلاثة أيام، ثم أسبوع، ثم أسبوعين، ثم كل شهر.</li></ol><p style="margin:10px 0 0">${G('ابدأ بتحديد خطتك أدناه.','ابدئي بتحديد خطتكِ أدناه.')}</p>`;
+  D.slice(0,4).forEach(o=>{h+=row(`مراجعة: <b>${tsmR(o)}</b>`,`<button type="button" class="btn" data-tsmv="${o.s}:${o.a}:${o.b}">${G('سمّع من حفظك','سمّعي من حفظكِ')}</button>`)});
+  if(D.length>4)h+=`<p class="sub">وبعدها ${khCnt(D.length-4,'مقطع آخر','مقطعان آخران','مقاطع أخرى','مقطعًا آخر')}.</p>`;
+  if(n&&HF.last!==today()){const hd=c.hd===[n.s,n.a,n.b].join(':'),on=!D.length;
+    h+=row(`الجديد: <b>${tsmR(n)}</b>`,`<button type="button" class="btn${on&&!hd?'':' ghost'}" data-tsm="new"${RKV.ld?' disabled':''}>${RKV.ld?'جارٍ التحميل…':(hd?'✓ ':AR(1)+'. ')+G('استمع وردّد','استمعي وردّدي')}</button><button type="button" class="btn${on&&hd?'':' ghost'}" data-tsm="say">${AR(2)}. ${G('سمّع من حفظك','سمّعي من حفظكِ')}</button>`)}
+  else if(!D.length){const f=L.map(x=>x.nx).sort()[0];h+=`<p style="margin:8px 0 0">✓ ${p&&!n?'اكتملت الخطة':'اكتمل حفظ اليوم'}${f?'، والمراجعة القادمة '+tsmWhen(f):''}.</p>`}
+  if(L.length)h+=`<p class="sub mt" style="margin-bottom:0">المحفوظ: ${khCnt(L.reduce((s,x)=>s+x.b-x.a+1,0),'آية واحدة','آيتان','آيات','آية')}</p>`;
+  return h}
+function tsmDraw(){const el=$('#hfDay');if(!el)return;$('#v-hifz').classList.toggle('tsmon',!!TSM);const h=TSM?tsmRun():tsmDay();if(el._h===h)return;el._h=h;el.innerHTML=h;
+  const c=TSM&&$('#tsmC');if(c&&TSM.i)c.scrollIntoView({block:'nearest'})}
+$('#hfDay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.tsm,v=b.dataset.tsmv,t=TSM;
+  if(v){const[s,a,z]=v.split(':').map(Number);tsmStart({s,a,b:z},'rev');return}
+  if(k==='new'){const n=tsmNext(),c=LS.c;if(!n)return;if(c.s!==n.s||c.a!==n.a||c.b!==n.b)Object.assign(c,{...n,i:0,rep:1});c.d=today();if(!hzHas(c.r,c.s))c.r='husary_r6';rkStart(c.i,c.rep);return}
+  if(k==='say'){const n=tsmNext();if(n)tsmStart(n,'new');return}
+  if(!t)return;
+  if(k==='x'){TSM=null;renderHifz();scrollTo(0,0);return}
+  if(k==='hear'){TSM=null;Object.assign(LS.c,{s:t.s,a:t.a,b:t.b,i:0,rep:1,d:today()});if(!hzHas(LS.c.r,t.s))LS.c.r='husary_r6';renderHifz();rkStart(0);return}
+  if(k==='again')Object.assign(t,{L:t.w.slice(),i:0,o:0,h:0,w:[],end:0,rd:t.rd+1});
+  if(k==='hint')t.h++;if(k==='show')t.o=1;
+  if(k==='ok'||k==='bad'){if(k==='bad')t.w.push(t.L[t.i]);t.o=0;t.h=0;if(++t.i>=t.L.length){tsmEnd();hfDrawPlan();hfDrawRev();tsmDraw();scrollTo(0,0);return}}
+  tsmDraw()};
 let hfEd=false;   /* «تغيير» بيفتح الفورم والخطة القديمة محفوظة لحد ما الجديدة تتحفظ (كانت بتتمسح من أول دوسة) */
 function hfDrawPlan(){
   const el=$('#hfPlan');if(!el)return;const p=HF.plan,o=p||{s:1,a:1,b:5,per:1};
@@ -7726,7 +7806,7 @@ function hfDrawPlan(){
    <p class="sub" style="margin:4px 0 0">${QM.N[p.s]} — من الآية ${AR(p.a)} إلى ${AR(p.b)} · الهدف ${khCnt(+p.per,'آية واحدة','آيتان','آيات','آية')} يوميًّا</p>
    <div class="hfbar"><i style="width:${pct}%"></i></div>
    <p style="margin:0">حفظت ${AR(done)} من ${AR(tot)} ${plL(tot,['آية','آيتين','آيات','آية'])} <span class="sub">(${AR(pct)}٪ · ${khCnt(+HF.days||0,'ورد واحد','وردان','أوراد','وردًا')})</span></p>
-   <div class="row mt"><button class="btn" id="hfDone"${done>=tot?' disabled':''}>${todayDone?'سجّلت ورد اليوم ✓':'أنجزت ورد اليوم ✓'}</button><a class="btn ghost sm" href="#quran">${G('افتح المصحف','افتحي المصحف')}</a></div>`;
+   <div class="row mt"><button class="btn ghost" id="hfDone"${done>=tot?' disabled':''}>${todayDone?'سجّلت ورد اليوم ✓':'أنجزت ورد اليوم ✓'}</button><a class="btn ghost sm" href="#quran">${G('افتح المصحف','افتحي المصحف')}</a></div>`;
 }
 function hfDrawRev(){
   const el=$('#hfRev');if(!el)return;
@@ -7744,14 +7824,12 @@ function hfDrawQuiz(){
 }
 function renderHifz(){
   if(!Q.data){qLoad().then(()=>{if(Q.data&&S.view==='hifz')renderHifz()})}
-  hfDrawPlan();rkDraw();hfDrawRev();hfDrawQuiz();
+  tsmDraw();hfDrawPlan();rkDraw();hfDrawRev();hfDrawQuiz();
   if(!HQ.q&&Q.data)hfStart(false);
 }
 function hfDoneDay(){
-  const p=HF.plan;if(!p)return;const tot=p.b-p.a+1;
-  if(HF.last===today())return;
-  HF.plan.done=Math.min(tot,(+p.done||0)+(+p.per||1));
-  HF.days=(+HF.days||0)+1;HF.last=today();hfSave();hfDrawPlan();
+  const n=tsmNext();if(!n||HF.last===today())return;
+  tsmAdd(n);tsmPlan(n);hfSave();hfDrawPlan();tsmDraw();rkDraw();
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-hft]');
@@ -7773,7 +7851,7 @@ document.addEventListener('submit',e=>{
   const b=Math.min(cnt,Math.max(a,nInt($('#hfB').value)||a));
   /* نفس البداية (غيّر الهدف أو النهاية بس): اللي اتحفظ بيفضل محسوب */
   const k=!!o&&o.s===s&&o.a===a;HF.plan={s,a,b,per:+$('#hfPer').value||1,done:k?Math.min(+o.done||0,b-a+1):0,start:k?o.start:today()};hfEd=false;
-  HF.last=HF.last||'';hfSave();hfDrawPlan();hfDrawRev();if(!HQ.rev)hfStart(false);
+  HF.last=HF.last||'';hfSave();hfDrawPlan();rkDraw();hfDrawRev();if(!HQ.rev)hfStart(false);
 });
 
 /* ---------- (build 94) reminders on for everyone, ONCE ----------

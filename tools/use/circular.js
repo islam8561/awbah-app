@@ -4,11 +4,11 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
 (async () => {
   const b = await H.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), W = H.wav(60), CO = { 'Access-Control-Allow-Origin': '*' };
   const run = async addr => {
-    const f = addr === 'f', n = f ? ' (مؤنث)' : '', sv = await H.serve(process.env.WWW || H.NEW, 0); let cut = 0, slow = 0, ms = 400, none = 0;
+    const f = addr === 'f', n = f ? ' (مؤنث)' : '', sv = await H.serve(process.env.WWW || H.NEW, 0); let cut = 0, slow = 0, ms = 400, none = 0, gap = 100;
     const x = await H.open(b, sv.url, { ls: { ...H.base, ui: { ...H.base.ui, addr }, libRT: '{}' }, net: true, R: {} }), p = x.p;
     await x.ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname) && /^http/.test(u.toString()), async r => {
       const u = r.request().url();
-      if (/ayat_timing/.test(u)) { if (slow) await sleep(slow); if (cut) return r.abort(); return r.fulfill({ status: 200, contentType: 'application/json', headers: CO, body: none ? '[]' : JSON.stringify(Array.from({ length: 31 }, (_, i) => ({ ayah: i, start_time: i * ms, end_time: (i + 1) * ms - 100 }))) }) }
+      if (/ayat_timing/.test(u)) { if (slow) await sleep(slow); if (cut) return r.abort(); return r.fulfill({ status: 200, contentType: 'application/json', headers: CO, body: none ? '[]' : JSON.stringify(Array.from({ length: 31 }, (_, i) => ({ ayah: i, start_time: i * ms, end_time: (i + 1) * ms - gap }))) }) }
       if (!/\.mp3/.test(u) || cut) return r.abort(); const g = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || ''), a = g ? +g[1] : 0, z = g && g[2] ? Math.min(+g[2], W.length - 1) : W.length - 1;
       return r.fulfill({ status: g ? 206 : 200, headers: { ...CO, 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes', ...(g ? { 'Content-Range': `bytes ${a}-${z}/${W.length}` } : {}), 'Content-Length': String(z - a + 1) }, body: W.subarray(a, z + 1) })
     });
@@ -16,8 +16,8 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
     const st = () => J('({H:LP.hz&&{i:LP.hz.i,rep:LP.hz.rep,cur:LP.hz.cur,done:LP.hz.done,cy:!!LP.hz.cy,L:LP.hz.cy&&LP.hz.cy.map(rkLab)},pl:!!(LP.el&&!LP.el.paused),t:LP.el?LP.el.currentTime:0,c:LS.c,u:LP.it&&LP.it.url})'), go = async h => { await p.evaluate(h => { location.hash = h }, h); await sleep(400) };
     const set = async (s, a, z) => { await p.selectOption('#rkS', String(s)); for (const [q, v] of [['#rkA', a], ['#rkB', z]]) { await p.fill(q, String(v)); await p.dispatchEvent(q, 'change') } };
     await go('#hifz');
-    ok(await T('#rkGo') === (f ? 'ابدئي الحفظ' : 'ابدأ الحفظ') && /المدة المتوقعة: \S+ دقائق تقريبًا/.test(await T('#rkT')), 'المقطع الجديد والمدة من غير نت' + n, [await T('#rkGo'), await T('#rkT')]);
-    ok(await J("[...document.querySelectorAll('#hfCyc .chip.on')].map(e=>e.textContent)").then(a => a.join() === '٣,٣') && await p.inputValue('#rkR') === 'husary_r6', 'المختار: ٣ و٣ والحصري المعلّم' + n);
+    ok(await T('#rkGo') === (f ? 'ابدئي الحفظ' : 'ابدأ الحفظ') && /المدة المتوقعة: \S+ (دقائق|دقيقة) تقريبًا/.test(await T('#rkT')), 'المقطع الجديد والمدة من غير نت' + n, [await T('#rkGo'), await T('#rkT')]);
+    ok(await J("[...document.querySelectorAll('#hfCyc .chip.on')].map(e=>e.textContent)").then(a => a.join() === '٣,٣') && await p.inputValue('#rkR') === 'husary_r6', 'المختار: ٣ و٣ والحصري المعلّم' + n); ok(await p.isChecked('#rkG'), 'ووقت الترديد شغال' + n);
     /* الأرقام والحدود */
     await set(67, '٢٨', '٩٩'); let s = await st(); ok(s.c.a === 28 && s.c.b === 30, 'إلى آية أكبر من السورة: وقفت عند آخرها' + n, s.c); await set(2, 1, 200); s = await st(); ok(s.c.b === 20 && /٢٠ آية/.test(await T('#toast')), 'أكتر من ٢٠ آية: ٢٠ ورسالة' + n, [s.c.b, await T('#toast')]);
     /* ترتيب الخطوات: كل آية ٣، والربط ٢ */
@@ -27,7 +27,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
     const seq = await J("(()=>{const o=[];rkGo(0);for(let k=0;k<60&&!LP.hz.done;k++){o.push([LP.hz.i+1,LP.hz.rep,LP.hz.cur].join(''));hzAdvance(false)}return o})()"), want = []; [[1, 1], [2, 2], [1, 2], [3, 3], [1, 3], [4, 4], [1, 4]].forEach(([a, z], i) => { for (let r = 1; r <= (a === z ? 3 : 2); r++)for (let c = a; c <= z; c++)want.push([i + 1, r, c].join('')) });
     ok(seq.join() === want.join(), 'كل القراءات بالترتيب (' + want.length + ')' + n, seq.join(' ')); ok(await T('#rkN') === 'اكتمل المقطع ✓' && await T('#rkNx') === 'مقطع جديد' && (await st()).c.i === 0, 'اكتمل' + n, await T('#rkN'));
     /* السابق والتالي وشريط الخطوات */
-    await p.click('#rkPv'); s = await st(); ok(s.H.i === 6 && !s.H.done, 'السابق بعد الاكتمال: آخر خطوة' + n, s.H); await p.click('[data-rki="2"]'); s = await st(); ok(s.H.i === 2 && s.H.cur === 1, 'لمس خطوة' + n, s.H); ok(await J("[...document.querySelectorAll('.rkst .ok')].length") === 2 && await p.getAttribute('.rkst .on', 'aria-current') === 'step' && await J("[...document.querySelectorAll('#hfCyc .hza.mem')].map(e=>+e.dataset.rky)").then(a => a.join() === '2'), 'اللي خلص والحالية والباهتة' + n);
+    ok(await T('#rkPl') === (f ? 'سمّعي من حفظكِ' : 'سمّع من حفظك'), 'وبعده التسميع' + n, await T('#rkPl')); await p.click('#rkPv'); await until(async () => (await st()).pl); s = await st(); ok(s.H.i === 0 && !s.H.done && s.pl, '«إعادة»: من الأول' + n, s.H); await p.click('#rkPl'); await until(async () => !(await st()).pl); await p.click('[data-rki="2"]'); s = await st(); ok(s.H.i === 2 && s.H.cur === 1, 'لمس خطوة' + n, s.H); ok(await J("[...document.querySelectorAll('.rkst .ok')].length") === 2 && await p.getAttribute('.rkst .on', 'aria-current') === 'step' && await J("[...document.querySelectorAll('#hfCyc .hza.mem')].map(e=>+e.dataset.rky)").then(a => a.join() === '2'), 'اللي خلص والحالية والباهتة' + n);
     await p.click('#rkNx'); s = await st(); ok(s.H.i === 3 && s.H.cur === 3, 'التالي' + n, s.H); await p.click('[data-rki="0"]'); ok(await p.isDisabled('#rkPv'), 'أول خطوة: السابق مقفول' + n);
     /* بره الصفحة والوقوف في النص */
     await p.click('[data-rki="4"]'); await p.click('#rkPl'); await until(async () => (await st()).pl); await go('#today'); ok(/الحفظ · الملك/.test(await T('#lsMini')), 'بره الصفحة: الشريط الصغير' + n, await T('#lsMini')); await p.evaluate(() => document.querySelector('#lsMini .lst').click()); await sleep(400); ok(await p.evaluate(() => location.hash) === '#hifz' && !!await T('#rkN'), 'ولمسه بيرجّع للحفظ' + n);
@@ -36,6 +36,9 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
     await p.click('#rkGo button'); await until(async () => (await st()).pl, 6000); s = await st(); ok(s.H.i >= k.i && s.H.i > 0, 'وتابع' + n, s.H); await p.click('#rkX'); await sleep(200); s = await st(); ok(!s.H && !s.pl && !!await T('#hfPlan') && !!await T('#rkS'), 'إنهاء: الصفحة رجعت' + n);
     /* مقطع بيكمل لوحده بالصوت، وبعده المقطع اللي بعده */
     await set(67, 1, 2); await p.click('[data-rkn="ra:1"]'); await p.click('[data-rkn="rl:1"]'); await p.click('#rkGo button'); ok(await until(async () => { const y = await st(); return y.H && y.H.done && !y.pl }, 9000), 'المقطع كمل لوحده ووقف' + n, await st()); await p.click('#rkNx'); s = await st(); ok(s.c.a === 3 && s.c.b === 4 && !s.H, 'مقطع جديد: الآيات اللي بعده' + n, s.c);
+    /* وقت الترديد: السكوت اللي بعد الآية في التسجيل بيتسمع، ومن غيره بينطّ */
+    ms = 2000; gap = 1200; const tour = async on => { await p.selectOption('#rkS', '68'); await set(68, 1, 2); if (await p.isChecked('#rkG') !== on) await p.click('#rkG'); const d = await p.ev('(async()=>{localStorage.removeItem("tm:332:68");await hzTiming(332,68);return rkSecs(LS.c)})()'); await p.click('#rkGo button'); await until(async () => (await st()).pl); const t0 = Date.now(); let say = 0; await until(async () => { if (/ردّد/.test(await T('#rkP'))) say = 1; return (await st()).H.done }, 15000); const w = Date.now() - t0; await p.click('#rkX'); return [say, w, +d] };
+    const g1 = await tour(true), g0 = await tour(false); ok(g1[0] === 1 && g0[0] === 0 && g1[1] - g0[1] > 2500 && g1[2] - g0[2] > 4, 'وقت الترديد: بيستنى ويقول «ردّد الآن»، والمدة بتحسبه' + n, [g1, g0]); await p.selectOption('#rkR', 'husary_r1'); ok(!await T('#rkGl'), 'وقارئ من غير سكوت: الاختيار مستخبي' + n); await p.selectOption('#rkR', 'husary_r6'); await p.click('#rkG'); ms = 400; gap = 100;
     /* سورة مش عند القارئ */
     await p.selectOption('#rkR', 'refaat_r1'); await p.selectOption('#rkS', '2'); ok(/غير متوفرة/.test(await T('#rkT')) && !!await p.$('[data-rkal]'), 'سورة مش عند القارئ: رسالة وقارئ بديل' + n, await T('#rkT')); await p.click('[data-rkal]'); ok(/الحفظ/.test(await T('#rkGo')), 'والبديل' + n, await T('#rkGo')); await p.selectOption('#rkR', 'husary_r6');
     /* غيّر والتوقيت لسه بيتحمّل */

@@ -97,5 +97,25 @@ const run = () => vm.runInNewContext(code+'\n;({gpsLocate,geoLabel})',env);
  GP.getCurrentPosition=async()=>({coords:{latitude:28.538,longitude:30.669,accuracy:1500}});
  await api.gpsLocate(true);await settle();
  assert.equal(api.geoLabel(true),'صندفا الفار','Silent refresh fills the name of a stored fix');
+ // (after 190) «منشأة اليوسفي» was shown in صندفا from a rough reading: precise from the first press, and no name that a neighbour could equally claim.
+ const calls=[],waits=[];const script=async(o)=>{calls.length=0;waits.length=0;grant=o.grant||{coarseLocation:'granted',location:'granted'};next=o.next||grant;requests.length=0;
+  GP.getCurrentPosition=async q=>{calls.push(q.enableHighAccuracy?'high':'low');waits.push(q.timeout);if(o.err)throw Object.assign(Error('x'),{code:o.err});const x=q.enableHighAccuracy?o.high:o.low;if(!x)throw Error('no fix');return{coords:{latitude:x[0],longitude:x[1],accuracy:x[2]}}};
+  env.AN=()=>({areaName:async()=>({name:district})});const r=await api.gpsLocate(!!o.quiet,!!o.precise);await settle();return r};
+ const fresh=()=>{stored.clear();vm.runInNewContext('geoArea=null',env);env.PR={}},S=[28.5340,30.6659],Y=[28.5440,30.6640],name=()=>api.geoLabel(true);
+ fresh();await script({grant:{coarseLocation:'prompt',location:'prompt'},next:{coarseLocation:'granted',location:'granted'},high:[...S,12],low:[...Y,400]});
+ assert.equal(requests.join(),'location','The first press asks for precise');assert.equal(name(),'صندفا الفار');assert.equal(calls.join(),'high');
+ fresh();await script({grant:{coarseLocation:'prompt',location:'prompt'},next:{coarseLocation:'granted',location:'denied'},low:[...S,1800]});
+ assert.equal(calls.join(),'low','Approximate chosen in the phone dialog is respected');assert.equal(name(),'مركز بني مزار');
+ await script({grant:{coarseLocation:'granted',location:'denied'},low:[...S,1800]});assert.equal(requests.length,0,'and is not asked again');
+ fresh();await script({low:[...S,300]});assert.equal(calls.join(),'high,low','No precise fix indoors: fall back instead of failing');
+ assert(waits.reduce((a,b)=>a+b)<=20000,'Both readings together wait no longer than 20 seconds');
+ for(const err of ['OS-PLUG-GLOC-0007','OS-PLUG-GLOC-0009']){fresh();await script({err});assert.equal(calls.join(),'high','Location switched off: the phone is asked once only')}
+ fresh();await script({low:[28.5385,30.665,450]});assert.equal(name(),'مركز بني مزار','Between two villages: no guess');
+ fresh();await script({high:[...Y,400]});vm.runInNewContext("geoArea.name='منشأة اليوسفي، "+district+"';delete geoArea.base;geoStore()",env);
+ await script({quiet:1,low:[...Y,400],high:[...S,15]});assert.equal(calls.join(),'low,high','Silent start sharpens a rough fix');assert.equal(name(),'صندفا الفار','and corrects the name stored by 190');
+ await script({quiet:1,low:[28.5345,30.6662,150],high:[...S,15]});assert.equal(calls.join(),'low','A good stored fix costs no GPS');assert.equal(name(),'صندفا الفار','and is not replaced by a rougher one');
+ vm.runInNewContext("geoArea.name='منشأة اليوسفي، "+district+"';geoArea.base=undefined;geoArea.meters=400;geoStore()",env);
+ await script({quiet:1,low:[...S,400],high:[...S,15]});assert.equal(name(),'صندفا الفار','Same spot: a name from a rough fix is not kept');
+ await script({quiet:1,low:[...Y,60],high:[...Y,10]});assert.equal(calls.join(),'low,high');assert.equal(name(),'منشأة اليوسفي','Really moved to the next village: the name follows');
  console.log('Location, permissions, label and privacy checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

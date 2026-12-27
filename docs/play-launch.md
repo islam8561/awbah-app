@@ -42,7 +42,7 @@
 - **قراية الصفحة من هنا:** `https://play.google.com/store/apps/details?id=com.awbah.app&hl=ar` (أو `en`، `fr`…) بـ`curl`، والوصف في `data-g-id="description"`.
 
 ## الموقع بعد ١٨٧ — قبل الرفع
-- تحقّق من أذونات الحزمة النهائية ونسخة targetSdk الفعلية. الإذن الدقيق اختياري لتمييز القرى والأحياء المتقاربة، دون وصول في الخلفية. وثّق رفضه مع استمرار الموقع التقريبي واختيار المدينة. راجع [سياسة الأذونات](https://support.google.com/googleplay/android-developer/answer/9888170) و[تحديثاتها](https://support.google.com/googleplay/android-developer/answer/16909972) وتواريخ سريانها، خصوصًا متطلبات زر الموقع للاستخدام الفردي وإقرار الدقة عند استهداف API 37 فأعلى.
+- تحقّق من أذونات الحزمة النهائية ونسخة targetSdk الفعلية. بعد ١٩٠ التطبيق بيطلب الدقيق من أول مرة لتمييز القرى والأحياء المتقاربة، ونافذة الهاتف فيها التقريبي كاختيار، دون وصول في الخلفية: **Precise location** لازم يتراجع في نموذج Data safety قبل الرفع. وثّق رفضه مع استمرار الموقع التقريبي واختيار المدينة. راجع [سياسة الأذونات](https://support.google.com/googleplay/android-developer/answer/9888170) و[تحديثاتها](https://support.google.com/googleplay/android-developer/answer/16909972) وتواريخ سريانها، خصوصًا متطلبات زر الموقع للاستخدام الفردي وإقرار الدقة عند استهداف API 37 فأعلى.
 - لا تزامن أوبة نقطة الحساب الدقيقة مع Firebase أو اسم القرية المحلي. قد يمرّر Android Geocoder إحداثيات مقرّبة لثلاث منازل إلى مزوّده عبر الإنترنت. قد تظلّ الدقة أعلى من حدّ ٣ كم². راجع **Precise location** و**Approximate location** وفق [تعريفات Google Play](https://support.google.com/googleplay/android-developer/answer/10787469) والتدفّق الفعلي، بما فيه المعالجة العابرة وخدمة النظام. لا تفترض أن التقريب وحده يستبعد الإفصاح. طابق سياسة الخصوصية قبل الرفع. لم يُعدّل Play Console.
 
 ## إجابات «أمان البيانات» (Data safety)
