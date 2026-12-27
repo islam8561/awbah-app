@@ -1,0 +1,27 @@
+/* «السماء الحيّة» (docs/mockups.md): القمر بشكله الحقيقي (بتواريخ كسوف وخسوف معروفة)، والشمس على القوس، والعدّاد نفس ميعاد الصلاة الجاية */
+const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
+const CK = () => { const D = Date; window.__off = 0; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + window.__off) } static now() { return D.now() + window.__off } } };
+(async () => {
+  const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch(), E = [];
+  const op = async (ui, w = 390, x = {}) => { const y = await H.open(b, sv.url + '#alarms', { w, h: 800, init: CK, ls: { ...H.base, ui: { ...H.base.ui, ...ui }, ...x } }); E.push(y.errs); await sleep(400); return y.p };
+  const at = (p, e) => p.ev(`(window.__off=0,window.__off=(${e})-Date.now(),SKN=null,skyUpdate(),renderPrayer(),1)`);
+  let p = await op({ look: 'sky', mode: 'time' });
+  for (const [d, e, n] of [['2026-08-12T17:46Z', 0, 'كسوف كلي'], ['2027-08-02T10:07Z', 0, 'كسوف كلي'], ['2026-03-03T11:34Z', 180, 'خسوف كلي'], ['2025-09-07T18:12Z', 180, 'خسوف كلي']]) { const g = await p.ev(`moonE(Date.parse('${d}'))`), k = Math.abs(((g - e + 540) % 360) - 180); ok(k < 2, `القمر يوم ${n} ${d.slice(0, 10)}`, g) }
+  /* نسبة المنوّر من الرسمة نفسها = الحساب، والهلال الجديد منوّر يمين */
+  const lit = e => p.ev(`(()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('d',moonPath(${e}));document.querySelector('.sky .moon').append(s);let n=0,t=0,R=0;for(let x=-12.5;x<13;x+=.5)for(let y=-12.5;y<13;y+=.5){if(x*x+y*y>169)continue;t++;if(s.isPointInFill(new DOMPoint(x,y))){n++;if(x>0)R++}}s.remove();return[n/t,R/(n||1)]})()`);
+  for (const e of [20, 60, 90, 130, 170]) { const [f, R] = await lit(e), w = (1 - Math.cos(e * Math.PI / 180)) / 2; ok(Math.abs(f - w) < .03 && R > (e < 90 ? .95 : .45), `رسمة القمر عند ${e} درجة`, [f, w, R]) }
+  const mir = () => p.ev("/scale\\(1 /.test(document.querySelector('.sky .moon path').getAttribute('transform'))"); await at(p, "Date.parse('2026-08-16T19:00Z')"); ok(await mir(), 'أول الشهر: منوّر من اليمين'); await at(p, "Date.parse('2026-09-06T01:00Z')"); ok(!await mir(), 'آخر الشهر: من الشمال'); await p.ev('(window.__pr={...PR},PR.lat=-6.2,1)'); await at(p, "Date.parse('2026-09-06T01:00Z')"); ok(await mir(), 'جنوب خط الاستواء: معكوس'); await p.ev('(Object.assign(PR,window.__pr),1)');
+  /* الشمس على القوس بالظبط طول النهار */
+  await p.addStyleTag({ content: '*{transition:none!important}' });
+  for (const k of [.02, .25, .5, .8, .97]) { await at(p, `(()=>{const t=ptimes(today());return +t.sunrise+(t.maghrib-t.sunrise)*${k}})()`); await p.ev("document.documentElement.dataset.sky='day'");
+    const r = await p.ev("(()=>{const s=document.querySelector('.sky .sun').getBoundingClientRect(),a=document.querySelector('.sky .arc path'),m=a.getScreenCTM(),x=s.x+s.width/2,y=s.y+s.height/2,W=innerWidth;let d=1e9;const n=a.getTotalLength();for(let i=0;i<=400;i++){const q=a.getPointAtLength(n*i/400).matrixTransform(m);d=Math.min(d,Math.hypot(q.x-x,q.y-y))}return[d,x/W]})()"); ok(r[0] < 4 && Math.abs(r[1] - (.08 + (1 - k) * .84)) < .02, `الشمس على القوس عند ${k * 100}٪ من النهار`, r) }
+  /* العدّاد */
+  await at(p, '(()=>{const t=ptimes(today());return +t.asr+36e5})()'); let t = await p.innerText('#skNx'); ok(/المغرب بعد/.test(t) && t.includes(await p.ev("t12(hm(ptimes(today()).maghrib))")), 'بعد العصر: المغرب وميعاده', t);
+  const sec = () => p.ev("numParse($('#skT').textContent.replace(/:/g,' ')).trim().split(/\\s+/).map(Number).reduce((a,x)=>a*60+x,0)"), s0 = await sec(), real = await p.ev('Math.ceil((nextPrayer().t-Date.now())/1000)'); ok(Math.abs(s0 - real) <= 1, 'العدّاد = الوقت الباقي فعلًا', [s0, real]); await sleep(2100); const s1 = await sec(); ok(s0 - s1 >= 1 && s0 - s1 <= 3, 'وبينقص كل ثانية', [s0, s1]);
+  ok(!await p.isVisible('#ptNx .nx0'), 'نفس الكلام مش مكرر في الكارت'); await at(p, '(()=>{const t=ptimes(today());return +t.isha+72e5})()'); t = await p.innerText('#skNx'); const th = await p.ev("(()=>{const m=+ptimes(today()).maghrib,f=+ptimes(addD(today(),1)).fajr;return t12(hm(new Date(f-(f-m)/3)))})()"); ok(/الفجر بعد/.test(t) && t.includes('الثلث الأخير ' + th), 'بعد العشاء: الفجر والثلث الأخير', [t, th]);
+  await at(p, '(()=>{const t=ptimes(today());return +t.fajr-6e5})()'); ok(!/الثلث/.test(await p.innerText('#skNx')), 'الثلث الأخير دخل: ما بيتقالش'); await at(p, '(()=>{const t=ptimes(today());return +t.maghrib+12e4})()'); t = await p.innerText('#skNx'); ok(/إقامة المغرب بعد/.test(t), 'بين الأذان والإقامة: عدّاد الإقامة', t);
+  await p.ev("location.hash='#today'"); await sleep(200); ok(!await p.isVisible('#skNx') && !await p.isVisible('.sky .arc'), 'باقي الصفحات زي ما هي');
+  p = await op({ look: 'awbah' }); ok(!await p.isVisible('#skNx') && await p.isVisible('#ptNx .nx0') && !await p.isVisible('.sky'), 'المظاهر التانية ما اتغيّرتش'); p = await op({ look: 'sky', mode: 'time' }, 390, { prayer: null }); ok(!await p.isVisible('#skNx') || /بعد/.test(await p.innerText('#skNx')), 'من غير موقع: مفيش عدّاد فاضي');
+  p = await op({ look: 'sky', mode: 'time', sc: 130 }, 320); ok(await p.ev("document.documentElement.scrollWidth<=innerWidth+1&&['#skL','#skT','#skS'].every(q=>{const r=$(q).getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1})"), '٣٢٠ بأكبر خط: كله ظاهر');
+  ok(!E.flat().length, 'من غير أخطاء في الكود', E.flat()); await b.close(); sv.close(); await H.done()
+})();
