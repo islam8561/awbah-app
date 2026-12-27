@@ -1,37 +1,35 @@
 # تسليم مشروع «أوبة» — ابدأ من هنا
 
-> **تسليم ٢٧ ديسمبر ٢٠٢٦ بتوقيت القاهرة.** آخر نسخة اختبار مبنية **١٨٩**. آخر إصدار عام موثّق **١٦٨**. المرحلة الحالية توثيق وتسليم فقط. لا توجد موافقة على بناء آخر أو إصدار عام.
->
-> **تحديث بعد التسليم (٢٧ ديسمبر):** وصلت نتيجة ١٨٩، واتعمل تعديل اسم القرية و«تذكيرات الطاعات» على فرع العمل من غير بناء. ابدأ من [المفكرة](../TODO.md) و[السجل](history.md). السطور اللي تحت بتوصف وقت التسليم.
->
-> **نقطة الاستئناف وقت التسليم** هي نتيجة تجربة إسلام للنسخة ١٨٩ على هاتفه. لم تُسجَّل نتيجة لهذه النسخة بعد. ابدأ من [ملف الأدلة](handoff/evidence-189.md) ثم [المتبقّي](../TODO.md). لا تعُد إلى تجربة ١٨٧ ولا تكرّر الفحوصات المكتملة تلقائيًا.
->
-> حدّد الفرع المطلوب صراحة في GitHub. رأس فرع العمل قد يضم وثائق أحدث من آخر ملف APK. أرقام الأسطر في السجلات القديمة تخص نسخها، فابحث بأسماء الدوال.
+> **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢٧ ديسمبر ٢٠٢٦**.
 
-**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. The last tested source snapshot is [build 189](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). Automated checks passed. Device feedback is pending. The last confirmed public release is 168. No new build, merge, Firebase deployment or publication is authorized. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
+**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Public release: 168. Last test build: [189](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). The work branch is ahead of 189 with new app features that have not been built or tried on a phone. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
 
 ## ١. الحالة في دقيقة
 
 | | |
 |---|---|
-| **الإنتاج** | آخر إصدار أبلغ عنه إسلام [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) منذ ٢٢ ديسمبر ٢٠٢٦. مرجع كود الإصدار `0d7d9b7`، ولا يلزم أن يساوي رأس `main` الحالي. |
-| **نسخة الهاتف** | [البناء ١٨٩](https://github.com/islam8561/awbah-app/actions/runs/52019697238) على `test/r8` من [`e285f127a8e44e5ec122b49bab4c1ff6cc7261a1`](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1)، `versionName 1.0.189` و`versionCode 189`. |
-| **التنزيل** | [حزمة awbah](https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573) فيها `awbah.apk` و`awbah.aab`. تنتهي 2026-12-31 22:44:08 UTC. انتهاء الرابط لا يغيّر رقم آخر بناء ولا يأذن ببناء جديد. |
-| **الأدلة** | [الفحوص الثمانية](https://github.com/islam8561/awbah-app/actions/runs/52018179615) ناجحة على نفس المصدر. [سجل البناءات](handoff/builds.md) · [أرقام التشغيل والوظائف](handoff/runs-187-189.json). خطوة نشر GitHub Release تم تخطيها. |
-| **فرع العمل** | `claude/gracious-pascal-p3rh50`. لا تعمل على `main` أو `test/r8`. آخر تسليم وثائقي فقط بعلامة `[skip ci]`. |
-| **الجديد عن ١٨٧** | بطاقة «الآن» تفتح محتوى التطبيق الأصلي، توحيد تذكيرات الصيام، الموقع المحلي، ألوان الودجت وشريطه، معاينة التنبيهات، و[مواسم الطاعات](MAWASIM.md) بمصادرها. |
-| **التالي** | تلقي نتيجة ١٨٩. توقيت مهام المحاسبة وتنبيهاتها مؤجّلان حتى تجربة الألوان والمعاينات والاتفاق مع إسلام. استئناف التلاوة بعد الأذان مؤجّل لتحديث لاحق. |
+| **عند الناس** | [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) على Google Play من ٢٢ ديسمبر ٢٠٢٦ (`0d7d9b7`، ولا يلزم أن يساوي رأس `main`). |
+| **آخر نسخة تجربة** | [١٨٩](https://github.com/islam8561/awbah-app/actions/runs/52019697238) على `test/r8` من [`e285f12`](https://github.com/islam8561/awbah-app/commit/e285f127a8e44e5ec122b49bab4c1ff6cc7261a1). [الملف](https://github.com/islam8561/awbah-app/actions/runs/52019697238/artifacts/17939128573) بيتمسح ٣١ ديسمبر. [الأدلة](handoff/evidence-189.md) · [سجل البناءات](handoff/builds.md). |
+| **رأي إسلام في ١٨٩** (٢٧ ديسمبر) | الودجت «ظبطت، شغال تمام» · التنبيهات «شغالة إن شاء الله» (مبدئي) · **اسم القرية ما ظهرش** (اتعمل حل بعدها، ولسه ما اتجرّبش). |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. **سابق ١٨٩ بتعديلات في التطبيق نفسه.** لا تعمل على `main` أو `test/r8`. |
+| **خلص بعد ١٨٩** (في الكود، **ومش على هاتف إسلام**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
+| **فحوص آخر كود** | [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52103090133) على `2170078`. اللي بعده وثائق بس لحد ٢٧ ديسمبر (اتأكد بـ`git log`). ولا حاجة من الجديد اتجرّبت على هاتف أو في عربية. |
+| **مستني قرار إسلام** | (١) بناء نسخة تجربة بالجديد. قبلها المراجعات الثلاث (`CLAUDE.md`) ورقم `WN.v`. (٢) ترتيب [التصاميم الباقية](mockups.md): اقتراحنا التكرار الدائري للحفظ، ثم حصاد الأسبوع، ثم ثيمات المواسم قبل رمضان. (٣) وقت وتنبيه للمهمة في المحاسبة. |
+| **مؤجّل بقراره** | رجوع التلاوة لوحدها بعد الأذان. |
+| **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن ١٨٩ خلص. الباقي في القسم ٣. |
 
 **١٦٩ لـ١٨٤ ما يتنشروش للعامة:** نسخ اختبار فيها أخطاء اتصلّحت بعدها.
 
 ## ٢. ترتيب القراية
 1. الملف ده.
-2. [`CLAUDE.md`](../CLAUDE.md): كل القرارات والقواعد السارية (المرجع الأساسي، لأي مساعد مش Claude بس).
+2. [`CLAUDE.md`](../CLAUDE.md): القواعد الدائمة (المرجع الأساسي، لأي مساعد مش Claude بس)، ومنه [`feature-rules.md`](feature-rules.md) قواعد كل جزء.
 3. [`TODO.md`](../TODO.md) لتحديد العمل المفتوح، ثم [أدلة ١٨٨ و١٨٩](handoff/evidence-189.md) لمعرفة ما تم بالفعل.
 4. حسب الشغل:
 
 | عايز تعرف | الملف |
 |---|---|
+| قواعد الجزء اللي هتلمسه | [`feature-rules.md`](feature-rules.md) |
+| وصف التصاميم المعتمدة والناقص منها | [`mockups.md`](mockups.md) |
 | كل بناء من أنهي كوميت | [`handoff/builds.md`](handoff/builds.md) |
 | كل المراجعات، والأخطاء اللي طلعت، وحالة كل واحد | [`handoff/reviews.md`](handoff/reviews.md) |
 | الأرقام وحدود التجربة | [١٨٥](handoff/evidence-185.md) · [١٨٨ و١٨٩](handoff/evidence-189.md) · [سجل GitHub المحفوظ](handoff/runs-187-189.json) |
@@ -150,7 +148,7 @@ node tools/check.js --quick
 | إعداد Firebase للصفحة | `www/firebase-config.js` و`firebase/google-services.json` (معرّفات عامة، والحماية في `firestore.rules`) |
 
 ## ٨. المفتوح
-**الأولوية** تسجيل نتيجة ١٨٩ في [المفكرة](../TODO.md) عند وصولها، بما يشمل فتح الألوان من خارج التطبيق، الاختصارات، معاينة الصوت، اسم القرية، وفتح مصدر الموسم. لا يُسجّل نجاح فعلي قبل إفادة صاحب الهاتف. تُراجع إفصاحات الموقع ومتطلبات المتجر فقط عند طلب التحضير للإصدار.
+اللي مستني قرار أو تجربة في القسم ١ و[المفكرة](../TODO.md). لا يُسجّل نجاح فعلي قبل إفادة صاحب الهاتف. تُراجع إفصاحات الموقع ومتطلبات المتجر فقط عند طلب التحضير للإصدار.
 
 **نتائج الموبايل وحدود التجربة**
 - **الودجت على بوكو وهونر:** نجحت الإضافة على هونر في ١٨٥. على بوكو ظهرت الخانات فارغة بعد الإضافة اليدوية. استمر البلاغ في ١٨٦، ثم أكّد إسلام أن الودجت ظهر تلقائيًا قبل بناء ١٨٧. إذا تكرّر البلاغ افتح «لا يظهر الودجت؟» لإعادة الإرسال، وتحقق من العرض على الشاشة ومن نافذة الإضافة كلٍّ على حدة. نص الرسالة اللي هتظهر بيحدد السبب:
@@ -172,10 +170,10 @@ node tools/check.js --quick
 انسخها زي ما هي لـClaude أو ChatGPT:
 
 ```text
-استكمل مشروع «أوبة — رفيق المسلم» من https://github.com/islam8561/awbah-app
+كمّل مشروع «أوبة — رفيق المسلم» من https://github.com/islam8561/awbah-app
 فرع العمل claude/gracious-pascal-p3rh50
-اقرأ docs/HANDOFF.md ثم CLAUDE.md وTODO.md وdocs/handoff/evidence-189.md، وبعدها المرجع المرتبط بطلبي فقط.
-آخر نسخة اختبار مبنية ١٨٩ من e285f12. آخر إصدار عام موثّق ١٦٨. قد تتقدّم وثائق الفرع على كود البناء.
-ابدأ بملخّص قصير للحالة وانتظر طلبي ونتيجة تجربة ١٨٩. لا تُعد المراجعات أو التجارب السابقة من تلقاء نفسك.
-لا تعدّل ولا تبنِ ولا تدمج ولا تنشر قبل إذني. حافظ على الهوية والوظائف والقرارات المعتمدة. خاطبني بالمصري، ونصوص أوبة بالفصحى.
+اقرأ docs/HANDOFF.md ثم CLAUDE.md وTODO.md، وبعدها المرجع المرتبط بطلبي فقط.
+ابدأ بملخّص قصير: إحنا فين، وإيه مستني قراري. وبعدين انتظر طلبي.
+أي ميزة مش مكتوب وصفها في docs/mockups.md اسألني عنها وما تخمّنش.
+لا تبنِ ولا تدمج ولا تنشر قبل إذني. حافظ على الهوية والوظائف والقرارات المعتمدة، ولا تُعد فحوصًا خلصت من غير سبب. خاطبني بالمصري، ونصوص أوبة بالفصحى.
 ```
