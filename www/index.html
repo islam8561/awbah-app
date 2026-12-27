@@ -2059,7 +2059,7 @@ function dayFlip(back){const t=today(),was=S._t;if(t===was)return false;const lo
   if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#v-today,#v-tasks,#v-shukr,#v-nisa,#v-ramadan')){if(!long)return false;a.blur()}
   S._t=t;if(S.cur===was||S.cur>t||long)S.cur=t;if(long&&!LR.on&&!AU.el)azDrop();
   renderMineBar();applyUI();renderToday(true);renderSubs();drawLater('#ptFull,#qbSet',renderPrayer);natPrayer();
-  if(['shukr','tasks','ramadan','nisa','adhkar'].includes(S.view))route();return true}
+  if(['shukr','tasks','ramadan','nisa','adhkar'].includes(S.view))route();if(S.view==='hifz')hfDay();return true}
 /* (٢٣ ديسمبر ٢٠٢٦) الرسم اللي بييجي من نفسه (دقيقة جديدة، أو تحديث من جهاز تاني) ما يشيلش خانة المستخدم بيكتب فيها ولا قايمة فاتحها: كانت بتترسم من الأول
    واللي كتبه بيضيع. sel = الجزء، وf = الرسم، وبيتعمل أول ما يطلع من الخانة. اللي المستخدم عمله بنفسه بيترسم على طول من غير الدالة دي */
 const typIn=sel=>{const a=document.activeElement;return a&&a.closest&&a.matches('textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=button])')&&a.closest(sel)?a:null},LATER={};
@@ -7756,6 +7756,11 @@ function tsmEnd(){const t=TSM,bad=t.w.length;t.end=1;
   if(t.k==='new'&&!bad){tsmAdd(t);tsmPlan(t);t.sv=1}
   hfSave();if((t.sv||t.k==='rev')&&!day(today()).v.hifz)try{setV('hifz',1,today())}catch(e){}
   if(t.sv||t.k==='rev'){const n=tsmNext();if(n&&LS.c.i===0)LS.c.d=''}}
+/* يوم جديد والصفحة مفتوحة: مراجعة وجديد النهارده بيبانوا (كانت تفضل «اكتمل حفظ اليوم»)، من غير ما نلمس فورم الخطة المفتوح ولا تسميع شغال */
+function hfDay(){if(HF.plan&&!hfEd)hfDrawPlan();rkDraw();tsmDraw()}
+/* خطة من قبل «حفظ اليوم»: اللي اتحفظ بيها بيدخل المراجعة، ١٠ آيات كل يوم مش كله مرة واحدة */
+function tsmOld(){const p=HF.plan;if(Array.isArray(HF.seg)||!p||!(+p.done>0))return;HF.seg=[];const e=Math.min(p.b,p.a+(+p.done)-1);
+  for(let a=p.a,i=0;a<=e;a+=10,i++)HF.seg.push({s:p.s,a,b:Math.min(e,a+9),n:0,nx:addD(today(),i),d:today()});hfSave()}
 const tsmWhen=k=>{const d=Math.round((pk(k)-pk(today()))/864e5);return d<=1?'غدًا':'بعد '+khCnt(d,'يوم','يومين','أيام','يومًا')};
 function tsmRun(){const t=TSM,g0=QM.SL[t.s][0],N=t.L.length,A=a=>esc(Q.data.t[g0+a-2]);
   let h=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><div style="min-width:0"><h3>التسميع · ${tsmR(t)}</h3><p class="sub" style="margin:2px 0 0">${t.end?'النتيجة':`الآية ${AR(t.i+1)} من ${AR(N)}`}</p></div><button type="button" class="btn ghost sm" data-tsm="x" style="flex:none">إنهاء</button></div>`;
@@ -7824,7 +7829,7 @@ function hfDrawQuiz(){
 }
 function renderHifz(){
   if(!Q.data){qLoad().then(()=>{if(Q.data&&S.view==='hifz')renderHifz()})}
-  tsmDraw();hfDrawPlan();rkDraw();hfDrawRev();hfDrawQuiz();
+  tsmOld();tsmDraw();hfDrawPlan();rkDraw();hfDrawRev();hfDrawQuiz();
   if(!HQ.q&&Q.data)hfStart(false);
 }
 function hfDoneDay(){
@@ -7971,12 +7976,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
 /* الجديد من ١٦٨ (أول نسخة نزلت للناس). مع كل إصدار: الرقم رقم البناء، والبنود اللي المستخدم هيحس بيها بس (١٠ تقريبًا) */
-const WN={v:190,items:[
+const WN={v:191,items:[
+["«حفظ اليوم» في صفحة الحفظ: استمع وردّد مع القارئ، ثم سمّع من حفظك والآيات مخفية، ويعود إليك ما حفظته للمراجعة في موعده.","«حفظ اليوم» في صفحة الحفظ: استمعي وردّدي مع القارئ، ثم سمّعي من حفظكِ والآيات مخفية، ويعود إليكِ ما حفظته للمراجعة في موعده."],
 ["«وضع المواصلات»: نقاط على حافتي صفحة القراءة تتحرك مع حركة السيارة، فتخفّ الدوخة عند كثير من الناس. للراكب فقط، ويُفعَّل من الإعدادات، الشكل والخط."],
 ["مع مظهر «سماء حسب الوقت»: عدّاد الصلاة القادمة في صفحة الصلاة، والشمس في موضعها من النهار، والقمر بشكله الليلة."],
 ["تذكيرات الصيام وسورة الكهف ومواسم الطاعات في مكان واحد بمصادرها، وتنبيه اختياري عند الشروق."],
 ["«جرّبه الآن» في معاينة كل تذكير يرسل الإشعار الحقيقي بصوته قبل الحفظ.","«جرّبيه الآن» في معاينة كل تذكير يرسل الإشعار الحقيقي بصوته قبل الحفظ."],
-["اسم القرية في مصر من قائمة داخل التطبيق بلا إنترنت، ويمكن تعديله من إعدادات الموقع."],
+["الموقع أدق من أول مرة، واسم القرية في مصر من قائمة داخل التطبيق بلا إنترنت، ويمكن تعديله من إعدادات الموقع."],
 ["الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتح التطبيق أسابيع، فالهاتف يحسب المواقيت بنفسه.","الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتحي التطبيق أسابيع، فالهاتف يحسب المواقيت بنفسه."],
 ["في إعدادات الصلاة: تقديم أي صلاة أو تأخيرها بالدقائق لتوافق مسجدك، والتوقيت الصيفي والشتوي، والأذان المختصر بالتكبيرات الأربع في الصلوات التي تختارها.","في إعدادات الصلاة: تقديم أي صلاة أو تأخيرها بالدقائق لتوافق مسجدكِ، والتوقيت الصيفي والشتوي، والأذان المختصر بالتكبيرات الأربع في الصلوات التي تختارينها."],
 ["المحاسبة أبسط: «سنن اليوم» بحسب التاريخ، و«حصاد الأسبوع» يومي الجمعة والسبت، والمهام المنجزة في قسم «المكتملة» مع بحث فيها."],
