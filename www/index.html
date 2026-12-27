@@ -400,7 +400,7 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 #mvDots i:first-child{left:4px}#mvDots i:nth-child(2){right:4px}
 #mvDots b{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);padding:4px 16px;border-radius:999px;background:var(--teal2);color:var(--onaccent);font-size:15px;line-height:1.8;white-space:nowrap;opacity:0;transition:opacity .35s}#mvDots b.on{opacity:1}body:not(.mqread) #mvDots b,.libread #mvDots b{bottom:calc(76px + var(--sab))}
 .mvchip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;white-space:nowrap}.mvchip[hidden]{display:none}.mvchip span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--teal2);color:var(--onaccent)}.mvchip svg{width:18px;height:18px}.mvrow{align-self:center;margin:0 auto;display:flex}
-html.mv #mqJ{display:none}html.mv #bkView{padding-inline:34px}html.mv #v-adhkar{padding-inline:14px}html.mv.mvF #v-adhkar .zk p{font-size:calc(var(--zs,22px)*1.15);line-height:2.15}html.mv.mvF #bkView{line-height:2.2}
+html.mv #mqJ{display:none}html.mv .mqp{margin-bottom:46px}html.mv #bkView{padding-inline:34px}html.mv #v-adhkar{padding-inline:14px}html.mv.mvF #v-adhkar .zk p{font-size:calc(var(--zs,22px)*1.15);line-height:2.15}html.mv.mvF #bkView{line-height:2.2}
 #mvAsk{position:fixed;inset-inline:12px;bottom:calc(84px + var(--sab));z-index:74;max-width:520px;margin:0 auto;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 10px 30px #0004;text-align:center;font-size:17px;line-height:1.8}#mvAsk[hidden]{display:none}body:has(#mvAsk:not([hidden])) #aHead .zhd,body:has(#mvAsk:not([hidden])) #aHead{position:static}#mvAsk p{margin:0 0 10px}#mvAsk .row{justify-content:center;gap:10px}
 .mvDemo{position:relative;height:190px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--mute);margin:0 0 12px}.mvDemo i{animation:mvd 9s ease-in-out infinite}.mvDemo i:nth-of-type(1){left:12px}.mvDemo i:nth-of-type(2){right:12px}.mvDemo u{position:absolute;inset:22px 48px auto;display:grid;gap:18px}.mvDemo u::before,.mvDemo u::after{content:"";height:28px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--line) 0 58px,transparent 58px 68px)}
 .mvDemo b{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:5px 16px;border-radius:999px;background:var(--teal2);color:var(--onaccent);font-size:15px;white-space:nowrap;opacity:0;animation:mvl 9s linear infinite}.mvDemo b:nth-of-type(2){animation-delay:3s}.mvDemo b:nth-of-type(3){animation-delay:6s}
@@ -890,7 +890,7 @@ body.lsmn,.sayon body{padding-bottom:calc(var(--bnh,66px) + 68px + var(--sab))}.
 :root[data-sky=dusk]{--sk1:#0e1434;--sk2:#382b5d;--sk3:#7f4a6c}
 .sky .sun{position:absolute;width:40px;height:40px;border-radius:50%;left:calc(8% + var(--sx) * 84% - 20px);top:calc(72% - var(--sh) * 58%);background:radial-gradient(circle,#fffbe6 0 30%,#ffe08a 55%,#ffbe55);box-shadow:0 0 34px 12px #ffd76a77;transition:left 60s linear,top 60s linear,background 3s}
 :root[data-sky=sunset] .sky .sun{background:radial-gradient(circle,#ffe2b0 0 25%,#ff9a52 55%,#e2553a);box-shadow:0 0 40px 16px #ff7a4466}
-:root[data-sky=dawn] .sky .sun{top:78%;left:calc(92% - 20px);opacity:.75;box-shadow:0 0 50px 24px #ffb08a55}
+:root[data-sky=dawn] .sky .sun{top:78%;left:calc(8% - 20px);opacity:.75;box-shadow:0 0 50px 24px #ffb08a55}
 :root[data-sky=night] .sky .sun,:root[data-sky=dusk] .sky .sun{display:none}
 .sky .arc{display:none}
 /* (٢٧ ديسمبر) صفحة الصلاة بمظهر السماء: عدّاد الصلاة الجاية فوق السماء، والشمس على قوسها من الشروق للمغرب (docs/mockups.md) */
@@ -1118,7 +1118,7 @@ window.AWSWP=(()=>{let sv=0;const LS=localStorage,KEEP=/^(swp|swpMsg|swpOld|ownL
 window.skyAt=(n,[f,s,a,g,i],m)=>{const x=Math.min(1,Math.max(0,(n-s)/(g-s)));
   return{ph:n>=f&&n<s+20*m?'dawn':n>=s+20*m&&n<a?'day':n>=a&&n<g-25*m?'asr':n>=g-25*m&&n<g+20*m?'sunset':n>=g+20*m&&n<i+30*m?'dusk':'night',x,h:Math.sin(Math.PI*x)}};
 window.skySet=(k,sky,time)=>{const r=document.documentElement;
-  if(sky){r.dataset.sky=k.ph;r.style.setProperty('--sx',(1-k.x).toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
+  if(sky){r.dataset.sky=k.ph;r.style.setProperty('--sx',k.x.toFixed(3));r.style.setProperty('--sh',k.h.toFixed(3))}else delete r.dataset.sky;
   if(time)r.dataset.mode=['night','dusk','dawn'].includes(k.ph)?'dark':'light'};
 try{const r=document.documentElement,J=k=>JSON.parse(localStorage.getItem(k)||'null'),q=J('uiP'),u=q?null:J('ui');
   if(q){Object.assign(r.dataset,q.d);for(const k in q.s)r.style.setProperty(k,q.s[k]);

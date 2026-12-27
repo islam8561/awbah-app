@@ -16,6 +16,7 @@ const drive = (p, list, o = {}) => p.evaluate(async ({ list, o }) => {
   let p = await op('#quran', ui({ mv: 1, mvF: 0 })); await until(() => p.ev("!!document.querySelector('#mqs .mpg[data-on] .ml')"));
   ok(!await hid(p, '#mvDots') && await p.isVisible('#mqH [data-mvoff]') && !await p.isVisible('#mqJ'), 'المصحف: النقاط ظاهرة واسم الوضع فوق'); ok(await p.ev('M.big') === 0, '«تكبير الخط في الطريق» مقفول: الخط زي ما هو');
   ok(await p.ev("[...document.querySelectorAll('#mqs .mpg[data-on]')].filter(e=>e.dataset.p==Q.page).every(g=>[...g.querySelectorAll('.ml:not(.mlh) span')].every(x=>{const r=x.getBoundingClientRect();return !r.width||r.left>=17&&r.right<=innerWidth-17}))"), 'كلام الصفحة بعيد عن النقاط', await p.ev("[...document.querySelectorAll('#mqs .ml span')].slice(0,40).map(x=>x.getBoundingClientRect().left|0).sort((a,b)=>a-b).slice(0,5)"));
+  ok(await p.ev("$('#mvLb').getBoundingClientRect().top>=$('#mqs').getBoundingClientRect().bottom"), 'اللافتة تحت الصفحة، مش فوق الآيات');
   for (const t of [0, 50, 90]) for (const raw of [0, 1]) {
     const n = `ميل ${t}${raw ? ' وهاتف من غير جيروسكوب' : ''}`; let r = await drive(p, [[[0, 0, 0], 3], [[2, 0, 0], 1.2]], { t, raw }); ok(r.x < -3 && Math.abs(r.y) < 6, n + ': لفّة يمين، النقاط راحت شمال', r); ok(await p.ev("$('#mvLb.on').textContent") === 'السيارة تنعطف يمينًا →', n + ': اللافتة');
     r = await drive(p, [[[0, 0, 0], 12], [[-2, 0, 0], 1.2]], { t, raw }); ok(r.x > 3, n + ': لفّة شمال، النقاط راحت يمين', r);
