@@ -10,7 +10,7 @@
 const H = require('./upgrade/h.js'), { SC, SEED, PHONE, extras } = require('./looks.js'), fs = require('fs'), path = require('path');
 const ONLY = process.env.ONLY || '', KEY = process.env.KEY || '', LOG = !!process.env.LOG, SHOTS = process.env.SHOTS || '', FAIL = process.env.MODE === 'fail', W = +process.argv[2] || 390;
 /* شاشات قايمة looks.js بتفتحها بحالة مرسومة مش حقيقية، فزرايرها بتتجرّب بالاستعمال الفعلي في مكان تاني */
-const FAKE = { 'استمع وردّد': 'tools/use/adhkar-audio.js', 'المشغّل': 'tools/use/listen.js', 'اختبار الحفظ': 'tools/regress.js', 'نافذة التظليل': 'tools/use/pdf-select.js', 'أدوات PDF مفعّلة': 'tools/use/library.js' };
+const FAKE = { 'استمع وردّد': 'tools/use/adhkar-audio.js', 'المشغّل': 'tools/use/listen.js', 'اختبار الحفظ': 'tools/regress.js', 'التكرار الدائري: أثناء الحفظ': 'tools/use/circular.js', 'التكرار الدائري: اكتمل': 'tools/use/circular.js', 'نافذة التظليل': 'tools/use/pdf-select.js', 'أدوات PDF مفعّلة': 'tools/use/library.js' };
 /* ساكت عن قصد أو في التجربة بس: [الزرار، السبب] */
 const OK = [['#ptMuteB', 'الهاتف المزيّف ما بيردّش بوقت الإسكات؛ متجرّب في tools/regress.js']];
 /* نداء بيفتح شاشة من الهاتف نفسه = أثر باين */
