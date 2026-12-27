@@ -15,7 +15,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     await open(id, js); const n = (await calls('previewNote')).length, seen = await p.locator('#ssB [data-nlive]').count();
     if (!ok(seen > 0, id + ': زرار التجربة ظاهر')) continue;
     ok((await calls('previewNote')).length === n, id + ': فتح النافذة لوحده ما بعتش حاجة');
-    await p.click('#ssB [data-nlive]'); await sleep(60); const c = (await calls('previewNote')).slice(n);
+    await p.click('#ssB [data-nlive]'); await H.until(async () => /تم إرساله/.test(await msg())); await sleep(60); const c = (await calls('previewNote')).slice(n);
     ok(c.length === 1 && c[0].title && Object.keys(want).every(k => c[0][k] === want[k]), id + ': الإشعار الصح راح للهاتف مرة واحدة', c); ok(/تم إرساله/.test(await msg()), id + ': الرسالة قالت إنه اتبعت') }
   await p.ev('ssClose()'); ok(await snap() === was, 'التجربة ما غيّرتش أي إعداد ولا منبه');
   ok(await p.ev("document.querySelectorAll('#azLive [data-nlive]').length") === 1, 'معاينة الأذكار ظاهرة في صفحة الإعدادات نفسها');
