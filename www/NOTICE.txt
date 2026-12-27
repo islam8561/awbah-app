@@ -28,6 +28,9 @@ Please check updates at: http://tanzil.net/updates/
 - التلاوات والتفسير الصوتي: MP3Quran — mp3quran.net
 - خطوط الواجهة: Amiri, Cairo, Tajawal, Almarai, Noto, IBM Plex Sans Arabic — SIL Open Font License 1.1
 - المزامنة: Firebase (Google) · بناء التطبيق: Capacitor (MIT)
+- التعرّف على التلاوة في «سمّعني»: tilawi-fastconformer-quran — Muhammed Durakovic — CC BY 4.0 — https://huggingface.co/muhdur/tilawi-fastconformer-quran
+  مبني على / based on: NVIDIA stt_ar_fastconformer_hybrid_large_pcd_v1.0 — CC BY 4.0
+  المحرّك / engine: ONNX Runtime (Microsoft) — MIT License
 - سياسة الخصوصية: https://islam8561.github.io/awbah-app/privacy.html
 
 ---

@@ -56,7 +56,7 @@ const srvDoc=async id=>{const r=await fetch(`http://127.0.0.1:${FS}/v1/projects/
     if(v==='12'){await a.keyboard.type('3');await a.keyboard.press('Enter');await until(async()=>((await srvDoc('grp/'+id))||{}).c===128);await until(async()=>/المجموع: ١٢٨/.test(await card(a)));const c=await card(a);T('كمّلت الكتابة وضغطت Enter: ١٢٣ وصلت والكارت اتحدّث',(await srvDoc('grp/'+id)).c===128&&/المجموع: ١٢٨/.test(c)&&await a.inputValue(I)==='',c)}
     /* النت يقطع ويرجع: العدّاد يكمّل */
     const c0=(await srvDoc('grp/'+id)).c;await a.context().setOffline(true);await a.waitForTimeout(700);await a.context().setOffline(false);await a.waitForTimeout(3600);await b.evaluate(()=>{const f=document.querySelector('.grcf');f.elements.x.value='7';f.querySelector('button').click()});
-    const nw=await until(async()=>(await srvDoc('grp/'+id)).c===c0+7&&(await a.evaluate(()=>document.querySelector('.grc b').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))))===String(c0+7));T('النت قطع ورجع: العدّاد بيكمّل لوحده',nw===true,await card(a));
+    const nw=await until(async()=>(await srvDoc('grp/'+id)).c===c0+7&&(await a.evaluate(()=>((document.querySelector('.grc').textContent.match(/المجموع: ([٠-٩٬]+)/)||[])[1]||'').replace(/٬/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))))===String(c0+7));T('النت قطع ورجع: العدّاد بيكمّل لوحده',nw===true,await card(a));
     T('مفيش أخطاء في الصفحة',!a.errs.length&&!b.errs.length,[a.errs,b.errs])}
   else if(MODE==='core'){
     const a=await user('ahmad');

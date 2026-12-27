@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AwbahNativePlugin.class);
+        registerPlugin(AwbahHear.class);
         super.onCreate(savedInstanceState);
         // a widget shortcut (الأذكار / المصحف / المواقيت) opens the app on that page: the page asks for it (AwbahNativePlugin.takeGo)
         catchGo(getIntent());

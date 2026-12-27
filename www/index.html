@@ -700,6 +700,9 @@ footer{width:100%;max-width:1240px;margin:auto auto 0;padding:0 max(4vw,16px) ca
 .tsmr{padding:12px 0;border-top:1px solid var(--line)}.tsmr:first-of-type{margin-top:10px}.tsmr>p{margin:0 0 8px}.tsmr .btn{width:100%;margin-top:8px}
 .tsmh{border:1px dashed var(--gold);border-radius:14px;padding:14px 12px;min-height:92px;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}#hfDay .hza{cursor:default;scroll-margin:8px 0 calc(var(--bnh,66px) + 76px + var(--sab))}
 #hfDay .hza.ok{background:none;box-shadow:none;color:var(--mute)}#hfDay .hza.bad{border-inline-start:3px solid var(--coral);border-radius:0}.tsm2{grid-template-columns:1fr 1fr}
+.tsmh.bad{border-color:var(--coral)}.hrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px}.hrd{width:10px;height:10px;border-radius:50%;background:var(--coral);animation:hrd 1.4s ease-in-out infinite}@keyframes hrd{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.hrd{animation:none}}
+.hrx{color:var(--coral)}.hrw{display:inline-block;padding:0 8px;border-bottom:2px dashed var(--gold)}.hrw.bad{color:var(--coral);border-color:var(--coral)}.hrq{display:inline-block;min-width:44px;text-align:center}.hrw:has(.hrq){font-family:var(--bf,"Amiri"),"Amiri",serif}
+.hrb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--soft)}.hrb .btn{width:100%}.hrb .btn.sm{width:auto;margin-top:8px}.hrb p{margin:8px 0 0}.hrb .lnk{margin-top:4px}.hru{margin:10px 0 0;padding-inline-start:20px;line-height:1.9}.hru li+li{margin-top:8px}#hrSheet .btn{width:100%;margin-top:12px}
 #hfCyc{container-type:inline-size}@container (max-width:250px){.rkctl{grid-template-columns:1fr 1fr}#rkPl{grid-column:1/-1;order:-1}.sayon .rkctl{position:static}#hfCyc .hza{scroll-margin-bottom:calc(var(--bnh,66px) + 132px + var(--sab))}}
 .tabs{display:none}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:34;display:flex;background:color-mix(in srgb,var(--card) 97%,transparent);border-top:1px solid var(--line);box-shadow:0 -2px 12px #0002;padding:4px 4px calc(4px + var(--sab));backdrop-filter:blur(8px)}
@@ -1664,6 +1667,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
         <li><b>خطوط الواجهة:</b> Amiri وCairo وTajawal وAlmarai وNoto وIBM Plex Sans Arabic، برخصة <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License</a></li>
         <li><b>أسماء القرى والمدن في مصر:</b> <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>، برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، بعد اختيار الأسماء العربية وتقريب المواضع</li>
         <li><b>استخراج النص من الصور دون إنترنت:</b> <a href="https://github.com/tesseract-ocr/tesseract" target="_blank" rel="noopener">Tesseract</a> وTesseract.js، برخصة Apache 2.0</li>
+        <li><b>الاستماع إلى التسميع دون إنترنت:</b> نموذج <a href="https://huggingface.co/muhdur/tilawi-fastconformer-quran" target="_blank" rel="noopener">Tilawi FastConformer Quran</a> المبني على FastConformer من NVIDIA، برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، ومحرّك ONNX Runtime من Microsoft (MIT)</li>
         <li><b>المزامنة:</b> خدمة Firebase من Google · <b>بناء التطبيق:</b> Capacitor (MIT)</li>
       </ul>
       <details class="mt"><summary class="sub">إشعار حقوق النص القرآني (Tanzil)</summary><pre class="notice">Tanzil Quran Text
@@ -1692,6 +1696,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <p id="sbText"></p><div class="big" id="sbCount">0</div><div class="meta" id="sbMeta"></div><div class="mt2" id="sbDay"></div><button type="button" id="sbNx" hidden></button><div class="sbr" id="sbRing" aria-hidden="true"><i></i><i></i></div><svg class="sbs" id="sbBeads" viewBox="0 0 390 150" aria-hidden="true"></svg><div class="hint2"><span data-gm="المس أي مكان في الشاشة" data-gf="المسي أي مكان في الشاشة">المس أي مكان في الشاشة</span><span class="sbvh" hidden> أو زرّي الصوت</span></div></div>
 <div class="prsheet" id="qySheet" hidden><div class="card qys"><div class="row"><h3 style="flex:1;font-size:22px">حاسبة قيام الليل</h3><button class="btn ghost sm" id="qyX">إغلاق</button></div><div id="qyBody"></div></div></div>
 <div class="prsheet" id="grSheet" hidden><div class="card"><div class="row"><h3 style="flex:1;font-size:22px" id="grTtl">ورد مشترك</h3><button class="btn ghost sm" id="grX">إغلاق</button></div><div id="grBody"></div></div></div>
+<div class="prsheet" id="hrSheet" hidden><div class="card" id="hrBody" role="dialog" aria-modal="true" aria-label="الاستماع إلى التسميع"></div></div>
 <div class="prsheet" id="hvSheet" hidden><div class="card" role="dialog" aria-modal="true" aria-label="مشاركة الحصاد"><img class="hvpv" id="hvPv" alt="معاينة صورة الحصاد"><button type="button" class="swr" id="hvNum" role="switch" aria-checked="true"><span>إظهار الأرقام في الصورة</span><i class="swt" aria-hidden="true"></i></button><div class="hvb"><button class="btn" id="hvGo">مشاركة</button><button class="btn ghost" id="hvSv">حفظ الصورة</button></div></div></div>
 <div class="prsheet" id="kfSheet" hidden><div class="card" id="kfCard"><div class="row"><h3 style="flex:1;font-size:22px">سورة الكهف</h3><button class="btn ghost sm" id="kfX">إغلاق</button></div><div id="kfBody"></div></div></div>
 <div class="prsheet" id="frSheet" hidden><div class="card" id="frCard"><div class="row"><h3 style="flex:1;font-size:22px">سنن الجمعة</h3><button class="btn ghost sm" id="frX">إغلاق</button></div><div id="frBody"></div></div></div>
@@ -3077,7 +3082,7 @@ function topClose(){
   if(ovBackOne())return true;
   if(!$('#bookReader').hidden){bkClose();return true}
   if(!$('#libReader').hidden){lbClose();return true}
-  const BK=[['mvAsk',()=>mvNo()],['acOv',()=>acAsk.end&&acAsk.end(null)],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet',hvShut],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
+  const BK=[['mvAsk',()=>mvNo()],['acOv',()=>acAsk.end&&acAsk.end(null)],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet',hvShut],['hrSheet',()=>hrShut()],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
     ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
   for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return true}}
   return false}
@@ -3115,7 +3120,7 @@ const auFail=(el,e)=>AU.el===el&&(e||{}).name!=='AbortError';
 /* (بعد ١٨٣) صوت واحد في المرة: اللي بيبدأ بينادي solo باسمه فالباقي بيسكت (ls تلاوة، au ذكر أو كل الأذكار، lr «استمع وردّد»، ad معاينة أذان، sp معاينة الوقت المتبقي).
    كانت كل دالة بتوقّف اللي على بالها، فالتلاوة و«تشغيل كل الأذكار» كانوا بيشتغلوا مع بعض. أي صوت جديد في الصفحة يبدأ بيها */
 let SOLON=0;
-function solo(k){SOLON++;if(k!=='au'){const p=AU.el;stopAU();if(p)refreshAU()}if(k!=='lr'&&LR.on)lrStop();if(k!=='ad'&&(ADP.el||ADP.key))stopAdhan();if(k!=='sp'&&SPA){SPA.pause();SPA=null}if(k!=='ls')try{lsPause()}catch(e){}}
+function solo(k){SOLON++;if(k!=='au'){const p=AU.el;stopAU();if(p)refreshAU()}if(k!=='lr'&&LR.on)lrStop();if(k!=='ad'&&(ADP.el||ADP.key))stopAdhan();if(k!=='sp'&&SPA){SPA.pause();SPA=null}if(k!=='ls')try{lsPause()}catch(e){}if(k!=='tsm')try{if(HR.on){hrStop('audio');tsmDraw()}}catch(e){}}
 function stopAU(){if(AU.el){try{AU.el.pause()}catch(e){}}AU.el=null;AU.key='';PA.cat='';PA.i=-1;$('#stopSay').hidden=true}
 /* قفل إضاءة الشاشة. بيوصل بعد لحظة، فلو الصوت وقف قبلها (أو اتطلب مرتين) كان القفل بيفضل ماسك الشاشة منوّرة. كل مكان بياخد قفله من هنا */
 const wakeBox=()=>{let w=null,on=false;return v=>{on=!!v;if(!on){if(w){const x=w;w=null;x.release().catch(()=>{})}return}
@@ -3760,7 +3765,7 @@ function sbStart(){SB.fin=0;SB.count=0;SB.round=0;const ov=$('#sebha');ov.hidden
 $('#sbGo').onclick=()=>{sbFree();sbStart()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbgo]');if(!b)return;e.preventDefault();SB.sel=b.dataset.sbgo;SB.gm=GL.includes(SB.sel)?SB.sel:null;sbStart()});
 /* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings */
-let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visibilityState==='visible'&&((S.view==='quran')||(sb&&!sb.hidden));
+let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visibilityState==='visible'&&((S.view==='quran')||HR.on===2||(sb&&!sb.hidden));
   if(on===KP)return;KP=on;const P=AN();if(P&&P.keepOn){try{P.keepOn({on})}catch(e){}}
   else kpWake(on)}
 window.addEventListener('hashchange',()=>setTimeout(kpSync,0));document.addEventListener('visibilitychange',()=>{KP=null;kpSync()});
@@ -7922,11 +7927,128 @@ $('#hfCyc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=
   else if(b.id==='rkNx')rkGo(H.i+1)};
 /* بعد ما المستخدم يغيّر السورة أو القارئ: نجيب التوقيت، فالمدة تبقى بصوته هو والبداية أسرع */
 let RKT=0;function rkTm(){clearTimeout(RKT);RKT=setTimeout(()=>{const c=LS.c,id=lsRc(c.r)[4],s=c.s;if(navigator.onLine===false||!hzHas(c.r,s)||localStorage.getItem('tm:'+id+':'+s))return;hzTiming(id,s).then(()=>{if(S.view==='hifz')rkDraw()}).catch(()=>{})},700)}
+/* «سمّعني»: متابعة القارئ كلمة بكلمة. دوال صافية (من غير صفحة) عشان تتجرّب على صوت حقيقي: tools/hear/ */
+/*HR-CORE*/
+const hrN=s=>String(s).normalize('NFC').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0627-\u064a]/g,'');
+/* الكلمة بكل رسم ممكن النموذج يكتبه: الألف الخنجرية محذوفة أو مكتوبة، والواو والياء الصغيرين، و«الصلوٰة» و«مولىٰنا» */
+const hrF=w=>[...new Set([w,w.replace(/ٰ/g,'ا'),w.replace(/ٰ/g,'ا').replace(/ۥ/g,'و').replace(/[ۦۧ]/g,'ي'),w.replace(/[وىي]ٰ/g,'ا').replace(/ٰ/g,'ا')].map(hrN))].filter(Boolean);
+function hrLcs(a,b){let p=new Array(b.length+1).fill(0);for(let i=0;i<a.length;i++){const c=[0];for(let j=0;j<b.length;j++)c.push(a[i]===b[j]?p[j]+1:Math.max(p[j+1],c[j]));p=c}return 2*p[b.length]/(a.length+b.length)}
+const hrC=new Map();function hrSim(F,h){let m=0;for(const f of F){if(f===h)return 1;const k=f+'|'+h;let s=hrC.get(k);if(s==null){if(hrC.size>2e4)hrC.clear();hrC.set(k,s=hrLcs(f,h))}if(s>m)m=s}return m}
+/* مقاطع النموذج ← كلمات: [رقم، بداية، نهاية، ثقة] بالملّي ثانية */
+function hrWords(ids,V){const W=[];for(const[i,a,b,p]of ids){const s=V[i]||'';if(s[0]==='▁'||!W.length)W.push({r:s.replace(/^▁/,''),a,b,p});else{const w=W[W.length-1];w.r+=s;w.b=b;w.p=Math.min(w.p,p)}}
+  for(const w of W)w.h=hrN(w.r);return W.filter(w=>w.h)}
+/* أرخص تفسير للكلام المسموع: الكلمة اللي بعدها ببلاش، والرجوع لورا رخيص (القارئ بيعيد)، وتخطّي كلمة أو كلام زيادة بتمن. بيرجّع: مكان الكلمة ← {k رقم المسموع, s الشبه} */
+function hrPath(E,base,lim,H){const n=E.length,m=H.length,INF=1e9;let C=new Array(n+1).fill(INF);const B=[];
+  for(let i=0;i<=Math.min(n,lim);i++)C[i]=i===base?0:i<base?.35:(i-base)*1;
+  for(let k=0;k<m;k++){const h=H[k].h,N=new Array(n+1).fill(INF),b=new Array(n+1);let mn=INF,mi=0;for(let i=0;i<=n;i++)if(C[i]<mn){mn=C[i];mi=i}
+    const ins=.45+.1*Math.min(4,h.length);let run=INF,ri=0;
+    for(let i=0;i<=n;i++){if(C[i]+ins<N[i]){N[i]=C[i]+ins;b[i]=[i,0]}
+      if(i<n){run+=1;if(C[i]<run){run=C[i];ri=i}   /* run = أرخص وصول لبداية الكلمة i من قبلها */
+        let f=run,fr=ri;if(mn+.6<f){f=mn+.6;fr=mi}const s=hrSim(E[i],h),c=f+1.7*(1-s);if(c<N[i+1]){N[i+1]=c;b[i+1]=[fr,1,s]}
+        if(i+1<n&&h.length>3){let s2=0;for(const x of E[i])for(const y of E[i+1])s2=Math.max(s2,hrSim([x+y],h));const c2=f+1.7*(1-s2)+.05;if(s2>.8&&s2>s&&s2>hrSim(E[i+1],h)&&c2<N[i+2]){N[i+2]=c2;b[i+2]=[fr,2,s2]}}
+        if(k&&H[k-1].h.length+h.length>3){const P=B[k-1].C,s3=hrSim(E[i],H[k-1].h+h),q=P[i]+1.7*(1-s3)+.05;if(s3>.8&&s3>s&&s3>hrSim(E[i],H[k-1].h)&&q<N[i+1]){N[i+1]=q;b[i+1]=[i,3,s3]}}}}
+    B.push({b,C});C=N}
+  let i=0;for(let q=1;q<=n;q++)if(C[q]<C[i]-1e-9)i=q;const M=new Map(),X=[];
+  for(let k=m-1;k>=0;k--){const[f,t,s]=B[k].b[i];if(t===0)X.push(k);else{const st=(j,k0)=>{const o=M.get(j);if(!o||o.s<s)M.set(j,{k,k0,s})};st(i-1,t===3?k-1:k);if(t===2)st(i-2,k);if(t===3)k--}i=f}
+  return{M,X}}
+const HRP=['اعوذ','بالله','من','الشيطان','الرجيم','بسم','الله','الرحمن','الرحيم'];
+/* المتابع: E = كلمات المقطع كله. feed(نتيجة) بيرجّع {p, err, cut, again} */
+function hrTrack(E,voc,o){o={th:.6,hold:2,tail:1300,...o};
+  const T={p:0,base:0,err:null,c:null,nz:0,al:0,cov:-1};
+  const good=m=>m.s>=o.th;
+  /* «قلتها صحيحة»: نكمّل من بعد اللي كان قاله قبل ما الهاتف يوقّفه */
+  T.skip=()=>{if(T.p<E.length){T.p=Math.min(E.length,Math.max(T.p,T.cov)+1);T.base=T.p}T.err=null;T.c=null};
+  T.feed=(ev,V)=>{let H=hrWords(ev.ids,V).filter(w=>w.b>=T.nz);const R={p0:T.p,cut:0,err:null,again:false};
+    /* الاستعاذة والبسملة قبل البداية */
+    if(T.p===0&&!T.err&&H.length){const a=hrLcs('اعوذ',H[0].h)>=.7,b=hrSim(E[0],H[0].h)<.7&&hrLcs('بسم',H[0].h)>=.8;if(a||b){let q=a?1:6,k=1;for(;k<H.length&&q<9;k++){if(q===5&&E[0].includes('بسم')||q>4&&hrSim(E[0],H[k].h)>hrLcs(HRP[q],H[k].h))break;if(hrLcs(HRP[q],H[k].h)>=.55)q++;else if(q<8&&hrLcs(HRP[q+1],H[k].h)>=.55)q+=2;else break}H=H.slice(k)}}
+    const last=H.length-1,tail=ev.t1-(last>=0?H[last].b:ev.t0);
+    if(last<0){if(ev.t1-ev.t0>6000)R.cut=ev.t1-1500;return R}
+    const{M,X}=hrPath(E,T.base,T.err?T.err.j:T.p,H);
+    const done=m=>m.k<last||m.s>=.999&&tail>240||tail>700;
+    const near=m=>{const w=H[m.k],h=w.h;return m.k===m.k0&&m.s<.999&&h.length>2&&w.p>=.8&&voc&&voc.has(h)};
+    /* كلمة من حرفين أو تلاتة ضاعت: النموذج نفسه بيغلط فيها، فنستنى نتيجتين كمان قبل ما نقول غلطة */
+    const weak=c=>c.k==='miss'&&E[c.j].every(f=>f.length<=3);
+    let j=T.p,cand=null;
+    for(;j<E.length;j++){const m=M.get(j);
+      if(m&&good(m)){if(!done(m))break;if(near(m)&&nearW(E[j],H[m.k].h)){cand={j,k:'near',h:H[m.k].h};break}continue}
+      let ev2=0;for(const[q,x]of M)if(q>j&&x.s>=.75&&(x.k<last||tail>400||x.s>.99)){const l=E[q][0].length;ev2+=l>=4?2:l>=3?1:.5}
+      if(!T.err&&!m&&j<=T.cov&&ev2>=2)continue;   /* كلمة قالها قبل ما نوقّفه: صلّح الغلطة وكمّل من بعدها */
+      if(!T.err&&m&&H[m.k].h.length<=3&&H[m.k].p<.5){if(ev2>=4)continue;break}   /* همهمة مكان الكلمة، واللي بعدها سليم: الشك لصالح القارئ */
+      if(ev2>=2)cand={j,k:m?'swap':'miss',h:m?H[m.k].h:''};
+      else if(tail>o.tail){if(m&&H[m.k].h.length>2&&H[m.k].p>=.6)cand={j,k:'swap',h:H[m.k].h};else if(!m&&X.includes(last)&&H[last].h.length>2&&voc&&voc.has(H[last].h)&&H[last].p>=.8)cand={j,k:'swap',h:H[last].h}}
+      break}
+    const cov=()=>{for(const[q,x]of M)if(q>cand.j&&q<=cand.j+6&&x.s>=.75&&q>T.cov)T.cov=q};if(cand&&T.err&&T.err.j===cand.j)cov();
+    if(j>T.p){T.p=j;if(T.err&&T.err.j<j){T.err=null}T.c=null}
+    if(cand){if(T.err){if(T.err.j===cand.j&&H.length>=2&&ev.t1-T.al>5000){T.al=ev.t1;R.again=true}}
+      else{if(T.c&&T.c.j===cand.j&&T.c.k===cand.k)T.c.n++;else T.c={...cand,n:1};
+        if(T.c.n>=o.hold+(weak(cand)?2:0)){cov();T.err=R.err={j:cand.j,k:cand.k,h:cand.h};T.c=null;T.al=ev.t1;T.nz=ev.t1;T.base=cand.j;R.cut=ev.t1}}}
+    else T.c=null;
+    /* الشباك طوّل: نقص من عند أوضح سكتة قبل كلمة اتأكدنا منها، ونسيب وراها ٣ ثواني على الأقل (النموذج بيغلط في أول كلمة بعد القص) */
+    const W=ev.t1-ev.t0;if(!R.cut&&!T.c&&W>(T.err?8000:7000)){let q=-1,g=-1;if(!T.err)for(let z=0;z<T.p-1;z++){const m=M.get(z);if(!m||m.k0<1||m.s<.6||H[m.k0].a>ev.t1-3000||H[m.k0].a<ev.t0+1500)continue;const d=H[m.k0].a-H[m.k0-1].b+z*1e-3;if(d>g){g=d;q=z}}
+      if(q>=0){R.cut=H[M.get(q).k0].a-Math.min(400,Math.max(120,g/2));T.base=q}else if(W>(T.err?8000:12000)){R.cut=ev.t1-(T.err?4000:7000);T.base=T.p}}
+    return R};
+  return T}
+/* كلمة قريبة لكنها كلمة تانية من القرآن (يعلمون/تعلمون): نفس الطول تقريبًا، ومش مجرد حرف مدّ */
+const nearW=(F,h)=>F.every(f=>f!==h&&Math.abs(f.length-h.length)<=1&&f.replace(/[اوي]/g,'')+f[0]!==h.replace(/[اوي]/g,'')+h[0]);
+/*/HR-CORE*/
+/* ---------- «سمّعني» (٢٧ ديسمبر ٢٠٢٦، طلب إسلام: «صديق بيسمعك، ولو غلطت تقف أو يديك إنذار»). الميكروفون والنموذج في AwbahHear.java، والمقارنة هنا فوق (HR-CORE).
+   الهاتف بيقف عند الكلمة ويهتز، والكلمة ما بتظهرش غير بـ«تلميح»، و«قلتها صحيحة» كلمة المستخدم فوق كلمة الهاتف. ما بيحكمش على التشكيل ولا التجويد: ما يتكتبش غير كده ---------- */
+let HRp=null;const HRN=()=>{if(HRp)return HRp;const C=window.Capacitor;if(C&&C.isPluginAvailable&&C.isPluginAvailable('AwbahHear'))HRp=(C.Plugins&&C.Plugins.AwbahHear)||(C.registerPlugin&&C.registerPlugin('AwbahHear'))||null;return HRp};
+const HR={i:null,dl:null,err:'',on:0,T:null,E:null,ix:null,V:null,voc:null,msg:'',lg:0,lt:0,zr:0,open:false},hrJ=lateBox();
+const hrMb=n=>AR(Math.round(n/1e6)),hrOn=()=>UI.hear===1&&!!(HR.i&&HR.i.ok&&HR.i.has);
+async function hrInfo(){const P=HRN();if(!P)return null;try{HR.i=await P.info()}catch(e){HR.i=null}return HR.i}
+async function hrVoc(){if(!HR.V)HR.V=await(await fetch('data/hear-vocab.json')).json();if(!HR.voc){await qLoad();const v=new Set();for(const t of Q.data.t)for(const w of t.split(/\s+/))for(const x of hrF(w))v.add(x);HR.voc=v}}
+/* كلمات التسميع كلها ورا بعض، ومكان كل كلمة: [رقم الآية في التسميع، رقم الكلمة جوّاها] */
+function hrMake(t){const g0=QM.SL[t.s][0],E=[],ix=[];t.L.forEach((a,k)=>{if(k<t.i)return;hfW(g0+a-1).forEach((w,j)=>{const F=hrF(w);if(F.length){E.push(F);ix.push([k,j])}})});HR.E=E;HR.ix=ix;HR.T=hrTrack(E,HR.voc)}
+const HRM=k=>({call:'توجد مكالمة أو صوت آخر الآن. '+G('حاول','حاولي')+' بعد انتهائها.',mic:'تعذّر تشغيل الميكروفون، وقد يكون تطبيق آخر يستخدمه.',engine:'تعذّر تشغيل الاستماع على هذا الهاتف.',pause:'انتهى الاستماع عند مغادرة التطبيق.',audio:'انتهى الاستماع لأن صوتًا آخر بدأ.',idle:'انتهى الاستماع بعد دقيقة دون قراءة.',zero:'لا يصل صوت من الميكروفون، وقد يكون مغلقًا من إعدادات الهاتف.',perm:'لم يُسمح باستخدام الميكروفون.'})[k]||'';
+async function hrStart(){const t=TSM,P=HRN();if(!t||t.end||!P||HR.on)return;const old=hrJ();HR.on=1;HR.fr=1;HR.msg='';HR.perm=false;tsmDraw();solo('tsm');let bad='';
+  try{await hrVoc();if(old())return;hrMake(t);t.o=0;HR.lg=HR.lt=0;HR.zr=0;await P.start();if(old()){P.stop({}).catch(()=>{});return}HR.on=2;kpSync()}catch(e){bad=String(e&&(e.message||e.errorMessage)||e)}
+  if(old())return;if(bad){HR.on=0;HR.msg=HRM(bad)||HRM('engine');HR.perm=bad==='perm';if(bad==='model'){HR.msg='';UI.hear=0;saveUI();hrInfo().then(tsmDraw)}}tsmDraw()}
+function hrStop(why,free){hrJ.stop();if(!HR.on&&!(free&&HR.fr))return;if(free)HR.fr=0;HR.on=0;HR.T=null;HR.msg=why?HRM(why):'';kpSync();const P=HRN();if(P)try{P.stop({free:!!free}).catch(()=>{})}catch(e){}}
+/* آية اتقرت كلها: محسوبة غلط لو وقف فيها عند كلمة وما اتقالش «قلتها صحيحة»، أو اتطلب تلميح */
+function hrWalk(){const t=TSM,T=HR.T;if(!t||!T)return false;const p=T.p,k=p<HR.ix.length?HR.ix[p][0]:t.L.length;if(k===t.i)return false;while(t.i<k){t.i++;t.h=0;t.o=0}
+  if(t.i>=t.L.length){hrStop();if(t.w.length)sbBuzz(1);tsmEnd();hfDrawPlan();hfDrawRev();tsmDraw();scrollTo(0,0);return true}return false}
+/* علامات الآية: e = مرات الوقوف اللي ما اتقالش فيها «قلتها صحيحة»، h = تلميح. أي واحدة منهم = الآية محتاجة مراجعة */
+function hrMark(a,k,d){const t=TSM,m=(t.er=t.er||{})[a]||(t.er[a]={e:0,h:0});m[k]=Math.max(0,m[k]+d);t.w=t.w.filter(x=>x!==a);if(m.e||m.h)t.w.push(a)}
+function hrFeed(ev){const t=TSM,T=HR.T;if(HR.on!==2||!t||t.end||!T||!ev||!Array.isArray(ev.ids))return;
+  if(ev.ids.length&&ev.ids[ev.ids.length-1][2]>HR.lg)HR.lg=ev.ids[ev.ids.length-1][2];HR.zr=ev.top===0?HR.zr+1:0;
+  if(HR.zr>7){hrStop('zero');tsmDraw();return}if(ev.t1-HR.lg>60000){hrStop('idle');tsmDraw();return}
+  const R=T.feed(ev,HR.V);if(R.cut){const P=HRN();try{P.cut({ms:Math.max(0,Math.round(R.cut))}).catch(()=>{})}catch(e){}}
+  if(hrWalk())return;if(R.err){hrMark(t.L[t.i],'e',1);sbBuzz(2)}else if(R.again)sbBuzz(1);
+  tsmDraw()}
+/* تلميح: الكلمة اللي واقف عندها بس */
+function hrHint(){const T=HR.T,t=TSM;if(!T||!t||T.p>=HR.ix.length)return;hrMark(t.L[t.i],'h',1);t.hh=T.p;tsmDraw()}
+function hrOk(){const T=HR.T,t=TSM;if(!T||!T.err||!t)return;hrMark(t.L[t.i],'e',-1);T.skip();if(!hrWalk())tsmDraw()}
+/* الجزء الظاهر من الآية: اللي اتقرا، والكلمة اللي وقف عندها، والباقي مخفي */
+function hrCur(){const t=TSM,T=HR.T,a=t.L[t.i],W=hfW(QM.SL[t.s][0]+a-1);let j=0;if(T&&T.p<HR.ix.length&&HR.ix[T.p][0]===t.i)j=HR.ix[T.p][1];const e=T&&T.err&&T.err.j===T.p,hint=T&&t.hh===T.p;
+  return`<p class="hza">${esc(W.slice(0,j).join(' '))} ${e||hint?`<span class="hrw${e?' bad':''}">${hint?esc(W[j]):'<span class="hrq" aria-hidden="true">؟</span>'}</span>`:''}</p>`}
+function hrRun(){const T=HR.T,e=HR.on===2&&T&&T.err;return`<p class="sub mt hrl" style="margin-bottom:0" role="status">${HR.on===1?'جارٍ تجهيز الاستماع…':e?`<b class="hrx">${G('انتبه','انتبهي')} هنا:</b> ${e.k==='miss'?'لم أسمع هذه الكلمة.':'الكلمة التي وصلت مختلفة.'} ${G('أعدها من حفظك','أعيديها من حفظكِ')}.`:`<i class="hrd" aria-hidden="true"></i>أستمع إليك… ${G('اقرأ','اقرئي')} من حفظك.`}</p>`}
+const hrCtl=()=>{const T=HR.T,e=HR.on===2&&T&&T.err;return`<div class="rkctl tsm2"><button type="button" class="btn ghost" data-tsm="hhint"${HR.on===2?'':' disabled'}>تلميح</button>${e?'<button type="button" class="btn" data-tsm="hok">قلتها صحيحة</button>':`<button type="button" class="btn ghost" data-tsm="hstop">${G('أوقف الاستماع','أوقفي الاستماع')}</button>`}</div>`};
+/* سطر «سمّعني» فوق التسميع اليدوي */
+function hrRow(){const i=HR.i;if(!HRN()||!i||!i.ok)return'';return`<div class="hrb"><button type="button" class="btn" data-tsm="hear1">🎙 ${G('سمّعني','سمّعيني')}</button><p class="sub">${HR.msg?esc(HR.msg):`${G('اقرأ','اقرئي')} بصوتك، ويتوقّف الهاتف عند الكلمة التي ${G('تخطئ','تخطئين')} فيها.`}</p>${HR.msg&&HR.perm?'<button type="button" class="btn ghost sm" id="hrPerm">إعدادات الهاتف</button>':''}${i.has?`<button type="button" class="lnk" data-tsm="hinfo">عن الاستماع</button>`:''}</div>`}
+/* نافذة الشرح والتنزيل */
+function hrSheet(){const i=HR.i;if(!i)return;const d=HR.dl,pc=d?Math.min(100,Math.floor(d.n/i.size*100)):0;$('#hrBody').innerHTML=`<h3>🎙 ${G('سمّعني','سمّعيني')}</h3>
+   <ul class="hru"><li>${G('تقرأ','تقرئين')} من حفظك، والكلمات تظهر وراءك. وعند الخطأ يهتز الهاتف ويتوقّف عند الكلمة حتى ${G('تصحّحها','تصحّحيها')}.</li><li>يستمع إلى <b>الكلمات</b> فقط، ولا يحكم على التشكيل ولا التجويد، فلا يغني عن القراءة على شيخ. وقد يخطئ أحيانًا، وعندها ${G('اضغط','اضغطي')} «قلتها صحيحة».</li><li><b>صوتك لا يُحفظ ولا يخرج من هاتفك</b>، ويعمل دون إنترنت بعد التنزيل.</li></ul>
+   ${i.has?`<button type="button" class="btn" id="hrGo">${G('ابدأ','ابدئي')} القراءة</button><button type="button" class="btn ghost" id="hrDel">حذف ملف الاستماع (${hrMb(i.size)} ميجابايت)</button>`
+   :d?`<p style="margin:14px 0 0" role="status">${d.c?'جارٍ التحقق من الملف…':`جارٍ التنزيل: ${AR(pc)}٪ (${hrMb(d.n)} من ${hrMb(i.size)} ميجابايت)`}</p><div class="hfbar"><i style="width:${pc}%"></i></div><button type="button" class="btn ghost" id="hrNo">إيقاف التنزيل</button>`
+   :`${HR.err?`<p class="hrx" style="margin:12px 0 0">${HR.err}</p>`:''}<p class="sub" style="margin:12px 0 0">يحتاج إلى تنزيل ملف مرة واحدة: ${hrMb(i.size-(i.part||0))} ميجابايت. ${G('يُفضَّل أن تكون متصلًا','يُفضَّل أن تكوني متصلة')} بشبكة Wi-Fi.</p><button type="button" class="btn" id="hrGet">${i.part?'استكمال التنزيل':'تنزيل'}</button>`}
+   <button type="button" class="btn ghost" id="hrX">إغلاق</button>`;$('#hrSheet').hidden=false}
+const hrShut=()=>{$('#hrSheet').hidden=true},hrRe=()=>{if(!$('#hrSheet').hidden)hrSheet()};
+async function hrGet(){const P=HRN();if(!P||HR.dl)return;HR.err='';if(navigator.onLine===false){HR.err='لا يوجد اتصال بالإنترنت.';hrSheet();return}HR.dl={n:HR.i.part||0};hrSheet();try{const r=await P.get();if(r&&r.has){HR.dl=null;await hrInfo();hrRe()}}catch(e){HR.dl=null;HR.err='تعذّر بدء التنزيل.';hrRe()}}
+const HRE={net:'انقطع التنزيل، ويمكن استكماله من موضعه.',space:'لا توجد مساحة كافية على الهاتف.',bad:'الملف غير سليم وحُذف، ويمكن تنزيله من جديد.',stop:''};
+setTimeout(()=>{const P=HRN();if(!P||!P.addListener)return;try{P.addListener('hear',hrFeed);P.addListener('hearEnd',e=>{if(HR.on&&e&&e.why&&e.why!=='user'){hrStop(e.why);tsmDraw()}});
+  P.addListener('hearDl',e=>{if(!e)return;if(e.done!=null){HR.dl={n:e.done};hrRe();return}if(e.check){HR.dl={n:e.size,c:1};hrRe();return}HR.dl=null;HR.err=e.err?HRE[e.err]??HRE.net:'';hrInfo().then(()=>{if(e.end){UI.hear=1;saveUI()}hrRe();tsmDraw()})})}catch(e){}hrInfo().then(i=>{if(i&&i.busy)HR.dl={n:i.part||0};if(S.view==='hifz')tsmDraw()})},0);
+document.addEventListener('click',e=>{const t=e.target,id=t.id;if(id==='hrSheet'||id==='hrX')hrShut();else if(id==='hrGet')hrGet();else if(id==='hrNo'){try{HRN().stopGet()}catch(x){}}
+  else if(id==='hrGo'){hrShut();UI.hear=1;saveUI();hrStart()}else if(id==='hrPerm')phSet('appSettings')
+  else if(id==='hrDel'){hrStop('',true);UI.hear=0;saveUI();Promise.resolve(HRN().del()).catch(()=>{}).then(hrInfo).then(()=>{hrShut();tsmDraw();toast('حُذف ملف الاستماع')})}});
+/* خرج من صفحة الحفظ: الميكروفون يقف وذاكرة النموذج ترجع */
+addEventListener('hashchange',()=>setTimeout(()=>{if(S.view!=='hifz')hrStop('',true)},0));
+/*/HR*/
 /* ---------- «حفظ اليوم» (٢٧ ديسمبر ٢٠٢٦، طلب إسلام): المراجعة الأول، وبعدها الجديد: استمع وردّد، ثم سمّع من حفظك. المستخدم نفسه هو اللي بيحكم.
    HF.seg = المقاطع المحفوظة [{s,a,b,n: المرحلة، nx: يوم المراجعة، d}]. تسميع من غير خطأ = الموعد يبعد (TSMD)، وفيه خطأ = بكرة من الأول ---------- */
 const TSMD=[1,3,7,14,30];let TSM=null;
 const tsmL=()=>(Array.isArray(HF.seg)?HF.seg:[]).filter(x=>x&&x.s>=1&&x.s<=114&&x.a>=1&&x.b>=x.a&&x.b<=hzCnt(x.s)&&/^\d{4}-\d\d-\d\d$/.test(x.nx||''));
-const tsmR=o=>QM.N[o.s]+' '+(o.a===o.b?AR(o.a):AR(o.a)+'–'+AR(o.b));
+const tsmR=o=>QM.N[o.s]+' <span style="white-space:nowrap">'+(o.a===o.b?AR(o.a):AR(o.a)+'–'+AR(o.b))+'</span>';
 /* مقطع اتحفظ: اللي جوّاه من القديم بيتشال، واللي داخل عليه بيتقص، فمفيش آية بتتراجع مرتين */
 function tsmAdd(o){const L=[];for(const x of tsmL()){if(x.s!==o.s||x.b<o.a||x.a>o.b){L.push(x);continue}if(x.a<o.a)L.push({...x,b:o.a-1});if(x.b>o.b)L.push({...x,a:o.b+1})}
   L.push({s:o.s,a:o.a,b:o.b,n:0,nx:addD(today(),1),d:today()});HF.seg=L.sort((x,y)=>x.s-y.s||x.a-y.a)}
@@ -7934,7 +8056,7 @@ function tsmAdd(o){const L=[];for(const x of tsmL()){if(x.s!==o.s||x.b<o.a||x.a>
 function tsmDue(){const T=today(),R=[];for(const x of tsmL().filter(x=>x.nx<=T).sort((x,y)=>x.s-y.s||x.a-y.a)){const l=R[R.length-1];if(l&&l.s===x.s&&x.a<=l.b+1&&x.b-l.a<RKMX)l.b=Math.max(l.b,x.b);else R.push({s:x.s,a:x.a,b:x.b})}return R}
 function tsmNext(){const p=HF.plan;if(!p)return null;const a=p.a+(+p.done||0);return a>p.b?null:{s:p.s,a,b:Math.min(p.b,a+(+p.per||1)-1)}}
 function tsmPlan(o){const p=HF.plan,n=tsmNext();if(!n||o.s!==n.s||o.a>n.a||o.b<n.a)return;p.done=Math.min(p.b,o.b)-p.a+1;if(HF.last!==today()){HF.days=(+HF.days||0)+1;HF.last=today()}}
-function tsmStart(o,k){solo('tsm');if(hzCy())lsStopAll();LP.msg='';TSM={s:o.s,a:o.a,b:o.b,k,L:Array.from({length:o.b-o.a+1},(_,i)=>o.a+i),i:0,o:0,h:0,w:[],n:0,rd:1};tsmDraw();scrollTo(0,0)}
+function tsmStart(o,k){solo('tsm');if(hzCy())lsStopAll();LP.msg='';TSM={s:o.s,a:o.a,b:o.b,k,L:Array.from({length:o.b-o.a+1},(_,i)=>o.a+i),i:0,o:0,h:0,w:[],n:0,rd:1};HR.msg='';HR.perm=false;tsmDraw();scrollTo(0,0);if(hrOn())hrStart()}
 function tsmEnd(){const t=TSM,bad=t.w.length;t.end=1;
   if(t.rd===1){const m=t.w.map(a=>QM.SL[t.s][0]+a-1);HF.wrong=HF.wrong||{};m.forEach(g=>{HF.wrong[String(g)]=0});
     if(t.k==='rev')HF.seg=tsmL().map(x=>{if(x.s!==t.s||x.a<t.a||x.b>t.b||x.nx>today())return x;const n=t.w.some(a=>a>=x.a&&a<=x.b)?0:Math.min(TSMD.length-1,(+x.n||0)+1);return{...x,n,nx:addD(today(),TSMD[n])}})}
@@ -7955,8 +8077,9 @@ function tsmRun(){const t=TSM,g0=QM.SL[t.s][0],N=t.L.length,A=a=>esc(Q.data.t[g0
     <p class="sub" style="margin:0">${t.w.length?(t.k==='new'?'يُسجَّل المقطع محفوظًا بعد تسميعه دون خطأ.':'هذه الآيات في مراجعة الغد.'):t.k==='new'&&!t.sv?'':nx?'المراجعة القادمة '+tsmWhen(nx)+'.':''}</p>
     ${t.w.length?`<div class="hzl">${t.w.map(a=>`<p class="hza bad">${A(a)}</p>`).join('')}</div>`:''}
     <div class="row mt" style="gap:8px">${t.w.length?`<button type="button" class="btn" data-tsm="again">${G('أعد تسميعها','أعيدي تسميعها')}</button><button type="button" class="btn ghost" data-tsm="hear">${G('استمع إلى المقطع','استمعي إلى المقطع')}</button>`:'<button type="button" class="btn" data-tsm="x" style="min-width:120px">تم</button>'}</div>`}
-  const a=t.L[t.i],W=hfW(g0+a-1);
-  h+=`<p class="sub mt" style="margin-bottom:0">${G('اقرأ الآية من حفظك، ثم أظهرها وتأكّد.','اقرئي الآية من حفظكِ، ثم أظهريها وتأكّدي.')}</p><div class="hzl">${t.L.slice(0,t.i).map(x=>`<p class="hza ${t.w.includes(x)?'bad':'ok'}">${A(x)}</p>`).join('')}
+  const a=t.L[t.i],W=hfW(g0+a-1),L0=t.L.slice(0,t.i).map(x=>`<p class="hza ${t.w.includes(x)?'bad':'ok'}">${A(x)}</p>`).join('');
+  if(HR.on)return h+hrRun()+`<div class="hzl">${L0}<div class="tsmh${HR.T&&HR.T.err?' bad':''}" id="tsmC"><span class="sub">الآية ${AR(a)}</span>${hrCur()}</div></div>`+hrCtl();
+  h+=hrRow()+`<p class="sub mt" style="margin-bottom:0">${G('اقرأ الآية من حفظك، ثم أظهرها وتأكّد.','اقرئي الآية من حفظكِ، ثم أظهريها وتأكّدي.')}</p><div class="hzl">${L0}
    ${t.o?`<p class="hza on" id="tsmC">${A(a)}</p>`:`<div class="tsmh" id="tsmC"><span class="sub">الآية ${AR(a)}</span>${t.h?`<p class="hza">${esc(W.slice(0,t.h).join(' '))} …</p>`:''}</div>`}</div>`;
   return h+`<div class="rkctl tsm2">${t.o?`<button type="button" class="btn ghost" data-tsm="bad">أخطأت فيها</button><button type="button" class="btn" data-tsm="ok">أتقنتها ✓</button>`
    :`<button type="button" class="btn ghost" data-tsm="hint"${t.h>=W.length-1?' disabled':''}>تلميح</button><button type="button" class="btn" data-tsm="show">${G('أظهر الآية','أظهري الآية')}</button>`}</div>`}
@@ -7969,16 +8092,23 @@ function tsmDay(){const D=tsmDue(),n=tsmNext(),p=HF.plan,L=tsmL(),c=LS.c,row=(t,
   else if(!D.length){const f=L.map(x=>x.nx).sort()[0];h+=`<p style="margin:8px 0 0">✓ ${p&&!n?'اكتملت الخطة':'اكتمل حفظ اليوم'}${f?'، والمراجعة القادمة '+tsmWhen(f):''}.</p>`}
   if(L.length)h+=`<p class="sub mt" style="margin-bottom:0">المحفوظ: ${khCnt(L.reduce((s,x)=>s+x.b-x.a+1,0),'آية واحدة','آيتان','آيات','آية')}</p>`;
   return h}
-function tsmDraw(){const el=$('#hfDay');if(!el)return;$('#v-hifz').classList.toggle('tsmon',!!TSM);const h=TSM?tsmRun():tsmDay();if(el._h===h)return;el._h=h;el.innerHTML=h;
+function tsmDraw(){const el=$('#hfDay');if(!el)return;$('#v-hifz').classList.toggle('tsmon',!!TSM);const h=TSM?tsmRun():tsmDay();if(el._h===h)return;
+  /* وهو بيستمع: الكلمة الجديدة بس بتتضاف، فالأزرار ما تتبدّلش تحت الإيد وقارئ الشاشة ما يعيدش الكلام */
+  const ky=TSM&&HR.on===2&&HR.T&&!TSM.end?[TSM.i,HR.T.err?HR.T.err.j+HR.T.err.k:'',TSM.rd].join():'',q=ky&&ky===el._k&&el.querySelector('#tsmC .hza');el._h=h;el._k=ky;if(q){q.outerHTML=hrCur();$('#tsmC').scrollIntoView({block:'nearest'});return}el.innerHTML=h;
   const c=TSM&&$('#tsmC');if(c&&TSM.i)c.scrollIntoView({block:'nearest'})}
 $('#hfDay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.tsm,v=b.dataset.tsmv,t=TSM;
   if(v){const[s,a,z]=v.split(':').map(Number);tsmStart({s,a,b:z},'rev');return}
   if(k==='new'){const n=tsmNext(),c=LS.c;if(!n)return;if(c.s!==n.s||c.a!==n.a||c.b!==n.b)Object.assign(c,{...n,i:0,rep:1});c.d=today();if(!hzHas(c.r,c.s))c.r='husary_r6';rkStart(c.i,c.rep);return}
   if(k==='say'){const n=tsmNext();if(n)tsmStart(n,'new');return}
   if(!t)return;
-  if(k==='x'){TSM=null;renderHifz();scrollTo(0,0);return}
+  if(k==='hear1'){if(HR.i&&HR.i.has){UI.hear=1;saveUI();hrStart()}else hrInfo().then(hrSheet);return}
+  if(k==='hinfo'){hrInfo().then(hrSheet);return}
+  if(k==='hstop'){hrStop();UI.hear=0;saveUI();tsmDraw();return}
+  if(k==='hhint'){hrHint();return}
+  if(k==='hok'){hrOk();return}
+  if(k==='x'){hrStop('',true);TSM=null;renderHifz();scrollTo(0,0);return}
   if(k==='hear'){TSM=null;Object.assign(LS.c,{s:t.s,a:t.a,b:t.b,i:0,rep:1,d:today()});if(!hzHas(LS.c.r,t.s))LS.c.r='husary_r6';renderHifz();rkStart(0);return}
-  if(k==='again')Object.assign(t,{L:t.w.slice(),i:0,o:0,h:0,w:[],end:0,rd:t.rd+1});
+  if(k==='again'){Object.assign(t,{L:t.w.slice().sort((x,y)=>x-y),i:0,o:0,h:0,hh:-1,er:null,w:[],end:0,rd:t.rd+1});if(hrOn()){tsmDraw();hrStart();return}}
   if(k==='hint')t.h++;if(k==='show')t.o=1;
   if(k==='ok'||k==='bad'){if(k==='bad')t.w.push(t.L[t.i]);t.o=0;t.h=0;if(++t.i>=t.L.length){tsmEnd();hfDrawPlan();hfDrawRev();tsmDraw();scrollTo(0,0);return}}
   tsmDraw()};
@@ -8166,6 +8296,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
 /* الجديد من ١٦٨ (أول نسخة نزلت للناس). مع كل إصدار: الرقم رقم البناء، والبنود اللي المستخدم هيحس بيها بس (١٠ تقريبًا) */
 const WN={v:191,items:[
+["«سمّعني» في صفحة الحفظ: اقرأ من حفظك، ويهتز الهاتف عند الكلمة التي تنساها أو تبدّلها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتك لا يُحفظ ولا يخرج من هاتفك.","«سمّعيني» في صفحة الحفظ: اقرئي من حفظكِ، ويهتز الهاتف عند الكلمة التي تنسينها أو تبدّلينها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتكِ لا يُحفظ ولا يخرج من هاتفكِ."],
 ["«حفظ اليوم» في صفحة الحفظ: استمع وردّد مع القارئ، ثم سمّع من حفظك والآيات مخفية، ويعود إليك ما حفظته للمراجعة في موعده.","«حفظ اليوم» في صفحة الحفظ: استمعي وردّدي مع القارئ، ثم سمّعي من حفظكِ والآيات مخفية، ويعود إليكِ ما حفظته للمراجعة في موعده."],
 ["«وضع المواصلات»: نقاط على حافتي صفحة القراءة تتحرك مع حركة السيارة، فتخفّ الدوخة عند كثير من الناس. للراكب فقط، ويُفعَّل من الإعدادات، الشكل والخط."],
 ["مع مظهر «سماء حسب الوقت»: عدّاد الصلاة القادمة في صفحة الصلاة، والشمس في موضعها من النهار، والقمر بشكله الليلة."],

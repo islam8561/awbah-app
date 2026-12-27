@@ -7,6 +7,9 @@
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 
+# «سمّعني»: مكتبة C++ بتنادي كلاسات Java بالاسم
+-keep class ai.onnxruntime.** { *; }
+
 # إضافة Firebase Authentication فيها دعم فيسبوك اختياري ومكتبته مش موجودة عندنا
 -dontwarn com.facebook.CallbackManager$Factory
 -dontwarn com.facebook.CallbackManager
