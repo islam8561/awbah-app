@@ -10,6 +10,8 @@ public class PreviewTest extends Sim{
     ((AudioManager)app.getSystemService(Context.AUDIO_SERVICE)).setRingerMode(AudioManager.RINGER_MODE_NORMAL);
     ActivityController<MainActivity> c=Robolectric.buildActivity(MainActivity.class).create().start().postCreate(null).resume().visible();sync(raw);PrayerCore.setForeground(true);
     AwbahNativePlugin P=AwbahNativePlugin.INST;PlugTest.resp.clear();PlugTest.MH mh=new PlugTest.MH(P.getBridge());nm.cancelAll();pump();log.clear();
+    // قناة ما اتعملتش: أندرويد بيرمي الإشعار، فالرد مش «تم»
+    if(Build.VERSION.SDK_INT>=26){P.previewNote(new PluginCall(mh,"A","w","previewNote",new JSObject("{\"title\":\"x\",\"ch\":\"awbah-gone\"}")));assertTrue(PlugTest.resp.get(0),PlugTest.resp.get(0).contains("\"why\":\"err\""));assertNull(shadowOf(nm).getNotification(PrayerNotes.PREVIEW));}
     String[] before=alarms();String prefs=sp().getAll().toString();
     for(String[] x:new String[][]{{"","{\"title\":\"صلاة الضحى\",\"body\":\"تجربة\",\"ch\":\"awbah-r-duha\"}"},{"s","{\"k\":\"s\",\"snd\":\"sayyid\"}"},{"m","{\"k\":\"m\",\"snd\":\"rot\"}"},{"iq","{\"k\":\"iq\",\"name\":\"الظهر\"}"},{"rp","{\"k\":\"rp\",\"a\":\"98\",\"body\":\"ذكر\"}"}}){
       int n=PlugTest.resp.size();P.previewNote(new PluginCall(mh,"A","c"+x[0],"previewNote",new JSObject(x[1])));String r=PlugTest.resp.get(n);assertTrue(x[0]+" "+r,r.contains("\"ok\":true"));

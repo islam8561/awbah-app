@@ -241,6 +241,8 @@ public class AwbahNativePlugin extends Plugin {
             android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
             android.app.NotificationChannel n = nm == null ? null : nm.getNotificationChannel(ch);
             if (n != null && n.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE) why = "channel";
+            // أندرويد بيرمي أي إشعار على قناة مش موجودة من غير خطأ، فمايتقالش «تم إرساله». الخدمات (s m iq rp) بتعمل قناتها بنفسها
+            else if (n == null && !k.matches("s|m|iq|rp")) why = "err";
         }
         if (why.isEmpty()) try {
             long now = System.currentTimeMillis();
