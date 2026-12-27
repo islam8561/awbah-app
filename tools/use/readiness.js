@@ -36,16 +36,17 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   if (vis) { await p.fill('#ptLat', '95'); await p.dispatchEvent('#ptLat', 'change'); await sleep(80); ok(/خط العرض رقم/.test(await p.evaluate(() => document.querySelector('#toast').textContent)) && await p.ev('Math.abs(PR.lat)<=90'), 'خط عرض ٩٥: مرفوض برسالة'); await p.fill('#ptLat', '21.42'); await p.dispatchEvent('#ptLat', 'change'); await sleep(100); await p.fill('#ptLng', '39.83'); await p.dispatchEvent('#ptLng', 'change'); await sleep(150); ok(await p.ev('PR.lat===21.42&&PR.lng===39.83&&PR.city==="مكاني"'), 'إحداثيات صح', await p.ev('[PR.lat,PR.lng,PR.city]')) }
   /* الشهر والهجري والمناسبات */
   await p.evaluate(() => { location.hash = '#alarms' }); await sleep(300);
-  for (const id of ['mtBox', 'hcalBox', 'ocBox']) await p.evaluate(id => { const e = document.getElementById(id); for (let n = e; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true }, id); await sleep(300);
+  for (const id of ['mtBox', 'hcalBox']) await p.evaluate(id => { const e = document.getElementById(id); for (let n = e; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true }, id); await sleep(300);
   const mt = await p.evaluate(() => [document.querySelectorAll('#mtWrap tbody tr:not(.hsep)').length, document.querySelectorAll('#mtWrap .hsep').length, document.querySelectorAll('#mtWrap .tdy').length, document.querySelector('#mtTitle').textContent]); const [Y0, M0] = L.kd(0).split('-').map(Number), D0 = new Date(Date.UTC(Y0, M0, 0)).getUTCDate(); ok(mt[0] === D0 && mt[1] >= 1 && mt[2] === 1, 'مواقيت الشهر: كل أيامه (' + D0 + ')', mt);
   const nav = await p.evaluate(() => [...document.querySelectorAll('#mtBox button,#hcalBox button')].map(b => b.outerHTML.slice(0, 90))); console.log(nav);
   const hc = await p.evaluate(() => [document.querySelectorAll('#hcGrid .hc:not(.e)').length, document.querySelectorAll('#hcGrid .t').length, document.querySelector('#hcTitle').textContent]); ok(hc[0] >= 29 && hc[0] <= 30 && hc[1] === 1, 'الهجري', hc);
+  await p.evaluate(() => { location.hash = '#tadhkirat' }); await sleep(300); await p.evaluate(() => { document.getElementById('ocBox').open = true }); await sleep(300);
   const oc = await p.evaluate(() => [...document.querySelectorAll('#ocList .ocard')].map(e => e.innerText.replace(/\s+/g, ' ')));
   const expected = await p.ev("OCC.map(o => NUM(o[2]))");
   ok(oc.length === 13 && expected.length === oc.length && expected.every(name => oc.filter(row => row.startsWith(name + ' ')).length === 1)
     && oc.every(row => /صحيح مسلم|صحيح البخاري|سنن أبي داود/.test(row))
     && !oc.some(row => /المولد النبوي|رأس السنة الهجرية|الإسراء والمعراج/.test(row)), 'مواسم الطاعات ومصادرها', oc);
-  console.log(oc.slice(0, 4));
+  console.log(oc.slice(0, 4)); await p.evaluate(() => { location.hash = '#alarms' }); await sleep(300);
   for (let i = 0; i < 14; i++) { await p.evaluate(() => { const b = document.querySelectorAll('#mtBox button'); b[b.length - 1].click(); const h = document.querySelectorAll('#hcalBox button'); h[h.length - 1].click() }); await sleep(15) } const m2 = await p.evaluate(() => [document.querySelectorAll('#mtWrap tbody tr:not(.hsep)').length, document.querySelector('#mtTitle').textContent, document.querySelectorAll('#hcGrid .hc:not(.e)').length, document.querySelector('#hcTitle').textContent]); ok(m2[0] >= 28 && m2[2] >= 29 && !/undefined|NaN/.test(m2.join()), 'بعد ١٤ شهر قدّام', m2);
   ok(!x.errs.length,'من غير أخطاء في الكود',x.errs); await b.close(); sv.close(); await H.done()
 })();

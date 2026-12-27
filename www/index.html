@@ -240,7 +240,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 /* اسم ملف طويل من غير مسافات (زي «تفسير_السعدي_…pdf») لازم يتكسر، وإلا الصفحة كلها بتعرض أكبر من الشاشة */
 .note>div{min-width:0}
-/* المنبهات: «تعديل/حذف» بينزلوا تحت لو الميعاد والاسم مش هيلاقوا مكان جنبهم */#alList .note,#libList .note,#bkList .note{display:flex;flex-wrap:wrap}#alList .note>div:first-child,#bkList .note>div:first-child{flex:1 1 118px}#libList .note>div:first-child{flex:1 1 90px}#alList .note .acts,#libList .note .acts,#bkList .note .acts{margin-inline-start:auto}#alList strong{white-space:nowrap}
+/* المنبهات: «تعديل/حذف» بينزلوا تحت لو الميعاد والاسم مش هيلاقوا مكان جنبهم */#alList .note,#dvList .note,#libList .note,#bkList .note{display:flex;flex-wrap:wrap}#alList .note>div:first-child,#dvList .note>div:first-child,#bkList .note>div:first-child{flex:1 1 118px}#libList .note>div:first-child{flex:1 1 90px}#alList .note .acts,#dvList .note .acts,#libList .note .acts,#bkList .note .acts{margin-inline-start:auto}#alList strong,#dvList strong{white-space:nowrap}
 .lqc .lqtx{overflow-wrap:anywhere;word-break:break-word}
 [data-libcard] strong,.lqc .lqh strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #libName{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--mute) 60%,transparent);text-underline-offset:5px}
@@ -1383,14 +1383,18 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
       <div class="hgrid" id="hcGrid"></div>
       <p class="sub" style="margin:10px 0 0">الرقم الكبير هو اليوم الهجري، والصغير هو اليوم الميلادي المقابل له.</p>
     </details>
+    <a class="card mt stlink" href="#settings" data-stg="prayer"><span>إعدادات الصلاة والأذان</span><span class="sc" aria-hidden="true">‹</span></a>
+    <a class="card mt stlink" href="#tadhkirat"><span>مواسم الطاعات وتذكيراتها</span><span class="sc" aria-hidden="true">‹</span></a>
+  </section>
+  <section class="view" id="v-tadhkirat">
+    <a class="card stlink" href="#settings" data-stg="azkar"><span>إعدادات الأذكار والتذكيرات</span><span class="sc" aria-hidden="true">‹</span></a>
+    <h3 class="sgh">تذكيرات الطاعات</h3>
+    <details class="card" id="dvBox"><summary><span>أسبوعية وشهرية</span></summary><div id="dvRow"></div><div class="sublist mt" id="dvList"></div></details>
     <details class="card mt" id="ocBox"><summary><span>مواسم الطاعات</span></summary>
       <div id="ocList"></div>
       <p class="sub" style="margin:10px 0 0">التواريخ الهجرية بحسب تقويم أم القرى المستخدم في التطبيق، وقد تختلف يومًا عن رؤية الهلال في بلدك.</p>
     </details>
-    <a class="card mt stlink" href="#settings" data-stg="prayer"><span>إعدادات الصلاة والأذان</span><span class="sc" aria-hidden="true">‹</span></a>
-  </section>
-  <section class="view" id="v-tadhkirat">
-    <a class="card stlink" href="#settings" data-stg="azkar"><span>إعدادات الأذكار والتذكيرات</span><span class="sc" aria-hidden="true">‹</span></a>
+    <h3 class="sgh">تنبيهات خاصة</h3>
     <div class="card mt"><h3 style="font-size:20px;margin-bottom:10px"><span data-gm="قوالب جاهزة (اضغط وعدّل الوقت)" data-gf="قوالب جاهزة (اضغطي وعدّلي الوقت)">قوالب جاهزة (اضغط وعدّل الوقت)</span></h3><div class="chips" id="alP"></div></div>
     <details class="card mt" id="alBox"><summary id="alFT">+ منبه جديد</summary>
       <form id="alf" class="fg mt">
@@ -1540,6 +1544,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
         <li><b>التلاوات والتفسير الصوتي:</b> <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran</a></li>
         <li><b>تلاوة الشيخ محمد عثمان بدر:</b> <a href="https://way2quran.com/ar/reciters/mohammed-othman-badr" target="_blank" rel="noopener">Way2Quran</a> (تُشغَّل من مصدرها مباشرة ولا تُنسخ)</li>
         <li><b>خطوط الواجهة:</b> Amiri وCairo وTajawal وAlmarai وNoto وIBM Plex Sans Arabic، برخصة <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License</a></li>
+        <li><b>أسماء القرى والمدن في مصر:</b> <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>، برخصة <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>، بعد اختيار الأسماء العربية وتقريب المواضع</li>
         <li><b>المزامنة:</b> خدمة Firebase من Google · <b>بناء التطبيق:</b> Capacitor (MIT)</li>
       </ul>
       <details class="mt"><summary class="sub">إشعار حقوق النص القرآني (Tanzil)</summary><pre class="notice">Tanzil Quran Text
@@ -3431,7 +3436,7 @@ $('#sbf').addEventListener('submit',e=>{e.preventDefault();const t=e.target.elem
 
 /* ---------- alarms ---------- */
 const WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const PRE=[{label:'السحور',time:'03:30',rep:'daily'},{label:'غدًا الاثنين — نية الصيام',time:'21:00',rep:'days',days:[0]},{label:'غدًا الخميس — نية الصيام',time:'21:00',rep:'days',days:[3]},{label:'غدًا من الأيام البيض — نية الصيام',time:'21:00',rep:'bid'},{label:'قيام الليل',time:'03:00',rep:'daily'},{label:'أذكار الصباح',time:'06:30',rep:'daily'},{label:'أذكار المساء',time:'16:30',rep:'daily'},{label:'سورة الكهف',time:'10:00',rep:'days',days:[5]},{label:'الورد اليومي',time:'21:30',rep:'daily'}];
+const PRE=[{label:'السحور',time:'03:30',rep:'daily'},{label:'غدًا الاثنين — نية الصيام',time:'21:00',rep:'days',days:[0],w:1},{label:'غدًا الخميس — نية الصيام',time:'21:00',rep:'days',days:[3],w:1},{label:'غدًا من الأيام البيض — نية الصيام',time:'21:00',rep:'bid',w:1},{label:'قيام الليل',time:'03:00',rep:'daily'},{label:'أذكار الصباح',time:'06:30',rep:'daily'},{label:'أذكار المساء',time:'16:30',rep:'daily'},{label:'سورة الكهف',time:'10:00',rep:'days',days:[5],w:1},{label:'الورد اليومي',time:'21:30',rep:'daily'}];
 S.alarms=[];let editAl=null,showAlarmId=null;
 /* ---------- one alarm per reminder: no duplicates ----------
    The same reminder can arrive twice: the user adds it himself from the suggestions, then an update switches it on for
@@ -3456,7 +3461,7 @@ function alRep(){const r=alf.elements.rep.value;$('#alDays').style.display=r==='
 alf.elements.rep.addEventListener('change',alRep);
 function alFill(a){alf.reset();alf.elements.label.value=a.label||'';alf.elements.time.value=a.time||'';alf.elements.rep.value=a.rep||'daily';alf.elements.date.value=a.date||today();
   (a.days||[]).forEach(i=>{alf.elements['d'+i].checked=true});alRep();alarmPreview();$('#alBox').open=true;$('#alBox').scrollIntoView({behavior:'smooth'})}
-$('#alP').innerHTML=PRE.map((p,i)=>`<button class="chip" data-pre="${i}">${esc(p.label)}</button>`).join('')+`<button class="chip" data-pre="-1">+ تنبيه خاص</button>`;
+/* w = بقى في «تذكيرات الطاعات» */$('#alP').innerHTML=PRE.map((p,i)=>p.w?'':`<button class="chip" data-pre="${i}">${esc(p.label)}</button>`).join('')+`<button class="chip" data-pre="-1">+ تنبيه خاص</button>`;
 alf.addEventListener('submit',e=>{e.preventDefault();const E=alf.elements,id=editAl||('a'+Date.now().toString(36));
   const a={id,label:E.label.value.trim(),time:E.time.value,rep:E.rep.value,days:WDN.map((_,i)=>i).filter(i=>E['d'+i].checked),date:E.date.value,on:true};
   if(!a.label||!a.time)return;if(a.rep==='days'&&!a.days.length){a.rep='daily'}
@@ -3480,8 +3485,26 @@ function calendarReminders(k,fast,oc){
       else{const day=a.id==='rm_bid'?out[i]:a,mon=day.id==='rm_fast_mon';
         out[i]={...day,id:day.id+'_bid',label:'غدًا '+(mon?'الاثنين':'الخميس')+' من الأيام البيض — نية الصيام'}}}}
   if(oc.on){const m=hMonth(next),d=hDay(next),o=OCC.find(x=>x[0]===m&&x[1]===d);
-    if(o&&oc[ocKey(o)])out.push({id:'rm_oc_'+ocKey(o),time:'20:30',label:NUM(o[2]),body:ocBody(o[3]),go:'occasions-'+ocKey(o)})}
+    if(o&&oc[ocKey(o)]){
+      /* تاسوعاء أو عاشوراء أو عرفة مع اثنين أو خميس: صيام يوم واحد = إشعار واحد باسم اليومين، ومعاه مصدر الموسم */
+      const one=OCF.has(ocKey(o))&&out.length>0,wd=pk(next).getDay();if(one)out.length=0;
+      out.push({id:'rm_oc_'+ocKey(o)+(one?'_'+wd:''),time:'20:30',label:one?'غدًا '+WDN[wd]+' · '+NUM(o[2]):NUM(o[2]),body:ocBody(o[3]),go:'occasions-'+ocKey(o)})}}
   return out}
+/* تذكيرات الطاعات الأسبوعية والشهرية: نفس سجلات التذكيرات (RM_ALS)، والمستخدم ممكن يكون عامل واحد منها بنفسه بنفس المعنى */
+const WKS=[['rm_fast_mon','صيام الاثنين'],['rm_fast_thu','صيام الخميس'],['rm_bid','صيام الأيام البيض'],['rm_kahf','سورة الكهف']];
+const wkOf=id=>{const r=RM_ALS.find(x=>x.id===id);return S.alarms.filter(a=>a.id===id||(alNorm(a.label)===alNorm(r.label)&&alRepK(a)===alRepK(r)))};
+const wkOn=id=>wkOf(id).some(a=>a.on!==false);
+function wkDef(){return{id:'weekly',ico:'bell',t:'التذكيرات الأسبوعية والشهرية',
+  x:'صيام الاثنين والخميس والأيام البيض، وقراءة سورة الكهف يوم الجمعة. الوقت يُضبط من صفحة «التذكيرات».',
+  sx:'صيام التطوع وسورة الكهف.',
+  get:()=>Object.fromEntries(WKS.map(([id])=>[id,wkOn(id)?1:0])),
+  set:v=>WKS.forEach(([id])=>{
+    const L=wkOf(id),want=!!v[id];if(want===wkOn(id))return;
+    if(want&&!L.length){const r=RM_ALS.find(x=>x.id===id),a={id,label:r.label,time:r.time,rep:r.rep,days:r.days||[],date:'',on:true};S.alarms.push(a);put('alarms/'+id,a,0);return}
+    (want?L.slice(0,1):L).forEach(a=>{const n={...a,on:want};S.alarms=S.alarms.map(x=>x.id===a.id?n:x);put('alarms/'+a.id,n,0)})}),
+  val:()=>{const n=WKS.filter(([id])=>wkOn(id)).length;return n?NUM(n+' من '+WKS.length):'متوقف'},off:()=>!WKS.some(([id])=>wkOn(id)),
+  form:v=>WKS.map(([id,l])=>{const a=wkOf(id)[0]||RM_ALS.find(x=>x.id===id);return ssB(id,l,esc(alDesc(a))+' · '+t12(a.time),v[id])}).join(''),
+  save:()=>{renderAlarms();natPrayer()}}}
 const fastOn=()=>S.alarms.filter(a=>a.on!==false&&autoFast(a));
 function alarmsOn(k){return S.alarms.filter(a=>a.on!==false&&!autoFast(a)&&alMatch(a,k)).concat(calendarReminders(k,fastOn(),ocCfg()))}
 function calendarMasks(){
@@ -3496,10 +3519,13 @@ function alDesc(a){return a.rep==='days'?(a.days||[]).map(i=>WDN[i]).join('، ')
 const t12=t=>{const [h,m]=String(t).split(':').map(Number);if(!isFinite(h)||!isFinite(m))return'—';/* وقت ما اتحسبش (أقصى الشمال) */return NUM(((h%12)||12)+':'+pad(m))+(h<12?' ص':' م')};
 function renderAlarms(){
   if(showAlarmId&&!S.alarms.some(a=>a.id===showAlarmId&&a.on!==false))showAlarmId=null;
-  if(ADP.sampleBtn&&$('#alList').contains(ADP.sampleBtn))sampleStop();
-  const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1);
-  $('#alList').innerHTML=L.length?L.map(a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div>${showAlarmId&&showAlarmId===a.id?alarmSample(a):''}</div>
-   <div class="acts"><button class="chk" role="switch" aria-checked="${a.on!==false}" data-alon="${esc(a.id)}" aria-label="تشغيل"></button><button class="btn ghost sm" data-aled="${esc(a.id)}">تعديل</button><button class="btn ghost sm" data-aldel="${esc(a.id)}">حذف</button></div></div>`).join('')
+  if(ADP.sampleBtn&&($('#alList').contains(ADP.sampleBtn)||$('#dvList').contains(ADP.sampleBtn)))sampleStop();
+  const L=S.alarms.slice().sort((a,b)=>a.time<b.time?-1:1),wk=new Set(WKS.flatMap(([id])=>wkOf(id))),W=L.filter(a=>wk.has(a)),own=L.filter(a=>!wk.has(a));
+  const card=a=>`<div class="card note"><div><strong style="font-size:22px;font-weight:700">${t12(a.time)}</strong> <span style="font-size:18px">${esc(a.label)}</span><div class="sub">${esc(alDesc(a))}${a.on===false?' · متوقف':''}</div>${showAlarmId&&showAlarmId===a.id?alarmSample(a):''}</div>
+   <div class="acts"><button class="chk" role="switch" aria-checked="${a.on!==false}" data-alon="${esc(a.id)}" aria-label="تشغيل ${esc(a.label)}"></button><button class="btn ghost sm" data-aled="${esc(a.id)}">تعديل</button><button class="btn ghost sm" data-aldel="${esc(a.id)}">حذف</button></div></div>`;
+  $('#dvRow').innerHTML=srowsHtml([wkDef()]);$('#dvList').innerHTML=W.map(card).join('');
+  const ws=$('#wsRows');if(ws)ws.innerHTML=srowsHtml([wkDef(),ocDef()]);
+  $('#alList').innerHTML=own.length?own.map(card).join('')
    :`<div class="empty">${G('لا توجد منبهات بعد. اختر قالبًا من الأعلى أو أنشئ تنبيهًا خاصًّا.','لا توجد منبهات بعد. اختاري قالبًا من الأعلى أو أنشئي تنبيهًا خاصًّا.')}</div>`}
 let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){}
 function markFired(id,k){fired[id]=k||today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
@@ -3766,7 +3792,32 @@ function geoBest(r,last){
   if(new Set(candidates.map(s=>parts(s)[0])).size===1)return candidates[0];
   return local(last)?last:first
 }
-async function geoAreaLookup(g,old){
+/* أقرب القرى والمدن من قائمة GeoNames المرفقة (مصر)، من غير إنترنت ومن غير ما الموقع يخرج من الهاتف.
+   الاسم بيتاخد لوحده بس لو القراءة دقيقة والهاتف ما رجّعش غير المركز أو المحافظة. أقرب نقطة مالهاش اسم عربي = مفيش تخمين.
+   للمدن نصف قطر تقريبي (x[3] بالمتر) عشان اللي على طرف المدينة ما يتنسبش لعزبة جنبها. */
+const geoAdmin=n=>!n||/^(مركز|محافظة)\s/.test(n);
+let geoCand={at:0,L:[]};
+function geoRank(p,lat,lng){
+  const c=Math.cos(lat*Math.PI/180),L=[];
+  for(const x of p){
+    const dy=(x[1]/1e3-lat)*111,dx=(x[2]/1e3-lng)*111*c;if(Math.abs(dy)>7||Math.abs(dx)>7)continue;
+    const d=Math.hypot(dx,dy),r=(x[3]||0)/1e3;L.push({n:x[0],d:r?Math.max(d-r,Math.min(d,.8)):d})
+  }
+  return L.sort((a,b)=>a.d-b.d)
+}
+async function geoPlaces(g){
+  if(!g||g===PR||g.lat<21.9||g.lat>31.8||g.lng<24.6||g.lng>37)return;
+  let p;try{const r=await fetch('data/places-eg.json');p=(await r.json()).p}catch(e){return}
+  if(geoPoint()!==g)return;
+  const L=geoRank(p,g.lat,g.lng),top=L[0],seen=new Set();
+  geoCand={at:g.stamp,L:L.filter(x=>x.n&&x.d<=5&&!seen.has(x.n)&&seen.add(x.n)).slice(0,6).map(x=>x.n)};
+  const own=top&&top.n&&top.d<=3&&geoAdmin(g.name)&&g.fine&&g.meters>0&&g.meters<=500;
+  if(own){g.name=geoClean([top.n,...g.name.split('،')].join('،'));geoStore()}
+  if(!$('#geoEdit')?.open&&!$('#villPick')?.open)drawLater('#ptFull,#qbSet',renderPrayer);
+  if(own&&!g.alias)natPrayer()
+}
+async function geoAreaLookup(g,old){await geoSystemName(g,old);if(!old())await geoPlaces(g)}
+async function geoSystemName(g,old){
   try{
     const P=AN();if(!P||!P.areaName)return;
     const r=await P.areaName({lat:+g.lat.toFixed(3),lng:+g.lng.toFixed(3)});
@@ -4077,21 +4128,24 @@ function prAuto(){const e=$('#ptNx'),v=S.view,ty=typIn('#ptFull,#qbSet');if(!e||
   const n=nextPrayer();ptLine();e.innerHTML=ptNx(n);$('#ptFull .pts').innerHTML=ptChips(n);if(v==='settings'){muteShow();adhanLogFetch()}}
 function geoOptions(){
   const g=geoPoint(),here=g!==PR;
+  const pick=here&&geoCand.at===g.stamp?geoCand.L.filter(n=>n!==geoLabel(true)):[];
   const precision=here&&g.meters?' · هامش الدقة المقدّر '+NUM(g.meters)+' م':'';
   return `<div class="mt">
     ${PR.gps?`<p class="sub" style="overflow-wrap:anywhere">${esc(geoLabel())}${precision}</p>`:''}
     ${GEO()?`<details><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تحسين دقة الموقع</summary>
     <p class="sub">الموقع الدقيق اختياري. تُحفظ القراءة الأدق على الهاتف ولا تُزامَن مع الحساب. للبحث عن اسم القرية قد يتّصل أندرويد بمزوّد الخدمة عبر الإنترنت بإحداثيات مقرّبة قد تحدّد منطقة صغيرة. قد لا يتوفّر الاسم.</p>
     <button type="button" class="btn ghost mt" style="width:100%;min-height:48px" data-precise="1">تحديد الموقع بدقة أعلى</button></details>`:''}
-    ${here?`${!g.alias&&/^(مركز|محافظة)\s/.test(g.name)?'<p class="sub">لم يتوفّر اسم القرية من الهاتف. يمكن إدخاله يدويًّا أدناه.</p>':''}<details id="geoEdit"><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تعديل اسم المنطقة</summary>
+    ${here?`${!g.alias&&/^(مركز|محافظة)\s/.test(g.name)?`<p class="sub">لم يتوفّر اسم القرية. ${pick.length?'يمكن اختياره من الأماكن القريبة أو كتابته':'يمكن كتابته'} أدناه.</p>`:''}${pick.length?`<details id="villPick"><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">اختيار مكان قريب آخر</summary>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${pick.map(n=>`<button type="button" class="btn ghost" data-area-pick="${esc(n)}" style="min-height:48px">${esc(n)}</button>`).join('')}</div>
+    <p class="sub">يتغيّر الاسم المعروض وحده، وتبقى المواقيت والقبلة كما هي.</p></details>`:''}<details id="geoEdit"><summary class="lkx" style="padding:12px 0;min-height:48px;cursor:pointer">تعديل اسم المنطقة</summary>
     <label class="f">اسم القرية أو الحي<input type="text" id="geoAlias" style="min-height:48px" maxlength="40" autocomplete="off" value="${esc(g.alias||'')}" placeholder="${esc((g.name||PR.city).split('،')[0])}"></label>
     <p class="sub">يتغيّر الاسم على هذا الهاتف في التطبيق والودجت والإشعار، وتبقى المواقيت والقبلة كما هي.</p>
     <div class="row mt" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-area-edit="save" style="min-height:48px">حفظ الاسم</button>${g.alias?'<button type="button" class="btn ghost" data-area-edit="reset" style="min-height:48px">الاسم التلقائي</button>':''}</div></details>`:''}
   </div>`
 }
-function geoRename(reset){
+function geoRename(reset,name){
   const g=geoPoint(),el=$('#geoAlias');if(!el||g===PR)return;
-  const alias=reset?'':el.value.trim().replace(/\s+/g,' ');
+  const alias=reset?'':(name||el.value).trim().replace(/\s+/g,' ');
   if(!reset&&(!alias||alias.length>40||/[,،]/.test(alias)||geoClean(alias)!==alias)){toast('اسم غير صالح. المطلوب اسم قرية أو حي واحد.');return}
   const prev=g.alias,anchor=g.anchor;
   g.alias=alias;g.anchor=alias?{lat:g.lat,lng:g.lng}:null;
@@ -4165,6 +4219,7 @@ const OCC=[
   [12,11,'بداية أيام التشريق','أيام التشريق أيام أكل وشرب وذكر لله، من 11 إلى 13 ذي الحجة.','صحيح مسلم (1141)']
 ];
 const ocKey=([m,d])=>'h'+m+'_'+d;
+const OCF=new Set(['h1_9','h1_10','h12_9']);   // مواسم تذكيرها نفسه صيام
 const ocBody=tip=>NUM(tip)+' · الموعد تقديري، والمرجع إعلان بلدك.';
 const ocCfg=()=>{const saved=PR.oc||{},v={on:saved.on||0};
   for(const o of OCC){const k=ocKey(o);v[k]=saved[k]??1}
@@ -4179,11 +4234,11 @@ function ocDef(){return{id:'occasions',ico:'bell',t:'إشعارات مواسم �
   form:v=>ssB('on','تفعيل الإشعارات','',v.on)+(v.on?OCC.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(o=>ssB(ocKey(o),NUM(o[2]),NUM(o[3]),v[ocKey(o)])).join(''):''),
   after:()=>{if($('#ocBox').open)ocRender()}}}
 function ocOpen(key){
-  const open=()=>{if(S.view!=='alarms')return;const box=$('#ocBox');box.open=true;ocRender();
-    requestAnimationFrame(()=>{if(S.view!=='alarms')return;
+  const open=()=>{if(S.view!=='tadhkirat')return;const box=$('#ocBox');box.open=true;ocRender();
+    requestAnimationFrame(()=>{if(S.view!=='tadhkirat')return;
       const card=key&&Array.from(box.querySelectorAll('.ocard')).find(el=>el.dataset.season===key);
       (card||box).scrollIntoView({block:card?'center':'start'})})};
-  if(S.view==='alarms')open();else{window.addEventListener('hashchange',open,{once:true});location.hash='#alarms'}}
+  if(S.view==='tadhkirat')open();else{window.addEventListener('hashchange',open,{once:true});location.hash='#tadhkirat'}}
 function ocNext(){const T=today();if(ocNext.k===T)return ocNext.v;
   const map=new Map(OCC.map(o=>[o[0]+'-'+o[1],o])),res=[],seen=new Set();
   for(let i=0;i<=400&&seen.size<OCC.length;i++){const k=addD(T,i),id=hMonth(k)+'-'+hDay(k);
@@ -4446,7 +4501,7 @@ async function gpsLocate(quiet,precise=false){if(quiet&&geoB)return -1;const old
     const lat=+latitude.toFixed(fine?4:3),lng=+longitude.toFixed(fine?4:3);
     const prev=geoPoint(),near=prev!==PR&&geoNear(prev,lat,lng);
     const meters=Number.isFinite(accuracy)&&accuracy>0?Math.ceil(accuracy):0;
-    if(quiet&&near&&prev.fine&&fine&&prev.meters&&(!meters||meters>Math.max(200,prev.meters*3)))return true;
+    if(quiet&&near&&prev.fine&&fine&&prev.meters&&(!meters||meters>Math.max(200,prev.meters*3))){geoPlaces(prev);return true}
     const [best,bd]=nearCity(lat,lng);
     // Only a coarse grid goes into shared PR. The phone retains the calculation point separately.
     const scale=Math.max(1,Math.round(20*Math.cos(lat*Math.PI/180)));
@@ -4499,11 +4554,12 @@ async function qbOpen(){$('#qbOv').hidden=false;$('#qbDeg').textContent=`${Math.
   if($('#qbOv').hidden)return;if(!QB.on){QB.on=true;addEventListener('deviceorientationabsolute',qbHead);addEventListener('deviceorientation',qbHead)}}
 function qbClose(){$('#qbOv').hidden=true;$('#qbOv').classList.remove('ok');clearTimeout(QB.t);if(QB.on){QB.on=false;removeEventListener('deviceorientationabsolute',qbHead);removeEventListener('deviceorientation',qbHead)}}
 document.addEventListener('visibilitychange',()=>{if(QB.on)qbWait()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-tadhan],[data-precise],[data-area-edit]');if(!b)return;e.preventDefault();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gps],[data-qb],#qbX,[data-tadhan],[data-precise],[data-area-edit],[data-area-pick]');if(!b)return;e.preventDefault();
   if(b.dataset.tadhan){const P=AN(),m=document.getElementById('tadhanMsg');
     if(!P||!P.testAdhan){if(m)m.textContent='التجربة متاحة في تطبيق أندرويد فقط';return}
     if(m)m.textContent='جارِ الجدولة…';
     Promise.resolve(NAT.p).then(()=>P.testAdhan({sec:60})).then(r=>{const v=r&&r.file&&(ADHNAME[r.file]||((PR.custom||[]).find(c=>c.id===r.file)||{}).name);if(m)m.textContent='✓ الأذان التجريبي بعد دقيقة'+(v?' بصوت '+v:'')+' — '+G('أغلق التطبيق أو أقفل الشاشة','أغلقي التطبيق أو أقفلي الشاشة')}).catch(()=>{if(m)m.textContent='تعذّرت جدولة التجربة، '+G('حاول مرة أخرى','حاولي مرة أخرى')})}
+  else if(b.dataset.areaPick)geoRename(false,b.dataset.areaPick);
   else if(b.dataset.areaEdit)geoRename(b.dataset.areaEdit==='reset');
   else if(b.dataset.precise)gpsLocate(false,true);
   else if(b.dataset.gps)gpsLocate(false);else if(b.dataset.qb)qbOpen();else if(b.id==='qbX')qbClose()});
@@ -4637,7 +4693,7 @@ function azDefs(){
    +(AN()?'':'<p class="sub" style="margin:8px 0 0">الصوت يعمل في تطبيق أندرويد.</p>')}]}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ssazp]');if(!b||!SS.d)return;playA(azFile(b.dataset.ssazp,SS.v),'azp'+b.dataset.ssazp)});
 function renderAzk(){const el=$('#azSet');if(!el)return;
-  el.innerHTML=`<h3 class="sgh" style="margin-top:0">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml([...azDefs(),ocDef()])}
+  el.innerHTML=`<h3 class="sgh" style="margin-top:0">طريقة عرض الذكر</h3>${srowsHtml([fszDef()])}<h3 class="sgh">التذكير</h3>${srowsHtml(azDefs())}<h3 class="sgh">تذكيرات الطاعات</h3><div id="wsRows">${srowsHtml([wkDef(),ocDef()])}</div>
    ${AN()&&AN().testAzkar?`<div class="stact"><button type="button" class="btn ghost sm" data-aztest="1">▶ ${G('جرّب','جرّبي')} التذكير بعد دقيقة</button></div><p class="sub" style="margin:6px 0 0">${G('يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلق التطبيق أو اقفل الشاشة لتجرّبه كالحقيقي.','يأتي التذكير بصوته وإشعاره بعد دقيقة كما يأتي في وقته. أغلقي التطبيق أو اقفلي الشاشة لتجرّبيه كالحقيقي.')}</p><p class="sub" id="aztestMsg" style="margin:4px 0 0;color:var(--teal2);font-weight:700"></p>`:''}
    <p class="sub" id="azkLog" style="margin:6px 0 0;opacity:.72;font-size:12px"></p>`;azkLogFetch()}
 /* (build 114) one quiet line: the last adhkar reminder, and why it played or stayed quiet (like the adhan's line) */
@@ -7160,7 +7216,7 @@ function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhk
   if(noV(v)||!S.on&&(MINE.some(m=>m[0]===v)?!MO.includes(v):H.includes(v)))v=first;S.on=1;
   S.view=['today','quran','library','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
   if(S.view!=='adhkar'){if(A.mark)azDrop();if(prevV==='adhkar')A.out=Date.now()}else if(prevV!=='adhkar'&&Date.now()-(A.out||0)>6e5)aFresh();/* الحفظ بيرسم شاشته بس، فاللي بيعرض حاجة اتغيّرت من شاشة تانية بيترسم وهو داخل (الباقي بيرسم نفسه هنا أصلًا) */
-  if(prevV!==S.view)({today:()=>{renderToday(true);ptLine()},subs:renderSubs,alarms:renderPrayer,tadhkirat:renderAlarms,settings:renderSettings}[S.view]||(()=>{}))();if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true);mPad0()}if(S.view==='sebha')renderSebha();if(S.view==='qibla')renderPrayer();if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();if(S.view==='library')renderLibrary();
+  if(prevV!==S.view)({today:()=>{renderToday(true);ptLine()},subs:renderSubs,alarms:renderPrayer,tadhkirat:renderAlarms,settings:renderSettings}[S.view]||(()=>{}))();if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox'].forEach(x=>$(x).hidden=true);mPad0()}if(S.view==='sebha')renderSebha();if(S.view==='qibla'){renderPrayer();const g=geoPoint();if(g!==PR&&geoCand.at!==g.stamp)geoPlaces(g)}if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();if(S.view==='library')renderLibrary();
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));if(S.view==='adhkar')zPin();
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));

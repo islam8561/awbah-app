@@ -182,6 +182,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: استعمال كل جزء
         run: node tools/use.js
+      - name: الموقع واسم القرية، وتذكيرات الطاعات من غير تكرار
+        if: ${{ !cancelled() }}
+        run: node tools/location.js && node tools/companion.js
   # أجهزة على نفس الحساب، وقواعد Firestore و«ورد مشترك»، على محاكي محلي (مفيش اتصال بمشروع أوبة الحقيقي)
   sync:
     runs-on: ubuntu-latest

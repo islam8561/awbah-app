@@ -18,14 +18,16 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     ok(q.some(([k,v])=>k.endsWith('requestPermissions')&&v.permissions.includes('location')),'إذن الدقة باختيار المستخدم',q);
     ok(q.some(([k,v])=>k.endsWith('getCurrentPosition')&&v.maximumAge===0&&v.enableHighAccuracy),'قراءة جديدة دقيقة',q);
     const times=()=>p.ev('JSON.stringify(ptimes(today()))'),before=await times();
-    ok(await p.ev('geoLabel(true)')==='مركز بني مزار','سقط الجزء التالف فقط');
+    ok(await H.until(()=>p.ev("geoLabel()==='بني مزار، مركز بني مزار، محافظة المنيا'"),5000),'سقط الجزء التالف، والاسم من القائمة المرفقة',await p.ev('geoLabel()'));
     ok(await p.ev('natRules().lat===28.4964 && natRules().lng===30.8003'),'الإحداثيات الأدق لجدول الهاتف');
     await p.click('#geoEdit summary');await p.fill('#geoAlias','صندفا');await p.click('[data-area-edit="save"]');
     ok(await p.ev('natPrayerData().city')==='صندفا'&&before===await times(),'تغيير الاسم وحده في الودجت والإشعار');
     ok(await p.ev('!/(صندفا|28[.]496|30[.]800)/.test(localStorage.getItem("prayer"))'),'الاسم والإحداثيات الدقيقة خارج الإعدادات المشتركة');
     ok(await p.ev('geoRestore().alias')==='صندفا','استعادة الاسم محليًا');
     await p.click('#geoEdit summary');await p.click('[data-area-edit="reset"]');
-    ok(await p.ev('natPrayerData().city')==='مركز بني مزار','العودة للاسم التلقائي');
+    ok(await p.ev('natPrayerData().city')==='بني مزار','العودة للاسم التلقائي');
+    await p.click('#villPick summary');const near=await p.locator('[data-area-pick]').allInnerTexts();await p.click('[data-area-pick] >> nth=0');
+    ok(near.length>1&&await p.ev('natPrayerData().city')===near[0]&&before===await times(),'اختيار مكان قريب بضغطة، والمواقيت كما هي',near);
     await p.selectOption('#ptCC','sa');
     ok(await p.ev('localStorage.getItem("geoDevice")===null'),'الاختيار اليدوي يمسح نقطة الهاتف')
   },{R:{'Geolocation.checkPermissions':{coarseLocation:'granted',location:'prompt'},

@@ -3,7 +3,7 @@ const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
 (async()=>{
   const b=await H.chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}), server=await H.serve(H.NEW);
   try{
-    const {p,errs}=await H.open(b,server.url+'#today',{w:360,ls:{onb1:1,wnSeen:999,wfSeen:Date.now()},init:()=>localStorage.setItem('dySeen',new Date().toLocaleDateString('en-CA'))});
+    const {p,errs}=await H.open(b,server.url+'#today',{w:360,ls:{onb1:1,wnSeen:999,wfSeen:Date.now(),prayer:H.base.prayer},init:()=>localStorage.setItem('dySeen',new Date().toLocaleDateString('en-CA'))});
     const ev=f=>p.ev('('+f.toString()+')()');
     const stats=await ev(()=>{
       S.alarms=RM_ALS.map(x=>({...x,on:true}));
@@ -26,7 +26,7 @@ const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
       if(OCC.map(ocKey).sort().join()!==expected.sort().join())throw Error('unexpected seasons '+OCC.map(ocKey));
       if(ocNext().some(x=>!x.source||!x.tip))throw Error('missing season source');
       const all=get(),c=natCal();
-      if(all.some(a=>!expected.some(k=>a.id==='al-rm_oc_'+k&&a.go==='occasions-'+k)))throw Error('season target');
+      if(all.some(a=>!expected.some(k=>a.id.replace(/_[14]$/,m=>expected.includes(a.id.slice(9))?m:'')==='al-rm_oc_'+k&&a.go==='occasions-'+k)))throw Error('season target');
       if(!all.find(a=>a.id==='al-rm_oc_h10_1').b.includes('زكاة الفطر'))throw Error('missing charity reminder');
       const pair=natFixed().filter(a=>/^al-rm_(fast|bid|oc_)/.test(a.id));
       for(let i=1;i<c.g.length;i++){
@@ -37,6 +37,15 @@ const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
         const occ=OCC.some(o=>o[0]===hMonth(next)&&o[1]===hDay(next));
         if(native.filter(id=>id.startsWith('al-rm_oc_')).length!==Number(occ))throw Error('occasion '+k);
       }
+      /* تاسوعاء أو عاشوراء أو عرفة مع اثنين أو خميس: إشعار واحد باسم اليومين. ١١ سنة عشان الحالتين يحصلوا */
+      let both=0;const one=['h1_9','h1_10','h12_9'];
+      for(let i=0;i<4000;i++){const k=addD(today(),i),n=addD(k,1),o=OCC.find(o=>o[0]===hMonth(n)&&o[1]===hDay(n));if(!o||!one.includes(ocKey(o)))continue;
+        const L=alarmsOn(k).filter(a=>/^rm_(fast|bid|oc_)/.test(a.id)),wd=pk(n).getDay(),w=wd===1||wd===4;
+        if(L.length!==1||L[0].go!=='occasions-'+ocKey(o)||L[0].label.startsWith('غدًا '+WDN[wd]+' · ')!==w)throw Error('double fast reminder '+k+' '+L.map(a=>a.label));both+=w}
+      if(both<5)throw Error('no shared days tested '+both);
+      PR.oc.h1_9=PR.oc.h1_10=PR.oc.h12_9=0;
+      for(let i=0;i<4000;i++){const k=addD(today(),i),n=addD(k,1);if(hMonth(n)===12&&hDay(n)===9&&[1,4].includes(pk(n).getDay())&&alarmsOn(k).filter(a=>/^rm_fast/.test(a.id)).length!==1)throw Error('muted season must keep the weekly fast '+k)}
+      PR.oc.h1_9=PR.oc.h1_10=PR.oc.h12_9=1;
       PR.oc.h9_1=0;
       if(get().some(a=>a.id==='al-rm_oc_h9_1'))throw Error('muted Ramadan');
       const active=get().length;PR.oc.on=0;
@@ -61,6 +70,18 @@ const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
     await p.click('[data-ssb="h1_10"]');
     await p.click('#ssOk');
     assert.deepEqual(await p.ev('[PR.oc.on,PR.oc.h1_10,PR.oc.h9_1]'),[1,0,0]);
+    /* نفس النافذة من الإعدادات والصفحة: إيقاف وتشغيل وإنشاء، ومنبّه المستخدم اللي بنفس المعنى ما بيتكررش */
+    await ev(()=>{RM_ALS.forEach(r=>del('alarms/'+r.id));S.alarms=[{id:'mine2',label:'سورة الكهف',time:'13:15',rep:'days',days:[5],on:true},{id:'rm_fast_mon',label:'غدًا الاثنين — نية الصيام',time:'20:00',rep:'days',days:[0],on:true},{id:'doc',label:'حجز عند الدكتور',time:'18:00',rep:'daily',days:[],on:true}];S.alarms.forEach(a=>put('alarms/'+a.id,a,0));renderAlarms()});await H.sleep(400);
+    assert.deepEqual(await ev(()=>[$('#dvList').querySelectorAll('.note').length,$('#alList').querySelectorAll('.note').length,wkDef().val()]),[2,1,'٢ من ٤']);
+    await p.ev("$('#dvBox').open=true");await p.click('#dvRow [data-srow="weekly"]');
+    assert.equal(await p.locator('[data-ssb]').count(),4);
+    assert.match(await p.locator('[data-ssb="rm_kahf"]').innerText(),/١:١٥ م/);
+    for(const id of ['rm_kahf','rm_fast_mon','rm_bid'])await p.click(`[data-ssb="${id}"]`);
+    await p.click('#ssOk');await H.sleep(400);
+    assert.deepEqual(await ev(()=>S.alarms.map(a=>a.id+'@'+a.time+(a.on===false?'-':'+')).sort()),['doc@18:00+','mine2@13:15-','rm_bid@21:00+','rm_fast_mon@20:00-']);
+    assert.equal(await p.ev("$('#wsRows [data-srow=weekly] .sv').textContent"),'١ من ٤');
+    await p.ev("ssOpen('weekly')");await p.click('[data-ssb="rm_fast_mon"]');await p.click('#ssNo');
+    assert.equal(await p.ev("S.alarms.find(a=>a.id==='rm_fast_mon').on"),false);
     await p.ev("location.hash='#today'");
     await p.waitForSelector('#v-today.on');
     for(const [cat,mode] of [['sabah','list'],['masaa','cards']]){
