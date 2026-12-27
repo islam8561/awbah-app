@@ -106,7 +106,7 @@ const FAIL=[],PRESS={},COV={};let done=0,steps=0;
 const OKERR=/net::|ERR_|404|Failed to load resource|is not focusable|play\(\) request was interrupted|The element has no supported sources|no supported source|مش متاح على الهاتف ده/;
 /* فرق في البيانات بعد القفل والفتح مش ضياع: صفحة غلط من بيانات الروبوت (٩٩٩٩) التطبيق بيصلّحها أول ما المصحف يفتح، ويوم جديد في «قائمة المهام» بيتعمل للعرض من مهام اليوم اللي قبله ولسه ما اتلمسش */
 const blank=d=>d&&!d.n&&!d.w&&!d.cel&&!(d.g||[]).length&&!(d.p||[]).some(Boolean)&&!(d.t||[]).some(x=>x.d);
-const norm=(k,a,b)=>v=>{if(!v)return v;if(k==='config/ui'&&v.scSys){v={...v};delete v.scSys}/* حجم خط الهاتف بيتقري مرة، ولو الهاتف ما ردّش بيتسأل تاني مرة */if(k==='config/quran'&&!(v.page<=604))return{...v,page:604};
+const norm=(k,a,b)=>v=>{if(!v)return v;if(k==='config/ui'&&v.scSys){v={...v};delete v.scSys}/* حجم خط الهاتف بيتقري مرة، ولو الهاتف ما ردّش بيتسأل تاني مرة */if(k==='config/ramadan'&&v.qi&&!Object.keys(v.qi.t||{}).length&&!Object.keys(v.qi.q||{}).length)return{...v,qi:0};/* رمضان دخل: السنة بتتكتب في سجل تراويح فاضي، ومفيش ليلة ضاعت */if(k==='config/quran'&&!(v.page<=604))return{...v,page:604};
   if(k==='config/tasks'&&v.days&&a&&b){const days={};for(const j in v.days)if(!(blank(v.days[j])&&!((a.days||{})[j]&&(b.days||{})[j])))days[j]=v.days[j];return{...v,days}}return v};
 async function run(b,sv,seed){const c=cfgOf(seed),r=rngOf(seed*101+11),errs=[],trail=[],did={};let where='';
   const ls={'daftari-db':dataOf(c),ui:c.ui,wnSeen:'9999',dySeen:'2099-01-01',prayer:{asked:1,gps:0,city:c.loc[2],cc:c.loc[1],lat:c.loc[3],lng:c.loc[4]}};if(c.data!=='first')Object.assign(ls,{onb1:'1',bat1:'1',wfAt:'9999999999999'});else{delete ls['daftari-db'];delete ls.prayer;delete ls.ui;delete ls.wnSeen}
