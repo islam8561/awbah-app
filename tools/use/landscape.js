@@ -62,10 +62,10 @@ const name=async()=>{const bad=[];for(const[w,h,z]of[[568,320,130],[640,360,130]
 /* ---------- الشاشات اللي بتملا الشاشة ---------- */
 const boxes=(p,sel)=>p.evaluate(sel=>{const R=[];for(const s of sel)for(const e of document.querySelectorAll(s)){if(!e.getClientRects().length||getComputedStyle(e).display==='none')continue;const q=e.getBoundingClientRect();R.push([s,q.left,q.top,q.right,q.bottom]);if(e.scrollHeight>e.clientHeight+10&&e.matches('p'))R.cut=s}
   const bad=R.cut?[[R.cut,'مش كله باين']]:[];R.forEach((a,i)=>{if(a[1]<-1||a[2]<-1||a[3]>innerWidth+1||a[4]>innerHeight+1)bad.push([a[0],'بره الشاشة',a.slice(1).map(Math.round)]);R.slice(i+1).forEach(c=>{const w=Math.min(a[3],c[3])-Math.max(a[1],c[1]),h=Math.min(a[4],c[4])-Math.max(a[2],c[2]);if(w>2&&h>5)bad.push([a[0],'فوق',c[0],Math.round(w)+'×'+Math.round(h)])})});return bad},sel);
-const SB=['.sebha .st button','#sbText','#sbCount','#sbMeta','#sbMeta + .meta','.sebha .hint2'];
+const SB=['.sebha .st button','#sbText','#sbCount','#sbMeta','#sbDay','#sbNx','.sebha .hint2'];
 const full=async(w,h,z)=>{const x=await open(w,h,{},z),{p}=x,nm=w+'×'+h+(z>100?' بخط '+z+'٪':'');
   await p.evaluate(()=>{location.hash='#sebha'});await sleep(400);await p.ev(`($('#sbGo').click(),1)`);await sleep(300);const bad=[];
-  for(const id of await p.ev(`tbAll().map(x=>x.id)`)){await p.ev(`(SB.sel=${JSON.stringify(id)},SB.count=1234,sbPaint(),1)`).catch(()=>0);const r=await boxes(p,SB);if(r.length)bad.push([id,r[0]])}
+  for(const id of await p.ev(`tbAll().map(x=>x.id)`)){await p.ev(`(SB.sel=${JSON.stringify(id)},SB.count=1234,renderSebha(),1)`).catch(()=>0);const r=await boxes(p,SB);if(r.length)bad.push([id,r[0]])}
   ok(!bad.length,'السبحة الكاملة '+nm+': مفيش كلام فوق كلام ولا بره الشاشة',bad.slice(0,3));
   await p.ev(`($('#sbDark').click(),1)`);await sleep(200);const d=await boxes(p,SB);ok(!d.length,'ونفسها داكنة '+nm,d.slice(0,3));await p.ev(`(sbClose(),1)`);
   /* المشغّل: نص الشاشة بالكتير، وكل أزراره بتتداس */

@@ -111,6 +111,40 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** (27 Dec) «حفظ الصورة» of the weekly harvest: into the phone's gallery (Pictures/أوبة). Android 10+ needs no permission for a
+     *  picture the app itself makes; older phones would need one, so there the page falls back to the share sheet. */
+    @PluginMethod
+    public void savePic(PluginCall call) {
+        final String data = call.getString("data"), name = call.getString("name", "awbah.jpg");
+        if (android.os.Build.VERSION.SDK_INT < 29 || data == null) { call.reject("unsupported"); return; }
+        final Context c = getContext().getApplicationContext();
+        new Thread(() -> {
+            android.content.ContentResolver cr = c.getContentResolver();
+            android.net.Uri u = null;
+            try {
+                byte[] b = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/أوبة");
+                v.put(android.provider.MediaStore.Images.Media.IS_PENDING, 1);
+                u = cr.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new java.io.IOException("insert");
+                try (java.io.OutputStream o = cr.openOutputStream(u)) {
+                    if (o == null) throw new java.io.IOException("open");
+                    o.write(b);
+                }
+                v.clear();
+                v.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0);
+                cr.update(u, v, null, null);
+                call.resolve();
+            } catch (Exception e) {
+                if (u != null) try { cr.delete(u, null, null); } catch (Exception ignored) { }
+                call.reject("save");
+            }
+        }).start();
+    }
+
     /** (build 98) «إسكات ٣٠ دقيقة» from inside the app: min = 0 cancels it */
     @PluginMethod
     public void mute(PluginCall call) {

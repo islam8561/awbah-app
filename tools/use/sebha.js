@@ -17,9 +17,10 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   await sleep(150);
   ok(await p.innerText('#sbCount') === '٣٢', '٣٢ لمسة = ٣٢', await p.innerText('#sbCount'));
   await T.tap(195, 400); await sleep(120);
-  ok(/تمت دورة ١/.test(await p.innerText('#sbMeta')), 'الدورة خلصت', await p.innerText('#sbMeta'));
-  await sleep(800); ok(await p.innerText('#sbCount') === '٠' && /١ دورة/.test(await p.innerText('#sbMeta')), 'العدّاد رجع لصفر، ودورة واحدة', [await p.innerText('#sbCount'), await p.innerText('#sbMeta')]);
-  await vol(); await vol(); await sleep(100); ok(await p.innerText('#sbCount') === '٢', 'زرار الصوت بيعدّ', await p.innerText('#sbCount'));
+  ok(await p.innerText('#sbCount') === '٣٣' && /تمّ/.test(await p.innerText('#sbMeta')) && await p.isVisible('#sbNx') && /الله أكبر/.test(await p.innerText('#sbNx')), 'الدورة خلصت: العدد كامل وزرار التالي', [await p.innerText('#sbCount'), await p.innerText('#sbMeta'), await p.innerText('#sbNx')]);
+  await sleep(1500); ok(await p.innerText('#sbCount') === '٣٣', 'وبتفضل لحد اللمسة الجاية', await p.innerText('#sbCount'));
+  await vol(); await vol(); await sleep(60); ok(/الدورة ٢/.test(await p.innerText('#sbMeta')) && !await p.isVisible('#sbNx'), 'اللمسة اللي بعدها بداية الدورة التانية', await p.innerText('#sbMeta'));
+  await sleep(100); ok(await p.innerText('#sbCount') === '٢', 'زرار الصوت بيعدّ', await p.innerText('#sbCount'));
   await p.click('#sbDark'); await sleep(100); ok(await p.evaluate(() => document.querySelector('#sebha').classList.contains('dark')) && (await calls('dim')).length >= 1, 'شاشة داكنة');
   await p.click('#sbDark'); await p.click('#sbZero'); await sleep(80); ok(await p.innerText('#sbCount') === '٠', 'تصفير');
   await p.click('#sbClose'); await sleep(200); ok(!await p.isVisible('#sebha') && await p.ev(`tbCnt('hamd')`) === 35, 'قفل: العدد في اليوم ٣٥', await p.ev(`tbCnt('hamd')`));
@@ -32,6 +33,18 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   await sleep(150); ok(/أكملتَ هدف اليوم/.test(await p.innerText('#sbMeta')), 'اكتمال الهدف', await p.innerText('#sbMeta'));
   await sleep(800); await T.tap(195, 400); await sleep(100); ok(await p.innerText('#sbCount') === '٦', 'وبعد الهدف بيكمّل عدّ', await p.innerText('#sbCount'));
   await p.evaluate(() => document.querySelector('#sbClose').click()); await sleep(150);
+  /* «التالي»: اللمسة السريعة بعد التمام بتتعدّ، وبعد لحظة الزرار بينقل للذكر اللي بعده */
+  await p.evaluate(() => { location.hash = '#sebha' }); await sleep(200); await p.ev(`(SB.sel='subhan',SB.target=3,sbStart(),1)`); const s0 = await p.ev(`tbCnt('subhan')`), h0 = await p.ev(`tbCnt('hamd')`), nb = async () => { const r = await p.locator('#sbNx').boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2] };
+  for (let i = 0; i < 3; i++) await T.tap(195, 400); await T.tap(...await nb()); await sleep(60); ok(await p.ev(`tbCnt('subhan')`) === s0 + 4 && await p.ev('SB.sel') === 'subhan', 'لمسة سريعة على مكان «التالي» = عدّة', await p.ev(`tbCnt('subhan')`) - s0);
+  await T.tap(195, 400); await T.tap(195, 400); await sleep(800); await p.click('#sbNx'); await sleep(80); ok(await p.ev('SB.sel') === 'hamd' && await p.innerText('#sbCount') === '٠' && await p.ev(`tbCnt('hamd')`) === h0, '«التالي» بينقل للحمد لله من غير ما يعدّ', await p.innerText('#sbText'));
+  /* العقد: الخرز بيتحرك، والاهتزاز: عدّة، وأطول كل ٣٣، وهزّتين عند التمام */
+  ok(await p.evaluate(() => document.querySelectorAll('#sbBeads circle').length) > 4, 'العقد مرسوم');
+  const hp = async () => { await sleep(500); return (await calls('^."Haptics')).map(c => /vibrate/.test(c) ? 'V' : 'i').join('') }, clr = () => p.evaluate(() => { window.__calls.length = 0 });
+  await clr(); await T.tap(195, 400); ok(await hp() === 'i', 'عدّة: هزة خفيفة', await hp()); await clr(); await T.tap(195, 400); await T.tap(195, 400); ok(await hp() === 'iVV', 'التمام: هزّتين', await hp());
+  await p.ev(`(SB.target=0,sbStart(),SB.count=32,1)`); await clr(); await T.tap(195, 400); ok(await hp() === 'V', 'كل ٣٣: هزة أطول', await hp());
+  await p.click('#sbSnd'); ok(await p.ev('UI.fxt') === 1 && await p.getAttribute('#sbSnd', 'aria-pressed') === 'true', 'زرار الصوت من جوّه السبحة'); await p.click('#sbSnd'); await p.evaluate(() => document.querySelector('#sbClose').click()); await sleep(120);
+  await p.click('[data-sbfs="3"]'); ok(await p.ev('UI.fxs') === 3 && await p.getAttribute('[data-sbfs="3"]', 'aria-pressed') === 'true', 'قوة الاهتزاز');
+  await p.click('[data-sbfx="fxv"]'); ok(await p.ev('UI.fxv') === 0, 'مفتاح الاهتزاز'); await p.ev(`(SB.target=0,sbStart(),1)`); await clr(); await T.tap(195, 400); ok(await hp() === '', 'مقفول: من غير هز', await hp()); await p.evaluate(() => document.querySelector('#sbClose').click()); await p.click('[data-sbfx="fxv"]'); await p.click('[data-sbfs="2"]');
   /* ذكر خاص */
   await p.evaluate(() => { const f = document.querySelector('#sbf'); for (let n = f; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true }); await p.fill('#sbf [name="t"]', 'رب اغفر لي'); await p.evaluate(() => document.querySelector('#sbf').requestSubmit()); await sleep(150);
   ok(await p.ev(`SB.sel===CU.tasbih[0].id`) && /رب اغفر لي/.test(await p.innerText('#sbList')), 'ذكر أضفته');

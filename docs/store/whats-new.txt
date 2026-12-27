@@ -4,7 +4,7 @@
 • «ورد مشترك» برمز وبلا أسماء، و«حصاد الأسبوع».
 • المكتبة: تظليل ملوّن وعلامات، ويُحفظ مكانك دائمًا.
 • الودجت بلون التطبيق، وشرح لإضافته على شاومي وهونر.
-• صور للآيات على شكل المصحف المطبوع.
+• ثيمات لرمضان وعشر ذي الحجة، وليل هادئ، وسبحة بشكل جديد.
 • إصلاحات كثيرة في الأذان والمزامنة والمصحف والقارئ.
 </ar>
 <en-US>
@@ -12,7 +12,7 @@
 • Daily memorization: listen, recite, and timely review.
 • Shared wird with a code and no names, and a weekly harvest.
 • Library: color highlights and bookmarks, and your place is always kept.
-• The widget follows the app's colors, with help for adding it on Xiaomi and Honor phones.
-• Verse images that look like the printed mushaf.
+• The widget follows the app's colors, with help for Xiaomi and Honor phones.
+• Ramadan and Dhul-Hijjah themes, a calm night look, a new tasbih.
 • Many fixes to the adhan, sync, the mushaf and the reader.
 </en-US>

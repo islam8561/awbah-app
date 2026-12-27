@@ -2,7 +2,7 @@
    كل واحد: شغال = بيحصل، ومتوقف = ما بيحصلش، والتغيير من نافذة الإعداد نفسها. (باقي الإعدادات في tools/settings.js) */
 const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
 const SND = `;(()=>{window.__osc=0;const c=AudioContext.prototype.createOscillator;AudioContext.prototype.createOscillator=function(){window.__osc++;return c.call(this)}})()`;
-const at = d => `;(()=>{const D=Date,o=new D('${d}T11:00:00+02:00').getTime()-D.now();window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+o)}static now(){return D.now()+o}}})()`;
+const at = d => `;(()=>{const D=Date;window.__o=new D('${d}T11:00:00+02:00').getTime()-D.now();window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+window.__o)}static now(){return D.now()+window.__o}}})()`;
 (async () => {
   const sv = await H.serve(process.env.WWW || H.NEW, 0), b = await H.chromium.launch(), all = [];
   const open = async (o = {}) => { const x = await H.open(b, sv.url, { ls: { ...H.base, ...(o.ls || {}), ui: { ...H.base.ui, ...(o.ui || {}) } }, w: 390, h: 800, init: o.init, ctx: o.ctx }); all.push(x); await sleep(400);
@@ -39,12 +39,27 @@ const at = d => `;(()=>{const D=Date,o=new D('${d}T11:00:00+02:00').getTime()-D.
     ok(await go(), 'الورد أولًا: النافذة بتظهر'); await set('wf', 0); await p.evaluate(() => { location.hash = '#today' }); await sleep(150); ok(!await go(), 'متوقف: ما بتظهرش'); await set('wf', 1); await p.evaluate(() => { location.hash = '#today' }); await sleep(150); ok(await go(), 'ورجعت تظهر') })());
 
   /* ٥) حصاد الأسبوع يوم الجمعة ٢٥ ديسمبر */
-  P.push((async () => { const { p, set, vis } = await open({ init: at('2026-12-25') }); await p.ev(`(setV('fajr',2),setV('dhuhr',2),1)`); await sleep(400); const go = async () => { await p.evaluate(() => { location.hash = '#today' }); await sleep(250); return [await vis('#hvCard'), await p.evaluate(() => !!document.querySelector('#week [data-hvopen],#v-today [data-hvopen]:not(#hvCard [data-hvopen])'))] };
+  P.push((async () => { const { p, set, vis } = await open({ init: at('2026-12-25') }); await p.ev(`(setV('fajr',2,'2026-12-23'),setV('dhuhr',2,'2026-12-23'),1)`); await sleep(400); const go = async () => { await p.evaluate(() => { location.hash = '#today' }); await sleep(250); return [await vis('#hvCard'), await p.evaluate(() => !!document.querySelector('#week [data-hvopen]'))] };
     let r = await go(); ok(r[0], 'الحصاد: الكارت باين يوم الجمعة', r); await set('hv', 0); let r2 = await go(); ok(!r2[0] && !r2[1], 'مخفي: لا الكارت ولا زراره', r2); await set('hv', 1); r2 = await go(); ok(r2[0] && r2[1] === r[1], 'ورجع', r2) })());
 
   /* ٦) زينة المواسم أول يوم في رمضان */
-  P.push((async () => { const { p, set, vis } = await open({ init: at('2027-02-09') }); const go = async () => [await p.evaluate(() => document.documentElement.dataset.season || ''), await vis('#ssnBar')];
-    let r = await go(); ok(r[0] === 'ram' && r[1], 'الزينة: سطر رمضان باين', r); await set('ssn', 0); r = await go(); ok(!r[0] && !r[1], 'متوقفة: اختفت', r); await set('ssn', 1); r = await go(); ok(r[0] === 'ram' && r[1], 'ورجعت', r) })());
+  P.push((async () => { const { p, set, vis } = await open({ init: at('2027-02-09') }); const go = async () => [await p.evaluate(() => document.documentElement.dataset.season || ''), await vis('#ssnCard .ssc')];
+    let r = await go(); ok(r[0] === 'ram' && r[1], 'الزينة: بطاقة رمضان باينة', r); const sw = async k => { await p.evaluate(() => { location.hash = '#settings' }); await sleep(150); await p.evaluate(k => document.querySelector(`[data-ssw="${k}"]`).click(), k); await sleep(100); await p.evaluate(() => { location.hash = '#today' }); await sleep(250) };
+    await sw('ssn'); r = await go(); ok(!r[0] && !r[1], 'متوقفة: اختفت', r); await sw('ssn'); r = await go(); ok(r[0] === 'ram' && r[1], 'ورجعت', r);
+    /* بنود رمضان: بتتسجّل، وبتفضل بعد قفل التطبيق وفتحه */
+    await p.click('#ssnIts [data-ssi="fast"]'); await p.click('#ssnIts [data-qit]'); await sleep(500); ok((await p.evaluate(() => [...document.querySelectorAll('#ssnIts [role=checkbox]')].map(e => e.getAttribute('aria-checked')).join())) === 'true,true', 'صيام اليوم والتراويح');
+    await p.reload(); await sleep(900); await p.evaluate(() => { location.hash = '#today' }); await sleep(250); ok((await p.evaluate(() => [...document.querySelectorAll('#ssnIts [role=checkbox]')].map(e => e.getAttribute('aria-checked')).join())) === 'true,true', 'وبعد فتح التطبيق من جديد لسه متسجّلين');
+    /* الليل الهادئ: من العشاء للفجر، ومفتاحه، والمعاينة بترجّع كل حاجة زي ما كانت */
+    const st = () => p.evaluate(() => { const d = document.documentElement.dataset; return [d.night || '', d.mode || '', d.hd || ''] });
+    const at2 = async t => { await p.ev(`(window.__o+=new Date('${t}').getTime()-Date.now(),S.cur=today(),skyUpdate(),seasonApply(),1)`); await sleep(100) };
+    await p.ev(`(UI.mode='auto',applyUI(),1)`);
+    await at2('2027-03-20T14:00:00+02:00'); r = await st(); ok(r.join() === ',,', 'الضهر: من غير ليل', r);
+    await at2('2027-03-20T22:00:00+02:00'); r = await st(); ok(r.join() === '1,dark,night' && await vis('#ssnCard .ngt') && await vis('#ssnIts [data-ssi="witr"]'), 'بعد العشا: ليل هادي وبطاقة أذكار النوم والوتر', r);
+    await at2('2027-03-21T02:00:00+02:00'); await p.evaluate(() => { location.hash = '#adhkar' }); await sleep(100); await p.evaluate(() => { location.hash = '#today' }); await sleep(250); r = await st(); ok(r[0] === '1', 'وبعد نص الليل', r); await p.click('#ssnIts [data-ssi="witr"]'); await sleep(80); ok(await p.ev(`day('2027-03-20').v.witr`) === 1 && !await p.ev(`day('2027-03-21').v.witr`), 'الوتر بعد نص الليل بيتسجّل لليلة امبارح');
+    await at2('2027-03-21T08:00:00+02:00'); r = await st(); ok(r.join() === ',,', 'الصبح: رجع زي ما كان', r);
+    await at2('2027-03-21T22:00:00+02:00'); await sw('qn'); r = await st(); ok(r.join() === ',,' && await p.ev('UI.qn') === 0, 'المفتاح بيقفله', r); await sw('qn'); r = await st(); ok(r[0] === '1', 'وبيرجّعه', r);
+    await p.ev(`(UI.qn=undefined,UI.mode='light',applyUI(),1)`); r = await st(); ok(r.join() === ',light,', 'اللي اختار «فاتح» بنفسه: فاتح بالليل كمان', r);
+    await p.evaluate(() => { location.hash = '#settings' }); await sleep(200); await p.evaluate(() => document.querySelector('[data-ssv="ram"]').click()); await sleep(150); r = await st(); ok(r[2] === 'ram', 'المعاينة شغالة', r); await sleep(6300); r = await st(); ok(r.join() === ',light,', 'وبعد ٦ ثواني كل حاجة رجعت', r) })());
 
   /* ٧) الأرقام حسب لغة الهاتف */
   P.push((async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, locale: 'en-US', timezoneId: 'Africa/Cairo' }); await ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname) && /^http/.test(u.toString()), r => r.abort());

@@ -22,7 +22,7 @@ if(process.env.SKYTINT){COMBOS.length=0;for(const m of ['light','dark'])for(cons
 const GREENISH=new Set(['awbah','teal','sky']);
 /* باهت عن قصد (المحدّد، السبب) */
 const EXT=[['[disabled],[aria-disabled=true]','زرار متوقّف: WCAG 1.4.3 بيستثنيه'],['.zk.done','ذكر اكتمل: بيبهت عشان العين تروح للي بعده'],['.hfopt.off','اختيار اتقفل بعد الإجابة'],
- ['.sebha.dark p,.sebha.dark .big,.sebha.dark .meta,.sebha.dark .hint2','«شاشة داكنة»: العدّ باللمس، والشاشة سودا عشان ما تشدّش العين'],['.khc .bar i','شريط الختمة باللون اللي المستخدم اختاره، والنسبة مكتوبة جنبه']];
+ ['.sebha.dark p,.sebha.dark .big,.sebha.dark .meta,.sebha.dark .hint2','«شاشة داكنة»: العدّ باللمس، والشاشة سودا عشان ما تشدّش العين'],['.khc .bar i','شريط الختمة باللون اللي المستخدم اختاره، والنسبة مكتوبة جنبه'],['.hvc .pl','رسمة النبتة ورا كارت الحصاد']];
 /* أخضر عن قصد في أي مظهر */
 const EXG=[['.wgSample','عيّنة الودجت تعرض لون الودجت المستقل عن مظهر التطبيق'],['.khbm,.khc .bar i','لون الختمة اللي المستخدم اختاره'],['.lqc[data-hl]','لون التظليل اللي المستخدم اختاره'],['#onb','شاشات البداية: بتظهر مرة واحدة بألوان أوبة، قبل ما المستخدم يختار مظهر'],['#shTh','أشكال بطاقة المشاركة'],['.ssw','عيّنات «اللون» نفسها'],['.hlcol','ألوان التظليل نفسها'],['.tkth','ألوان قائمة المهام نفسها'],['.tick.us','مكتوب تحتها «والخضراء = اقتباساتك»']];
 
@@ -112,14 +112,15 @@ const go=h=>`(location.hash='#${h}',1)`,OPEN=`document.querySelectorAll('.view.o
 /* [الجزء، الاسم، كود الفتح، انتظار، كود القفل] */
 const day0=`(S.cur=today(),S._sig=null,renderToday(true),1)`,off0=`(window.__off=0,S.cur=today(),S._sig=null,renderToday(true),1)`;
 const SC=[
- [1,'المحاسبة',go('today'),900],[1,'المحاسبة مفتوحة',OPEN,400],...['ram','eid','dhul'].map(x=>[1,'موسم '+x,`(window.__SEASON={id:'${x}',t:'رمضان كريم · اليوم ٥ من رمضان'},seasonApply(),scrollTo(0,0),1)`,150,`(window.__SEASON=null,seasonApply(),1)`]),
+ [1,'المحاسبة',go('today'),900],[1,'المحاسبة مفتوحة',OPEN,400],...['ram','eid','dhul'].map(x=>[1,'موسم '+x,`(window.__SEASON={id:'${x}',d:5,t:'رمضان كريم · اليوم ٥ من رمضان'},seasonApply(),scrollTo(0,0),1)`,200,`(window.__SEASON=null,seasonApply(),1)`]),
+ [1,'الليل الهادئ',`(window.__NIGHT=1,skyUpdate(),1)`,300],[1,'الليل الهادئ: الأذكار',go('adhkar'),500],[1,'الليل الهادئ: المصحف',go('quran'),1200],[1,'الليل الهادئ: الصلاة',go('alarms'),500],[1,'الليل الهادئ: الإعدادات',go('settings'),500],[1,'الليل الهادئ: المزيد والسبحة',go('sebha'),400,`(window.__NIGHT=0,skyUpdate(),location.hash='#today',1)`],
  ...[0,1,2,3].map(i=>[1,'قوس '+i,`(()=>{const id=FARD[${i}].id;ARS[S.cur]=id;renderToday(true);scrollTo(0,0);return 1})()`,250]),
  [1,'بطاقة الآن',`(()=>{const k=today(),t=ptimes(k);renderNow(k,{v:{}},shown(),t,t.fajr);return 1})()`,250,day0],
  [1,'صلاة فات وقتها',`(window.__off=5*3600e3,S._sig=null,renderToday(true),1)`,250,`(window.__off=0,S._sig=null,renderToday(true),1)`],
- [1,'كيف صليت',`prOpen('asr')`,250,`$('#prSheet').hidden=true`],[1,'حصاد الأسبوع','hvOpen()',400,`$('#hvSheet').hidden=true`],[1,'سنن الجمعة','frOpen()',250,`$('#frSheet').hidden=true`],
+ [1,'كيف صليت',`prOpen('asr')`,250,`$('#prSheet').hidden=true`],[1,'حصاد الأسبوع','(hvOpen(),1)',400],[1,'مشاركة الحصاد','(hvShare(hvOf(today())),1)',1200,`(hvShut(),location.hash='#today',1)`],[1,'سنن الجمعة','frOpen()',250,`$('#frSheet').hidden=true`],
  [1,'يوم تاني',`(location.hash='#today',S.cur=addD(today(),-1),S._sig=null,renderToday(true),scrollTo(0,0),1)`,300,day0],
  [1,'يوم جمعة',`(()=>{let k=today();while(pk(k).getDay()!==5)k=addD(k,-1);S.cur=k;ARS[k]='dhuhr';S._sig=null;renderToday(true);return 1})()`,300,day0],
- [1,'كارت حصاد الأسبوع',`(window.__off=2*864e5,localStorage.removeItem('hvSeen'),S.cur=today(),S._sig=null,renderToday(true),1)`,300,off0],
+ [1,'كارت حصاد الأسبوع',`(window.__off=(((5-new Date().getDay()+7)%7)*864e5+(12-new Date().getHours())*36e5),localStorage.removeItem('hvSeen'),S.cur=today(),S._sig=null,renderToday(true),1)`,300,off0],
  [1,'قيام الليل مسجّل',`(()=>{const v=day(today()).v;v.qy=50;S._sig=null;renderToday(true);OPENS=[...document.querySelectorAll('#v-today details')].filter(d=>!d.open);OPENS.forEach(d=>d.open=true);return 1})()`,300,`(delete day(today()).v.qy,S._sig=null,renderToday(true),1)`],
  [1,'ورد مشترك: كل الأنواع',`(GR0=GR.me,GR.me=[...GR.me,{id:'ABCDE12346',t:'ورد باسم كتبه غيري',k:'done',n:0,d:0,c:0,at:Date.now()},{id:'ABCDE12347',t:'صدقة الجمعة',k:'sadaqa',n:0,d:0,c:0,at:Date.now()},{id:'ABCDE12348',t:'صدقة',k:'sadaqa',own:1,n:0,d:0,c:0,at:Date.now()}],GR.amt={},GR.cur=false,renderGr(),1)`,300],[1,'ورد مشترك: العملة',`(GR.cur=true,renderGr(),1)`,250,`(GR.cur=false,GR.me=GR0,renderGr(),1)`],
  [1,'ورد مشترك باسم آخر',`(grSheet('new'),GR.ui.pick=GRP0.length,GR.ui.k='count',grSheet(),1)`,250,`(GR.ui.pick=0,GR.ui.k='',$('#grSheet').hidden=true,1)`],
@@ -139,7 +140,7 @@ const SC=[
  [2,'علامة المصحف',`(Q.mark=50,qMeta(Q.page),$('#qToolBox').hidden=false,1)`,250,`$('#qToolBox').hidden=true`],[2,'تمرير تلقائي','mAuto(1)',250,'mAuto(0)'],
  [2,'ختمات خلصت',`(()=>{KL0=JSON.stringify(KH);const[a,b]=KH.list;a.done=today();b.p=khB(b);b.nx=khG1(b);KH.a=b.id;khRow();khRender();$('#qKhBox').hidden=false;return 1})()`,300,`$('#qKhBox').hidden=true`],[2,'ختمة في موضع تاني',`(qTools(true),khRow(),1)`,250,`(Object.assign(KH,JSON.parse(KL0)),khRow(),1)`],
  [2,'أيام الختمة',`(khNew(),$('#khDaysB').click(),1)`,300,'khClose()'],[2,'إنشاء ختمة','khNew()',300,'khClose()'],[2,'قيام الليل','qyOpen()',300,`$('#qySheet').hidden=true`],[2,'قف هنا القيام',`(()=>{document.querySelectorAll('.ml span').forEach((s,i)=>{if(i>20&&i<30)s.classList.add('mqstop');if(i>30&&i<40)s.classList.add('mqkh')});return 1})()`,250],
- [2,'ورد اليوم',`(()=>{const k=KH.list[0];$('#wfS').textContent=k.n;$('#wfB').innerHTML=khWirdHTML(k);$('#wfOv').hidden=false;return 1})()`,300,`$('#wfOv').hidden=true`],
+ [2,'ورد اليوم',`(()=>{const k=KH.list[0];wfShow(k);return 1})()`,300,`$('#wfOv').hidden=true`],
  [2,'سورة الكهف',`(location.hash='#today',kahfSheet(),1)`,1200,`$('#kfSheet').hidden=true`],
  [2,'الحفظ',go('hifz'),900],[2,'خطة الحفظ',`(()=>{$('#hfS').value='67';$('#hfA').value=1;$('#hfB').value=30;$('#hfPer').value='3';$('#hfForm').requestSubmit();return 1})()`,500],
  [2,'اختبار الحفظ',`(()=>{const c=$('#hfQuiz');c.insertAdjacentHTML('beforeend','<div class="hfopts"><button class="hfopt ok">صح</button><button class="hfopt bad">غلط</button><button class="hfopt off">باقي</button></div><p class="hfres">أحسنت</p><div class="hfbar"><i style="width:40%"></i></div>');return 1})()`,200],
@@ -169,7 +170,7 @@ const SC=[
  [4,'الأذكار',go('adhkar'),700],[4,'الأذكار بطاقات',`(UI.zv='cards',saveUI(),A._sc=null,renderAdhkar(),1)`,500,`(UI.zv='list',saveUI(),A._sc=null,renderAdhkar(),1)`],[4,'ذكر مكتمل',`(()=>{const z=document.querySelector('#aList .zk .zc');for(let i=0;i<3&&z;i++)z.click();document.querySelectorAll('#aList .zk').forEach((x,i)=>{if(i===1)x.classList.add('done')});return 1})()`,300],
  [4,'الأذكار: حجم الخط وذكر مضاف',`(A.fs=1,CU.adhkar.push({id:'zz',cat:A.cat,t:'ذكر أضفته أنا',n:3,s:''}),A.left=null,PAP={cat:A.cat,i:2},renderAdhkar(),1)`,300,`(A.fs=0,CU.adhkar=CU.adhkar.filter(x=>x.id!=='zz'),A.left=null,PAP={cat:'',i:-1},renderAdhkar(),1)`],[4,'استمع وردّد',`(LR.on=true,renderAdhkar(),1)`,300,`(LR.on=false,renderAdhkar(),1)`],
  [4,'السبحة بذكر مضاف',`(location.hash='#sebha',CU.tasbih.push({id:'zt',t:'ذكر طويل أضفته أنا بنفسي',cu:1}),renderSebha(),1)`,500,`(CU.tasbih=CU.tasbih.filter(x=>x.id!=='zt'),renderSebha(),1)`],
- [4,'السبحة',go('sebha'),500],[4,'السبحة مفتوحة',OPEN,250],[4,'سبحة كاملة',`(SB.sel='istg',renderSebha(),$('#sbGo').click(),sbInc(),1)`,400],[4,'سبحة تمّت',`$('#sebha').classList.add('done')`,200,`$('#sebha').classList.remove('done')`],[4,'سبحة داكنة',`$('#sbDark').click()`,300,'sbClose()'],
+ [4,'السبحة',go('sebha'),500],[4,'السبحة مفتوحة',OPEN,250],[4,'سبحة كاملة',`(SB.sel='istg',renderSebha(),$('#sbGo').click(),sbInc(),1)`,400],[4,'سبحة تمّت',`(SB.sel='subhan',SB.target=3,sbStart(),sbInc(),sbInc(),sbInc(),1)`,400],[4,'سبحة داكنة',`$('#sbDark').click()`,300,'sbClose()'],
  [4,'الصلاة',go('alarms'),700],[4,'الصلاة مفتوحة',OPEN,500],
  [4,'التذكيرات الأسبوعية والشهرية',`(ssOpen('weekly'),1)`,250,`ssClose()`],
  [4,'اختيار المناسبات',`(ssOpen('occasions'),SS.v.on=1,ssPaint(),1)`,250,`ssClose()`],
@@ -217,7 +218,8 @@ async function run(){fs.mkdirSync(OUT,{recursive:true});
   const T=[],G=[],ST=new Set();let n=0;const CB=COMBOS.filter(c=>!ONLY||c.look===ONLY&&ONLY!=='awbah'||c.k===ONLY);
   /* المظهر بيتكتب في المحفوظ كمان: أي حفظ في التطبيق بيرجّع UI من المخزن، فكان بيتقاس مظهر تاني من غير ما نحس */
   const set=(c,after)=>p.ev(`(()=>{UI.look='${c.look}';UI.theme='${c.theme}';UI.mode='${c.m}';try{localStorage.setItem('ui',JSON.stringify(UI));const w=(S.db.L||S.db)._raw();if(w['config/ui'])w['config/ui']={...w['config/ui'],look:UI.look,theme:UI.theme,mode:UI.mode}}catch(e){}applyUI();${c.look==='sky'?`document.documentElement.dataset.sky='${c.sky||(c.m==='dark'?'night':'day')}';`:''}return ${after||1}})()`);
-  const measure=async name=>{for(const c of CB){let r;for(let k=0;k<4;k++){r=await set(c,`{...__audit({green:${!GREENISH.has(c.k)}}),at:UI.look+UI.theme+UI.mode+(document.documentElement.dataset.look||'awbah')+document.documentElement.dataset.mode}`);if(r.at===c.look+c.theme+c.m+c.look+c.m)break;if(k===3)console.log(`! ${name}: المظهر مش ثابت على ${c.n} (${r.at})`)}const nm=c.n+(c.m==='dark'?' غامق':' فاتح');r.T.forEach(x=>T.push({...x,n:nm,s:name}));r.GR.forEach(x=>G.push({...x,n:nm,s:name}));
+  /* في «الليل الهادئ» الشاشة ليلية مهما كان الاختيار: مرة واحدة للمظهر تكفي */
+  const measure=async name=>{const ngt=await p.ev('SSN.n');for(const c of CB){if(ngt&&c.m!=='dark')continue;let r;for(let k=0;k<4;k++){r=await set(c,`{...__audit({green:${!GREENISH.has(c.k)}}),at:UI.look+UI.theme+UI.mode+(document.documentElement.dataset.look||'awbah')+document.documentElement.dataset.mode}`);if(r.at===c.look+c.theme+c.m+c.look+c.m)break;if(k===3)console.log(`! ${name}: المظهر مش ثابت على ${c.n} (${r.at})`)}const nm=c.n+(c.m==='dark'?' غامق':' فاتح');r.T.forEach(x=>T.push({...x,n:nm,s:name}));r.GR.forEach(x=>G.push({...x,n:nm,s:name}));
       if(SHOTS&&(c.look==='rose'||process.env.ALLSHOTS)){await set(c);await p.screenshot({path:`${SHOTS}/${String(PART)+String(n).padStart(2,'0')}-${name.replace(/ /g,'_')}-${c.k}-${c.m}.png`});if(await p.ev(`UI.look+UI.theme`)!==c.look+c.theme)console.log(`! ${name}: الصورة مش بمظهر ${c.n}`)}}};
   const step=async(name,code,w,cl)=>{try{await p.ev(`(()=>{try{${/^\(|^[a-zA-Z$]/.test(code)?'return '+code.replace(/;1$/,''):code}}catch(e){return 'ERR '+e.message}})()`).then(v=>{if(v===false||v===0||typeof v==='string'&&v.startsWith('ERR'))console.log(`! ${name}: ${v}`)});await H.sleep(w||300);await measure(name);n++;
       if(cl)await p.ev(`(()=>{try{${cl}}catch(e){}return 1})()`)}catch(e){console.log(`! ${name}: ${String(e.message).split('\n')[0]}`)}};

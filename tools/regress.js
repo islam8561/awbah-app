@@ -331,7 +331,7 @@ P.odd=async(b,url)=>{const E=[];for(const [n,rec] of [['من غير v',{d:'2026-
  const db={};for(const k of ['2026-12-23','2026-12-22','2026-12-18'])db['days/'+k]=typeof rec==='string'?rec:{...rec,d:k,_t:1};
  const x=await H.open(b,url,{ls:{...H.base,'daftari-db':db},init:clk('2026-12-25T12:30:00+02:00')}),p=x.p;await sleep(300);
  for(const h of ['shukr','stats','today','ramadan','adhkar'])await p.evaluate(async h=>{location.hash='#'+h;await new Promise(r=>setTimeout(r,90))},h);
- await p.ev(`(()=>{for(const k of ['2026-12-23','2026-12-22']){S.cur=k;renderToday()}hvData(wkStart('2026-12-23'));setV('fajr',1,'2026-12-23');grSet(['أهلي'])})()`).catch(e=>E.push(n+': '+String(e.message).split('\n')[0]));
+ await p.ev(`(()=>{for(const k of ['2026-12-23','2026-12-22']){S.cur=k;renderToday()}hvData(hvOf('2026-12-23'));setV('fajr',1,'2026-12-23');grSet(['أهلي'])})()`).catch(e=>E.push(n+': '+String(e.message).split('\n')[0]));
  E.push(...x.errs.map(e=>n+': '+e));await x.ctx.close()}ok(!E.length,'سجلات أيام ناقصة أو بشكل قديم: كل الشاشات شغالة والتسجيل شغال',E)};
 /* رمضان بعد ما يعدّي، والختمة في رمضان اللي بعده */
 P.ram2=async(b,url)=>{const x=await H.open(b,url,{ls:{...H.base,ui:{...H.base.ui,addr:'f'}},init:clk('2026-03-25T12:00:00+02:00')}),p=x.p;await p.evaluate(()=>{location.hash='#nisa'});await sleep(400);
