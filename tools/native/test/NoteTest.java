@@ -86,10 +86,10 @@ public class NoteTest extends Sim{
 
   /** «إسكات ٣٠ دقيقة»: الإشعار بيوصل من غير صوت ولا اهتزاز، ومن أي زرار كل صوت شغال بيسكت */
   @Test public void mute()throws Exception{String raw=read("new_full.json");JSONObject d=J(raw);long t0=day0(d,9,0);boot(t0);sync(raw);long due=armed();to(due-5*MIN);PrayerCore.setMute(app,now()+30*MIN);PrayerCore.hush(app);to(due);
-    PrayerNotes.fire(app);boolean seen=false;for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications())if(x.getId()>=7101&&(x.getId()<=7108||x.getId()>=0x10000000)){seen=true;Notification n=x.getNotification();
+    PrayerNotes.fire(app);boolean seen=false;for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications())if(x.getId()>=7101&&(x.getId()<=7109||x.getId()>=0x10000000)){seen=true;Notification n=x.getNotification();
       ok("silent".equals(n.getGroup())&&n.getGroupAlertBehavior()==Notification.GROUP_ALERT_SUMMARY||n.getGroupAlertBehavior()!=Notification.GROUP_ALERT_ALL,"الإشعار وقت الإسكات صامت (group "+n.getGroup()+" "+n.getGroupAlertBehavior()+")");}
     ok(seen,"والإشعار نفسه وصل");nm.cancelAll();
-    PrayerCore.setMute(app,0);to(due+HOUR);sync(raw);due=armed();to(due);PrayerNotes.fire(app);for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications())if(x.getId()>=7101&&(x.getId()<=7108||x.getId()>=0x10000000))ok(x.getNotification().getGroupAlertBehavior()==Notification.GROUP_ALERT_ALL,"وبعد الإسكات بصوته");nm.cancelAll();
+    PrayerCore.setMute(app,0);to(due+HOUR);sync(raw);due=armed();to(due);PrayerNotes.fire(app);for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications())if(x.getId()>=7101&&(x.getId()<=7109||x.getId()>=0x10000000))ok(x.getNotification().getGroupAlertBehavior()==Notification.GROUP_ALERT_ALL,"وبعد الإسكات بصوته");nm.cancelAll();
     // الأذكار شغالة
     app.startForegroundService(new Intent(app,AzkarService.class).putExtra("k","s").putExtra("test",true));pump();AzkarService z=AzkarService.inst;ok(z!=null&&z.mp!=null,"الأذكار شغالة");PrayerCore.hush(app);pump();ok(AzkarService.inst==null&&(z==null||z.mp==null),"الإسكات وقّف صوتها");
     boolean st=false;for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications())if(x.getId()==AzkarService.ID)st=true;ok(st,"وتذكيرها فضل");

@@ -88,6 +88,11 @@ const at=(k,h,m,tz)=>{const w=Date.UTC(...k.split('-').map((x,i)=>i===1?x-1:+x),
   if(C.pr.third){({ctx,pg}=await open(C,'/index.html',at(C.d0.slice(0,10),0,30,C.tz)));
    const r=JSON.parse(await pg.evaluate(()=>__T(`S.alarms=[];JSON.stringify({d:natPrayerData(),now:Date.now(),f:ptimes(today()).fajr.getTime(),m:ptimes(addD(today(),-1)).maghrib.getTime()})`)));await ctx.close();
    const L=(await java(C,{data:r.d,now:r.now,to:r.f})).filter(x=>/الثلث الأخير/.test(x.title)),want=Math.round((r.f-(r.f-r.m)/3)/60000)*60000;const ok=L.length===1&&Math.abs(L[0].at-want)<=60000&&L[0].at>r.now;if(!ok)bad++;
-   console.log(`${ok?'✓':'✗'} ${C.name} · مزامنة ١٢:٣٠ بعد نص الليل: الثلث الأخير الليلة دي${ok?'':' → '+JSON.stringify([L,new Date(want).toISOString()])}`)}}));
+   console.log(`${ok?'✓':'✗'} ${C.name} · مزامنة ١٢:٣٠ بعد نص الليل: الثلث الأخير الليلة دي${ok?'':' → '+JSON.stringify([L,new Date(want).toISOString()])}`)}
+  // الشروق (بعد ١٨٩، ما كانش موجود في الجدولة القديمة): ٣٠ يوم من غير فتح، كل يوم مرة في وقت الشروق اللي الصفحة بتحسبه
+  if(C.pr.third){({ctx,pg}=await open(C,'/index.html',C.d0));
+   const r=JSON.parse(await pg.evaluate(()=>__T(`S.alarms=[];PR.sun=1;JSON.stringify({d:natPrayerData(),now:Date.now(),w:Array.from({length:30},(_,i)=>ptimes(addD(today(),i+1)).sunrise.getTime())})`)));await ctx.close();
+   const L=(await java(C,{data:r.d,now:r.now,to:r.w[29]+36e5,step:864e5})).filter(x=>/أشرقت الشمس/.test(x.title)&&x.at>=r.w[0]-6e4),ok=L.length===30&&L.every((x,i)=>Math.abs(x.at-r.w[i])<60000);if(!ok)bad++;
+   console.log(`${ok?'✓':'✗'} ${C.name} · الشروق ٣٠ يوم${ok?'':' → '+L.length}`)}}));
  await br.close();srv.close();fs.rmSync(TMP,{recursive:true,force:true});
  console.log(bad?`\n✗ ${bad} حالة فيها اختلاف`:'\n✓ الإشعارات من الموبايل بعد ٢٠ يوم من غير فتح = اللي كان التطبيق هيعمله بالظبط');process.exit(bad?1:0)})();

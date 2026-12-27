@@ -57,7 +57,8 @@ public class IqamaService extends Service {
         if (at > 0 && now > at + 5 * 60000L) { startFg(); end(); return START_NOT_STICKY; }   // too late to be of any use
         startFg();
         // the page is on screen: it shows the iqama itself, so this side stays quiet
-        if (PrayerCore.foreground) { end(); return START_NOT_STICKY; }
+        // (المعاينة بتشتغل والتطبيق مفتوح)
+        if (PrayerCore.foreground && !intent.getBooleanExtra("test", false)) { end(); return START_NOT_STICKY; }
         // a silent phone, an adhan still playing, «إسكات ٣٠ دقيقة» (بعد ١٧٧، زي AzkarService) or a real call:
         // the notification stays for a few seconds, without a voice
         if (PrayerCore.silentMode(this) || AdhanService.playing || PrayerCore.muted(this) || AdhanService.inCall(this)) {

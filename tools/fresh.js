@@ -7,7 +7,7 @@
    وقبلهم جدول ثابت: كل نوع سجلات اتغيّر من بره الشاشة (جهاز تاني) × كل شاشة، مرة والشاشة مفتوحة ومرة قبل ما تتفتح. ده اللي بيمسك لو route بطّلت ترسم الشاشة وهي داخلة.
    node tools/fresh.js [شاشات بفاصلة أو all] [ثواني الدوس، ٣٠. و٠ = الجدول بس] [رقم البداية، ١] */
 const H=require('./upgrade/h.js'),{sleep}=H;
-const ALL=['today','quran','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings','library','listen'];
+const ALL=['today','quran','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings','library','listen','safar'];
 const VIEWS=!process.argv[2]||process.argv[2]==='all'?ALL:process.argv[2].split(','),MS=(process.argv[3]===undefined?30:+process.argv[3])*1000,SEED=+process.argv[4]||1;
 const DB={'subs/s1':{name:'نت',price:'100',cur:'EGP',start:'2026-01-01',end:'2027-01-20',dur:12,ns:1,notify:3,_t:1},'notes/n1':{title:'محاضرة',st:'todo',kind:'فيديو',tot:3,dn:1,t:'2026-12-01T00:00:00.000Z',_t:1},
   'alarms/a1':{label:'دواء',time:'08:30',rep:'daily',days:[],on:true,_t:1},'config/items':{hidden:[],targets:{},custom:[{id:'c1',l:'مهمة',s:'tasks',k:'check'}],_t:1},

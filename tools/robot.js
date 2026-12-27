@@ -8,7 +8,7 @@
    node tools/robot.js [عدد البذور، ١٢] [أول بذرة، ١] [حركات كل بذرة، ٦٠]        بذرة واحدة بالتفصيل: LOG=1 node tools/robot.js 1 37 (وSHOT=40,45 صورة بعد الحركة دي في الفولدر الحالي) */
 const H=require('./upgrade/h.js'),fs=require('fs'),path=require('path'),{sleep}=H;
 const ARG=process.argv.slice(2).map(Number),CNT=ARG[0]||12,FROM=ARG[1]||1,STEPS=ARG[2]||60,PAR=+(process.env.PAR||3),LOG=!!process.env.LOG,OUT=process.env.OUT||'';
-const VIEWS=['today','quran','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings','library','listen'];
+const VIEWS=['today','quran','adhkar','sebha','alarms','qibla','tadhkirat','hifz','safar','nisa','ramadan','shukr','subs','tasks','settings','library','listen'];
 const rngOf=s=>{let a=(s*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
 
 /* ===== الظروف ===== */

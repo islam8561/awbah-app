@@ -135,7 +135,9 @@ public class AzkarService extends Service {
             : AdhanService.inCall(this) ? "call" : null;   // (بعد ١٨٢)
         // the reminder still arrives: only the sound is skipped
         if (quiet != null) { log(this, at, quiet); end(true); return START_NOT_STICKY; }
-        String snd = az.optString("snd", "rot");
+        // المعاينة بتسمّع اختيار المستخدم قبل ما يحفظه
+        String snd = az.optString("snd", "rot"), pick = test ? intent.getStringExtra("snd") : null;
+        if (pick != null && !pick.isEmpty()) snd = pick;
         if ("vib".equals(snd)) { log(this, at, "vib"); end(true); return START_NOT_STICKY; }
         try {
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
@@ -218,6 +220,7 @@ public class AzkarService extends Service {
             .setContentTitle(t)
             .setContentText("اضغط لتقرأ " + t)
             .setShowWhen(false)
+            .setSubText(test ? "معاينة" : null)
             .setAutoCancel(true)
             .setOnlyAlertOnce(!withStop)   // the sound ended: only the button goes, no second vibration or pop-up
             .setVisibility(Notification.VISIBILITY_PUBLIC)

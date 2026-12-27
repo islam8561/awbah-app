@@ -224,6 +224,49 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** «جرّبه على هاتفك الآن» في معاينات التذكيرات: الإشعار الحقيقي من الهاتف حالًا، من غير ما يلمس الجدول أو الإعدادات.
+     *  k: s / m = أذكار الصباح والمساء (AzkarService)، iq = صوت الإقامة (IqamaService)، fs = شاشة الذكر الكاملة، وغيرهم = إشعار على قناته.
+     *  why: perm = الإشعارات مقفولة · channel = نوع الإشعار ده مقفول من إعدادات الهاتف. quiet = وصل من غير صوت. */
+    @PluginMethod
+    public void previewNote(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        String k = call.getString("k", ""), ch = call.getString("ch", "awbah-pre");
+        if ("s".equals(k) || "m".equals(k)) ch = AzkarService.CH;
+        if ("iq".equals(k)) ch = IqamaService.CH;
+        if ("rp".equals(k)) ch = DhikrService.CH;
+        String why = "";
+        if (!androidx.core.app.NotificationManagerCompat.from(c).areNotificationsEnabled()) why = "perm";
+        else if (android.os.Build.VERSION.SDK_INT >= 26 && !"fs".equals(k)) {
+            android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+            android.app.NotificationChannel n = nm == null ? null : nm.getNotificationChannel(ch);
+            if (n != null && n.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE) why = "channel";
+        }
+        if (why.isEmpty()) try {
+            long now = System.currentTimeMillis();
+            String title = call.getString("title", ""), body = call.getString("body", "");
+            if ("s".equals(k) || "m".equals(k)) {
+                androidx.core.content.ContextCompat.startForegroundService(c, new Intent(c, AzkarService.class)
+                    .putExtra("k", k).putExtra("at", now).putExtra("test", true).putExtra("snd", call.getString("snd", "")));
+            } else if ("iq".equals(k)) {
+                androidx.core.content.ContextCompat.startForegroundService(c, new Intent(c, IqamaService.class)
+                    .putExtra("name", call.getString("name", "")).putExtra("at", now).putExtra("test", true));
+            } else if ("rp".equals(k)) {
+                // الملف من تسجيلات الأذكار بس، مش مسار من الصفحة
+                String a = call.getString("a", "");
+                if (!a.matches("[A-Za-z0-9_-]{1,40}")) throw new IllegalArgumentException("a");
+                androidx.core.content.ContextCompat.startForegroundService(c, new Intent(c, DhikrService.class)
+                    .putExtra("t", body).putExtra("file", a).putExtra("test", true));
+            } else if ("fs".equals(k)) {
+                DhikrActivity.intent(c, 7421, title, body, "", "azk").send();
+            } else PrayerNotes.preview(c, title, body, ch);
+        } catch (Exception e) { why = "err"; }
+        r.put("ok", why.isEmpty());
+        r.put("why", why);
+        r.put("quiet", PrayerCore.silentMode(c) || PrayerCore.muted(c) || AdhanService.playing || AdhanService.inCall(c));
+        call.resolve(r);
+    }
+
     /** who is playing the adhan right now, and whether a call is running. The page asks this before it plays,
      *  so the phone's own adhan and the page's never sound together; and it watches it so a call ends both. */
     @PluginMethod

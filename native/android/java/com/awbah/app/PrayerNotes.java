@@ -33,7 +33,7 @@ final class PrayerNotes {
     private PrayerNotes() {}
 
     static final String ACTION = "com.awbah.app.PRAYER_NOTE";
-    static final String[] KINDS = {"pre", "post", "iq", "sl", "duha", "third", "imsak", "iftar"};
+    static final String[] KINDS = {"pre", "post", "iq", "sl", "duha", "third", "imsak", "iftar", "sun"};
     static final String FX = "fx";
     static final long DAY = 86400000L;
 
@@ -115,6 +115,9 @@ final class PrayerNotes {
                     long f = np.optJSONArray(0).optLong(2), m = t6[4], n = f - m;
                     if (f <= 0 || m <= 0) continue;
                     add(out, from, to, (long) (f - n / 3.0), k, ti, b, ch, go, "", zone, ar);   // new Date(f - n/3) بيقطع الكسور زي (long)
+                } else if ("sun".equals(k)) {
+                    // الشروق مش من الصلوات الخمس (t5)، فله قاعدة لوحده
+                    if (t6[1] > 0) add(out, from, to, t6[1], k, ti, b, ch, go, n6[1], zone, ar);
                 } else {
                     JSONArray o = r.optJSONArray("o");
                     if (o == null) continue;
@@ -301,7 +304,7 @@ final class PrayerNotes {
         if (mx > last) sp.edit().putLong("noteLast", mx).apply();
     }
 
-    /** رقم الإشعار: ٧١٠١–٧١٠٨ لأنواع الصلاة، ورقم ثابت من اسم الموعد للمنبهات وغيرها (بعيد عن أرقام التطبيق كلها) */
+    /** رقم الإشعار: ٧١٠١–٧١٠٩ لأنواع الصلاة، ورقم ثابت من اسم الموعد للمنبهات وغيرها (بعيد عن أرقام التطبيق كلها) */
     static int idOf(Ev e) {
         if (FX.equals(e.kind)) return 0x10000000 | (e.id.hashCode() & 0x0FFFFFFF);
         for (int i = 0; i < KINDS.length; i++) if (KINDS[i].equals(e.kind)) return 7101 + i;
@@ -317,6 +320,15 @@ final class PrayerNotes {
             if (salat && !quiet && SalatService.start(c, e)) return;
             NotificationManagerCompat.from(c).notify(idOf(e), reminder(c, e).setSilent(quiet).build());
         } catch (Exception ignored) { }   // notification permission revoked
+    }
+
+    /** «جرّبه على هاتفك الآن»: نفس شكل الإشعار الحقيقي وقناته وصوته، من غير أي جدولة. رقم واحد (٧١٠٠) فالتجربة الجديدة
+     *  بتحل محل القديمة، وبتختفي لوحدها بعد دقيقتين. */
+    static final int PREVIEW = 7100;
+    static void preview(Context c, String title, String body, String ch) {
+        Ev e = new Ev(System.currentTimeMillis(), "preview", title, body, ch, "");
+        NotificationManagerCompat.from(c).cancel(PREVIEW);   // وإلا أندرويد يحدّث القديم من غير ما ينزل من فوق تاني
+        NotificationManagerCompat.from(c).notify(PREVIEW, reminder(c, e).setSubText("معاينة").setTimeoutAfter(120000L).build());
     }
 
     static NotificationCompat.Builder reminder(Context c, Ev e) {

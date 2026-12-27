@@ -1,13 +1,13 @@
 // بيانات حقيقية من الصفحة نفسها (natPrayerData) لكذا إعداد، بالكود الجديد وبكود ١٦٨
 const H=require('../upgrade/h.js'),fs=require('fs');
-const ALL={ong:true,adhan:true,pre:true,before:10,post:15,iqN:true,iqS:true,slOn:true,slP:['fajr','dhuhr','asr','maghrib','isha'],slM:60,duhaOn:true,duhaOff:45,third:true,imsak:15,spk:10,
+const ALL={ong:true,adhan:true,pre:true,before:10,post:15,iqN:true,iqS:true,slOn:true,slP:['fajr','dhuhr','asr','maghrib','isha'],slM:60,duhaOn:true,duhaOff:45,third:true,sun:1,imsak:15,spk:10,
   iq:{fajr:25,dhuhr:15,asr:15,maghrib:10,isha:15},list:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1}};
 const C={
  full:{pr:ALL,rp:{on:false}},
  full_plainiq:{pr:{...ALL,iqS:false},rp:{on:false}},
  rp:{pr:{...ALL,slOn:false},rp:{on:true,id:'subhan',ev:15}},
  def:{pr:{},rp:{on:false}},
- off:{pr:{ong:false,adhan:false,pre:false,post:0,iqN:false,slOn:false,duhaOn:false,third:false,imsak:0,iftar:false,spk:0},rp:{on:false}},
+ off:{pr:{ong:false,adhan:false,pre:false,post:0,iqN:false,slOn:false,duhaOn:false,third:false,sun:0,imsak:0,iftar:false,spk:0},rp:{on:false}},
  short:{pr:{...ALL,short:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1}},rp:{on:false}},
 };
 /* مواعيد ثابتة: ١٦ منبه يومي (١١٢ في الأسبوع لوحدهم)، وأيام بعينها، والأيام البيض، ومرة واحدة بعد ٣٣ يوم، والختمة والاشتراك ورسالة اليوم */

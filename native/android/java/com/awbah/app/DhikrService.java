@@ -51,11 +51,15 @@ public class DhikrService extends Service {
         long now = System.currentTimeMillis();
         JSONObject d = PrayerCore.load(this);
         String file = intent == null ? null : intent.getStringExtra("file");
-        boolean go = !(file == null || file.isEmpty() || !PrayerCore.dhikrOn(d) || skip(d, now));
+        // معاينة من الإعدادات: دور واحد حالًا، من غير ما يلمس موعد الدور اللي بعده
+        boolean test = intent != null && intent.getBooleanExtra("test", false);
+        boolean go = !(file == null || file.isEmpty()) && (test
+            ? !(AdhanService.playing || AdhanService.inCall(this) || PrayerCore.silentMode(this))
+            : PrayerCore.dhikrOn(d) && !skip(d, now));
         // (162) the full-screen screen only for a dhikr that really plays now
         startFg(title == null || title.isEmpty() ? "ذكر" : title, go && DhikrActivity.wanted(this, "dhikr") && DhikrActivity.allowed(this));
         // next turn first
-        try { PrayerCore.dhikrFired(this, d, now); } catch (Exception ignored) { }
+        if (!test) try { PrayerCore.dhikrFired(this, d, now); } catch (Exception ignored) { }
         if (!go) { end(); return START_NOT_STICKY; }
         try {
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);

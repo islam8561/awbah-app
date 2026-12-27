@@ -31,7 +31,7 @@ abstract class Sim{
     IntentFilter f=new IntentFilter();for(String a:new String[]{Intent.ACTION_BOOT_COMPLETED,Intent.ACTION_MY_PACKAGE_REPLACED,"android.intent.action.TIME_SET",Intent.ACTION_TIMEZONE_CHANGED,Intent.ACTION_DATE_CHANGED})f.addAction(a);
     androidx.core.content.ContextCompat.registerReceiver(app,new PrayerReceiver(),f,androidx.core.content.ContextCompat.RECEIVER_EXPORTED);}
   /** قنوات الصفحة (awbah-pre…) اللي natCh بيعملها من الـJS */
-  void channels(){if(Build.VERSION.SDK_INT<26)return;for(String k:new String[]{"awbah-pre","awbah-alarm","awbah-salat","awbah-r-duha","awbah-r-qiyam","awbah-r-kahf","awbah-r-wird","awbah-daily","awbah-sub","awbah-fajr","awbah-adhan"})for(String x:new String[]{"","-snd","-vib","-mute"})nm.createNotificationChannel(new NotificationChannel(k+x,k,NotificationManager.IMPORTANCE_HIGH));}
+  void channels(){if(Build.VERSION.SDK_INT<26)return;for(String k:new String[]{"awbah-pre","awbah-alarm","awbah-salat","awbah-sunrise","awbah-r-duha","awbah-r-qiyam","awbah-r-kahf","awbah-r-wird","awbah-daily","awbah-sub","awbah-fajr","awbah-adhan"})for(String x:new String[]{"","-snd","-vib","-mute"})nm.createNotificationChannel(new NotificationChannel(k+x,k,NotificationManager.IMPORTANCE_HIGH));}
   /** زي AwbahNativePlugin.sync بالحرف */
   void sync(String data){PrayerNotes.settle(app,now());PrayerCore.save(app,data);PrayerCore.refresh(app);after();}
   /** زي MainActivity.onPause */
@@ -72,8 +72,8 @@ abstract class Sim{
     else if(s instanceof IqamaService){if(((IqamaService)s).mp!=null)log.add(new Rec("IQAMA",at,now(),((IqamaService)s).name));}
     else if(s instanceof AzkarService){if(((AzkarService)s).mp!=null)log.add(new Rec("AZK",at,now(),i.getStringExtra("k")));}
     else if(s instanceof DhikrService){if(((DhikrService)s).mp!=null)log.add(new Rec("DHIKR",at,now(),i.getStringExtra("file")));}}
-  /** إشعارات الصلاة (٧١٠١–٧١٠٨) والمواعيد الثابتة (٠x١٠٠٠٠٠٠٠ وفوق): بتتسجّل وتتشال، كأن المستخدم شافها */
-  void notes(){for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications()){int id=x.getId();boolean fx=id>=0x10000000;if(!fx&&(id<7101||id>7108))continue;Notification n=x.getNotification();
+  /** إشعارات الصلاة (٧١٠١–٧١٠٩) والمواعيد الثابتة (٠x١٠٠٠٠٠٠٠ وفوق): بتتسجّل وتتشال، كأن المستخدم شافها */
+  void notes(){for(android.service.notification.StatusBarNotification x:nm.getActiveNotifications()){int id=x.getId();boolean fx=id>=0x10000000;if(!fx&&(id<7101||id>7109))continue;Notification n=x.getNotification();
       log.add(new Rec("NOTE",n.when,now(),(fx?PrayerNotes.FX:PrayerNotes.KINDS[id-7101])+"|"+n.extras.getCharSequence(Notification.EXTRA_TITLE)+"|"+n.extras.getCharSequence(Notification.EXTRA_TEXT)+"|"+(Build.VERSION.SDK_INT>=26?n.getChannelId():"")));nm.cancel(id);}}
   /** الإشعار الثابت لازم يطابق الحالة الحقيقية دلوقتي */
   void statusOk(){JSONObject d=PrayerCore.load(app);PrayerCore.State st=PrayerCore.state(d,now());Notification n=shadowOf(nm).getNotification(PrayerCore.NOTIF_ID);
