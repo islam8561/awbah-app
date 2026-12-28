@@ -1,23 +1,24 @@
 # تسليم مشروع «أوبة» — ابدأ من هنا
 
-> **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢٧ ديسمبر ٢٠٢٦**.
+> **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢٨ ديسمبر ٢٠٢٦**.
 
-**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Public release: 168. Last test build: [190](https://github.com/islam8561/awbah-app/commit/36b5f2d30c50162399c30f68ee06ac17a52a449e), not yet tried on a phone. The work branch (planned as 191, not built yet) adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
+**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Public release: 168. Last test build: [191](https://github.com/islam8561/awbah-app/commit/bf597634b7b05b259479b2371934cec53fd1dbc2), not yet tried on a phone. It adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
 
 ## ١. الحالة في دقيقة
 
 | | |
 |---|---|
 | **عند الناس** | [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) على Google Play من ٢٢ ديسمبر ٢٠٢٦ (`0d7d9b7`، ولا يلزم أن يساوي رأس `main`). |
-| **آخر نسخة تجربة** | [١٩٠](https://github.com/islam8561/awbah-app/actions/runs/52138936990) على `test/r8` من [`36b5f2d`](https://github.com/islam8561/awbah-app/commit/36b5f2d30c50162399c30f68ee06ac17a52a449e). [الملف](https://github.com/islam8561/awbah-app/actions/runs/52138936990/artifacts/17987228217) بيتمسح ١ يناير ٢٠٢٧. **لسه ما اتجرّبتش على هاتف.** [سجل البناءات](handoff/builds.md) · [المراجعات](handoff/reviews.md). |
+| **آخر نسخة تجربة** | [١٩١](https://github.com/islam8561/awbah-app/actions/runs/52223938098) على `test/r8` من [`bf59763`](https://github.com/islam8561/awbah-app/commit/bf597634b7b05b259479b2371934cec53fd1dbc2). [الملف](https://github.com/islam8561/awbah-app/actions/runs/52223938098/artifacts/18020654633) بيتمسح ٢ يناير ٢٠٢٧. **لسه ما اتجرّبتش على هاتف.** [سجل البناءات](handoff/builds.md) · [المراجعات](handoff/reviews.md). |
 | **رأي إسلام في ١٨٩** (٢٧ ديسمبر) | الودجت «ظبطت، شغال تمام» · التنبيهات «شغالة إن شاء الله» (مبدئي) · **اسم القرية ما ظهرش** (اتعمل حل بعدها، ولسه ما اتجرّبش). |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. زيادة عن ١٩٠ (مش في أي بناء لسه): «حفظ اليوم» و«التكرار الدائري» و«سمّعني» في صفحة الحفظ، والموقع الدقيق من أول مرة، وشكل الصور المعتمدة (الحصاد، ثيمات المواسم، الليل الهادئ، السبحة، وِردك الأول، الورد المشترك)، ووثائق وتجارب. لا تعمل على `main` أو `test/r8`. |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. كوده هو كود ١٩١ بالظبط، والزيادة وثائق بس. لا تعمل على `main` أو `test/r8`. |
 | **رأي إسلام في ١٩٠** (٢٧ ديسمبر) | القرية طلعت «منشأة اليوسفي»، واتظبطت بعد «تحسين دقة الموقع». طلب الدقة تبقى تلقائية (اتعملت بعدها). |
-| **الجديد في ١٩٠** (**مستني تجربة إسلام على الهاتف**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
-| **فحوص آخر كود** | المرشّح لـ١٩١ هو `bf59763`: [فحوص GitHub](https://github.com/islam8561/awbah-app/actions/runs/52185428671)، والمراجعات والقياسات في [`reviews.md`](handoff/reviews.md) («قبل نسخة ١٩١» و«سمّعني»). و١٩٠: [نجحت](https://github.com/islam8561/awbah-app/actions/runs/52138065264) على `36b5f2d`. ولا حاجة من الجديد اتجرّبت على هاتف أو في عربية. |
-| **مستني إسلام** | (١) إذن بناء نسخة التجربة ١٩١. (٢) تجربتها على هاتفه ([القايمة](testing-checklist.md) و[المفكرة](../TODO.md)). (٣) وقت وتنبيه للمهمة في المحاسبة. |
+| **الجديد في ١٩١** (**مستني تجربة إسلام على الهاتف**) | «حفظ اليوم» و«التكرار الدائري» و«سمّعني» في صفحة الحفظ · الموقع الدقيق من أول مرة · شكل الصور المعتمدة (الحصاد، المواسم، الليل الهادئ، السبحة، وِردك الأول، الورد المشترك). |
+| **الجديد في ١٩٠** (جوّه ١٩١، والباقي منه **مستني التجربة**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
+| **فحوص آخر كود** | ١٩١ (`bf59763`): [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52185428671)، والمراجعات والقياسات في [`reviews.md`](handoff/reviews.md) («قبل نسخة ١٩١» و«سمّعني»). ولا حاجة من الجديد اتجرّبت على هاتف أو في عربية. |
+| **مستني إسلام** | (١) تجربة ١٩١ على هاتفه ([القايمة](testing-checklist.md) و[المفكرة](../TODO.md)). (٢) لو تمام: إذنه بالنسخة الرسمية والنشر. (٣) وقت وتنبيه للمهمة في المحاسبة. |
 | **مؤجّل بقراره** | رجوع التلاوة لوحدها بعد الأذان. |
-| **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن ١٩٠ خلص. الباقي في القسم ٣. |
+| **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن ١٩١ خلص (بناء واحد). الباقي في القسم ٣. |
 
 **١٦٩ لـ١٨٤ ما يتنشروش للعامة:** نسخ اختبار فيها أخطاء اتصلّحت بعدها.
 
