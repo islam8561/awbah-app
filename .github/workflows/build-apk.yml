@@ -12,6 +12,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # (٢٨ ديسمبر، قرار إسلام) الرقم اللي الناس بتشوفه: بيزيد مرة واحدة مع كل تحديث ينزل على المتجر (1.1 ثم 1.2). نسخ التجربة «1.1-192»
+    env:
+      APP_VERSION: '1.1'
     steps:
       # persist-credentials: مفتاح الكتابة في الريبو ما يتسابش على القرص لسكربتات الحزم اللي بتتنزّل بعد كده
       - uses: actions/checkout@v5
@@ -96,7 +99,9 @@ jobs:
           ffmpeg -loglevel error -y -i $RUNNER_TEMP/ay/073001.mp3 -i $RUNNER_TEMP/ay/073002.mp3 -filter_complex concat=n=2:v=0:a=1 -b:a 128k $A/src/main/res/raw/qiyam_ayah.mp3
           ls -la $A/src/main/res/raw
           # every build gets a higher version number (required by Google Play)
-          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" $A/build.gradle
+          VN="$APP_VERSION"; [ "$GITHUB_REF" = refs/heads/main ] || VN="$APP_VERSION-$GITHUB_RUN_NUMBER"
+          sed -i "s/versionCode [0-9]*/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" $A/build.gradle
+          grep -q "versionCode $GITHUB_RUN_NUMBER\$" $A/build.gradle && grep -qF "versionName \"$VN\"" $A/build.gradle
           grep -n "versionCode\|versionName" $A/build.gradle
           # (after 168) R8: shrink and optimize the Java/Kotlin code and drop unused library resources.
           # Our own rules (keep the app's classes, the raw sounds and the notification icon) are in native/android/.

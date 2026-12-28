@@ -14,6 +14,14 @@ E=[(u['with']['if-no-files-found']=='error','ملف ناقص = فشل الرفع
 for ok,t in E:print('✓' if ok else '✗',t)
 sys.exit(0 if all(e[0] for e in E) else 1)
 P
+# رقم الإصدار: على main الرقم الظاهر بس، وعلى test/** معاه رقم التجربة، والرقم الداخلي = رقم التشغيل
+python3 - "$R/.github/workflows/build-apk.yml" "$T" <<'P' || exit 1
+import sys,yaml
+j=yaml.safe_load(open(sys.argv[1],encoding='utf8'))['jobs']['build'];r=next(s['run'] for s in j['steps'] if 'VN="$APP_VERSION"' in str(s.get('run')));L=r.split('\n');i=next(k for k,x in enumerate(L) if x.startswith('VN='))
+open(sys.argv[2]+'/ver.sh','w',encoding='utf8').write('\n'.join(L[i:i+3]));open(sys.argv[2]+'/av','w').write(j['env']['APP_VERSION'])
+P
+AV=$(cat "$T/av"); for x in "refs/heads/main $AV" "refs/heads/test/r8 $AV-500"; do set -- $x; mkdir -p "$T/g"; printf '        versionCode 1\n        versionName "1.0"\n' > "$T/g/build.gradle"
+  (A="$T/g" APP_VERSION="$AV" GITHUB_REF=$1 GITHUB_RUN_NUMBER=500 bash -e "$T/ver.sh") && [ "$(tr -d ' ' < "$T/g/build.gradle" | paste -sd,)" = "versionCode500,versionName\"$2\"" ] && echo "✓ رقم الإصدار على ${1#refs/heads/}: $2 (الداخلي ٥٠٠)" || { echo "✗ رقم الإصدار على $1"; cat "$T/g/build.gradle"; bad=1; }; done
 key(){ keytool -genkeypair -keystore "$T/$1.jks" -storepass "$2" -keypass "$2" -alias "${3:-awbah}" -keyalg RSA -keysize 2048 -dname CN=T -validity 9 >/dev/null 2>&1; }
 key good pass123 & key other pass123 & key alias pass123 x & wait
 for k in good other alias; do [ -s "$T/$k.jks" ] || { echo "✗ مفتاح التجربة $k ما اتعملش"; exit 1; }; done

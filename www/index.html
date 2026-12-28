@@ -2706,7 +2706,7 @@ document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .st
 /* (بعد ١٨٣) وكلمة البحث بتتمسح: كانت بتفضل مكتوبة وتخبّي باقي الأقسام لما يرجع (حصلت في فيديو بوكو مع قسم «الودجت») */
 addEventListener('hashchange',()=>{sgBack();const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}WG.m='';WG.was=null;$('#wgHelp').open=false});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
-if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'')}).catch(()=>{el.textContent='أوبة'});
+if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'').replace(/^(\d+\.\d+)-(\d+)$/,'$1 · تجربة $2')/* نسخة تجربة: 1.1-192 */}).catch(()=>{el.textContent='أوبة'});
 else el.textContent='أوبة — نسخة الويب'})();
 
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */

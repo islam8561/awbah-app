@@ -82,7 +82,7 @@
 ## البناء والإصدار
 - أي push على `main` أو `test/**` بيشغّل `.github/workflows/build-apk.yml`. فروع `dev/**` مابتبنيش.
 - البناء فيه كاش لـnpm وGradle، ولو اتعمل push جديد على نفس فرع `test/…` والبناء القديم لسه شغال، القديم بيتلغي (`main` ما بيتلغيش أبدًا).
-- **رقم البناء = رقم تشغيل الـworkflow** (`github.run_number`)، مش رقم بنختاره. والـworkflow بيحط `versionCode = run_number` و`versionName = 1.0.<run_number>` (لازم يزيد مع كل رفع لجوجل).
+- **رقم البناء = رقم تشغيل الـworkflow** (`github.run_number`)، مش رقم بنختاره. والـworkflow بيحط `versionCode = run_number` و`versionName` = `APP_VERSION` من أول الملف (على `main`) أو `1.1-<run_number>` (تجربة). `versionCode` لازم يزيد مع كل رفع لجوجل. **`APP_VERSION` بيزيد مرة واحدة بس مع كل تحديث ينزل للناس** (1.1 ثم 1.2)، بعد ما اللي قبله ينزل على المتجر.
 - **التوقيع:** المفتاح `awbah.jks` جاي من السرّين `KEYSTORE_B64` و`KEYSTORE_PASSWORD` والـalias `awbah`. **من بعد ١٨٣ البناء بيفشل بدل ما يطلّع نسخة ناقصة:** لو السرّين مش موجودين، أو بصمة المفتاح مش `SIGN_SHA1`، أو الـAAB ما طلعش (مفيش نسخة debug). والحزم بـ`npm ci`. أي تعديل في خطوة البناء: `bash tools/build-step.sh`.
 - الـworkflow بينشر release تلقائيًا **على `main` بس** (`tag build-<run>`). بناءات `test/**` بتطلع artifacts (`awbah.apk` + `awbah.aab`) والنشر بيتعمل يدويًا على نفس رقم التشغيل:
   1. حمّل الـartifact من صفحة التشغيل.
