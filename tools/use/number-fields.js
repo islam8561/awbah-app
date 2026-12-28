@@ -49,8 +49,8 @@ const ar = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     await go('alarms', 400); if (await p.locator('#ptImk').count()) { await type('#ptImk', 15); await is('دقايق الإمساك', 'imkMin()', 15) }
     /* رمضان: ورد الختمة */
     await go('ramadan', 400); await type('#khP', 7); await is('صفحات ختمة رمضان', 'khCfg().p', 7); await sh('الصفحات', '#khP', 7);
-    /* الاستماع: استمع وردّد */
-    await go('listen', 400); await p.click('#lsMode [data-lsm="h"]'); await sleep(200); await p.selectOption('#hzS', '2'); await sleep(150); await type('#hzB', 12); await type('#hzA', 3); await is('من آية لآية', '[LS.h.a,LS.h.b]', [3, 12]); await type('#hzB', 999); await is('آية بعد آخر السورة', 'LS.h.b===hzCnt(LS.h.s)', true);
+    /* الحفظ: تكرار المقطع */
+    await go('hifz', 600); await p.click('[data-rkm="h"]'); await sleep(200); await p.selectOption('#rkS', '2'); await sleep(150); await type('#rkB', 12); await type('#rkA', 3); await is('من آية لآية', '[LS.c.a,LS.c.b]', [3, 12]); await type('#rkB', 999); await is('آية بعد آخر السورة', 'LS.c.b===hzCnt(LS.c.s)', true);
     /* مراجعة الحفظ */
     await go('hifz', 600); if (!await p.locator('#hfA').isVisible().catch(() => false)) { await p.evaluate(() => { const e = document.querySelector('#hfEdit'); if (e) e.click() }); await sleep(200) }
     await p.selectOption('#hfS', '2'); await type('#hfA', 5); await type('#hfB', 20); await p.evaluate(() => document.querySelector('#hfForm').requestSubmit()); await sleep(300); await is('خطة الحفظ', '[HF.plan.a,HF.plan.b]', [5, 20]);

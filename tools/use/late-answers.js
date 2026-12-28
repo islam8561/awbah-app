@@ -10,9 +10,9 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   const LATE = `window.__w={};const late=(n,v)=>()=>new Promise((ok,no)=>{(window.__w[n]=window.__w[n]||[]).push({ok:x=>ok(x===undefined?v:x),no:m=>no(Error(m||'timeout'))})});window.__R=window.__R||{};`, wait = (p, n, k = 1) => H.until(() => p.evaluate(([n, k]) => (window.__w[n] || []).length >= k, [n, k]), 7000), rep = (p, n, i = 0, how = 'ok', v) => p.evaluate(([n, i, how, v]) => { window.__w[n][i][how](v === null ? undefined : v) }, [n, i, how, v === undefined ? null : v]);
   const GPS = LATE + `__R['Geolocation.checkPermissions']={coarseLocation:'granted'};__R['Geolocation.getCurrentPosition']=late('geo',{coords:{latitude:24.7136,longitude:46.6753}});`;
 
-  part('الدقة واسم القرية على الهاتف فقط', async (ok,p)=>{
+  part('الموقع بزرار واحد، والاسم على الهاتف فقط', async (ok,p)=>{
     await go(p,'#qibla');
-    await p.click('#qbSet details:first-of-type summary');await p.click('[data-precise]');
+    ok(!/تحسين دقة|بدقة أعلى/.test(await p.innerText('#qbSet')),'من غير اختيار «دقة»: زرار واحد');await p.click('#qbSet [data-gps]');
     ok(await H.until(()=>p.isVisible('#geoEdit'),5000),'ظهرت أدوات الاسم');
     const q=await p.evaluate(()=>window.__calls.filter(c=>c[0].startsWith('Geolocation.')));
     ok(q.some(([k,v])=>k.endsWith('requestPermissions')&&v.permissions.includes('location')),'إذن الدقة باختيار المستخدم',q);
@@ -26,7 +26,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     ok(await p.ev('geoRestore().alias')==='صندفا','استعادة الاسم محليًا');
     await p.click('#geoEdit summary');await p.click('[data-area-edit="reset"]');
     ok(await p.ev('natPrayerData().city')==='بني مزار','العودة للاسم التلقائي');
-    await p.click('#villPick summary');const near=await p.locator('[data-area-pick]').allInnerTexts();await p.click('[data-area-pick] >> nth=0');
+    await p.click('#geoEdit summary');const near=await p.locator('[data-area-pick]').allInnerTexts();await p.click('[data-area-pick] >> nth=0');
     ok(near.length>1&&await p.ev('natPrayerData().city')===near[0]&&before===await times(),'اختيار مكان قريب بضغطة، والمواقيت كما هي',near);
     await p.selectOption('#ptCC','sa');
     ok(await p.ev('localStorage.getItem("geoDevice")===null'),'الاختيار اليدوي يمسح نقطة الهاتف')
@@ -95,7 +95,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   part('الحفظ والتكرار وصوت تاني اشتغل', async (ok, p, x) => {
     let tm; await x.ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname) && /^http/.test(u.toString()), r => { if (/ayat_timing/.test(r.request().url())) { tm = () => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ ayah: i, start_time: i * 1000, end_time: (i + 1) * 1000 }))) }); return } if (/\.mp3/.test(r.request().url())) return r.fulfill({ status: 200, headers: { 'Content-Type': 'audio/wav', 'Access-Control-Allow-Origin': '*' }, body: H.wav(30) }); r.abort() });
     await p.route(/127\.0\.0\.1.*\.mp3/, r => r.fulfill({ status: 200, contentType: 'audio/wav', body: H.wav(30) }));
-    const on = () => p.evaluate(() => [...window.__A].filter(e => !e.paused && !e.ended).map(e => e.src.split('/').slice(-1)[0])); await go(p, '#listen'); await p.ev(`(LS.m='h',renderListen(),hzStart(),1)`); ok(await H.until(() => !!tm, 4000), 'التوقيت لسه بيتحمّل'); await go(p, '#adhkar'); await p.ev(`(A.cat='sabah',azDrop(),renderAdhkar(),1)`); await p.evaluate(() => document.querySelector('[data-say]').click()); await sleep(300); const a = await on(); ok(a.length === 1, 'وشغّل ذكر', a); await tm(); await sleep(700); const c = await on(); ok(c.length === 1 && c[0] === a[0], 'والتوقيت وصل: الذكر لوحده لسه شغّال', c)
+    const on = () => p.evaluate(() => [...window.__A].filter(e => !e.paused && !e.ended).map(e => e.src.split('/').slice(-1)[0])); await go(p, '#listen'); await p.ev(`(hzStart(0,{ra:3,mem:1},{r:'husary_r1',s:1,a:1,b:7,rr:1}),1)`); ok(await H.until(() => !!tm, 4000), 'التوقيت لسه بيتحمّل'); await go(p, '#adhkar'); await p.ev(`(A.cat='sabah',azDrop(),renderAdhkar(),1)`); await p.evaluate(() => document.querySelector('[data-say]').click()); await sleep(300); const a = await on(); ok(a.length === 1, 'وشغّل ذكر', a); await tm(); await sleep(700); const c = await on(); ok(c.length === 1 && c[0] === a[0], 'والتوقيت وصل: الذكر لوحده لسه شغّال', c)
   }, { net: true, init: `(()=>{const A=window.__A=new Set(),P=HTMLMediaElement.prototype,o=P.play;P.play=function(){A.add(this);return o.call(this)}})()` });
   part('التكرار الدائري وصوت تاني اشتغل', async (ok, p, x) => {
     let tm; await x.ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(new URL(u).hostname) && /^http/.test(u.toString()), r => { if (/ayat_timing/.test(r.request().url())) { tm = () => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(Array.from({ length: 8 }, (_, i) => ({ ayah: i, start_time: i * 1000, end_time: (i + 1) * 1000 }))) }); return } if (/\.mp3/.test(r.request().url())) return r.fulfill({ status: 200, headers: { 'Content-Type': 'audio/wav', 'Access-Control-Allow-Origin': '*' }, body: H.wav(30) }); r.abort() });

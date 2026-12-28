@@ -14,7 +14,9 @@ const rows=await p.ev(`[...document.querySelectorAll('#v-settings .strow')].map(
 /* البحث */
 await p.evaluate(()=>{sessionStorage.x=1;location.hash='#today'});await sleep(250);await p.evaluate(()=>{location.hash='#settings'});await sleep(300);
 for(const [q,re] of [['صوت الاذان',/أذان/],['الاقامه',/الإقامة/],['ودجت',/الودجت/],['خط',/خط/],['بطاريه',/البطارية/],['زززز',null]]){await p.fill('#stQ',q);await sleep(120);const v=await p.evaluate(()=>[...document.querySelectorAll('#v-settings .strow')].filter(e=>e.getClientRects().length).map(e=>e.innerText.split('\n')[0]));const none=await p.isVisible('#stNone');ok(re?(v.some(t=>re.test(t))||!none):none,'بحث «'+q+'»',[v.slice(0,4),none])}
-await p.fill('#stQ','');await sleep(100);ok(!await p.evaluate(()=>[...document.querySelectorAll('#v-settings .sts,#v-settings .strow')].some(e=>e.hidden&&!SRDH(e))).catch(()=>false),'مسح البحث');
+/* الشرح مش مكتوب في الصفحة والنادر مقفول: البحث لازم يلاقي الاتنين */
+for(const [q,id] of [['التكبيرات الأربع','short'],['الحنفي','asr'],['وميض','fx']]){await p.fill('#stQ',q);await sleep(200);ok(await p.isVisible(`[data-srow="${id}"]`),`بحث «${q}»: الإعداد النادر ظهر`)}
+await p.fill('#stQ','');await sleep(100);ok(!await p.evaluate(()=>document.querySelector('#v-settings .stmr[open]')),'ومسح البحث بيقفل «خيارات إضافية»');ok(!await p.evaluate(()=>[...document.querySelectorAll('#v-settings .sts,#v-settings .strow')].some(e=>e.hidden&&!SRDH(e))).catch(()=>false),'مسح البحث');
 /* الروابط */
 const calls=()=>p.evaluate(()=>window.__calls.splice(0).map(c=>Array.isArray(c)?c:[c.n||c.k,c.a]).filter(c=>/openLink|openUpdate|share/i.test(JSON.stringify(c))));
 await calls();for(const k of ['share','rate','tg','fb','mail']){const n=await p.evaluate(k=>{const e=document.querySelector(`[data-ab="${k}"]`);if(!e)return 0;for(let n=e;n;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true;e.click();return 1},k);await sleep(120);const c=await calls();ok(n&&c.length===1,'زر «'+k+'»',JSON.stringify(c).slice(0,300))}
