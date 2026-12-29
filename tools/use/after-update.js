@@ -30,6 +30,18 @@ const H = require('../upgrade/h.js'), { ok, sleep, until } = H;
     await p.click('#upLater'); await p.ev(`(localStorage.upLater=JSON.stringify({v:998,t:Date.now()}),upCheck(),1)`); ok(await until(() => vis(p, '#upOv'), 6000), 'ونسخة أحدث من اللي اتأجّلت: بتظهر على طول');
     ok(!x.errs.length, 'لاحقًا: من غير أخطاء', x.errs); await x.ctx.close();
   }));
+  /* (1.1.1) رقم الإصدار بالإنجليزي حتى والأرقام عربي: «١.١.٠» كان بيتقري ١٠١٠٠ */
+  P.push(one(async () => {
+    for (const [ver, want] of [['1.1.0', 'أوبة — الإصدار 1.1.0'], ['1.1.0-192', 'أوبة — الإصدار 1.1.0 · تجربة 192']]) {
+      const x = await H.open(b, sv.url, { init: `;window.__R=Object.assign(window.__R||{},{'App.getInfo':()=>Promise.resolve({version:'${ver}',build:'193'})})`, ls: { ...H.base, ui: { ...H.base.ui, num: 'ar' } } }), p = x.p;
+      await until(() => p.ev(`/\\d/.test(document.querySelector('#verLine').textContent)||/[٠-٩]/.test(document.querySelector('#verLine').textContent)`), 8000);
+      await p.ev('(numSweep(),wnShow(),1)'); await sleep(200);
+      const r = await p.ev(`({ar:numAR(),a:document.querySelector('#verLine').textContent,b:document.querySelector('#wnV').textContent,c:NUM('5'),f:[...document.querySelectorAll('#verLine .vnum,#wnV .vnum')].map(e=>getComputedStyle(e).fontFamily)})`);
+      ok(r.ar && r.c === '٥' && r.a === want && r.b === want.replace('أوبة — ', '') && r.f.length === 2 && r.f.every(f => !/Amiri/.test(f)), 'رقم الإصدار بالإنجليزي في الإعدادات و«ما الجديد» والأرقام عربي: ' + ver, r);
+      if (process.env.SHOT && ver === '1.1.0') { await p.screenshot({ path: process.env.SHOT + '/wn.png' }); await p.evaluate(() => { document.querySelector('#wnOv').hidden = true; location.hash = '#settings' }); await sleep(500); await p.evaluate(() => document.querySelector('#verLine').scrollIntoView({ block: 'center' })); await sleep(300); await p.screenshot({ path: process.env.SHOT + '/ver.png' }) }
+      ok(!x.errs.length, 'رقم الإصدار: من غير أخطاء', x.errs); await x.ctx.close();
+    }
+  }));
   /* «ما الجديد»: بعد التحديث مرة واحدة، ومش لأول تثبيت */
   P.push(one(async () => {
     const db = { 'config/main': { custom: [], hide: [], _t: 1 } }, x = await H.open(b, sv.url, { ls: { ...H.base, wnSeen: '168', 'daftari-db': db } }), p = x.p, v = await p.ev('WN.v');

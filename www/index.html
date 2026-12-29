@@ -1097,6 +1097,7 @@ body{padding-left:var(--sal);padding-right:var(--sar)}.top{margin-left:calc(-1*v
   #dyOv .card.dyc{display:block;overflow:auto;max-height:calc(94vh / var(--uz,1));touch-action:pan-y}#dyOv .dyb{overflow:visible}.dyh{position:sticky;top:0;z-index:1;padding-block:4px}.dyh .sub{display:none}
 }
 .srow,.daysel label,#grSheet input,#grSheet select,#shOv input[type=text],#onb .olink,#onb .oskip{min-height:48px}#onb .oskip{min-width:48px}.srow{justify-content:center}
+.vnum{font-family:system-ui,Roboto,sans-serif}
 </style>
 <script src="firebase-config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
@@ -1679,7 +1680,7 @@ TERMS OF USE:
 Please check updates at: http://tanzil.net/updates/</pre></details>
       <p class="sub" style="margin:12px 0 0"><a href="https://islam8561.github.io/awbah-app/privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · للمراسلة: awbah.notes@gmail.com</p>
     </details>
-    <p class="sub" id="verLine" style="text-align:center;margin:18px 0 4px"></p>
+    <p class="sub" id="verLine" data-latn style="text-align:center;margin:18px 0 4px"></p>
     <p style="text-align:center;margin:0 0 4px"><button class="btn ghost sm" id="wnBtn">ما الجديد</button></p>
   </section>
 
@@ -1708,7 +1709,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="alov" id="dyOv" hidden><div class="card dyc"><div class="dyh"><div style="flex:1"><div class="sub" id="dySub" style="margin:0">آية وتفسيرها</div><h2 id="dyT" style="font-size:24px;margin:0">آية اليوم</h2></div><button class="btn ghost sm" id="dyX" aria-label="إغلاق">✕</button></div><div class="dyb" id="dyB"></div><div class="dyf"><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn ghost" id="dyNext" style="flex:1">↻ تذكير آخر</button><button class="btn" id="dyOk" style="flex:1">حسنًا</button></div><button class="btn ghost sm" id="dyOff" style="margin-top:8px;border:0">لا تظهر مرة أخرى</button><p class="sub" style="margin:2px 0 0;font-size:13px">يمكنك تفعيلها أو إيقافها في أي وقت من الإعدادات</p></div></div></div>
 <div class="alov" id="wfOv" hidden><div class="wfc" role="dialog" aria-modal="true" aria-labelledby="wfH"><svg class="wfi" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 7c7-2 14-1 19 4 5-5 12-6 19-4v33c-7-2-14-1-19 4-5-5-12-6-19-4zM24 11v33"/></svg><h2 id="wfH">وِردك الأول</h2><p id="wfS"></p><div class="wfp" aria-hidden="true"><i id="wfPr"></i></div><small id="wfN"></small><div id="wfB"></div><button class="btn" id="wfGo" data-gm="اقرأ الآن" data-gf="اقرئي الآن">اقرأ الآن</button><button class="btn ghost" id="wfDone">قرأتُه من مصحف ورقي ✓</button><button class="btn ghost" id="wfL">لاحقًا</button><small>يمكنك إيقاف هذا التذكير من الإعدادات ← الأذكار والتذكيرات</small></div></div>
 <div class="alov" id="nlOv" hidden><div class="card" style="text-align:right;max-height:calc(86vh / var(--uz,1));overflow:auto"><h2 style="font-size:24px;margin:0">مؤقت الإيقاف</h2><p class="sub" style="margin:2px 0 6px">إيقاف الصوت بعد:</p><div class="chips" id="nlT"></div><div id="nlS"><p class="sub" id="nlH" style="margin:14px 0 6px;padding-top:10px;border-top:1px dashed var(--line)" data-gm="أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:" data-gf="أو اختاري سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:">أو اختر سورًا تُشغَّل متتابعة ثم يتوقف الصوت بعد آخرها، ولا تبقى الشاشة مضاءة:</p><div class="chips" id="nlP"></div><div class="row mt" style="gap:8px;flex-wrap:nowrap"><label class="f" style="flex:1;min-width:0;margin:0">من سورة<select id="nlA"></select></label><label class="f" style="flex:1;min-width:0;margin:0">إلى سورة<select id="nlB"></select></label></div><p class="sub mt" id="nlR" style="margin-bottom:0"></p><p class="sub" id="nlM" style="margin:4px 0 0;color:var(--coral)"></p><button class="btn mt" id="nlGo" style="width:100%" data-gm="ابدأ" data-gf="ابدئي">ابدأ</button></div><button class="btn ghost sm" id="nlX" style="margin-top:8px;border:0;width:100%">إلغاء</button></div></div>
-<div class="alov" id="wnOv" hidden><div class="card" style="text-align:right;max-height:calc(86vh / var(--uz,1));overflow:auto"><h2 style="font-size:24px;margin:0 0 4px">ما الجديد في أوبة</h2><p class="sub" id="wnV" style="margin:0 0 10px"></p><ul id="wnL" style="margin:0;padding-inline-start:20px;line-height:1.9"></ul><p class="sub mt" style="margin-bottom:0">كل ميزة جديدة مفعّلة لك، ويمكنك إيقاف ما <span data-gm="لا تريده" data-gf="لا تريدينه">لا تريده</span> من الإعدادات.</p><button class="btn mt" id="wnOk" style="width:100%">حسنًا</button></div></div>
+<div class="alov" id="wnOv" hidden><div class="card" style="text-align:right;max-height:calc(86vh / var(--uz,1));overflow:auto"><h2 style="font-size:24px;margin:0 0 4px">ما الجديد في أوبة</h2><p class="sub" id="wnV" data-latn style="margin:0 0 10px"></p><ul id="wnL" style="margin:0;padding-inline-start:20px;line-height:1.9"></ul><p class="sub mt" style="margin-bottom:0">كل ميزة جديدة مفعّلة لك، ويمكنك إيقاف ما <span data-gm="لا تريده" data-gf="لا تريدينه">لا تريده</span> من الإعدادات.</p><button class="btn mt" id="wnOk" style="width:100%">حسنًا</button></div></div>
 <div class="alov" id="upOv" hidden><div class="card" style="text-align:center"><h2 style="font-size:24px;margin:0 0 8px">يوجد تحديث جديد لأوبة</h2><p id="upTx" style="margin:0 0 6px;line-height:1.8"></p><p class="sub" id="upSub" style="margin:0 0 16px"></p><button class="btn" id="upGo" style="width:100%">تحديث الآن</button><button class="btn ghost mt" id="upLater" style="width:100%">لاحقًا</button></div></div>
 <div class="alov" id="alOv" hidden><div class="card"><div class="sub" id="alOvTime"></div><h2 id="alOvT" style="font-size:30px;margin:8px 0 18px"></h2><button class="btn ghost" id="alGo" style="width:100%;margin-bottom:8px" hidden>عرض التذكير ومصدره</button><button class="btn" id="alOk" style="width:100%">حسنًا</button></div></div>
 <button class="btn warn stopsay" id="stopSay" hidden>إيقاف الصوت</button>
@@ -2703,7 +2704,7 @@ document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .st
 /* (بعد ١٨٣) وكلمة البحث بتتمسح: كانت بتفضل مكتوبة وتخبّي باقي الأقسام لما يرجع (حصلت في فيديو بوكو مع قسم «الودجت») */
 addEventListener('hashchange',()=>{sgBack();const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}WG.m='';WG.was=null;$('#wgHelp').open=false});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
-if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'').replace(/^([\d.]+)-(\d+)$/,'$1 · تجربة $2')/* نسخة تجربة: 1.1.0-192 */}).catch(()=>{el.textContent='أوبة'});
+if(AP&&AP.getInfo)AP.getInfo().then(i=>{const m=/^([\d.]+)(?:-(\d+))?/.exec(i.version||'')||[],n=document.createElement('bdi');n.className='vnum';n.textContent=m[1]||'';el.replaceChildren('أوبة — الإصدار ',n,m[2]?' · تجربة '+m[2]:'')/* نسخة تجربة: 1.1.0-192. و(1.1.1) الرقم دايمًا بالإنجليزي (data-latn) وبخط الهاتف: «١.١.٠» كان بيتقري ١٠١٠٠، ونقطة Amiri مرفوعة شبه الصفر */}).catch(()=>{el.textContent='أوبة'});
 else el.textContent='أوبة — نسخة الويب'})();
 
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
@@ -8297,7 +8298,7 @@ const WN={v:193,items:[
 ["المكتبة: تظليل وعلامات، ومكانك محفوظ في كل كتاب، واستخراج النص من الصفحات المصوّرة.","المكتبة: تظليل وعلامات، ومكانكِ محفوظ في كل كتاب، واستخراج النص من الصفحات المصوّرة."],
 ["الاستماع: مؤقت إيقاف، وتشغيل السورة من أي آية. والسبحة بعقد يتحرك مع كل عدّة."],
 ["إصلاحات كثيرة في الأذان والودجت والمصحف والمزامنة."]]};
-function wnShow(){$('#wnV').textContent=($('#verLine').textContent||'').replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
+function wnShow(){$('#wnV').innerHTML=$('#verLine').innerHTML.replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
 $('#wnOk').onclick=()=>{$('#wnOv').hidden=true;try{localStorage.setItem('wnSeen',String(WN.v))}catch(e){}};$('#wnBtn').onclick=wnShow;
 async function wnAsk(){try{const seen=+localStorage.getItem('wnSeen')||0;if(seen>=WN.v)return;
   const old=!!window.WN_OLD;
