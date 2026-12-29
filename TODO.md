@@ -42,6 +42,9 @@
 - [ ] **(٦) الإنتاج على مراحل:** ٢٠٪ الأول، وبعد كام يوم ١٠٠٪. نص «الجديد» جاهز في [`docs/store/whats-new.txt`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/store/whats-new.txt).
 - [ ] **(٧) بعد ما 1.1.0 توصل لـ١٠٠٪ على المتجر:** `play.latest` = رقم بنائها، وساعتها شاشة «انتقل إلى المتجر» بتظهر لأصحاب ملف GitHub. وبعدها وقّف نشر `awbah.apk` في الـworkflow، واسأل إسلام عن مسح النسخ القديمة.
 - [ ] **(٨) بعد ما ينزل للناس:** وصف الصفحة الجديد (`docs/store/ar-next.txt` و`en-US-next.txt`) والصور من `assets/play/`، و`play.latest` في `docs/version.json`.
+- [x] **للتحديث الجاي بعد 1.1.0 (٢٩ ديسمبر، على فرع الشغل، ما اتبنتش):** (أ) رجوع معالج x86 (32-bit) اللي خرج من الدعم في ١٩٣. `onnxruntime-android` 1.24.3 فيها x86، والـAPK يزيد حوالي ١١٫٣ ميجا (١٠٠٫٧ ← ١١٢)، ومستخدمين المتجر مش بينزّلوا غير معالجهم. (ب) رموز المكتبات في الـAAB: `debugSymbolLevel 'SYMBOL_TABLE'` + `ndkVersion` + خطوة «NDK» في `build-apk.yml` (كانت ناقصة في ١٩٣ فالرموز اتعدّت ساكت).
+  - `libonnxruntime.so` نازلة من مايكروسوفت من غير رموز ومش منشورة معاها على Maven، فالرموز لـ`libonnxruntime4j_jni.so` بس، وتحذير Play ممكن يفضل ظاهر. مش بيمنع النشر.
+- [ ] **في أول بناء بإذن إسلام:** خطوة «Check ABIs and native symbols» لازم تنجح (٤ معالجات + `BUNDLE-METADATA/com.android.tools.build.debugsymbols` في الـAAB النهائي)، وفي Play Console أجهزة x86 ترجع مدعومة. «سمّعني» على x86 ما اتجرّبش.
 
 ## ٢. يتجرّب على الموبايل (اللي ما ينفعش يتجرّب من هنا)
 القايمة كاملة في [`docs/testing-checklist.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/testing-checklist.md) (ب). الأهم:

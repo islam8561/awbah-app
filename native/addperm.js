@@ -13,11 +13,13 @@ if (!s.includes('android.hardware.microphone"'))
   s = s.replace('</manifest>', '    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n</manifest>');
 fs.writeFileSync(m, s);
 // محرّك نموذج التلاوة. 1.24.3 بالذات: 1.23 وأقدم ما بيفتحش النموذج، و1.32 فيه إحصائيات بتتبعت لمايكروسوفت. ما يتغيّرش من غير ما يتجرّب ويتفحص الـmanifest بتاعه.
-// المكتبة مضغوطة جوّه الـAPK (٣٦ ميجا ← ٩)، ومن غير x86 القديم (مفيش هواتف بيه على أندرويد ٧+)
+// المكتبة مضغوطة جوّه الـAPK (٣٦ ميجا ← ٩). (٢٩ ديسمبر ٢٠٢٦) وبالأربع معالجات كلهم: ١٩٣ شالت x86 (32-bit)، فـGoogle Play طلّع أجهزته من الدعم.
+// رموز المكتبات في الـAAB (debugSymbolLevel) محتاجة NDK بنفس رقم ndkVersion، ومن غيره Gradle بيعدّيها ساكت: خطوة «NDK» في build-apk.yml.
+// libonnxruntime.so نازلة من مايكروسوفت من غير رموز، فبتتساب زي ما هي (keepDebugSymbols)؛ من غيرها بيتضاف ٤٩ ميجا «رموز» فاضية. الرموز الحقيقية لـlibonnxruntime4j_jni.so بس.
 const g = 'android/app/build.gradle';
 let b = fs.readFileSync(g, 'utf8');
 if (!b.includes('onnxruntime-android')) {
-  b += "\ndependencies { implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.24.3' }\nandroid.packagingOptions { jniLibs { useLegacyPackaging = true; excludes += ['lib/x86/**'] } }\n";
+  b += "\ndependencies { implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.24.3' }\nandroid.packagingOptions { jniLibs { useLegacyPackaging = true; keepDebugSymbols += ['**/libonnxruntime.so'] } }\nandroid { ndkVersion '27.0.12077973'; buildTypes { release { ndk { debugSymbolLevel 'SYMBOL_TABLE' } } } }\n";
   fs.writeFileSync(g, b);
 }
 console.log('app permissions ok');

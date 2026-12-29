@@ -117,6 +117,12 @@ jobs:
           grep -n "minifyEnabled\|shrinkResources" $A/build.gradle
       - name: Sync web files
         run: npx cap sync android
+      # رموز المكتبات الأصلية في الـAAB: من غير NDK بنفس رقم ndkVersion (native/addperm.js) Gradle بيعدّيها من غير خطأ (حصل في ١٩٣)
+      - name: NDK (native symbols)
+        run: |
+          V=$(grep -oE "ndkVersion '[0-9.]+'" android/app/build.gradle | grep -oE '[0-9.]+'); test -n "$V"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$V" > /dev/null || true
+          test -x "$ANDROID_HOME/ndk/$V/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy"
       # (مراجعة ٢٢ ديسمبر ٢٠٢٦) من غير المفتاح الصح أو من غير الملفين البناء بيفشل: نسخة debug أو بمفتاح تاني ما بتتثبّتش فوق نسخ الناس.
       # الأسرار للخطوة دي بس. التجربة: bash tools/build-step.sh
       - name: Build (signed release APK + AAB for Google Play)
@@ -142,6 +148,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../awbah.apk
           cp app/build/outputs/bundle/release/app-release.aab ../awbah.aab
           rm -f $RUNNER_TEMP/awbah.jks
+      # قبل النشر: كل المعالجات اللي كانت مدعومة في ١٦٨ موجودة، ورموزها جوّه الـAAB
+      - name: Check ABIs and native symbols
+        run: |
+          unzip -Z1 awbah.aab > "$RUNNER_TEMP/aab.txt"; unzip -Z1 awbah.apk > "$RUNNER_TEMP/apk.txt"
+          for a in arm64-v8a armeabi-v7a x86 x86_64; do
+            for f in libonnxruntime.so libonnxruntime4j_jni.so; do grep -qx "lib/$a/$f" "$RUNNER_TEMP/apk.txt" && grep -qx "base/lib/$a/$f" "$RUNNER_TEMP/aab.txt" || { echo "::error::$f ناقصة لمعالج $a"; exit 1; }; done
+            grep -qx "BUNDLE-METADATA/com.android.tools.build.debugsymbols/$a/libonnxruntime4j_jni.so.sym" "$RUNNER_TEMP/aab.txt" || { echo "::error::رموز $a مش في الـAAB"; exit 1; }
+          done; ls -l awbah.apk awbah.aab
       - uses: actions/upload-artifact@v6
         with:
           name: awbah
