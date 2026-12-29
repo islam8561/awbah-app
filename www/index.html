@@ -8329,7 +8329,7 @@ $('#upLater').onclick=()=>{$('#upOv').hidden=true;try{localStorage.setItem('upLa
    st: '' لسه · chk بيتأكد · ok في الحساب · no ما اتأكدناش · file ملف. وتسجيل الدخول بيعيد تحميل الصفحة، فـstoGo بترجّع النافذة بعده */
 const STO={on:false,st:'',f:0};
 const stoLate=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('late')),ms))]);
-async function stoSure(){for(let i=0;i<40&&!S.C;i++)await new Promise(r=>setTimeout(r,250));if(!S.C||delPend())return false;
+async function stoSure(){for(let i=0;i<100&&!S.C;i++)await new Promise(r=>setTimeout(r,250));if(!S.C||delPend())return false;
   for(let k=0;k<4;k++){flushNow();for(let i=0;i<40&&Object.keys(W).some(dirty);i++)await new Promise(r=>setTimeout(r,50));
     const C=S.C,D={};if(!C)return false;await stoLate(firebase.firestore().waitForPendingWrites(),30000);if(UPX.size)return false;
     await stoLate(Promise.all(COLS.map(async c=>{(await C.collection(c).get({source:'server'})).docs.forEach(d=>{D[c+'/'+d.id]=d.data()._t||0})})),30000);
@@ -8337,7 +8337,8 @@ async function stoSure(){for(let i=0;i<40&&!S.C;i++)await new Promise(r=>setTime
     if(!bad.length)return true;bad.forEach(p=>cUp(C,p,L[p]));await new Promise(r=>setTimeout(r,1000))}
   return false}
 async function stoChk(){if(STO.st==='chk')return;STO.st='chk';stoR();let r=false;try{r=await stoSure()}catch(e){}STO.st=r?'ok':'no';stoR()}
-function stoR(){const el=$('#stoB');if(!el||$('#stoOv').hidden)return;const u=SY.user,ok=STO.st==='ok'&&!!u,none=!u&&!ownReal(dbNow()),go=ok||STO.f||none;
+function stoR(){const el=$('#stoB');if(!el||$('#stoOv').hidden)return;const u=SY.user;if(u&&!STO.st){stoChk();return}   /* الحساب جهز بعد ما النافذة فتحت (هاتف بطيء) */
+  const ok=STO.st==='ok'&&!!u,none=!u&&!ownReal(dbNow()),go=ok||STO.f||none;
   let old=0,gr=0;try{old=JSON.parse(localStorage.getItem('ownL')||'[]').length;gr=GR.me.length}catch(e){}
   const P=(t,c)=>`<p class="sub" style="margin:8px 0 0${c||''}">${t}</p>`,W='width:100%',R=';color:var(--coral)';
   el.innerHTML=(none?'':!u?`<button class="btn${STO.f?' ghost':''}" type="button" data-sto="g" style="${W}"${SY.busy?' disabled':''}>نسخ احتياطي بحساب جوجل</button>${SY.msg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(SY.msg)}</p>`:''}`
@@ -8348,7 +8349,8 @@ function stoR(){const el=$('#stoB');if(!el||$('#stoOv').hidden)return;const u=SY
    +(old?P('على هاتفك أيضًا سجلات من قبل تسجيل الدخول، وهي غير محفوظة في حسابك. '+G('استعدها من بطاقة المزامنة في الإعدادات أولًا إن كنت تحتاج إليها.','استعيديها من بطاقة المزامنة في الإعدادات أولًا إن كنتِ تحتاجين إليها.'),R):'')
    +(go?`<p style="margin:14px 0 10px;line-height:1.8">${G('احذف هذه النسخة، ثم ثبّت أوبة من المتجر','احذفي هذه النسخة، ثم ثبّتي أوبة من المتجر')}${ok?G('، وسجّل الدخول بالحساب نفسه من الإعدادات لتعود بياناتك.','، وسجّلي الدخول بالحساب نفسه من الإعدادات لتعود بياناتكِ.'):STO.f?G('، واسترجع الملف من الإعدادات ← عام.','، واسترجعي الملف من الإعدادات ← عام.'):'.'}</p>${STO.f&&!ok?P(G('تأكّد أولًا أن الملف محفوظ خارج التطبيق.','تأكّدي أولًا أن الملف محفوظ خارج التطبيق.'),';margin-bottom:10px'):''}<button class="btn" type="button" data-sto="p" style="${W}">${G('اذهب إلى المتجر','اذهبي إلى المتجر')}</button>${P('ملفات الكتب والأصوات المنزَّلة تُضاف من جديد بعد التثبيت.'+(gr?G(' واحتفظ برمز «ورد مشترك» للانضمام إليه مرة أخرى.',' واحتفظي برمز «ورد مشترك» للانضمام إليه مرة أخرى.'):''))}`:'')
    +`<button class="btn ghost mt" type="button" id="stoX" data-sto="x" style="${W}">لاحقًا</button>`}
-function stoOpen(){$('#stoOv').hidden=false;if(SY.user&&STO.st!=='ok')stoChk();else stoR()}
+/* كل فتحة تأكيد جديد: ممكن يكون سجّل حاجة بعد المرة اللي فاتت */
+function stoOpen(){$('#stoOv').hidden=false;STO.f=0;if(STO.st!=='chk')STO.st='';stoR()}
 function stoNo(){$('#stoOv').hidden=true;try{localStorage.setItem('stoLater',String(Date.now()));localStorage.removeItem('stoGo')}catch(e){}}
 /* بعد الدخول بترجع على طول، وغير كده مرة كل ٣ أيام */
 async function stoAsk(){let g=0,l=0;try{g=+localStorage.getItem('stoGo')||0;l=+localStorage.getItem('stoLater')||0;localStorage.removeItem('stoGo')}catch(e){}

@@ -17,6 +17,9 @@ const PRY={prayer:{asked:1,gps:0,city:'القاهرة',cc:'eg',lat:30.0444,lng:3
  ok(await until(async()=>/بياناتك محفوظة في حسابك/.test(await win(A)),30000)&&await has(A,'p'),'بعد الدخول النافذة رجعت لوحدها وأكّدت الحفظ وزرار المتجر ظهر',await win(A));
  const d=await docs(u);ok(d.includes('notes/n1')&&d.includes('config/library'),'والسجلات على السيرفر فعلًا',d);
  await tap(A,'p');await sleep(300);const op=await A.p.evaluate(()=>window.__op);ok(op&&op.length===1&&op[0].play===true,'الزرار بيفتح المتجر',op);
+ ok(await A.ev(`(()=>{stoNo();stoOpen();return STO.st==='chk'&&!$('#stoOv [data-sto="p"]')})()`),'كل فتحة بتتأكد من جديد');await until(()=>has(A,'p'),40000);
+ /* هاتف بطيء: النافذة فتحت قبل ما الحساب يجهز. كانت بتقف على «جارٍ التأكد» للأبد */
+ await A.ev(`(()=>{stoNo();STO.st='';const u=SY.user;SY.user=null;stoOpen();setTimeout(()=>{SY.user=u;renderSync()},300);return 1})()`);await sleep(100);ok(!await has(A,'p')&&await until(()=>has(A,'p'),40000),'الحساب جهز بعد ما النافذة فتحت: التأكد بيبدأ لوحده',await win(A));
  /* الهاتف داخل بحسابه، وسجل جديد اتكتب والنت مقطوع: ما نقولش محفوظ */
  await A.ev(`(stoNo(),STO.st='',window.stoLate0=1)`);await A.ev(`(()=>{const C=S.C,o=C.collection;C.__o=o;C.collection=c=>{const r=o(c);return{...r,get:()=>Promise.reject(new Error('offline')),onSnapshot:(...a)=>r.onSnapshot(...a)}};stoOpen()})()`);
  ok(await until(async()=>/تعذّر التأكد/.test(await win(A)),45000)&&!await has(A,'p'),'السيرفر ما ردّش: «تعذّر التأكد» ومن غير زرار المتجر',await win(A));

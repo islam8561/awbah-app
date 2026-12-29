@@ -8,8 +8,10 @@ OLD_REF=${OLD_REF:-0d7d9b7}; mkdir -p "$RT"; cp "$R/firestore.rules" "$RT/"; cd 
 if git -C "$R" cat-file -e "$OLD_REF^{commit}" 2>/dev/null; then export OLD="$RT/old-$OLD_REF/www"; [ -d "$OLD" ] || { mkdir -p "$RT/old-$OLD_REF"; git -C "$R" archive "$OLD_REF" www | tar x -C "$RT/old-$OLD_REF"; }; fi
 echo '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"port":8093,"host":"127.0.0.1","websocketPort":9193},"auth":{"port":9103,"host":"127.0.0.1"},"hub":{"port":4413},"logging":{"port":4513},"ui":{"enabled":false}}}' > s.json
 cat > sparts.sh <<P
-r=0; P=""; for m in delete wipe cut reject library accounts switch store; do node "$D/\$m.js" > s-\$m.log 2>&1 & P="\$P \$!"; done
-for p in \$P; do wait \$p || r=1; done; exit \$r
+r=0; P=""; for m in delete wipe cut reject library accounts switch; do node "$D/\$m.js" > s-\$m.log 2>&1 & P="\$P \$!"; done
+for p in \$P; do wait \$p || r=1; done
+node "$D/store.js" > s-store.log 2>&1 || r=1   # لوحده بعدهم: التجارب التانية مواعيدها ثابتة وبتتأثر بالزحمة
+exit \$r
 P
 r=0; npx firebase emulators:exec --config s.json --project demo-awbah --only firestore,auth "bash sparts.sh" > sync.log 2>&1 || r=1
 for m in delete wipe cut reject library accounts switch store; do echo "$m: $(tail -n1 s-$m.log)"; grep -a "✗" s-$m.log | cut -c1-600 || true; done
