@@ -40,7 +40,8 @@
 - [ ] **(٤) Play Console** (إسلام، والإجابات جاهزة في [`docs/play-launch.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/play-launch.md)): راجع إفصاحات الموقع وسياسة الخصوصية لنسخة الموقع الحالية · «أمان البيانات» ناقص فيه «الملفات والمستندات» · استبيان التصنيف العمري عشان «ورد مشترك» · إقرار المنبّه الدقيق والشاشة الكاملة لو ظهروا.
 - [ ] **(٥) الملف يترفع على الاختبار المغلق الأول:** موبايل عليه ١٦٨ من Google Play يتحدّث منه والبيانات تفضل. دي التجربة الوحيدة للترقية الحقيقية (نسخة المتجر موقّعة بمفتاح جوجل، فملف GitHub ما بيتثبّتش فوقها).
 - [ ] **(٦) الإنتاج على مراحل:** ٢٠٪ الأول، وبعد كام يوم ١٠٠٪. نص «الجديد» جاهز في [`docs/store/whats-new.txt`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/store/whats-new.txt).
-- [ ] **(٧) بعد ما ينزل للناس:** وصف الصفحة الجديد (`docs/store/ar-next.txt` و`en-US-next.txt`) والصور من `assets/play/`، و`play.latest` في `docs/version.json`.
+- [ ] **(٧) بعد ما 1.1.0 توصل لـ١٠٠٪ على المتجر:** `play.latest` = رقم بنائها، وساعتها شاشة «انتقل إلى المتجر» بتظهر لأصحاب ملف GitHub. وبعدها وقّف نشر `awbah.apk` في الـworkflow، واسأل إسلام عن مسح النسخ القديمة.
+- [ ] **(٨) بعد ما ينزل للناس:** وصف الصفحة الجديد (`docs/store/ar-next.txt` و`en-US-next.txt`) والصور من `assets/play/`، و`play.latest` في `docs/version.json`.
 
 ## ٢. يتجرّب على الموبايل (اللي ما ينفعش يتجرّب من هنا)
 القايمة كاملة في [`docs/testing-checklist.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/testing-checklist.md) (ب). الأهم:

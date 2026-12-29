@@ -674,7 +674,29 @@ public class AwbahNativePlugin extends Plugin {
             }
         } catch (Throwable ignored) { }
         r.put("installer", inst);
+        r.put("own", ownKey(c));
         call.resolve(r);
+    }
+
+    /** true = signed with our own key (the GitHub APK). The Google Play copy is signed by Google, so Play cannot update this one:
+     *  it has to be removed first. The certificate fingerprint is public (same as SIGN_SHA1 in build-apk.yml). */
+    static final String OWN_SHA1 = "2109EDC4B39995FDE43931E8296C7CD6F57A62E6";
+    static boolean ownKey(Context c) { return signedBy(c, OWN_SHA1); }
+    @SuppressWarnings("deprecation")
+    static boolean signedBy(Context c, String sha1) {
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            android.content.pm.Signature[] s;
+            if (android.os.Build.VERSION.SDK_INT >= 28)
+                s = pm.getPackageInfo(c.getPackageName(), android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners();
+            else s = pm.getPackageInfo(c.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES).signatures;
+            return s != null && s.length == 1 && sha1.equals(certSha1(s[0].toByteArray()));
+        } catch (Throwable e) { return false; }
+    }
+    static String certSha1(byte[] cert) throws Exception {
+        StringBuilder b = new StringBuilder();
+        for (byte x : java.security.MessageDigest.getInstance("SHA-1").digest(cert)) b.append(String.format(java.util.Locale.ROOT, "%02X", x & 0xff));
+        return b.toString();
     }
 
     /** (build 100) opens the app's page in Google Play, or the given link (the APK download) for installs from the link */

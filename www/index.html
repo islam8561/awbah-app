@@ -1593,6 +1593,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
   <section class="view" id="v-settings">
     <div class="stsr"><input type="search" id="stQ" placeholder="ابحث في الإعدادات… مثل: الخط" data-pm="ابحث في الإعدادات… مثل: الخط" data-pf="ابحثي في الإعدادات… مثل: الخط" aria-label="بحث في الإعدادات"></div>
     <p class="sub" id="stNone" hidden>لا يوجد إعداد بهذا الاسم.</p>
+    <div class="card" id="stoCard" style="margin-bottom:14px" hidden><h3 style="font-size:20px">أوبة على Google Play</h3><p class="sub" style="margin:4px 0 10px">التحديثات القادمة من المتجر وحده.</p><button class="btn" type="button" data-sto="o" data-gm="انتقل إلى المتجر" data-gf="انتقلي إلى المتجر">انتقل إلى المتجر</button></div>
     <div class="card" id="syncCard" style="margin-bottom:14px" hidden></div>
     <details class="card mt stgp" data-sg="prayer"><summary><span class="sgi">🕌</span>الصلاة والأذان</summary>
     <div class="sts"><p class="sub" id="ptLoc" style="margin:0 0 6px"></p><div id="ptSet"></div></div>
@@ -1698,6 +1699,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <div class="alov" id="lbInfo" hidden><div class="card"><h2 id="lbInfoT"></h2><div id="lbInfoB"></div><button class="btn mt" id="lbInfoX" style="width:100%">إغلاق</button></div></div>
 <div class="alov" id="ssOv" hidden><div class="card"><div class="ssh"><span class="si" id="ssIco"></span><h2 id="ssT"></h2></div><p class="ssx" id="ssX"></p><div class="ssex" id="ssEx"></div><div id="ssB"></div><div class="row ssf" style="gap:8px;flex-wrap:nowrap"><button class="btn" id="ssOk" style="flex:1">حفظ وتفعيل</button><button class="btn ghost" id="ssNo">إلغاء</button></div></div></div>
 <div class="alov" id="batOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 12px">لتصل التنبيهات والأذان في وقتها</h2><div id="batBody"></div><div class="row mt"><button class="btn" id="batGo">فتح إعدادات البطارية</button><button class="btn ghost" id="batLater">لاحقًا</button></div></div></div>
+<div class="alov" id="stoOv" hidden><div class="card" style="text-align:right"><h2 style="font-size:24px;margin:0 0 8px">أوبة على Google Play</h2><p style="margin:0 0 14px;line-height:1.8" data-gm="التحديثات القادمة من المتجر وحده. احفظ بياناتك أولًا، ثم انتقل إليه." data-gf="التحديثات القادمة من المتجر وحده. احفظي بياناتكِ أولًا، ثم انتقلي إليه.">التحديثات القادمة من المتجر وحده. احفظ بياناتك أولًا، ثم انتقل إليه.</p><div id="stoB"></div></div></div>
 <div class="alov" id="acOv" hidden><div class="card" style="text-align:right"><h2 id="acT" style="font-size:24px;margin:0 0 10px"></h2><p id="acP" style="margin:0 0 16px;line-height:1.9"></p><div id="acB"></div></div></div>
 <div class="alov" id="geoOv" hidden><div class="card"><div style="font-size:40px;line-height:1">📍</div><h2 style="font-size:24px;margin:8px 0 10px">تحديد موقعك</h2><p style="margin:0 0 8px;line-height:1.9">لحساب مواقيت الصلاة واتجاه القبلة، ويمكن اختيار المدينة يدويًا.</p><p class="sub" id="geoSub" style="margin:0 0 14px;line-height:1.8"></p><p id="geoSt" style="margin:0 0 12px;line-height:1.8" hidden></p>
   <div id="geoBtns"><button class="btn" id="geoGo" style="width:100%">📍 حدّد موقعي تلقائيًا</button><button class="btn ghost mt" id="geoMan" style="width:100%">اختيار الدولة والمدينة يدويًا</button></div>
@@ -3073,12 +3075,12 @@ function topClose(){
   if(!$('#bookReader').hidden){bkClose();return true}
   if(!$('#libReader').hidden){lbClose();return true}
   const BK=[['mvAsk',()=>mvNo()],['acOv',()=>acAsk.end&&acAsk.end(null)],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet',hvShut],['hrSheet',()=>hrShut()],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
-    ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
+    ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['stoOv',()=>stoNo()],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
   for(const[id,f]of BK){const el=$('#'+id);if(el&&!el.hidden){if(f)f();else el.hidden=true;return true}}
   return false}
 /* دوسة على إشعار أو زرار في الودجت: المفتوح بيتقفل الأول عشان الشاشة المطلوبة تبان (كانت بتتغيّر من ورا قارئ الكتب أو السبحة أو أي نافذة).
    سؤال الحساب بيفضل، والأذان الشغال ما بيقفش، و«ما الجديد» والتحديث بيتخبّوا من غير ما يتحسبوا مقروءين */
-function allClose(){if(!$('#acOv').hidden)return;for(const id of['alOv','wnOv',UP.req?'':'upOv'])if(id)$('#'+id).hidden=true;for(let i=0;i<12&&topClose();i++);}
+function allClose(){if(!$('#acOv').hidden)return;for(const id of['alOv','wnOv','stoOv',UP.req?'':'upOv'])if(id)$('#'+id).hidden=true;for(let i=0;i<12&&topClose();i++);}
 const NAV={d:0,back:false};
 addEventListener('hashchange',()=>{if(NAV.back)NAV.back=false;else NAV.d++});
 (()=>{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!AP)return;
@@ -5672,7 +5674,7 @@ async function syncOut(wipe){if(SY.busy)return;SY.busy=true;SY.msg=wipe?'جار�
   catch(e){SY.busy=false;SY.msg='حدثت مشكلة، '+G('تأكّد من اتصال الإنترنت وحاول مرة أخرى','تأكّدي من اتصال الإنترنت وحاولي مرة أخرى');renderSync()}}
 /* (بعد ١٨٢) «ورد مشترك» بهوية مجهولة مالهاش علاقة بحساب جوجل، فليه حذف لوحده هنا، سواء المستخدم داخل بحساب أو لأ */
 function grDelH(){let n=0,q=false;try{n=GR.me.length;q=grPend()}catch(e){}if(q&&!n)return`<p class="sub mt">حُذف سجلّك من الورد المشترك، ويُستكمل حذف المعرّف المجهول تلقائيًّا عند الاتصال بالإنترنت.</p><button class="btn ghost sm" data-grwipe="1">${G('أكمل الحذف الآن','أكملي الحذف الآن')}</button>`;return n?`<details class="mt"><summary class="sub">حذف مشاركتي في الورد المشترك</summary><p class="sub">مشاركتك في الورد المشترك محفوظة في السحابة بمعرّف مجهول منفصل عن حساب جوجل. سيُحذف سجلّك والمعرّف نهائيًّا، ويختفي الورد من هاتفك، ويبقى المجموع وحده بلا أي صلة بك.</p><button class="btn warn sm" data-grwipe="1">${G('احذف مشاركتي','احذفي مشاركتي')}</button></details>`:''}
-function renderSync(){const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
+function renderSync(){try{stoR()}catch(e){}const el=$('#syncCard');if(!el)return;if(!window.FB_CFG){el.hidden=true;return}el.hidden=false;
   const m=SY.msg?`<p class="sub">${esc(SY.msg)}</p>`:'';let gl=[];try{gl=JSON.parse(localStorage.getItem('ownL')||'[]')}catch(e){}
   /* سجلات كانت على الهاتف من غير حساب، واللي دخل بعدها اختار بيانات حسابه لوحدها */
   const gs=!gl.length?'':SY.user?'<p class="sub">سجلات هذا الهاتف التي سبقت تسجيل الدخول ما زالت محفوظة عليه، ويمكن استعادتها من هنا بعد تسجيل الخروج.</p>'
@@ -8287,7 +8289,7 @@ const WN={v:193,items:[
 ["«حفظ اليوم»: استمع وردّد، ثم سمّع من حفظك، ثم راجع في الموعد. والتكرار كله الآن في صفحة الحفظ.","«حفظ اليوم»: استمعي وردّدي، ثم سمّعي من حفظكِ، ثم راجعي في الموعد. والتكرار كله الآن في صفحة الحفظ."],
 ["الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتح التطبيق أسابيع.","الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتحي التطبيق أسابيع."],
 ["اسم القرية يظهر من أول مرة، بلا إنترنت، في مصر."],
-["إعدادات أبسط: زر ⚙ أعلى صفحتي الصلاة والأذكار، والنادر تحت «خيارات إضافية»."],
+["إعدادات أبسط: زر ⚙ أعلى صفحتي الصلاة والأذكار، والنادر تحت «خيارات إضافية»، والنسخة الاحتياطية ملف واحد فيه كل شيء."],
 ["«حصاد الأسبوع» كل يوم جمعة، وصورة جاهزة للمشاركة."],
 ["تذكيرات الصيام وسورة الكهف ومواسم الطاعات في مكان واحد، و«جرّبه الآن» يرسل إليك الإشعار الحقيقي.","تذكيرات الصيام وسورة الكهف ومواسم الطاعات في مكان واحد، و«جرّبيه الآن» يرسل إليكِ الإشعار الحقيقي."],
 ["ثيمات رمضان والعشر من ذي الحجة، و«الليل الهادئ»، ومظهر «سماء حسب الوقت»."],
@@ -8309,7 +8311,9 @@ const UPV='https://islam8561.github.io/awbah-app/version.json',UPAPK='https://gi
 const UP={play:false,url:UPAPK,req:false,v:0};
 async function upCheck(){const P=AN();if(!P||!P.appInfo||!navigator.onLine)return;
   try{const [inf,res]=await Promise.all([P.appInfo(),fetch(UPV+'?t='+Date.now(),{cache:'no-store'})]);if(!res.ok)return;const j=await res.json(),me=+inf.code||0;if(!me)return;
-    UP.play=inf.installer==='com.android.vending';const ch=UP.play?(j.play||{}):(j.apk||{}),nv=+ch.latest||0;if(nv<=me)return;
+    UP.play=inf.installer==='com.android.vending';const ch=UP.play?(j.play||{}):(j.apk||{}),nv=+ch.latest||0;
+    /* نسخة GitHub (بمفتاحنا، فالمتجر ما بيحدّثش فوقها): الانتقال بيظهر بعد ما نفس النسخة أو أحدث تبقى على المتجر */
+    STO.on=inf.own===true&&(+(j.play||{}).latest||0)>=me;$('#stoCard').hidden=!STO.on;if(nv<=me){if(STO.on)stoAsk();return}
     UP.req=me<(+ch.min||0);UP.v=nv;UP.url=ch.url||UPAPK;
     if(!UP.req){let k={};try{k=JSON.parse(localStorage.getItem('upLater')||'{}')}catch(e){}if(k.v===nv&&Date.now()-k.t<864e5)return}
     await new Promise(r=>setTimeout(r,1500));await waitFree();
@@ -8320,6 +8324,41 @@ $('#upGo').onclick=async()=>{const P=AN();let ok=false;try{const r=await P.openU
   if(!ok){toast('تعذّر فتح صفحة التحديث على هاتفك. '+(UP.play?G('افتح Google Play وابحث','افتحي Google Play وابحثي')+' عن «أوبة رفيق المسلم».':G('حاول مرة أخرى بعد قليل.','حاولي مرة أخرى بعد قليل.')),8000);return}
   if(!UP.req)$('#upOv').hidden=true};
 $('#upLater').onclick=()=>{$('#upOv').hidden=true;try{localStorage.setItem('upLater',JSON.stringify({v:UP.v,t:Date.now()}))}catch(e){}};
+/* ---------- (٢٩ ديسمبر ٢٠٢٦، قرار إسلام) الانتقال من ملف GitHub إلى Google Play ----------
+   المستخدم لازم يحذف التطبيق ويثبّته من المتجر، فزرار المتجر ما بيظهرش قبل ما البيانات تتحفظ: في حساب جوجل (وبنسأل السيرفر نفسه: stoSure)، أو في ملف.
+   st: '' لسه · chk بيتأكد · ok في الحساب · no ما اتأكدناش · file ملف. وتسجيل الدخول بيعيد تحميل الصفحة، فـstoGo بترجّع النافذة بعده */
+const STO={on:false,st:'',f:0};
+const stoLate=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('late')),ms))]);
+async function stoSure(){for(let i=0;i<40&&!S.C;i++)await new Promise(r=>setTimeout(r,250));if(!S.C||delPend())return false;
+  for(let k=0;k<4;k++){flushNow();for(let i=0;i<40&&Object.keys(W).some(dirty);i++)await new Promise(r=>setTimeout(r,50));
+    const C=S.C,D={};if(!C)return false;await stoLate(firebase.firestore().waitForPendingWrites(),30000);if(UPX.size)return false;
+    await stoLate(Promise.all(COLS.map(async c=>{(await C.collection(c).get({source:'server'})).docs.forEach(d=>{D[c+'/'+d.id]=d.data()._t||0})})),30000);
+    const L=S.db.L._raw(),bad=Object.keys(L).filter(p=>COLS.includes(p.split('/')[0])&&p.split('/').length===2&&!TOMB[p]&&ownFull(L[p])&&!(D[p]>=((L[p]||{})._t||0)));
+    if(!bad.length)return true;bad.forEach(p=>cUp(C,p,L[p]));await new Promise(r=>setTimeout(r,1000))}
+  return false}
+async function stoChk(){if(STO.st==='chk')return;STO.st='chk';stoR();let r=false;try{r=await stoSure()}catch(e){}STO.st=r?'ok':'no';stoR()}
+function stoR(){const el=$('#stoB');if(!el||$('#stoOv').hidden)return;const u=SY.user,ok=STO.st==='ok'&&!!u,none=!u&&!ownReal(dbNow()),go=ok||STO.f||none;
+  let old=0,gr=0;try{old=JSON.parse(localStorage.getItem('ownL')||'[]').length;gr=GR.me.length}catch(e){}
+  const P=(t,c)=>`<p class="sub" style="margin:8px 0 0${c||''}">${t}</p>`,W='width:100%',R=';color:var(--coral)';
+  el.innerHTML=(none?'':!u?`<button class="btn${STO.f?' ghost':''}" type="button" data-sto="g" style="${W}"${SY.busy?' disabled':''}>نسخ احتياطي بحساب جوجل</button>${SY.msg?`<p class="sub" role="status" style="margin:8px 0 0">${esc(SY.msg)}</p>`:''}`
+    :ok?`<p role="status" style="margin:0">✓ بياناتك محفوظة في حسابك <bdi dir="ltr">${esc(u.email||'')}</bdi></p>`
+    :STO.st==='no'?`<p role="status" style="margin:0 0 8px${R}">تعذّر التأكد من حفظ كل بياناتك في حسابك. ${G('تأكّد من الإنترنت وحاول مرة أخرى، أو احفظها في ملف.','تأكّدي من الإنترنت وحاولي مرة أخرى، أو احفظيها في ملف.')}</p><button class="btn ghost" type="button" data-sto="c" style="${W}">إعادة المحاولة</button>`
+    :`<p role="status" style="margin:0">جارٍ التأكد من حفظ بياناتك…</p>`)
+   +(none?'':`<button class="btn ghost sm mt" type="button" data-sto="f" style="${W}">${STO.f?'✓ النسخة جاهزة':'أو حفظ نسخة في ملف (تشمل صور الاقتباسات)'}</button>`)
+   +(old?P('على هاتفك أيضًا سجلات من قبل تسجيل الدخول، وهي غير محفوظة في حسابك. '+G('استعدها من بطاقة المزامنة في الإعدادات أولًا إن كنت تحتاج إليها.','استعيديها من بطاقة المزامنة في الإعدادات أولًا إن كنتِ تحتاجين إليها.'),R):'')
+   +(go?`<p style="margin:14px 0 10px;line-height:1.8">${G('احذف هذه النسخة، ثم ثبّت أوبة من المتجر','احذفي هذه النسخة، ثم ثبّتي أوبة من المتجر')}${ok?G('، وسجّل الدخول بالحساب نفسه من الإعدادات لتعود بياناتك.','، وسجّلي الدخول بالحساب نفسه من الإعدادات لتعود بياناتكِ.'):STO.f?G('، واسترجع الملف من الإعدادات ← عام.','، واسترجعي الملف من الإعدادات ← عام.'):'.'}</p>${STO.f&&!ok?P(G('تأكّد أولًا أن الملف محفوظ خارج التطبيق.','تأكّدي أولًا أن الملف محفوظ خارج التطبيق.'),';margin-bottom:10px'):''}<button class="btn" type="button" data-sto="p" style="${W}">${G('اذهب إلى المتجر','اذهبي إلى المتجر')}</button>${P('ملفات الكتب والأصوات المنزَّلة تُضاف من جديد بعد التثبيت.'+(gr?G(' واحتفظ برمز «ورد مشترك» للانضمام إليه مرة أخرى.',' واحتفظي برمز «ورد مشترك» للانضمام إليه مرة أخرى.'):''))}`:'')
+   +`<button class="btn ghost mt" type="button" id="stoX" data-sto="x" style="${W}">لاحقًا</button>`}
+function stoOpen(){$('#stoOv').hidden=false;if(SY.user&&STO.st!=='ok')stoChk();else stoR()}
+function stoNo(){$('#stoOv').hidden=true;try{localStorage.setItem('stoLater',String(Date.now()));localStorage.removeItem('stoGo')}catch(e){}}
+/* بعد الدخول بترجع على طول، وغير كده مرة كل ٣ أيام */
+async function stoAsk(){let g=0,l=0;try{g=+localStorage.getItem('stoGo')||0;l=+localStorage.getItem('stoLater')||0;localStorage.removeItem('stoGo')}catch(e){}
+  const back=Date.now()-g<9e5;if(!back&&Date.now()-l<3*864e5)return;await new Promise(r=>setTimeout(r,back?100:1500));await waitFree();if(STO.on)stoOpen()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sto]');if(!b)return;const k=b.dataset.sto;
+  if(k==='o')stoOpen();else if(k==='x')stoNo();else if(k==='c')stoChk();
+  else if(k==='g'){try{localStorage.setItem('stoGo',String(Date.now()))}catch(x){}syncIn()}
+  else if(k==='f'){await $('#bk').onclick();const m=$('#bkMsgT').textContent;if(/جاهزة ✓/.test(m)){STO.f=1;stoR()}else if(m)toast(m,6000)}
+  else if(k==='p'){/* سجل اتكتب بعد ما النافذة اترسمت */stoR();if(!$('#stoOv [data-sto="p"]'))return;let ok=false;try{const r=await AN().openUpdate({play:true,url:'https://play.google.com/store/apps/details?id=com.awbah.app'});ok=!r||r.opened!==false}catch(x){}
+    if(!ok)toast('تعذّر فتح المتجر. '+G('افتح Google Play وابحث','افتحي Google Play وابحثي')+' عن «أوبة رفيق المسلم».',8000)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&UP.req&&$('#upOv').hidden===false)upCheck()});
 
 /* ---------- boot ---------- */
