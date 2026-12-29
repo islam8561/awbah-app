@@ -2,23 +2,24 @@
 
 > **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢٩ ديسمبر ٢٠٢٦**.
 
-**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Google Play still serves 168. **Official 1.1.0 = build 193 (`c8242ba`), published on GitHub on 29 Dec 2026; the owner uploads its AAB to Play. Not yet tried on a real phone.** Last test build: [191](https://github.com/islam8561/awbah-app/commit/bf597634b7b05b259479b2371934cec53fd1dbc2), not yet tried on a phone. It adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
+**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. Google Play still serves 168. **Official 1.1.0 = build 193 (`c8242ba`), published on GitHub on 29 Dec 2026; in Google review for closed testing since 29 Dec 2026. Not yet tried on a real phone.** Last test build: [191](https://github.com/islam8561/awbah-app/commit/bf597634b7b05b259479b2371934cec53fd1dbc2), not yet tried on a phone. It adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
 
 ## ١. الحالة في دقيقة
 
 | | |
 |---|---|
-| **عند الناس على Google Play** | [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) من ٢٢ ديسمبر ٢٠٢٦ (`0d7d9b7`). **1.1.0 لسه ما اترفعتش على Play** (إسلام بيرفعها). |
+| **عند الناس على Google Play** | [١٦٨](https://github.com/islam8561/awbah-app/releases/tag/build-168) من ٢٢ ديسمبر ٢٠٢٦ (`0d7d9b7`). **1.1.0 في المراجعة للاختبار المغلق**. |
 | **الإصدار الرسمي** | **1.1.0 = بناء [١٩٣](https://github.com/islam8561/awbah-app/releases/tag/build-193)** من `main` عند [`c8242ba`](https://github.com/islam8561/awbah-app/commit/c8242ba6fa70dff380dd30581bc5a56cbb69f440)، ٢٩ ديسمبر ٢٠٢٦. منشور على GitHub كآخر APK للناس، ومعاه `awbah.aab` للمتجر. **ما اتجرّبش على هاتف حقيقي.** |
 | **آخر نسخة تجربة** | [١٩٢](https://github.com/islam8561/awbah-app/actions/runs/52239628171) على `test/r8` من [`f52a81c`](https://github.com/islam8561/awbah-app/commit/f52a81ccd92404208e6045286d570d263d555e4e)، ومكتوب فيها «1.1 · تجربة 192». [الملف](https://github.com/islam8561/awbah-app/actions/runs/52239628171/artifacts/18027671641) بيتمسح ٢ يناير ٢٠٢٧. **لسه ما اتجرّبتش على هاتف.** [سجل البناءات](handoff/builds.md) · [المراجعات](handoff/reviews.md). |
 | **رأي إسلام في ١٨٩** (٢٧ ديسمبر) | الودجت «ظبطت، شغال تمام» · التنبيهات «شغالة إن شاء الله» (مبدئي) · **اسم القرية ما ظهرش** (اتعمل حل بعدها، ولسه ما اتجرّبش). |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50`. كوده هو كود 1.1.0 بالظبط، والزيادة وثائق و`docs/version.json`. لا تعمل على `main` أو `test/r8`. |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50` = كود 1.1.0 + تعديل البناء للتحديث الجاي (رجوع معالج x86 ورموز المكتبات، `7dccf39`، **ما اتبنتش**). لا تعمل على `main` أو `test/r8`. |
 | **رأي إسلام في ١٩٠** (٢٧ ديسمبر) | القرية طلعت «منشأة اليوسفي»، واتظبطت بعد «تحسين دقة الموقع». طلب الدقة تبقى تلقائية (اتعملت بعدها). |
 | **رأي إسلام في ١٩١** (٢٨ ديسمبر) | «صندفا» ظهرت لوحدها، والودجت ومظهر السماء شغالين (من الفيديو). طلب: التكرار يتنقل من الاستماع للحفظ · يتشال «تحسين الدقة» · ترس صغير فوق بدل لينك إعدادات الصلاة · نصوص واختيارات أقل في التطبيق كله. **الأربعة جوّه ١٩٢.** |
 | **الجديد في ١٩١** (**مستني تجربة إسلام على الهاتف**) | «حفظ اليوم» و«التكرار الدائري» و«سمّعني» في صفحة الحفظ · الموقع الدقيق من أول مرة · شكل الصور المعتمدة (الحصاد، المواسم، الليل الهادئ، السبحة، وِردك الأول، الورد المشترك). |
 | **الجديد في ١٩٠** (جوّه ١٩١، والباقي منه **مستني التجربة**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
 | **فحوص آخر كود** | 1.1.0 (`c8242ba`): [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52452413932) على نفس الكوميت قبل الدمج. المراجعات السابقة في [`reviews.md`](handoff/reviews.md). |
-| **مستني إسلام** | (١) رفع `awbah.aab` على الاختبار المغلق في Play Console وتحديث الإقرارات ([`play-launch.md`](play-launch.md)). (٢) تجربته على هاتف عليه ١٦٨ من المتجر. (٣) ٢٠٪ وبعدها ١٠٠٪، ويقول لنا عشان `play.latest`. (٤) وقت وتنبيه للمهمة في المحاسبة. |
+| **في المراجعة عند جوجل** | من ٢٩ ديسمبر ٢٠٢٦ (من كلام إضافة المتصفح اللي بعته إسلام): ١٩٣ على الاختبار المغلق (Alpha، كل المختبِرين)، وتصنيف المحتوى 3+، وأمان البيانات، وبيان خدمات المقدّمة، وبيان الموقع الدقيق. «النشر المُدار» مقفول: الموافقة = نشر تلقائي. الإنتاج فاضل ١٦٨. التفاصيل في [`play-launch.md`](play-launch.md). |
+| **مستني إسلام** | (١) رد جوجل، ولو رفض يبعت نص الرسالة. (٢) تجربة التحديث على هاتف عليه ١٦٨ من المتجر. (٣) إنتاج ٢٠٪ وبعدها ١٠٠٪، ويقول لنا عشان `play.latest`. (٤) وقت وتنبيه للمهمة في المحاسبة. |
 | **مؤجّل بقراره** | رجوع التلاوة لوحدها بعد الأذان. |
 | **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن 1.1.0 خلص (دمج وبناء ونشر مرة واحدة). الباقي في القسم ٣. |
 
