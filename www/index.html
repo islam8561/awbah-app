@@ -2706,7 +2706,7 @@ document.addEventListener('click',e=>{const sm=e.target.closest('#v-settings .st
 /* (بعد ١٨٣) وكلمة البحث بتتمسح: كانت بتفضل مكتوبة وتخبّي باقي الأقسام لما يرجع (حصلت في فيديو بوكو مع قسم «الودجت») */
 addEventListener('hashchange',()=>{sgBack();const q=$('#stQ');if(q&&q.value){q.value='';stSearch('')}WG.m='';WG.was=null;$('#wgHelp').open=false});
 (()=>{const el=$('#verLine'),AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
-if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'').replace(/^(\d+\.\d+)-(\d+)$/,'$1 · تجربة $2')/* نسخة تجربة: 1.1-192 */}).catch(()=>{el.textContent='أوبة'});
+if(AP&&AP.getInfo)AP.getInfo().then(i=>{el.textContent='أوبة — الإصدار '+(i.version||'').replace(/^([\d.]+)-(\d+)$/,'$1 · تجربة $2')/* نسخة تجربة: 1.1.0-192 */}).catch(()=>{el.textContent='أوبة'});
 else el.textContent='أوبة — نسخة الويب'})();
 
 /* ---------- touch feedback: flash + vibration + tick (each can be turned off in the settings) ---------- */
@@ -8277,7 +8277,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
 /* الجديد من ١٦٨ (أول نسخة نزلت للناس). مع كل إصدار: الرقم رقم البناء، والبنود اللي المستخدم هيحس بيها بس (١٠ تقريبًا) */
-const WN={v:192,items:[
+const WN={v:193,items:[
 ["«سمّعني» في صفحة الحفظ: اقرأ من حفظك، ويهتز الهاتف عند الكلمة التي تنساها أو تبدّلها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتك لا يخرج من هاتفك.","«سمّعيني» في صفحة الحفظ: اقرئي من حفظكِ، ويهتز الهاتف عند الكلمة التي تنسينها أو تبدّلينها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتكِ لا يخرج من هاتفكِ."],
 ["«حفظ اليوم»: استمع وردّد، ثم سمّع من حفظك، ثم راجع في الموعد. والتكرار كله الآن في صفحة الحفظ.","«حفظ اليوم»: استمعي وردّدي، ثم سمّعي من حفظكِ، ثم راجعي في الموعد. والتكرار كله الآن في صفحة الحفظ."],
 ["الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتح التطبيق أسابيع.","الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتحي التطبيق أسابيع."],

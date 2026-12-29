@@ -12,9 +12,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # (٢٨ ديسمبر، قرار إسلام) الرقم اللي الناس بتشوفه: بيزيد مرة واحدة مع كل تحديث ينزل على المتجر (1.1 ثم 1.2). نسخ التجربة «1.1-192»
+    # (٢٨ ديسمبر، قرار إسلام) الرقم اللي الناس بتشوفه: بيزيد مرة واحدة مع كل تحديث ينزل على المتجر (1.1.0 ثم 1.1.1، والتحديث الكبير 1.2.0). نسخ التجربة «1.1.0-192»
     env:
-      APP_VERSION: '1.1'
+      APP_VERSION: '1.1.0'
     steps:
       # persist-credentials: مفتاح الكتابة في الريبو ما يتسابش على القرص لسكربتات الحزم اللي بتتنزّل بعد كده
       - uses: actions/checkout@v5
@@ -155,7 +155,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: أوبة — نسخة ${{ github.run_number }}
+          name: أوبة ${{ env.APP_VERSION }} (بناء ${{ github.run_number }})
           body: "نزّل ملف awbah.apk من تحت وثبّته على الموبايل. ملف awbah.aab ده اللي بيترفع على Google Play."
           files: |
             awbah.apk
