@@ -1629,18 +1629,13 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
     <details class="card mt stgp" data-sg="gen"><summary><span class="sgi">⚙️</span>عام</summary>
         <div class="sts"><h3 style="font-size:20px">الاسم والأقسام</h3><div id="stGenR"></div></div>
     <div class="sts" id="bkCard"><h3 style="font-size:20px">النسخ الاحتياطي</h3>
-      <div class="sub">نسخة نصية</div>
-      <p class="sub" style="margin:4px 0 8px">سجلّك وإعداداتك، من دون المكتبة و«ورد مشترك».</p><button class="btn ghost sm" id="bk">نسخ النسخة الاحتياطية</button> <span id="bkTMsg" role="status"></span>
-      <div class="sub mt">استرجاع من نسخة نصية</div>
-      <textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" data-pm="الصق النسخة الاحتياطية هنا" data-pf="الصقي النسخة الاحتياطية هنا" style="min-height:80px;width:100%"></textarea>
-      <button class="btn ghost sm mt" id="bkLoad">استرجاع</button> <button class="btn ghost sm mt" id="bkFile" type="button">استرجاع من ملف</button><input type="file" id="bkFileIn" hidden>
-      <p class="sub" id="bkRMsg" role="status" style="margin:8px 0 0"></p>
-      <div class="sub mt">نسخة المكتبة</div>
-      <p class="sub" style="margin:4px 0 8px">اقتباساتك ومواضع القراءة في ملف واحد.</p>
-      <p class="sub" id="bkSt" style="margin:0 0 10px"></p>
-      <button class="btn sm" id="bkExp" type="button">تصدير نسخة</button>
-      <button class="btn ghost sm" id="bkImp" type="button">استيراد نسخة</button>
-      <input type="file" id="bkImpFile" accept=".json,application/json" hidden></div>
+      <p class="sub" style="margin:4px 0 8px">ملف واحد فيه سجلّك وإعداداتك واقتباساتك ومواضع قراءتك، من دون ملفات الكتب و«ورد مشترك».</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="bk" type="button">حفظ نسخة</button><button class="btn ghost sm" id="bkFile" type="button">استرجاع نسخة</button></div><input type="file" id="bkFileIn" hidden>
+      <p class="sub" id="bkMsgT" role="status" style="margin:8px 0 0"></p>
+      <p class="sub" id="bkSt" style="margin:4px 0 0"></p>
+      <details class="mt"><summary class="sub">لديّ نسخة نصية قديمة</summary>
+        <textarea id="bkIn" placeholder="الصق النسخة هنا" data-pm="الصق النسخة هنا" data-pf="الصقي النسخة هنا" style="min-height:80px;width:100%"></textarea>
+        <button class="btn ghost sm mt" id="bkLoad" type="button">استرجاع من النص</button></details></div>
     </details>
         <div class="card mt abt" id="abtCard">
       <div class="abh"><span class="abi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.2-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.2 6c-2.2 4.6-9.2 9-9.2 9z"/></svg></span><div><b><span data-gm="شارِك أوبة مع من تحب" data-gf="شارِكي أوبة مع من تحبين">شارِك أوبة مع من تحب</span></b>
@@ -6023,12 +6018,13 @@ $('#wkBox').addEventListener('toggle',renderWeek);
 $('#prev').onclick=()=>{S.cur=addD(S.cur,-1);renderToday()};
 $('#next').onclick=()=>{if(S.cur<today()){S.cur=addD(S.cur,1);renderToday()}};
 $('#tod').onclick=()=>{S.cur=today();renderToday()};
-/* ---------- النسخة النصية ----------
-   (مراجعة ٢٢ ديسمبر ٢٠٢٦) فيها كل السجلات: كل الأيام (كانت آخر ٤٠٠ يوم) و«قائمة المهام» (كانت ناقصة). بره النسخة: المكتبة (ليها نسختها)
-   و«ورد مشترك» (هويته مجهولة وعلى الهاتف ده بس)، ومكتوب للمستخدم. شكلها v:2 زي زمان، فالنسخ القديمة بترجع هنا والجديدة بترجع على القديم */
+/* ---------- النسخة الاحتياطية ----------
+   (٢٩ ديسمبر ٢٠٢٦، ملاحظة إسلام: «في كذا نسخ احتياطي وده ممكن يشتت») ملف واحد: السجلات بشكل v:2 زي زمان، و`library` = نسخة المكتبة.
+   والاسترجاع بيعرف النوع لوحده: الملف الجديد، ونص أو ملف السجل القديم، وملف المكتبة القديم. و١٦٨ بتقرا السجلات من الملف الجديد.
+   بره النسخة: ملفات الكتب نفسها، و«ورد مشترك» (هويته مجهولة وعلى الهاتف ده بس)، ومكتوب للمستخدم */
 const TBC={config:['items','hidden','custom'],custom:['custom','adhkar','tasbih'],nisa:['nisa','log'],ramadan:['ramadan','custom'],tasks:['tasks','hb'],khatmat:['khatmat','list'],ui:['ui'],prayer:['prayer'],vault:['vault'],quran:['quran'],hifz:['hifz']};
 const isO=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-const tbkText=()=>JSON.stringify({v:2,at:new Date().toISOString(),subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,...(TK.ld?{tasks:{days:TK.days,hb:TK.hb,pf:TK.pf}}:{}),ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF,tally:TL,khatmat:KH});
+const tbkObj=()=>({v:2,at:new Date().toISOString(),subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,...(TK.ld?{tasks:{days:TK.days,hb:TK.hb,pf:TK.pf}}:{}),ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF,tally:TL,khatmat:KH}),tbkText=()=>JSON.stringify(tbkObj());
 /* ملف يحفظه المستخدم أو يرسله لنفسه: قايمة المشاركة على الهاتف، وتنزيل على الكمبيوتر */
 async function fileOut(name,txt){const FS=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem,title='نسخة احتياطية — أوبة';
   if(FS&&SHP()&&SHP().share){const w=await FS.writeFile({path:name,data:btoa(unescape(encodeURIComponent(txt))),directory:'CACHE'});
@@ -6036,33 +6032,42 @@ async function fileOut(name,txt){const FS=window.Capacitor&&Capacitor.Plugins&&C
   const f=new File([txt],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}}
-/* فوق ٦٠ ألف حرف (حوالي ٤ شهور) بتبقى ملف: رسالة واتساب أقصاها ٦٥ ألف، وحافظة أندرويد بترفض النص الكبير من غير ما تقول */
-$('#bk').onclick=async()=>{const m=$('#bkTMsg'),t=tbkText();m.textContent='';
-  if(t.length<=60000)try{await navigator.clipboard.writeText(t);m.textContent='تم النسخ ✓';return}catch(e){}
-  try{await fileOut('awbah-backup-'+today()+'.json',t);m.textContent=t.length>60000?'سجلّك أكبر من أن يُنسخ نصًّا، فجهّزناه في ملف.':'لم يسمح هاتفك بنسخ النص، فجهّزنا سجلّك في ملف.'}
-  catch(e){if(!shTwice(e))m.textContent=shCancel(e)?'لم تُحفظ النسخة.':'تعذّر تجهيز النسخة، '+G('حاول مرة أخرى','حاولي مرة أخرى')+'.'}};
+const bkInfo=()=>{let t='';try{t=localStorage.getItem('bkAt')||''}catch(e){}$('#bkSt').textContent=t?'آخر نسخة: '+t:''};bkInfo();
+/* لو الملف ما اتجهّزش: السجل بيتنسخ نصًّا لو صغير (رسالة واتساب أقصاها ٦٥ ألف، وحافظة أندرويد بترفض الكبير من غير ما تقول) */
+$('#bk').onclick=async()=>{const m=$('#bkMsgT');m.textContent='';
+  try{await fileOut('awbah-backup-'+today()+'.json',JSON.stringify({...tbkObj(),library:await libBackupData()}));
+    try{localStorage.setItem('bkAt',new Date().toLocaleDateString('ar-EG'))}catch(e){}bkInfo();m.textContent='النسخة جاهزة ✓'}
+  catch(e){if(shTwice(e))return;if(shCancel(e)){m.textContent='لم تُحفظ النسخة.';return}
+    const t=tbkText();if(t.length<=60000)try{await navigator.clipboard.writeText(t);m.textContent='تعذّر تجهيز الملف، فنُسخ سجلّك نصًّا من دون المكتبة. '+G('الصقه في مكان تحفظه فيه','الصقيه في مكان تحفظينه فيه')+'.';return}catch(x){}
+    m.textContent='تعذّر تجهيز النسخة، '+G('حاول مرة أخرى','حاولي مرة أخرى')+'.'}};
 /* بتقرا النسخة وتراجعها كلها قبل ما أي حاجة تتكتب: E = السجلات السليمة، bad = اللي اتساب، er = سبب الرفض */
-function tbkRead(txt){let o=null;try{o=JSON.parse(txt)}catch(e){}const E=[],n={},no={er:'هذا النص ليس نسخة احتياطية صحيحة، ولم يتغيّر شيء.'};let bad=0;
-  if(!isO(o))return no;if(o.kind==='library-backup')return{er:'هذه نسخة المكتبة. استرجعها من «استيراد نسخة» بالأسفل.'};if(+o.v>2)return{er:'هذه النسخة من إصدار أحدث من أوبة. حدّث التطبيق أولًا.'};
+function tbkRead(txt){let o=null;try{o=JSON.parse(txt)}catch(e){}const E=[],n={},no={er:'هذه ليست نسخة احتياطية صحيحة من أوبة، ولم يتغيّر شيء.'};let bad=0;
+  if(!isO(o))return no;if(+o.v>2)return{er:'هذه النسخة من إصدار أحدث من أوبة. حدّث التطبيق أولًا.'};
   const L=(k,f)=>{n[k]=0;(Array.isArray(o[k])?o[k]:[]).forEach(x=>{const id=isO(x)?String(x.id||''):'';if(/^[^\/<>"'&\s]{1,200}$/.test(id)&&typeof x[f]==='string'){E.push([k+'/'+id,x]);n[k]++}else bad++})};
   L('subs','name');L('notes','title');L('alarms','time');n.days=0;
   for(const[k,d]of Object.entries(isO(o.days)?o.days:{})){if(/^\d{4}-\d\d-\d\d$/.test(k)&&isO(d)){E.push(['days/'+k,{...d,d:k,v:isO(d.v)?d.v:{},note:typeof d.note==='string'?d.note:''}]);n.days++}else bad++}
   for(const k in TBC){const d=o[k],[p,...A]=TBC[k];if(d==null)continue;if(isO(d)&&A.every(a=>d[a]==null||Array.isArray(d[a])))E.push(['config/'+p,d]);else bad++}
   if(isO(o.tally))E.push(['config/tally',o.tally]);return E.length?{E,n,bad,o}:no}
-async function tbkLoad(txt){const m=$('#bkRMsg'),R=tbkRead(txt);if(R.er){m.textContent=R.er;return false}
+async function tbkLoad(txt){const m=$('#bkMsgT');let j=null;try{j=JSON.parse(txt)}catch(e){}
+  const only=isO(j)&&j.kind==='library-backup',lb=only?j:isO(j)?j.library:null,lib=isO(lb)&&Array.isArray(lb.quotes)&&(lb.quotes.length||(lb.books||[]).length||Object.keys(lb.awbahPos||{}).length||Object.keys(lb.awbahBm||{}).length)?lb:null,R=only?{E:[],n:{},bad:0}:tbkRead(txt);
+  if(R.er||!R.E.length&&!lib){m.textContent=R.er||'هذه ليست نسخة احتياطية صحيحة من أوبة، ولم يتغيّر شيء.';return false}
+  m.textContent='جارٍ الاسترجاع…';
   /* اللي لسه بيتكتب ينزل الأول، وإلا كان هيتكتب فوق المسترجع */
   flushNow();for(let i=0;i<40&&Object.keys(W).some(dirty);i++)await new Promise(k=>setTimeout(k,50));
   if(!S.db)S.db=makeSyncDB(makeLocalDB());
   /* الصياغة بتاعة الهاتف مش الحساب، فبتترجع هنا بس. والعدّاد التراكمي ما بينقصش */
   const u=R.E.find(e=>e[0]==='config/ui');if(u){const{addr,...x}=u[1];u[1]=x;if(addr)UI.addr=addr}
   const t=R.E.find(e=>e[0]==='config/tally');if(t){tlMerge(t[1]);t[1]=TL}
-  if(S.db.putAll)S.db.putAll(R.E);else for(const[p,d]of R.E)await S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
-  const c=[['days','الأيام'],['subs','الاشتراكات'],['alarms','المنبهات'],['notes','المفكرة']].filter(x=>R.n[x[0]]).map(x=>x[1]+': '+AR(R.n[x[0]]));if(R.bad)c.push('سجلات تالفة لم تُسترجع: '+AR(R.bad));
-  m.textContent='تم الاسترجاع ✓'+(c.length?' — '+c.join(' · '):'');
+  if(!R.E.length);else if(S.db.putAll)S.db.putAll(R.E);else for(const[p,d]of R.E)await S.db.doc(p).set(JSON.parse(JSON.stringify(d)));
+  const c=[['days','الأيام'],['subs','الاشتراكات'],['alarms','المنبهات'],['notes','المفكرة']].filter(x=>R.n[x[0]]).map(x=>x[1]+': '+AR(R.n[x[0]]));
+  let more='';if(lib)try{const l=await libBackupImport(lib);if(l.add+l.upd)c.push('الاقتباسات: '+AR(l.add+l.upd));if(l.pos)c.push('مواضع القراءة: '+AR(l.pos));if(l.miss)more=' '+G('أضف كتبك من هاتفك مرة أخرى، ويُفتح كل كتاب من موضعك.','أضيفي كتبكِ من هاتفكِ مرة أخرى، ويُفتح كل كتاب من موضعكِ.')}catch(e){c.push('تعذّر استرجاع بيانات المكتبة')}
+  if(R.bad)c.push('سجلات تالفة لم تُسترجع: '+AR(R.bad));
+  m.textContent='تم الاسترجاع ✓'+(c.length?' — '+c.join(' · ')+(more&&'.'):'')+more;
   try{renderToday(true);renderSubs();renderNotes();renderAlarms();renderPrayer();renderSettings();renderSebha();if(aShown())renderAdhkar();if(S.view==='hifz')renderHifz()}catch(e){}return true}
-$('#bkLoad').onclick=async()=>{if(await tbkLoad($('#bkIn').value))$('#bkIn').value=''};
+const tbkGo=t=>tbkLoad(t).catch(()=>{$('#bkMsgT').textContent='تعذّر الاسترجاع، '+G('حاول مرة أخرى','حاولي مرة أخرى')+'.';return false});
+$('#bkLoad').onclick=async()=>{if(await tbkGo($('#bkIn').value))$('#bkIn').value=''};
 $('#bkFile').onclick=()=>$('#bkFileIn').click();
-$('#bkFileIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let t='';try{t=await new Response(f).text()}catch(x){}e.target.value='';tbkLoad(t)};
+$('#bkFileIn').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;let t='';try{t=await new Response(f).text()}catch(x){}e.target.value='';tbkGo(t)};
 /* ---------- «الاستماع»: tilawa and audio tafsir from mp3quran.net (streamed; each one can be saved on the phone for listening without internet) ---------- */
 const LSB='https://cdn.mp3quran.net/audio/',LCN='awbah-listen';
 // [key, sheikh, kind, folder on mp3quran's CDN, id of mp3quran's per-ayah timing (for «الحفظ والتكرار»), surahs it has (when not all 114)] — Hafs an Asim
@@ -9080,8 +9085,7 @@ $('#lqShPage').addEventListener('input',e=>{LQSH.page=Math.max(0,nInt(e.target.v
 $('#lqShGo').addEventListener('click',lqShSend);
 
 
-/* ================= (بناء ١٣٩) نسخة احتياطية للمكتبة: تصدير/استيراد JSON ================= */
-const BKBKKEY='libBkAt';
+/* ================= (بناء ١٣٩) بيانات المكتبة جوّه النسخة الاحتياطية ================= */
 async function libBackupData(){
   const qs=[];
   for(const q of (LQ.list||[])){
@@ -9094,47 +9098,19 @@ async function libBackupData(){
   const {books,awbahPos,awbahPt,awbahBm,awbahBmAt,night}=libCloudData();
   return {app:'awbah',kind:'library-backup',v:1,at:new Date().toISOString(),quotes:qs,books,awbahPos,awbahPt,awbahBm,awbahBmAt,night};
 }
-function libBackupCounts(){
-  const q=(LQ.list||[]).length,b=(LB.books||[]).length;
-  let at='';try{at=localStorage.getItem(BKBKKEY)||''}catch(e){}
-  return {q:q,b:b,at:at};
-}
-function libBackupRender(){
-  const st=$('#bkSt');if(!st)return;
-  const c=libBackupCounts();
-  st.textContent='لديك '+khCnt(c.q,'اقتباس واحد','اقتباسان','اقتباسات','اقتباسًا')+' و'+khCnt(c.b,'كتاب واحد','كتابان','كتب','كتابًا')+' في المكتبة.'+(c.at?(' آخر نسخة: '+c.at):' لم تُنشئ نسخة بعد.');
-}
-async function libBackupExport(){
-  const st=$('#bkSt');
-  try{
-    const data=await libBackupData();
-    const txt=JSON.stringify(data,null,1);
-    const name='awbah-library-'+today()+'.json';
-    await fileOut(name,txt);
-    try{localStorage.setItem(BKBKKEY,new Date().toLocaleDateString('ar-EG'))}catch(e){}
-    libBackupRender();
-    toast('النسخة جاهزة: '+khCnt(data.quotes.length,'اقتباس واحد','اقتباسان','اقتباسات','اقتباسًا')+' و'+khCnt(data.books.length,'كتاب واحد','كتابان','كتب','كتابًا'));
-  }catch(e){if(st&&!shTwice(e))st.textContent=shCancel(e)?'لم تُحفظ النسخة.':G('تعذّر تجهيز النسخة، حاول مرة أخرى.','تعذّر تجهيز النسخة، حاولي مرة أخرى.')}
-}
-async function libBackupImport(file){
-  const st=$('#bkSt');
-  const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result||''));r.onerror=()=>rej(r.error);r.readAsText(file)});
-  let d=null;try{d=JSON.parse(txt)}catch(e){d=null}
-  if(!d||d.kind!=='library-backup'||!Array.isArray(d.quotes)){
-    if(st)st.textContent='هذا الملف ليس نسخة احتياطية من أوبة.';
-    toast('الملف غير صالح');return}
-  let added=0,updated=0,imgs=0;
+async function libBackupImport(d){
+  let added=0,updated=0;
   const byId=new Map((LQ.list||[]).map(q=>[q.id,q]));
   /* (بعد ١٧٢) استرجاع نسخة = قرار المستخدم: اللي كان محذوف بيرجع، وبوقت تعديل جديد عشان حذفه القديم على جهاز تاني ما يشيلوش تاني */
   const qdel=lqDelGet();let qdelCh=0;
   for(const q of d.quotes){
-    if(!q||!q.id)continue;
+    if(!isO(q)||!/^[^\/<>"'&\s]{1,200}$/.test(String(q.id||'')))continue;if(q.inl&&!/^data:image\//.test(q.inl))delete q.inl;
     if(qdel[q.id]&&!byId.get(q.id)){delete qdel[q.id];qdelCh=1;q.u=Date.now()}
     const old=byId.get(q.id);
     if(old){ if(lqT(q)>lqT(old)){Object.assign(old,q);updated++} }
     else{LQ.list.push(q);byId.set(q.id,q);added++}
     /* الصورة بتتحفظ في IndexedDB وتتشال من القايمة: القايمة بتتكتب في localStorage، ومساحته صغيرة ومشتركة مع باقي بيانات التطبيق */
-    if(q.img&&q.inl){try{await lbIdb('readwrite',s=>s.put(q.inl,'q'+q.id));imgs++;delete q.inl;if(old)delete old.inl}catch(e){}}
+    if(q.img&&q.inl){try{await lbIdb('readwrite',s=>s.put(q.inl,'q'+q.id));delete q.inl;if(old)delete old.inl}catch(e){}}
   }
   if(qdelCh)lqDelSet(qdel);
   lbQSave();try{hlRefresh()}catch(e){}
@@ -9143,15 +9119,9 @@ async function libBackupImport(file){
   const n=libNorm(d,Date.now()),posHits=(LB.books||[]).filter(b=>n.books.some(x=>lbSame(x,b))).length;
   libCloudMerge(n);
   try{const R=S.db.L._raw(),D=R['config/library']||{};R['config/library']={...D,...libJoin(libNorm(D),n)};libCloudPush(1)}catch(e){}
-  try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
-  if(st)st.textContent='اقتباسات جديدة: '+AR(added)+'، ومحدّثة: '+AR(updated)+'، وصور: '+AR(imgs)+'، ومواضع قراءة: '+AR(posHits)+'.';
-  toast('تم استيراد النسخة ✓');
+  try{renderQuotes();renderNoteMode();renderLibrary()}catch(e){}
+  return{add:added,upd:updated,pos:posHits,miss:n.books.length>posHits};
 }
-$('#bkExp').addEventListener('click',libBackupExport);
-$('#bkImp').addEventListener('click',()=>{const f=$('#bkImpFile');if(f)f.click()});
-$('#bkImpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;libBackupImport(f).catch(()=>{const st=$('#bkSt');if(st)st.textContent='تعذّر قراءة الملف.'})});
-document.addEventListener('click',e=>{if(e.target.closest('[data-stg="library"]'))libBackupRender()});
-try{libBackupRender()}catch(e){}
 /* ================= (بناء ١٤٣) المكتبة تدخل المزامنة السحابية =================
    اللي بيتزامن: قائمة الكتب وموضع القراءة لكل كتاب، والاقتباسات (نصها ووسمها)، ومواضع «مكتبة أوبة».
    اللي ما بيتزامنش ويفضل على الجهاز: ملفات PDF نفسها (التطبيق بيقرأها من مكانها على الموبايل)، وصور الاقتباسات. */
@@ -9255,7 +9225,7 @@ function libMerge(c){
     if(w)try{localStorage.setItem(BKPKEY,JSON.stringify(raw));localStorage.setItem(BKTIME,JSON.stringify(rt))}catch(e){}}
   try{if(bkBmMerge(n)&&BKC.book&&!$('#bookReader').hidden)bkRender()}catch(e){}
   try{lbBmBtn()}catch(e){}
-  if(ch)try{renderQuotes();renderNoteMode();renderLibrary();libBackupRender()}catch(e){}
+  if(ch)try{renderQuotes();renderNoteMode();renderLibrary()}catch(e){}
   return ch;
 }
 
