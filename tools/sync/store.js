@@ -15,6 +15,7 @@ const PRY={prayer:{asked:1,gps:0,city:'القاهرة',cc:'eg',lat:30.0444,lng:3
  await tap(A,'g');await until(()=>A.p.evaluate(()=>!document.querySelector('#acOv').hidden),40000);ok(await A.p.evaluate(()=>{const b=document.querySelector('#acOv [data-ac="merge"]').getBoundingClientRect();return !!document.elementFromPoint(b.x+b.width/2,b.y+b.height/2).closest('#acOv')}),'سؤال الحساب فوق النافذة');
  await A.p.evaluate(()=>document.querySelector('#acOv [data-ac="merge"]').click());const u=await until(()=>A.uid(),40000);await A.p.waitForFunction(()=>window.__ev);
  ok(await until(async()=>/بياناتك محفوظة في حسابك/.test(await win(A)),30000)&&await has(A,'p'),'بعد الدخول النافذة رجعت لوحدها وأكّدت الحفظ وزرار المتجر ظهر',await win(A));
+ ok(await A.p.evaluate(()=>{const n=document.querySelector('#stoBk'),b=document.querySelector('#stoOv [data-sto="p"]');return !!n&&/المنزَّلة تُحذف مع هذه النسخة/.test(n.textContent)&&n.getBoundingClientRect().height>0&&n.getBoundingClientRect().bottom<=b.getBoundingClientRect().top}),'تنبيه الكتب المتنزّلة ظاهر فوق زرار المتجر',await win(A));if(process.env.SHOT)await A.p.screenshot({path:process.env.SHOT+'/sto.png'});
  const d=await docs(u);ok(d.includes('notes/n1')&&d.includes('config/library'),'والسجلات على السيرفر فعلًا',d);
  await tap(A,'p');await sleep(300);const op=await A.p.evaluate(()=>window.__op);ok(op&&op.length===1&&op[0].play===true,'الزرار بيفتح المتجر',op);
  ok(await A.ev(`(()=>{stoNo();stoOpen();return STO.st==='chk'&&!$('#stoOv [data-sto="p"]')})()`),'كل فتحة بتتأكد من جديد');await until(()=>has(A,'p'),40000);
