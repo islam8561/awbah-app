@@ -5,7 +5,7 @@ The app's interface is in Arabic.
 Daily self-review (muhasaba)
 • Record your prayers (in congregation, on time, or made up later), with the sunnah prayers and adhkar that follow them, in a gentle style that encourages without blame.
 • "Sunnahs of the day" based on the date, a Friday card with its sunnahs and Surah Al-Kahf, and tasks of your own.
-• "Weekly harvest": your week at a glance, on Friday and Saturday.
+• "Weekly harvest": your week at a glance every Friday, and you can share it as an image.
 
 Shared wird
 • Start a wird or a charity goal and invite the people you love with a code. Everyone sees what you have completed together, with no names.
@@ -15,10 +15,12 @@ Quran
 • Tafsir al-Muyassar for every verse, search in the Quran and the tafsir, and browsing by surah or page.
 • "My khatmas": keep more than one, each with its own name, daily portion, reminder and place.
 • Share verses as images that look like the printed mushaf.
+• "Travel mode": dots along the page edges move with the car, to ease motion sickness while a passenger reads.
 
 Quran listening
 • Full surah recitations by around 29 reciters, including Al-Husary, Al-Minshawi, Abdul Basit, Alafasy, Al-Muaiqly, As-Sudais and Ash-Shuraim, in murattal and mujawwad styles.
 • Memorize by repetition: choose the verses and how many times each one repeats.
+• "Today's memorization" with "Listen to me": recite from memory, and the phone alerts you at a word you forget or change, offline after one file download. It follows the words only, not the diacritics or tajweed.
 • Save what you like for offline listening, set a sleep timer, control playback from the lock screen, and listen to Quran radio stations and a concise audio tafsir (from Tafsir al-Tabari).
 
 Prayer times, adhan and qibla
@@ -37,8 +39,9 @@ Library
 • Read your own PDF books, with color highlights, bookmarks and quotes you can share.
 
 Optional sections
+• "Seasons of worship": the first ten days of Dhul-Hijjah, Arafah, Ashura and more, with a reminder on the evening before.
 • Women's corner: authentic hadiths, a period log, a ghusl reminder and make-up fasts. It appears only if you choose the feminine form of address.
-• Ramadan in its season, gratitude, a notebook, a subscription tracker, and ready-made reminders: Monday and Thursday fasting, the White Days, and night prayer.
+• Ramadan in its season, gratitude, a notebook, reminders for your bills (such as internet and phone), and ready-made reminders: Monday and Thursday fasting, the White Days, and night prayer.
 
 Privacy and control
 • Your data stays on your device unless you turn on Google sync or join a shared wird (both optional). You can also keep your own backup.
