@@ -187,6 +187,27 @@ jobs:
       - name: الموقع واسم القرية، وتذكيرات الطاعات من غير تكرار
         if: ${{ !cancelled() }}
         run: node tools/location.js && node tools/companion.js
+  # (1.1.1) هاتف مكوّن العرض فيه ما اتحدّثش: أندرويد ١١ (Chrome 83) وأندرويد ١٠ (74)، بالمتصفح الحقيقي بنفس الرقم
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: محرّك PDF القديم من نفس ملفات الحديث
+        run: node tools/pdf-old.js --check
+      - name: Playwright
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: المصحف والكتب والشاشات على Chrome 83 و74
+        if: ${{ !cancelled() }}
+        env:
+          TMAX: '300'
+        run: node tools/old.js
   # أجهزة على نفس الحساب، وقواعد Firestore و«ورد مشترك»، على محاكي محلي (مفيش اتصال بمشروع أوبة الحقيقي)
   sync:
     runs-on: ubuntu-latest

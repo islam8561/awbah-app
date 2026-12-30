@@ -1,0 +1,10 @@
+{
+ "pdf.min.js": {
+  "from": "978fd1b2d134a98e98966186a97777bebf87d8e770dadab1ece3687e21a5aa6c",
+  "old": "b38c61c73205a08f320ddd3b6de1bc5851f62f9cdf000f1bb66f42ee528f5293"
+ },
+ "pdf.worker.min.js": {
+  "from": "25ead0a49ff82fcaf67bbcfdc859b8ae87d7d8cccb6191d09494e6d121b8bcf5",
+  "old": "806315072743c749f6eba155e23960bef81d13660d110e6a503daffad0f1d919"
+ }
+}

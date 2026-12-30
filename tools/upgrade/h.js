@@ -64,7 +64,8 @@ exports.base={onb1:'1',bat1:'1',wfAt:'9999999999999',dySeen:'2099-01-01',wnSeen:
 /*GLOBAL*/setTimeout(()=>{console.log('✗ TIMEOUT: التجربة عدّت الوقت');process.exit(2)},+(process.env.TMAX||75)*1000).unref();process.on('unhandledRejection',e=>{console.log('✗ CRASH '+String(e&&e.message||e).split('\n').slice(0,4).join(' | '));process.exit(3)});
 let pass=0,fail=0;exports.ok=(c,t,x)=>{if(c){pass++;console.log('✓ '+t)}else{fail++;console.log('✗ '+t+(x!==undefined?' → '+(typeof x==='string'?x:JSON.stringify(x)):''))}return !!c};
 exports.done=async()=>{console.log(`== ${pass} ok · ${fail} fail`);await covAll();process.exit(fail?1:0)};
-exports.chromium=chromium;exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* CHROME=مسار متصفح قديم: كل التجارب بتشتغل عليه (tools/old.js) */
+exports.chromium=process.env.CHROME?{launch:o=>chromium.launch({...o,executablePath:process.env.CHROME,args:[...((o||{}).args||[]),'--no-sandbox','--headless']})}:chromium;exports.sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* بتستنى الحاجة نفسها بدل وقت ثابت: أجهزة GitHub أبطأ */
 exports.until=async(f,ms=5000)=>{for(const t=Date.now();;){let r;try{r=await f()}catch(e){}if(r||Date.now()-t>ms)return r;await exports.sleep(60)}};
 /* ملف WAV صامت/نغمة بطول sec */

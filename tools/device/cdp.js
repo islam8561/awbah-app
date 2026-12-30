@@ -15,6 +15,6 @@ async function page(port) {
     await send('Debugger.enable'); const f = await send('Runtime.evaluate', { expression: 'window.lsLogLine' }); if (!f.result.objectId) throw Error('الصفحة لسه ما حمّلتش');
     const b = await send('Debugger.setBreakpointOnFunctionCall', { objectId: f.result.objectId }), hit = once('Debugger.paused'), run = send('Runtime.evaluate', { expression: 'window.lsLogLine()' }), P = await hit;
     const e = await send('Debugger.evaluateOnCallFrame', { callFrameId: P.callFrames[0].callFrameId, expression: 'window.__dv=s=>eval(s),1' }); await send('Debugger.removeBreakpoint', { breakpointId: b.breakpointId }); await send('Debugger.resume'); await run; await send('Debugger.disable'); if (e.exceptionDetails) throw Error(e.exceptionDetails.text) };
-  return { js, hook, errs, ev: (s, w) => js(`window.__dv(${JSON.stringify(s)})`, w), close: () => { try { ws.close() } catch (e) { } } };
+  return { js, hook, errs, send, ev: (s, w) => js(`window.__dv(${JSON.stringify(s)})`, w), close: () => { try { ws.close() } catch (e) { } } };
 }
 module.exports = { page, sleep };

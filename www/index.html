@@ -1100,7 +1100,10 @@ body{padding-left:var(--sal);padding-right:var(--sar)}.top{margin-left:calc(-1*v
 .vnum{font-family:system-ui,Roboto,sans-serif}
 </style>
 <script src="firebase-config.js"></script>
-<script src="vendor/pdfjs/pdf.min.js"></script>
+<script>
+/* (1.1.1) WebView أقدم من ٨٥ ما بيقراش pdf.min.js (علامات أحدث منه، زي replaceAll): بياخد نفس المحرّك مكتوب بطريقة أقدم، من tools/pdf-old.js */
+window.PDFD='vendor/pdfjs/'+(''.replaceAll?'':'old/');document.write('<script src="'+PDFD+'pdf.min.js"><\/script>')
+</script>
 <script>
 /* (بعد ١٨٣) كل حساب جوجل ببياناته على الهاتف الواحد. syncIn بتكتب localStorage.swp وتعيد التحميل، والتبديل بيحصل هنا قبل ما كود التطبيق يشتغل
    (السكربت الكبير بيقف على AWSWP)، فمفيش حاجة في الذاكرة من الأول تتكتب على التاني.
@@ -1282,6 +1285,45 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
   document.querySelectorAll('style').forEach(e=>{const t=e.textContent;if(t.includes(K))e.textContent=F(t)});
   const L='{--ldL:initial;--ldD: ;}',D='{--ldL: ;--ldD:initial;}',e=document.createElement('style');
   e.textContent=':root'+L+'@media(prefers-color-scheme:dark){:root'+D+'}:root[data-mode=light]'+L+':root[data-mode=dark]'+D;document.head.appendChild(e)})();
+/* (1.1.1) هاتف مكوّن العرض فيه من ٢٠٢٠ (أندرويد ١١ قبل أي تحديث = WebView 83): inset وmargin-inline وأخواتهم من Chrome 87، ومسافة gap بين عناصر flex من 84.
+   كان المصحف بيفتح من غير آيات والعناصر لازقة في بعض. نفس الفكرة: الهاتف الحديث بيعدّي من أول شرط، والقديم بس بتتكتبله نفس القواعد بخصائص أقدم. الصفحة كلها من اليمين، فبداية السطر = right.
+   المرجع: MDN browser-compat-data (inset، margin-inline، gap في flex). التجربة: tools/old.js على Chromium 83 و74 */
+if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
+  const cut=(s,c)=>{const o=[];let d=0,b='';for(const x of s){if(x==='(')d++;else if(x===')')d--;if(!d&&(c===','?x===',':/\s/.test(x))){if(b.trim())o.push(b.trim());b=''}else b+=x}if(b.trim())o.push(b.trim());return o};
+  const imp=v=>/!important/.test(v)?'!important':'',val=v=>cut(v.replace('!important',''),' ');
+  /* min() وmax() وclamp() من Chrome 79 (أندرويد ١٠ من غير تحديث = 74): بنقيس كل اختيار على الشاشة دي ونكتب الكسبان */
+  let pr=null;const px=v=>{pr.style.width='0';pr.style.width='calc('+v+')';return pr.getBoundingClientRect().width};
+  const mm=CSS.supports('width','min(1px,2px)')?s=>s:s=>{for(let n=0,m;n<9999&&(m=/(^|[^\w-])(min|max|clamp)\(((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)\)/.exec(s));n++){const q=cut(mm(m[3]),','),w=q.map(px);let k=0;
+      if(m[2]==='clamp')k=w[1]<=w[0]?0:w[1]>=w[2]?2:1;else w.forEach((x,i)=>{if(m[2]==='min'?x<w[k]:x>w[k])k=i});s=s.slice(0,m.index)+m[1]+'calc('+q[k]+')'+s.slice(m.index+m[0].length)}return s};
+  const decl=s=>mm(s).replace(/(^|;)\s*inset:([^;]*)/g,(m,a,v)=>{const q=val(v),i=imp(v),t=q[0],r=q[1]||t,b=q[2]||t,l=q[3]||r;return`${a}top:${t}${i};right:${r}${i};bottom:${b}${i};left:${l}${i}`})
+    .replace(/(^|;)\s*inset-inline-(start|end):/g,(m,a,k)=>a+(k==='start'?'right:':'left:'))
+    .replace(/(^|;)\s*(inset|margin|padding)-(inline|block):([^;]*)/g,(m,a,p,x,v)=>{const q=val(v),i=imp(v),k=p==='inset'?'':p+'-',z=x==='inline'?['right','left']:['top','bottom'];return`${a}${k}${z[0]}:${q[0]}${i};${k}${z[1]}:${q[1]||q[0]}${i}`});
+  const t=document.createElement('div');t.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';t.innerHTML='<i></i><i></i>';document.documentElement.appendChild(t);const noGap=!t.scrollHeight;t.remove();pr=document.createElement('div');pr.style.cssText='position:absolute;height:0';document.documentElement.appendChild(pr);
+  const S=[...document.querySelectorAll('style')],RE=/([^{};]+)\{([^{}]*)\}/g,T=S.map(e=>e.textContent.replace(/\/\*[\s\S]*?\*\//g,''));
+  /* قاعدة فيها gap من غير display: نوعها من القاعدة الأصلية لنفس الكلاس */
+  const base=[],toks=s=>(s.split(/[\s>+~]+(?![^(]*\))/).pop().replace(/::?[\w-]+(\([^)]*\))?/g,'').match(/[.#]?[\w-]+/g)||[]);
+  if(noGap)for(const c of T)c.replace(RE,(m,s,b)=>{const d=/(?:^|;)\s*display:\s*(?:inline-)?(flex|grid)/.exec(b);if(d)for(const x of cut(s,','))base.push({k:toks(x),f:d[1]==='flex',c:/flex-direction:\s*column/.test(b),w:/flex-wrap:\s*wrap/.test(b)});return m});
+  const kind=(s,b)=>{const d=/(?:^|;)\s*display:\s*(?:inline-)?(flex|grid)/.exec(b);let r=d?{f:d[1]==='flex'}:null;if(!r){const k=toks(s);for(const x of base)if(x.k.length&&x.k.every(z=>k.includes(z)))r=x}r=r?{...r}:{};
+    if(/flex-direction:\s*column/.test(b))r.c=true;if(/flex-direction:\s*row/.test(b))r.c=false;if(/flex-wrap:\s*wrap/.test(b))r.w=true;return r};
+  /* آخر سطر بياخد مسافة تحته من غير لازمة: بتتخصم من padding أو margin الصندوق نفسه */
+  const side=(b,p)=>{const m=new RegExp('(?:^|;)\\s*'+p+':([^;]*)').exec(b),l=new RegExp('(?:^|;)\\s*'+p+'-bottom:([^;]*)').exec(b),q=m&&val(m[1]);return l?val(l[1])[0]:q?q[2]||q[0]:null};
+  const less=(e,b,y)=>{const pb=side(b,'padding');if(pb&&/^[\d.]+px$/.test(pb)&&parseFloat(pb)>=parseFloat(y))return`${e}{padding-bottom:calc(${pb} - ${y})}`;if(/background|border/.test(b))return'';const mb=side(b,'margin')||'0px';return mb==='auto'?'':`${e}{margin-bottom:calc(${mb==='0'?'0px':mb} - ${y})}`};
+  const gap=(s,b)=>{const g=/(?:^|;)\s*gap:([^;]*)/.exec(b);if(!g)return'';const q=val(g[1]),I='!important',y=q[0],x=q[1]||y;let o='';for(const e of cut(s,',')){const k=kind(e,b);if(!k.f)continue;
+    o+=k.w&&!k.c?`${e}>*{margin-left:${x}${I};margin-bottom:${y}${I}}${e}>*:last-child{margin-left:0${I}}`+less(e,b,y):k.c?`${e}>*+*{margin-top:${y}${I}}`:`${e}>*+*{margin-right:${x}${I}}`}return o};
+  /* عنصر بيتزق لآخر السطر بـauto: يفضل كده */
+  const auto=(s,b)=>{const a=(b.match(/(?:^|;)\s*margin(-inline-start|-inline-end|-left|-right|-top)?:[^;]*\bauto\b[^;]*/g)||[]).map(z=>z.replace(/^;/,''));return a.length?s+'{'+decl(a.map(z=>z.replace('!important','')+'!important').join(';'))+'}':''};
+  /* قبل Chrome 85 السحب بالجنب في صفحة من اليمين كان بيتعدّ من الشمال (موجب)، والتطبيق كله على الطريقة الحديثة (صفر يمين وسالب لبعده) */
+  t.style.cssText='position:absolute;direction:rtl;width:9px;height:9px;overflow:scroll';t.innerHTML='<div style="width:99px;height:1px"></div>';document.documentElement.appendChild(t);const P=Element.prototype,sl=Object.getOwnPropertyDescriptor(P,'scrollLeft'),pos=t.scrollLeft>0;t.remove();
+  if(pos){const off=e=>getComputedStyle(e).direction==='rtl'?e.scrollWidth-e.clientWidth:0;
+    Object.defineProperty(P,'scrollLeft',{configurable:true,enumerable:true,get(){return sl.get.call(this)-off(this)},set(v){sl.set.call(this,v+off(this))}});
+    for(const k of ['scrollTo','scroll']){const f=P[k];P[k]=function(a,b){if(a&&typeof a==='object')return f.call(this,a.left==null?a:{...a,left:a.left+off(this)});return f.call(this,a+off(this),b)}}}
+  let end='';S.forEach((e,i)=>{e.textContent=T[i].replace(RE,(m,s,b)=>{if(/^\s*@/.test(s)||/^\s*(from|to|[\d.]+%)/.test(s))return s+'{'+decl(b)+'}';if(noGap)end+=auto(s,b);return s+'{'+decl(b)+'}'+(noGap?gap(s,b):'')})});
+  /* زرار فيه كلمة واحدة بيتكسر سطرين لفرق أقل من بكسل */
+  end+='button,.chip,.btn{overflow-wrap:normal}';
+  /* رمز أو خانة جنبها كلام من غير عنصر: * ما بتشوفش الكلام */
+  if(noGap){end+='.stgp>summary>:first-child{margin-left:10px!important}label.row>input:first-child,.shck>:first-child{margin-left:8px!important}.daysel label>:first-child{margin-left:4px!important}.mqpos>:first-child{margin-left:6px!important}.qctl label.row>input{margin:0 6px!important}.mqbot>*{margin:0!important}#mqBot>*>*,#mqBot .row>*{margin-bottom:0!important}';
+    for(const n of [2,6,8])end+=`[style*="display:flex"][style*="gap:${n}px"]>*+*{margin-right:${n}px}`}
+  const x=document.createElement('style');x.textContent=end;document.head.appendChild(x);pr.remove()})();
 </script>
 </head>
 <body>
@@ -1920,7 +1962,7 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
 <script>
 if(!window.AWSWP){/* التبديل بين حسابين شغال فوق: الصفحة هتتحمّل تاني */
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 /* (بعد ١٨٤) حاجة بتاخد وقت (موقع، نت، صورة بتتجهز) والمستخدم غيّر رأيه أو طلبها تاني: الرد القديم ما يتكتبش فوق الجديد ولا يفتح حاجة من نفسه.
    J=lateBox() مرة، وكل محاولة تبدأ بـconst old=J()، وبعد كل await: if(old())return. وJ.stop() لما المستخدم يختار حاجة تانية أو يقفل */
@@ -3491,7 +3533,7 @@ function wgPaintColors(mode){
   const theme=THEMES.find(x=>x.id===h)||THEMES[0];return ['#fbf7ec','#1b2a21',theme.id==='sand'?'#7a5326':theme.id==='awbah'?'#1b6e47':theme.l,'#fff']}
 function wgPreview(mode){
   const [bg,ink,ac,on]=wgPaintColors(mode),k=today(),now=new Date(),iq=curIqama(),n=iq||nextPrayer();
-  const key=n?.k||k,t=ptimes(key),p=n?.p,at=iq?iq.end:n?.t,who=nmShow(10);
+  const key=n&&n.k||k,t=ptimes(key),p=n?n.p:undefined,at=iq?iq.end:n?n.t:undefined,who=nmShow(10);
   const what=iq?'الإقامة':p==='sunrise'?'الشروق':p?'أذان '+pname(p,key):'';
   return `<div class="wgSample" style="background:${bg};color:${ink};--wa:${ac};--wo:${on}">
     <div><strong>${esc(geoLabel(true)||'أوبة')}</strong><span class="wgDate">${esc(wgDay(k))}${fmtH?' · '+esc(fmtH.format(pk(k))):''}</span></div>
@@ -3883,7 +3925,7 @@ let fired={};try{fired=JSON.parse(localStorage.getItem('fired')||'{}')}catch(e){
 function markFired(id,k){fired[id]=k||today();try{localStorage.setItem('fired',JSON.stringify(fired))}catch(e){}}
 function showAlert(label,sub,kind){$('#alGo').hidden=true;$('#alOvT').textContent=label;$('#alOvTime').textContent=sub||'';$('#alOv').hidden=false;$('#alOk').textContent=kind==='adhan'?'إيقاف الأذان':'حسنًا';if(kind!=='adhan')isSilent().then(q=>{if(q)return;if(kind==='iqama'){try{const a=new Audio('audio/iqama.mp3');a.play().catch(()=>beep())}catch(e){beep()}}else beep()})}
 function fire(a,day){markFired(a.id,day);showAlert(a.label,a.body||t12(a.time),a.say!==false);
-  if(a.go==='occasions'||a.go?.startsWith('occasions-')){const b=$('#alGo');b.hidden=false;b.onclick=()=>{$('#alOv').hidden=true;natGo(a.go)}}}
+  if(a.go==='occasions'||(a.go||'').startsWith('occasions-')){const b=$('#alGo');b.hidden=false;b.onclick=()=>{$('#alOv').hidden=true;natGo(a.go)}}}
 $('#alOk').onclick=()=>{$('#alOv').hidden=true;stopAdhan();natAdhanStop();$('#stopSay').click()};
 /* in the Android app, while the page is hidden the phone's own scheduled notification plays the adhan/alarm sound; the page stays silent then, or two voices overlap */
 const natOwns=()=>!!(NAT.ready&&document.visibilityState==='hidden');
@@ -3907,7 +3949,7 @@ const fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
 function jd(y,m,d){if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function sun(j){const D=j-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D;
   const RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);return{dec:asin(sin(e)*sin(L)),eqt:q/15-RA}}
-return function(date,lat,lng,o={}){const fa=o.fajr??19.5,ia=o.isha??17.5;
+return function(date,lat,lng,o={}){const fa=o.fajr==null?19.5:o.fajr,ia=o.isha==null?17.5:o.isha;
   const J=jd(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
   const mid=t=>fix(12-sun(J+t).eqt,24);
   const ang=(a,t,ccw)=>{const s=sun(J+t),n=mid(t),T=acos((-sin(a)-sin(s.dec)*sin(lat))/(cos(s.dec)*cos(lat)))/15;return n+(ccw?-T:T)};
@@ -4165,10 +4207,10 @@ async function geoPlaces(g){
   geoCand={at:g.stamp,L:L.filter(x=>x.n&&x.d<=5&&!seen.has(x.n)&&seen.add(x.n)).slice(0,6).map(x=>x.n)};
   /* (بعد ١٩٠، بلاغ إسلام: «منشأة اليوسفي» بدل صندفا، وبينهم كيلو) هامش القراءة لازم يكون أصغر من الفرق بين أقرب قريتين.
      g.base = الاسم من غير القرية اللي جت من القايمة، عشان قراءة أدق بعدها تختار من جديد */
-  const base=g.base??g.name,sure=top&&(g.meters<=100||(L[1]?L[1].d:9)-top.d>g.meters/1e3);
+  const base=g.base==null?g.name:g.base,sure=top&&(g.meters<=100||(L[1]?L[1].d:9)-top.d>g.meters/1e3);
   const own=top&&top.n&&top.d<=3&&geoAdmin(base)&&g.fine&&g.meters>0&&g.meters<=500&&sure;
   if(own){g.base=base;g.name=geoClean([top.n,...base.split('،')].join('،'));geoStore()}
-  if(!$('#geoEdit')?.open)drawLater('#ptFull,#qbSet',renderPrayer);
+  if(!($('#geoEdit')||{}).open)drawLater('#ptFull,#qbSet',renderPrayer);
   if(own&&!g.alias)natPrayer()
 }
 async function geoAreaLookup(g,old){await geoSystemName(g,old);if(!old())await geoPlaces(g)}
@@ -4178,7 +4220,7 @@ async function geoSystemName(g,old){
     const r=await P.areaName({lat:+g.lat.toFixed(3),lng:+g.lng.toFixed(3)});
     if(old()||geoPoint()!==g||!r)return;
     const name=geoBest(r,g.name);if(!name)return;
-    g.name=name;delete g.base;geoStore();if(!g.alias){if(!$('#geoEdit')?.open)renderPrayer();natPrayer()}
+    g.name=name;delete g.base;geoStore();if(!g.alias){if(!($('#geoEdit')||{}).open)renderPrayer();natPrayer()}
   }catch(e){/* Offline: retain the last name nearby, or the nearest known city. */}}
 const PRLOC=['city','lat','lng','cc','gps','gpsDay','gpsAt','asked'];
 /* (بعد ١٧٥، طلب إسلام) تعديل يدوي لكل صلاة بالدقائق (PR.adj) + التوقيت الصيفي/الشتوي (PR.dst = ٠ تلقائي، ٦٠ تقديم ساعة، −٦٠ تأخير ساعة).
@@ -4479,7 +4521,7 @@ function ptlTxt(ms){if(!isFinite(ms))return'';const d=ms-Date.now(),s=Math.floor
 /* بعد العشاء الصلاة الجاية (الفجر) بتاعة بكرة: سطرها «بعد …» لوقتها هي مش «مضى ١٩ ساعة» على فجر النهارده */
 const ptlAt=(p,t,n)=>n&&n.p===p&&n.k!==today()&&n.t>Date.now()?n.t.getTime():t[p].getTime();   // وعشاء امبارح اللي بعد نص الليل زيه
 const ptlSet=(e,v)=>{if(e.dataset.v===v)return;e.dataset.v=v;if(!v){e.textContent='';return}const i=v.indexOf(' ');e.innerHTML=v.slice(0,i)+' <b>'+v.slice(i+1)+'</b>'};
-setInterval(()=>{if(!document.hidden&&SS.d?.id==='wgm')wgTick();const P=document.getElementById('ptFull');if(document.hidden||!P||!P.offsetParent)return;if(PTLK&&PTLK!==today()){prAuto();if(PTLK!==today())return}P.querySelectorAll('.ptl[data-pt]').forEach(e=>ptlSet(e,ptlTxt(+e.dataset.pt)))},1000);
+setInterval(()=>{if(!document.hidden&&SS.d&&SS.d.id==='wgm')wgTick();const P=document.getElementById('ptFull');if(document.hidden||!P||!P.offsetParent)return;if(PTLK&&PTLK!==today()){prAuto();if(PTLK!==today())return}P.querySelectorAll('.ptl[data-pt]').forEach(e=>ptlSet(e,ptlTxt(+e.dataset.pt)))},1000);
 /* الصلاة الجاية فوق الجدول، والخانات الستة: لوحدهم عشان يتحدّثوا كل دقيقة من غير ما الشاشة كلها تترسم (prAuto) */
 function ptNx(n){const iq=curIqama();return iq?`<span class="iqc nx0">متبقٍّ <b id="iqLeft2">${mmss(iq.end-new Date())}</b> دقيقة على إقامة صلاة ${pname(iq.p,iq.k)}</span>`:n?(n.p==='sunrise'?`<span class="nx0">القادم: <strong>الشروق</strong> بعد ${left(n.t-new Date())}</span>`:`<span class="nx0">الأذان القادم: <strong>${pname(n.p,n.k)}</strong> بعد ${left(n.t-new Date())}</span>`)+((()=>{const la=!iq&&pelOn()&&lastAdhan();return la?`<small class="pel">مضى على أذان ${pname(la.p,la.k)} ${left(new Date()-la.t)}</small>`:''})()):''}
 const ptChips=n=>{const k=today(),t=ptimes(k);return Object.keys(PN).map(p=>`<span class="pt${n&&n.k<=k&&n.p===p?' on':''}"><small>${pname(p,k)}</small><b>${t12(hm(t[p]))}</b><span class="ptl" data-pt="${ptlAt(p,t,n)}">${(v=>v&&v.replace(' ',' <b>')+'</b>')(ptlTxt(ptlAt(p,t,n)))}</span></span>`).join('')};
@@ -4579,7 +4621,7 @@ const ocKey=([m,d])=>'h'+m+'_'+d;
 const OCF=new Set(['h1_9','h1_10','h12_9']);   // مواسم تذكيرها نفسه صيام
 const ocBody=tip=>NUM(tip)+' · الموعد تقديري، والمرجع إعلان بلدك.';
 const ocCfg=()=>{const saved=PR.oc||{},v={on:saved.on||0};
-  for(const o of OCC){const k=ocKey(o);v[k]=saved[k]??1}
+  for(const o of OCC){const k=ocKey(o);v[k]=saved[k]==null?1:saved[k]}
   if(!OCC.some(o=>v[ocKey(o)]))v.on=0;
   return v};
 function ocDef(){return{id:'occasions',ico:'bell',t:'إشعارات مواسم الطاعات',
@@ -4865,7 +4907,7 @@ async function gpsLocate(quiet){if(quiet&&geoB)return -1;const old=geoJ();geoB=q
     else{if(!navigator.geolocation){geoMsg='تحديد الموقع غير متاح هنا';renderPrayer();return}
       pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,opts))}
     if(old())return -1;
-    const {latitude,longitude,accuracy}=pos?.coords||{};if(!geoValid(latitude,longitude))return unavailable();
+    const {latitude,longitude,accuracy}=pos&&pos.coords||{};if(!geoValid(latitude,longitude))return unavailable();
     const lat=+latitude.toFixed(fine?4:3),lng=+longitude.toFixed(fine?4:3);
     const prev=geoPoint(),near=prev!==PR&&geoNear(prev,lat,lng);
     const meters=Number.isFinite(accuracy)&&accuracy>0?Math.ceil(accuracy):0;
@@ -4877,7 +4919,7 @@ async function gpsLocate(quiet){if(quiet&&geoB)return -1;const old=geoJ();geoB=q
     PR.city=bd<25?best[0]:'موقعي الحالي';PR.cc=bd<25?best[3]:'';PR.gps=1;PR.asked=1;PR.gpsDay=today();PR.gpsAt=Date.now();
     const anchor=near&&prev.alias&&geoNear(prev.anchor,lat,lng)?prev.anchor:null;
     /* اسم من نسخة ١٩٠ بقراءة واسعة ممكن يكون القرية اللي جنبها: بيتاخد من جديد */
-    const kept=prev.base??(prev.fine&&prev.meters>100?'':prev.name);
+    const kept=prev.base==null?(prev.fine&&prev.meters>100?'':prev.name):prev.base;
     const g=geoArea={lat,lng,a:PR.lat,b:PR.lng,stamp:PR.gpsAt,meters,fine,anchor,alias:anchor?prev.alias:'',name:near&&Math.abs(prev.lat-lat)<0.003&&Math.abs(prev.lng-lng)<0.003?kept:''};
     geoStore();geoMsg=quiet?'':GP&&!fine?'✓ تم تحديد موقعك التقريبي. لظهور اسم القرية يلزم تفعيل «الموقع الدقيق» من أذونات أوبة في الهاتف.':'✓ تم تحديد موقعك';
     savePR();geoAreaLookup(g,old);return true}
@@ -4965,7 +5007,7 @@ async function adhanLogFetch(){const P=AN();if(!P||!P.adhanLog)return;const now=
 /* sound reminder at the time of the morning and evening adhkar: the Hisn al-Muslim reader says «أذكار الصباح والمساء» then
    «رضيتُ بالله ربًّا، وبالإسلام دينًا، وبمحمدٍ ﷺ نبيًّا» (audio/adhkar_rem.mp3, also the notification channel's sound) */
 /* الإصدارات القديمة تحفظ مدة واحدة عند الحفظ فقط. نحترمها للوردين حتى يختار المستخدم لكل منهما مدة. */
-const azCfg=()=>{const a=PR.azk||{};return{on:1,s:1,m:1,off:45,...a,offM:a.offM??a.off??60}};
+const azCfg=()=>{const a=PR.azk||{};return{on:1,s:1,m:1,off:45,...a,offM:a.offM!=null?a.offM:a.off!=null?a.off:60}};
 /* (build 98) the reminder's sound: «أذكار الصباح / المساء» (recorded voice) then one dhikr in the reader's voice, a different one
    each day; or always Sayyid al-Istighfar, the old «رضيت بالله ربًّا», the user's own file, or vibration only. Played by the app. */
 const AZS=[['rot','يتبدّل يوميًّا (الافتراضي)'],['sayyid','سيد الاستغفار دائمًا'],['radee','«رضيتُ بالله ربًّا» (الصوت السابق)'],['custom','صوت من هاتفك'],['vib','اهتزاز فقط']];
@@ -5884,7 +5926,7 @@ function lock(){V.key=null;V.shown={};clearTimeout(V.t);renderVault();renderSubs
 function armLock(){clearTimeout(V.t);V.t=setTimeout(lock,15*60000)}
 function renderVault(){const el=$('#vault');const m=V.msg?`<p class="sub" style="color:var(--coral)">${esc(V.msg)}</p>`:'';
   if(!hasCrypto){el.innerHTML='<p class="sub">حفظ كلمات المرور غير متاح في هذا المتصفح.</p>';return}
-  if(!V.cfg){el.innerHTML=`<details><summary>حفظ كلمات مرور الاشتراكات (اختياري)</summary>
+  if(!V.cfg){el.innerHTML=`<details${V.msg?' open':''}><summary>حفظ كلمات مرور الاشتراكات (اختياري)</summary>
    <p class="sub">${G('أنشئ','أنشئي')} كلمة مرور رئيسية واحدة، تُشفَّر بها كل كلمات المرور على جهازك قبل حفظها، ولا يستطيع أحد قراءتها من دونها. <strong>${G('وإن نسيتها فلا سبيل إلى استعادة كلمات المرور.','وإن نسيتِها فلا سبيل إلى استعادة كلمات المرور.')}</strong></p>
    <form id="vSet" class="vrow"><label class="f">كلمة المرور الرئيسية<input type="password" name="a" minlength="6" required autocomplete="new-password"></label><label class="f">${G('أكّدها','أكّديها')}<input type="password" name="b" minlength="6" required autocomplete="new-password"></label><button class="btn">تفعيل</button></form>${m}</details>`;return}
   if(!V.key){el.innerHTML=`<form id="vOpen" class="vrow"><label class="f">${G('كلمات المرور مقفلة — اكتب كلمة المرور الرئيسية','كلمات المرور مقفلة — اكتبي كلمة المرور الرئيسية')}<input type="password" name="a" required autocomplete="current-password"></label><button class="btn">فتح</button></form>${m}
@@ -5955,7 +5997,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(ds.hide){const h=new Set(S.cfg.hidden||[]);h.has(ds.hide)?h.delete(ds.hide):h.add(ds.hide);S.cfg.hidden=[...h];saveCfg()}
   else if(ds.rmi){askSure(b,()=>{const it=(S.cfg.custom||[]).find(i=>i.id===ds.rmi);if(it&&it.s==='tasks'&&Object.values(S.days).some(x=>x&&x.v&&x.v[it.id]))S.cfg.tkOld=[...(S.cfg.tkOld||[]).filter(x=>x.id!==it.id),{id:it.id,l:it.l}].slice(-300);S.cfg.custom=(S.cfg.custom||[]).filter(i=>i.id!==ds.rmi);saveCfg()})}
   else if(ds.renew){const s=S.subs.find(x=>x.id===ds.renew);if(!s)return;const n={...s,start:s.end<today()?today():s.end};n.end=addM(n.start,+s.dur);n.updated=new Date().toISOString();S.subs=S.subs.map(x=>x.id===s.id?n:x);put('subs/'+s.id,n,0);renderSubs()}
-  else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','user','note'].forEach(f=>sf.elements[f].value=s[f]??'');['notify','price'].forEach(f=>sf.elements[f].value=NUM(s[f]??''));sf.elements.ns.value=String(+s.ns||0);sf.elements.cur.value=s.cur||CUR;sf.elements.dur.value=String(isPerm(s)?-1:(s.dur||0));sfAuto();if(!isPerm(s)){sf.elements.end.value=s.end||'';sf.elements.end.readOnly=+s.dur>0}sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?G('اتركه فارغًا','اتركيه فارغًا')+' ليبقى كما هو':'تُحفظ مشفّرة';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
+  else if(ds.edit){const s=S.subs.find(x=>x.id===ds.edit);if(!s)return;S.editSub=s.id;['name','cat','start','end','user','note'].forEach(f=>sf.elements[f].value=s[f]==null?'':s[f]);['notify','price'].forEach(f=>sf.elements[f].value=NUM(s[f]==null?'':s[f]));sf.elements.ns.value=String(+s.ns||0);sf.elements.cur.value=s.cur||CUR;sf.elements.dur.value=String(isPerm(s)?-1:(s.dur||0));sfAuto();if(!isPerm(s)){sf.elements.end.value=s.end||'';sf.elements.end.readOnly=+s.dur>0}sf.elements.pw.value='';sf.elements.pw.placeholder=s.pw?G('اتركه فارغًا','اتركيه فارغًا')+' ليبقى كما هو':'تُحفظ مشفّرة';$('#subFormT').textContent='تعديل: '+s.name;$('#sfBtn').textContent='حفظ التعديل';$('#subForm').open=true;$('#subForm').scrollIntoView({behavior:'smooth'})}
   else if(ds.dels){askSure(b,()=>{S.subs=S.subs.filter(x=>x.id!==ds.dels);del('subs/'+ds.dels);renderSubs()})}
   else if(ds.reveal){const s=S.subs.find(x=>x.id===ds.reveal);if(!s||!s.pw)return;if(!V.key){V.msg=G('افتح كلمات المرور أولًا','افتحي كلمات المرور أولًا');renderVault();$('#vault').scrollIntoView({behavior:'smooth'});return}
     dec(V.key,s.pw).then(t=>{V.shown[s.id]=t;armLock();renderSubs()}).catch(()=>{V.msg='تعذّر فكّ تشفير كلمة المرور هذه';renderVault()})}
@@ -6429,7 +6471,7 @@ const lbStatus=(t,bk)=>{if(bk&&LB.id!==bk.id)return;const e=$('#libPage');if(e)e
 /* لو محرّك PDF ما اشتغلش في الخلفية على الهاتف، نشغّله في الصفحة نفسها */
 let LBMW=null;
 const lbMainWorker=()=>LBMW||(LBMW=window.pdfjsWorker?Promise.resolve():new Promise((res,rej)=>{
-  const sc=document.createElement('script');sc.src='vendor/pdfjs/pdf.worker.min.js';
+  const sc=document.createElement('script');sc.src=PDFD+'pdf.worker.min.js';
   sc.onload=()=>res();sc.onerror=()=>{LBMW=null;rej(new Error('محرّك قراءة PDF لم يُحمَّل'))};document.head.appendChild(sc)}));
 /* محتوى الملف ما يتحوّلش لكود (new Function) أبدًا. أي getDocument جديدة لازم تاخد PDFSAFE (بيتفحص في tools/check.js) */
 const PDFSAFE={isEvalSupported:false};
@@ -6448,7 +6490,7 @@ const lbErr=e=>e&&e.name==='PasswordException'?'هذا الملف محمي بك�
 let LBPJS=null;
 function lbPdf(){if(LBPJS)return LBPJS;
   if(!window.pdfjsLib)throw new Error('محرّك قراءة PDF لم يُحمَّل');
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';LBPJS=window.pdfjsLib;return LBPJS}
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFD+'pdf.worker.min.js';LBPJS=window.pdfjsLib;return LBPJS}
 /* ================= (بعد ١٦٨، طلب إسلام) وضع «تمرير»: الصفحات ورا بعض لتحت بدل التقليب بالسحب =================
    اختياري (LB.flow = 'swipe' | 'scroll'، محفوظ في localStorage.libFlow). كل صفحة ليها خانة .lbslot بمقاسها،
    والصفحة اللي في نص الشاشة بس هي اللي فيها #libPageBox (اللوحة بدقة كاملة + طبقة النص والتحديد والتظليل)،
@@ -7688,7 +7730,7 @@ function renderTasks(){const root=$('#tkRoot');if(!root)return;const th=tkTh(),k
   const hb=TK.hb.map(h=>`<div class="tkhb"><div class="tkhh"><span class="tkhn">${esc(h.n)}</span><button class="tkb" data-tkhd="${h.id}" aria-label="حذف العادة: ${esc(h.n)}">🗑</button></div><div class="tkhw">${wk.map((w,i)=>`<button class="tkc sm${(h.done||{})[w]?' on':''}${w===k?' now':''}" data-tkh="${h.id}:${w}" aria-pressed="${!!(h.done||{})[w]}" aria-label="${esc(h.n)}، ${TKDF[i]}">${(h.done||{})[w]?'✓':''}</button>`).join('')}</div></div>`).join('');
   const sy=!!localStorage.getItem('syncUid'),wr=[...root.querySelectorAll('[data-tkf]')].map(f=>[f.dataset.tkf,f.querySelector('input').value]);   /* مهمة لسه بتتكتب: علامة على حاجة تانية ما تمسحهاش */
   root.innerHTML=`<div class="tkw" style="${vars}">
-  <div class="tkcard tkhero"><span class="tksp" style="top:12px;inset-inline-end:16px">✦</span><span class="tksp" style="top:44px;inset-inline-end:48px;font-size:11px">♡</span>
+  <div class="tkcard tkhero"><span class="tksp" style="top:12px;left:16px">✦</span><span class="tksp" style="top:44px;inset-inline-end:48px;font-size:11px">♡</span>
    <h2>${esc(tkGreet())}</h2><div class="tkdt">${esc(fmtD.format(pk(k)))}</div><div class="tkq">«${TKQ[(+k.replace(/-/g,'')%TKQ.length)]}»</div>
    <div class="tkcn">إنجازات الأسبوع: <b>${AR(tkWeekly())}</b></div>
    <div class="tkpg"><i style="width:${pct}%"></i></div><div class="tkcn">${tot?`أنجزتِ ${AR(done)} من ${AR(tot)} اليوم`:'أضيفي أول مهمة ليومكِ'}</div>
@@ -8031,7 +8073,7 @@ const hrShut=()=>{$('#hrSheet').hidden=true},hrRe=()=>{if(!$('#hrSheet').hidden)
 async function hrGet(){const P=HRN();if(!P||HR.dl)return;HR.err='';if(navigator.onLine===false){HR.err='لا يوجد اتصال بالإنترنت.';hrSheet();return}HR.dl={n:HR.i.part||0};hrSheet();try{const r=await P.get();if(r&&r.has){HR.dl=null;await hrInfo();hrRe()}}catch(e){HR.dl=null;HR.err='تعذّر بدء التنزيل.';hrRe()}}
 const HRE={net:'انقطع التنزيل، ويمكن استكماله من موضعه.',space:'لا توجد مساحة كافية على الهاتف.',bad:'الملف غير سليم وحُذف، ويمكن تنزيله من جديد.',stop:''};
 setTimeout(()=>{const P=HRN();if(!P||!P.addListener)return;try{P.addListener('hear',hrFeed);P.addListener('hearEnd',e=>{if(HR.on&&e&&e.why&&e.why!=='user'){hrStop(e.why);tsmDraw()}});
-  P.addListener('hearDl',e=>{if(!e)return;if(e.done!=null){HR.dl={n:e.done};hrRe();return}if(e.check){HR.dl={n:e.size,c:1};hrRe();return}HR.dl=null;HR.err=e.err?HRE[e.err]??HRE.net:'';hrInfo().then(()=>{if(e.end){UI.hear=1;saveUI()}hrRe();tsmDraw()})})}catch(e){}hrInfo().then(i=>{if(i&&i.busy)HR.dl={n:i.part||0};if(S.view==='hifz'){hrCard();tsmDraw()}})},0);
+  P.addListener('hearDl',e=>{if(!e)return;if(e.done!=null){HR.dl={n:e.done};hrRe();return}if(e.check){HR.dl={n:e.size,c:1};hrRe();return}HR.dl=null;HR.err=e.err?(e.err in HRE?HRE[e.err]:HRE.net):'';hrInfo().then(()=>{if(e.end){UI.hear=1;saveUI()}hrRe();tsmDraw()})})}catch(e){}hrInfo().then(i=>{if(i&&i.busy)HR.dl={n:i.part||0};if(S.view==='hifz'){hrCard();tsmDraw()}})},0);
 document.addEventListener('click',e=>{const t=e.target,id=t.id;if(id==='hrSheet'||id==='hrX')hrShut();else if(id==='hrGet')hrGet();else if(id==='hrNo'){try{HRN().stopGet()}catch(x){}}
   else if(id==='hrGo'){hrShut();UI.hear=1;saveUI();hrStart()}else if(id==='hrPerm')phSet('appSettings')
   else if(id==='hrDel'){hrStop('',true);UI.hear=0;saveUI();Promise.resolve(HRN().del()).catch(()=>{}).then(hrInfo).then(()=>{hrShut();tsmDraw();toast('حُذف ملف الاستماع')})}});
@@ -8532,7 +8574,7 @@ function lbSkimTicks(){
   (LQ.list||[]).forEach(q=>{if(q.bookId===LB.id&&+q.page)marks.push({p:+q.page,k:'us'})});
   lbBmList().forEach(p=>marks.push({p:+p,k:'bm'}));
   box.innerHTML=marks.filter(m=>m.p>=1&&m.p<=LB.pages)
-    .map(m=>`<i class="tick ${m.k}" style="inset-inline-start:${((m.p-1)/Math.max(1,LB.pages-1))*100}%"${m.t?' title="'+esc(m.t)+'"':''}></i>`).join('');
+    .map(m=>`<i class="tick ${m.k}" style="right:${((m.p-1)/Math.max(1,LB.pages-1))*100}%"${m.t?' title="'+esc(m.t)+'"':''}></i>`).join('');
 }
 function lbSkimOpen(){if(!LB.pdf)return;
   const r=$('#skimRange');r.min='1';r.max=String(LB.pages);r.value=String(LB.page);
