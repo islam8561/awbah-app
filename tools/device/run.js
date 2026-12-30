@@ -43,6 +43,19 @@ async function recite(tag, must, force) {
   if (!await until(async () => { try { adb('root') } catch (e) { return false } await sleep(4000); adb('wait-for-device'); return /uid=0/.test(sh('id')) }, 90000, 4000)) throw Error('الهاتف الوهمي ما ردّش'); soft('setenforce 1');
   for (const c of ['settings put global auto_time 0', 'settings put global auto_time_zone 0', 'settings put system screen_off_timeout 1800000', 'settings put global window_animation_scale 0', 'settings put global transition_animation_scale 0', 'cmd alarm set-timezone Africa/Cairo', 'setprop persist.sys.timezone Africa/Cairo', 'service call alarm 3 s16 Africa/Cairo']) soft(c); info('المنطقة', soft('date'));
   adb('logcat', '-c');
+  /* MODE=bars في target.txt: لون الشريطين بس، مرات كتير (بعد مرة واحدة اختلفت على أندرويد ١٦ في ١٩٧). كل مرة مختلفة بتتقاس تاني بعدها عشان نعرف: لحظة ولا بيفضل كده */
+  if (/^MODE=bars$/m.test(fs.readFileSync(path.join(__dirname, 'target.txt'), 'utf8'))) {
+    const grab = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 27, timeout: 60000 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4, at = (x, y) => b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3).toString('hex'), col = []; let l = ''; for (let y = 2; y < h; y += 8) { const c = at(6, y); if (c !== l) { col.push(y + ':' + c); l = c } } return { top: '#' + at(w >> 1, 6), bottom: '#' + at(6, h - 6), w, h, col: col.length > 24 ? [...col.slice(0, 12), '…', ...col.slice(-8)] : col } };
+    const ins = () => (soft('dumpsys window windows | grep -E "mCurrentFocus|InsetsSource.*(statusBars|navigationBars)" | sort -u | head -8')).replace(/\s+/g, ' ').slice(0, 700);
+    await T('الشريطين', async () => {
+      adb('install', '-r', NEW); soft(`pm grant ${PK} android.permission.POST_NOTIFICATIONS`); await start(); await sleep(3000); await P.js(`(()=>{const L=${JSON.stringify(LSEED)};for(const k in L)localStorage.setItem(k,L[k]);location.reload();return 1})()`).catch(() => { }); await sleep(4000); drop(); await attach(); await hide(); await sleep(1500);
+      let once = 0, stay = 0, n = 0; const one = async tag => { n++; const want = JSON.parse(await P.ev('JSON.stringify(barSync.b)')), good = g => g.top === want.top && g.bottom === want.bottom, g = grab(); if (good(g)) return; const i = ins(); await sleep(1500); const g2 = grab(); if (good(g2)) once++; else stay++; info(tag + (good(g2) ? ': اختلفت لحظة ورجعت' : ': اختلفت وفضلت'), { want, g, g2: good(g2) ? 1 : g2, i }) };
+      for (const night of [1, 0]) { await P.ev(`(window.__NIGHT=${night ? 'true' : 'false'},nightApply(),skyUpdate(),barSync.k=null,barSync(),1)`).catch(e => info('الليل', String(e.message))); await sleep(1500);
+        for (let i = 0; i < 6; i++) for (const v of ['quran', 'adhkar', 'alarms']) { await P.js(`location.hash='#${v}'`); await sleep([400, 900, 1300, 2000, 2600, 3200][i]); if (v !== 'quran') await one(`${night ? 'ليل' : 'نهار'} ${v} ${i}`) } }
+      await P.js(`location.hash='#adhkar'`); for (const r of [1, 0]) { soft('settings put system accelerometer_rotation 0'); soft('settings put system user_rotation ' + r); await sleep(3500); await one(r ? 'بالعرض' : 'رجع بالطول') }
+      ok(!stay, `لون الشريطين ثابت بعد ${n} انتقال ولفّ الهاتف`, stay); info('اختلفت لحظة ورجعت', once); shot('bars') });
+    drop(); const f = R.filter(x => x[0] === '✗').length; console.log(`### أندرويد ${api}: ${R.filter(x => x[0] === '✓').length} ✓ · ${f} ✗`); process.exit(f ? 1 : 0)
+  }
   await T('193', async () => {
     adb('install', '-r', OLD); soft(`pm grant ${PK} android.permission.POST_NOTIFICATIONS`); await start(); await sleep(3000);
     await P.js(`(()=>{const L=${JSON.stringify(LSEED)};for(const k in L)localStorage.setItem(k,L[k]);location.reload();return 1})()`).catch(() => { }); await sleep(4000); drop(); await attach(); await hide(); info('الإصدار القديم', await P.ev(`$('#verLine').textContent`));
