@@ -33,7 +33,7 @@ const H = require('../upgrade/h.js'), { ok, sleep, until } = H;
   /* (1.1.1) رقم الإصدار بالإنجليزي حتى والأرقام عربي: «١.١.٠» كان بيتقري ١٠١٠٠ */
   P.push(one(async () => {
     for (const [ver, want] of [['1.1.0', 'أوبة — الإصدار 1.1.0'], ['1.1.0-192', 'أوبة — الإصدار 1.1.0 · تجربة 192']]) {
-      const x = await H.open(b, sv.url, { init: `;window.__R=Object.assign(window.__R||{},{'App.getInfo':()=>Promise.resolve({version:'${ver}',build:'193'})})`, ls: { ...H.base, ui: { ...H.base.ui, num: 'ar' } } }), p = x.p;
+      const x = await H.open(b, sv.url, { init: `;delete Element.prototype.replaceChildren;/* WebView 83 (أندرويد 11 من غير تحديثات) */window.__R=Object.assign(window.__R||{},{'App.getInfo':()=>Promise.resolve({version:'${ver}',build:'193'})})`, ls: { ...H.base, ui: { ...H.base.ui, num: 'ar' } } }), p = x.p;
       await until(() => p.ev(`/\\d/.test(document.querySelector('#verLine').textContent)||/[٠-٩]/.test(document.querySelector('#verLine').textContent)`), 8000);
       await p.ev('(numSweep(),wnShow(),1)'); await sleep(200);
       const r = await p.ev(`({ar:numAR(),a:document.querySelector('#verLine').textContent,b:document.querySelector('#wnV').textContent,c:NUM('5'),f:[...document.querySelectorAll('#verLine .vnum,#wnV .vnum')].map(e=>getComputedStyle(e).fontFamily)})`);

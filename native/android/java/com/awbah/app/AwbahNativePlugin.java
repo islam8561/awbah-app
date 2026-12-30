@@ -171,6 +171,24 @@ public class AwbahNativePlugin extends Plugin {
             : androidx.activity.SystemBarStyle.dark(c);
     }
 
+    /** (1.1.1) WebView أقدم من ١٤٠: SystemBars بيسيب مكان الشريطين فاضي (padding على أبو الـWebView)، فكان بيبان أبيض وأيقوناته بيضا
+     *  على أي أندرويد (اتشاف على ٥ هواتف وهمية، tools/device). فأبوه بيتلوّن: فوق بلون الشريط اللي فوق، وتحت بلون شريط الأزرار.
+     *  WebView ١٤٠ وأحدث مغطّي أبوه كله، فما بيبانش حاجة. */
+    static class BarFill extends android.graphics.drawable.Drawable {
+        final android.graphics.Paint p = new android.graphics.Paint();
+        final int top, bottom;
+        BarFill(int top, int bottom) { this.top = top; this.bottom = bottom; }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect r = getBounds();
+            int m = r.centerY();
+            p.setColor(top); c.drawRect(r.left, r.top, r.right, m, p);
+            p.setColor(bottom); c.drawRect(r.left, m, r.right, r.bottom, p);
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+    }
+
     @PluginMethod
     public void bars(PluginCall call) {
         final String top = call.getString("top"), bottom = call.getString("bottom");
@@ -179,6 +197,8 @@ public class AwbahNativePlugin extends Plugin {
             try {
                 if (top != null) barTop = android.graphics.Color.parseColor(top);
                 if (bottom != null) barBottom = android.graphics.Color.parseColor(bottom);
+                android.view.ViewParent box = getBridge().getWebView().getParent();
+                if (box instanceof android.view.View) ((android.view.View) box).setBackground(new BarFill(barTop, barBottom));
                 if (paint) {
                     // (بعد ١٧٨، اقتراح Play Console) أندرويد ١٤ وأقدم: لون الشريطين وشكل الأيقونات من androidx EdgeToEdge
                     // (SystemBarStyle: light = أيقونات غامقة، dark = أيقونات فاتحة) بدل setStatusBarColor المتوقّفة.

@@ -32,6 +32,9 @@ public class PlugTest extends Sim{
       }
       if(!late.contains(m.getName())&&got!=1)bad.add(m.getName()+" ردّت "+got+" مرة");
       if(round==0&&got==1&&resp.get(resp.size()-1).contains("✗")&&!m.getName().equals("pdfRead")&&!m.getName().equals("savePic"))bad.add("رفضت بيانات سليمة: "+resp.get(resp.size()-1));}
+    // (1.1.1) WebView أقدم من ١٤٠: مكان الشريطين بلون الصفحة مش أبيض
+    P.bars(new PluginCall(mh,"A","b","bars",new JSObject("{\"top\":\"#f6f2e6\",\"bottom\":\"#0f3d2e\"}")));after();android.graphics.drawable.Drawable bg=((android.view.View)P.getBridge().getWebView().getParent()).getBackground();
+    if(!(bg instanceof AwbahNativePlugin.BarFill)||((AwbahNativePlugin.BarFill)bg).top!=0xFFF6F2E6||((AwbahNativePlugin.BarFill)bg).bottom!=0xFF0F3D2E)bad.add("مكان الشريطين مش بلون الصفحة: "+bg);
     // قراية الكتاب من أوله لآخره
     int b0=resp.size();P.pdfOpen(new PluginCall(mh,"A","o","pdfOpen",new JSObject("{\"uri\":\""+u+"\"}")));String id=J(resp.get(b0).substring(resp.get(b0).indexOf('{'))).optString("id",J(resp.get(b0).substring(resp.get(b0).indexOf('{'))).optJSONObject("data")==null?"":J(resp.get(b0).substring(resp.get(b0).indexOf('{'))).getJSONObject("data").optString("id"));int tot=0;
     for(int i=0;i<5;i++){int bb=resp.size();P.pdfRead(new PluginCall(mh,"A","r","pdfRead",new JSObject("{\"id\":\""+id+"\",\"len\":300000}")));String s=resp.get(bb);if(s.contains("✗"))break;java.util.regex.Matcher mm=java.util.regex.Pattern.compile("\"read\":(\\d+)").matcher(s);assertTrue(s.substring(0,Math.min(200,s.length())),mm.find());tot+=Integer.parseInt(mm.group(1));}
