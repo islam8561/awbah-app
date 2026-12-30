@@ -13,7 +13,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
   /* أول وآخر آية */
   await p.ev('qGo(1,1)'); await sleep(300); await p.click('#qShP'); await sleep(100); ok(await p.ev('Q.hi') === 1, 'أول آية: السابقة ما بتعملش حاجة'); await p.ev('qGo(604,6236)'); await sleep(400); await p.click('#qShN'); await sleep(100); ok(await p.ev('Q.hi') === 6236, 'آخر آية'); await p.click('#qShX');
   /* السحب بالجنب */
-  await p.ev('qGo(100)'); await sleep(700); const sw = async d => { await T.move([[d > 0 ? 90 : 300, 420]], [[d > 0 ? 300 : 90, 420]], 180); await sleep(1100) }; await sw(1); const p1 = await pg(); await sw(-1); const p2 = await pg(); ok(Math.abs(p1 - 100) === 1 && p2 === 100, 'سحب بالجنب: صفحة وترجع', [p1, p2]); ok(p1 === 101, 'سحبة لليمين = الصفحة التالية (المصحف العربي)', p1);
+  await p.ev('qGo(100)'); await sleep(700); const sw = async d => { /* ٢٧٠ من ٣٩٠: ٢١٠ كانت على حد نص الصفحة، فعلى جهاز بطيء بترجع مكانها (سلوك المتصفح) */await T.move([[d > 0 ? 60 : 330, 420]], [[d > 0 ? 330 : 60, 420]], 180); await sleep(1100) }; await sw(1); const p1 = await pg(); await sw(-1); const p2 = await pg(); ok(Math.abs(p1 - 100) === 1 && p2 === 100, 'سحب بالجنب: صفحة وترجع', [p1, p2]); ok(p1 === 101, 'سحبة لليمين = الصفحة التالية (المصحف العربي)', p1);
   /* تدوير الشاشة */
   await p.setViewportSize({ width: 800, height: 390 }); await sleep(900); const r1 = await pg(); await p.setViewportSize({ width: 390, height: 800 }); await sleep(900); const r2 = await pg(); const mid = await p.evaluate(() => { const e = document.elementFromPoint(195, 400), g = e && e.closest('.mpg'); return g ? +g.dataset.p : 0 }); ok(r1 === 100 && r2 === 100 && mid === 100, 'تدوير الشاشة: نفس الصفحة', [r1, r2, mid]);
   /* خط كبير */
