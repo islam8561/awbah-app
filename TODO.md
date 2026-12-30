@@ -3,7 +3,7 @@
 > **ملف التسليم الكامل (لأي حد هيكمّل المشروع): [`docs/HANDOFF.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/HANDOFF.md).**
 > **آخر تحديث: ٣٠ ديسمبر ٢٠٢٦.** هنا اللي لسه ما خلصش بس. كل اللي اتعمل وتفاصيله في [`docs/history.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/history.md)، والجديد في كل نسخة في [`FEATURES.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/FEATURES.md).
 > - **عند الناس دلوقتي:** 1.1.0 (بناء ١٩٣) على Google Play، ١٠٠٪ من ٢٩ ديسمبر.
-> - **آخر نسخة اختبار** [١٩٢](https://github.com/islam8561/awbah-app/actions/runs/52239628171) على `test/r8` من `f52a81c`، [الحزمة](https://github.com/islam8561/awbah-app/actions/runs/52239628171/artifacts/18027671641) لحد ٢ يناير ٢٠٢٧. نجحت الفحوص الثمانية، ومستنية تجربة إسلام.
+> - **آخر نسخة اختبار** 1.1.1 = [١٩٤](https://github.com/islam8561/awbah-app/actions/runs/52678172618) على `test/r8` من `bcf9127`، للاختبار الداخلي في Play. الحزمة على GitHub لحد ٤ يناير ٢٠٢٧.
 > - **١٨٤ واللي قبلها (بعد ١٦٨) ما تتنشرش للعامة:** فيها أخطاء اتصلّحت في ١٨٥.
 > - **فرع الشغل:** `claude/gracious-pascal-p3rh50` (اللينكات هنا بتفتح منه، ومع الإصدار الرسمي كله بينزل على `main`).
 
@@ -53,7 +53,9 @@
 - [x] **للتحديث الجاي (طلب إسلام):** رقم الإصدار بقى **1.1.0** بأرقام إنجليزي وبخط الهاتف في آخر «الإعدادات» و«ما الجديد»، حتى والأرقام عربي (كان «١.١.٠» وبيتقري ١٠١٠٠). الفحص في `tools/use/after-update.js`.
 - [x] **للتحديث الجاي (وافق إسلام):** شاشة الانتقال للمتجر `stoR`: تنبيه الكتب والأصوات المتنزّلة بقى واضح إنها بتتحذف وفوق زرار المتجر (`#stoBk`). قبل كده كان سطر صغير تحت الزرار ومن غير كلمة «تُحذف»، وده اللي في 193.
 - [x] **تجهيز 1.1.1 (٣٠ ديسمبر):** `APP_VERSION` = 1.1.1، و«ما الجديد» `WN.v` = ١٩٤ (اللي عنده 1.1.0 بيشوف الجديد بعدها بس، والباقي في `old`)، ونص المتجر `whats-new.txt`. التحديث من ١٩٣ ومن ١٦٨ متجرّب: ٢٦ ✓ لكل واحدة بالصيغتين، ومن ١٩٣ بقى في فحص GitHub.
-- [ ] **في أول بناء بإذن إسلام:** خطوة «Check ABIs and native symbols» لازم تنجح (٤ معالجات + `BUNDLE-METADATA/com.android.tools.build.debugsymbols` في الـAAB النهائي)، وفي Play Console أجهزة x86 ترجع مدعومة. «سمّعني» على x86 ما اتجرّبش.
+- [ ] **تجربة ١٩٤ (1.1.1) على هاتف إسلام من الاختبار الداخلي:** الكتب والبيانات تفضل بعد التحديث · «سمّعني» بصوته · التلاوة ترجع بعد الأذان والشاشة مقفولة. وبعدها إذنه بالدمج في `main` والإصدار الرسمي.
+- [x] خطوة «Check ABIs and native symbols» نجحت في ١٩٤.
+- [ ] بعد الرفع: أجهزة x86 ترجع مدعومة في Play Console.
 
 ## ٢. يتجرّب على الموبايل (اللي ما ينفعش يتجرّب من هنا)
 القايمة كاملة في [`docs/testing-checklist.md`](https://github.com/islam8561/awbah-app/blob/claude/gracious-pascal-p3rh50/docs/testing-checklist.md) (ب). الأهم:
