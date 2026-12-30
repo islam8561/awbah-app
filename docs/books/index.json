@@ -110,6 +110,16 @@
    "ver": 2
   },
   {
+   "id": "riyad",
+   "title": "رياض الصالحين",
+   "author": "الإمام النووي",
+   "cat": "الآداب والأخلاق",
+   "file": "riyad.json",
+   "size": 1110366,
+   "license": "CC BY-SA 4.0",
+   "credit": "النص من ويكي مصدر — ar.wikisource.org — CC BY-SA 4.0، مع تصحيح أخطاء النقل بمقابلته بطبعات الكتاب"
+  },
+  {
    "id": "adabmufrad",
    "title": "الأدب المفرد",
    "author": "البخاري",

@@ -606,7 +606,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .rdl{list-style:none;margin:10px 0 0;padding:0}.rdl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.rdl li:first-child{border-top:0}
 .rdl b{display:block;font-size:17px}.rdl .sub{display:block}.rdl .tm{font-variant-numeric:tabular-nums}.rdl li.past b{color:var(--mute)}
 .rdl li.now{background:var(--soft);border:2px solid var(--teal2);border-radius:14px;padding:12px;margin:4px 0}.rdl li.now+li{border-top:0}.rdl .rh{grid-column:1/-1;font-size:17px;line-height:1.9;margin:4px 0 0}.rdl .rb{grid-column:1/-1;margin-top:6px}
-.tng{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}.tng button{position:relative;min-height:48px;border-radius:12px;border:2px solid transparent;background:var(--soft);color:var(--ink);font:inherit;font-size:18px;font-variant-numeric:tabular-nums;padding:0}
+.tng{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(48px,calc(20% - 8px)),1fr));gap:8px;margin-top:12px}.tng button{position:relative;min-height:48px;border-radius:12px;border:2px solid transparent;background:var(--soft);color:var(--ink);font:inherit;font-size:18px;font-variant-numeric:tabular-nums;padding:0}
 .tng .t{border-color:var(--teal2)}.tng .f{background:var(--teal2);color:var(--onaccent)}.tng [aria-pressed=true]{outline:2px solid var(--coral);outline-offset:1px}.tng .w::after{content:"";position:absolute;bottom:5px;inset-inline-start:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .tnl{margin-top:8px}.tnl button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:4px 0;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:17px;text-align:start}.tnl button:first-child{border-top:0}.tnl button:disabled{opacity:1}
 .tnl .bx{width:30px;height:30px;border-radius:9px;border:2px solid var(--teal2);flex:none;display:grid;place-items:center}.tnl [aria-checked=true] .bx{background:var(--done);border-color:var(--done)}.tnl [aria-checked=true] .bx::after{content:"";width:12px;height:7px;border:3px solid var(--onaccent);border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px)}
@@ -1715,6 +1715,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
         <li><b>إطار عنوان السورة في صور المشاركة:</b> خط «Juz name font» من مكتبة <a href="https://qul.tarteel.ai/resources/font/juz-name-font?tab=licence" target="_blank" rel="noopener">QUL</a> (Naveed Ahmad)، برخصة CC BY 4.0، على نمط مصحف المدينة النبوية</li>
         <li><b>الأذكار والأدعية:</b> كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني</li>
         <li><b>أحاديث ركن المرأة:</b> <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a></li>
+        <li><b>كتب «مكتبة أوبة»:</b> مصدر كل كتاب ورخصته مكتوبان أسفل صفحته. ونص «رياض الصالحين» من <a href="https://ar.wikisource.org/wiki/رياض_الصالحين" target="_blank" rel="noopener">ويكي مصدر</a>، برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>، بعد تصحيح أخطاء النقل</li>
         <li><b>أصوات الأذان:</b> <a href="https://www.islamweb.net" target="_blank" rel="noopener">إسلام ويب</a></li>
         <li><b>التلاوات والتفسير الصوتي:</b> <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran</a></li>
         <li><b>تلاوة الشيخ محمد عثمان بدر:</b> <a href="https://way2quran.com/ar/reciters/mohammed-othman-badr" target="_blank" rel="noopener">Way2Quran</a> (تُشغَّل من مصدرها مباشرة ولا تُنسخ)</li>
@@ -8464,7 +8465,7 @@ const WN={v:198,items:[
 ["رمضان: «يومك في رمضان» يرافقك من السحور إلى القيام، وكل عمل في وقته.","رمضان: «يومكِ في رمضان» يرافقكِ من السحور إلى القيام، وكل عمل في وقته."],
 ["ختمة رمضان: إن فاتك يوم وُزّع الباقي وحده على ما بقي من الشهر.","ختمة رمضان: إن فاتكِ يوم وُزّع الباقي وحده على ما بقي من الشهر."],
 ["برنامج لكل ليلة من العشر الأواخر، و«حصادك في رمضان» صورة جاهزة للمشاركة.","برنامج لكل ليلة من العشر الأواخر، و«حصادكِ في رمضان» صورة جاهزة للمشاركة."],
-["في «مكتبة أوبة»: «أحاديث رمضان مع شرحها»."],
+["كتابان جديدان في «مكتبة أوبة»: «رياض الصالحين» و«أحاديث رمضان مع شرحها»."],
 ["«سمّعني» أسهل: ابدأ من أول صفحة الحفظ دون خطة، أو اضغط على أي آية في المصحف ثم «سمّعني من هنا».","«سمّعيني» أسهل: ابدئي من أول صفحة الحفظ دون خطة، أو اضغطي على أي آية في المصحف ثم «سمّعيني من هنا»."],
 ["رجوع التلاوة وحدها من موضعها بعد انتهاء الأذان."]],old:[
 ["«سمّعني» في صفحة الحفظ: اقرأ من حفظك، ويهتز الهاتف عند الكلمة التي تنساها أو تبدّلها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتك لا يخرج من هاتفك.","«سمّعيني» في صفحة الحفظ: اقرئي من حفظكِ، ويهتز الهاتف عند الكلمة التي تنسينها أو تبدّلينها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتكِ لا يخرج من هاتفكِ."],
