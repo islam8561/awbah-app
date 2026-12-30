@@ -39,7 +39,8 @@ async function recite(tag, must, force) {
 }
 (async () => {
   const api = sh('getprop ro.build.version.sdk'); info('أندرويد', `API ${api} · ${sh('getprop ro.build.version.release')} · WebView ${(/versionName=(\S+)/.exec(soft('dumpsys package com.google.android.webview')) || [])[1]} · ${soft('wm size')} ${soft('wm density')}`);
-  adb('root'); await sleep(4000); adb('wait-for-device'); soft('setenforce 1');
+  /* المحاكي بيفصل ثواني بعد ما يفتح (device offline / closed)، ومرة منهم وقّعت ٣ هواتف من ٥ قبل ما التجربة تبدأ */
+  if (!await until(async () => { try { adb('root') } catch (e) { return false } await sleep(4000); adb('wait-for-device'); return /uid=0/.test(sh('id')) }, 90000, 4000)) throw Error('الهاتف الوهمي ما ردّش'); soft('setenforce 1');
   for (const c of ['settings put global auto_time 0', 'settings put global auto_time_zone 0', 'settings put system screen_off_timeout 1800000', 'settings put global window_animation_scale 0', 'settings put global transition_animation_scale 0', 'cmd alarm set-timezone Africa/Cairo', 'setprop persist.sys.timezone Africa/Cairo', 'service call alarm 3 s16 Africa/Cairo']) soft(c); info('المنطقة', soft('date'));
   adb('logcat', '-c');
   await T('193', async () => {
