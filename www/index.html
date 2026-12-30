@@ -5554,11 +5554,14 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
      مع كل علامة (ربع ثانية تهنيج على هاتف ضعيف). الشاشات التانية بتترسم وهي داخلة (route)، والهاتف بياخد الجديد بعد كل حفظ (natPrayer).
      والكود اللي بيغيّر حاجة ظاهرة قدّام المستخدم لازم يرسمها بنفسه. الفحص: node tools/fresh.js. من غير مسارات (الاسترجاع) = كلهم */
   const L=new Map(),tell=P=>L.forEach((w,f)=>{if(!P||P.some(p=>p===w||p.startsWith(w+'/')))try{f()}catch(e){}}),touched=new Set(),lost=!localStorage.getItem(KEY);let lastAt=0,mT=0,warned=0;
+  /* rec: localStorage فاضي ولسه بنقرا نسخة IndexedDB. لحد ما تتقري ما بنكتبش ولا واحدة منهم: كانت التذكيرات الجاهزة بتتكتب بختم أحدث، ولو التطبيق
+     اتقفل في اللحظة دي النسخة الكاملة ما بترجعش (tools/sync/switch.js). اللي اتغيّر محفوظ في الذاكرة (touched) وبيتكتب بعدها، وأقصى انتظار ١٠ ثواني */
+  let rec=lost&&window.indexedDB?1:0;const recEnd=()=>{if(!rec)return;rec=0;if(touched.size)persist()};if(rec)setTimeout(recEnd,1e4);
   const warn=t=>{if(warned)return;warned=1;try{toast(t,9000)}catch(e){}};
   const mirror=()=>{clearTimeout(mT);mT=0;const at=lastAt;if(!at||!window.indexedDB)return;
     DBK.put(KEY,{at,store,o:(ownNow()||{}).u||''}).catch(()=>{if(warned===1)warn2()})};
   const warn2=()=>{warned=2;try{toast('تعذّر حفظ بياناتك على الجهاز — المساحة ممتلئة. '+G('احذف بعض الملفات أو الكتب ثم أعد المحاولة.','احذفي بعض الملفات أو الكتب ثم أعيدي المحاولة.'),12000)}catch(e){}};
-  const persist=p=>{if(S.rl)return;if(p){p=[].concat(p);p.forEach(x=>touched.add(x))}lastAt=dbAt();let ok=1;
+  const persist=p=>{if(S.rl)return;if(p){p=[].concat(p);p.forEach(x=>touched.add(x))}if(rec){tell(p);return}lastAt=dbAt();let ok=1;
     try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){ok=0}
     if(ok)try{localStorage.setItem(KEY+'-at',String(lastAt))}catch(e){}
     else warn('مساحة التخزين على الجهاز امتلأت — بياناتك محفوظة في نسخة بديلة داخل التطبيق، لكن '+G('احذف بعض الملفات','احذفي بعض الملفات')+' لتحرير المساحة.');
@@ -5568,7 +5571,7 @@ function makeLocalDB(){const KEY='daftari-db';let store={};try{store=JSON.parse(
   if(window.indexedDB)DBK.get(KEY).then(r=>{if(!r||!r.store||typeof r.store!=='object'||!(+r.at>lsAt))return;const o=(ownNow()||{}).u||'';
     /* نسخة لصاحب تاني ما بتترجعش. ومن غير صاحب بتترجع بس لو localStorage نفسه ضاع */
     if(r.o&&r.o!==o){if(o||!lost)return;ownPut({u:r.o,e:''})}
-    const cur=store;store={...r.store};touched.forEach(p=>{if(!(p in cur)){delete store[p];return}const x=cur[p],y=store[p];if(!y||((x&&x._t)||0)>=((y&&y._t)||0))store[p]=x});DBAT=Math.max(DBAT,+r.at);persist()}).catch(()=>{});
+    const cur=store;store={...r.store};touched.forEach(p=>{if(!(p in cur)){delete store[p];return}const x=cur[p],y=store[p];if(!y||((x&&x._t)||0)>=((y&&y._t)||0))store[p]=x});DBAT=Math.max(DBAT,+r.at);rec=0;persist()}).catch(()=>{}).then(recEnd);
   const snap=(path,data)=>({id:path.split('/').pop(),exists:data!==undefined,data:()=>data,metadata:{fromCache:false,hasPendingWrites:false}});
   const docRef=path=>({id:path.split('/').pop(),path,
     get:async()=>snap(path,store[path]),

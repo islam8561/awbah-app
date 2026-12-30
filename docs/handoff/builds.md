@@ -5,6 +5,7 @@
 ## ١٩٧ = تجربة 1.1.1 (الأحدث، بديل ١٩٦) — ⛔ ما تترفعش
 
 - **عيب جديد دخل فيها:** عنوان الصفحة بيطلع فوق الساعة على WebView أقدم من ١٤٠ لما لون الشريط يتغيّر (الليل مثلًا)، لحد ما الهاتف يتلفّ. اتشاف على أندرويد ١٦ الوهمي بالصورة ([تشغيل ١](https://github.com/islam8561/awbah-app/actions/runs/52836508145) · [بالصور](https://github.com/islam8561/awbah-app/actions/runs/52841319600)). السبب: `DecorView` بيصفّر الـpadding مع كل `setBackground`، و`fillBars` (١٩٧) بتنده عليها. اتصلّح في الكود بعدها، ومحتاج بناء جديد.
+- **واتصلّح معاه (قديم، مش من ١٩٧):** لو سجلات localStorage ضاعت (المساحة ممتلئة وقت تبديل الحساب) والتطبيق اتقفل قبل ما يقرا نسخة IndexedDB، كان بيفتح بالتذكيرات الجاهزة بس. اتكشف من فشل `switch.js` في [الفحص ده](https://github.com/islam8561/awbah-app/actions/runs/52842942564)، والإصلاح `rec` في `makeLocalDB`، وتجربته الدايمة في `tools/sync/switch.js`.
 
 - [تشغيل ١٩٧](https://github.com/islam8561/awbah-app/actions/runs/52826686595) على `test/r8` من [`dcd709b`](https://github.com/islam8561/awbah-app/commit/dcd709b)، ٣٠ ديسمبر ٢٠٢٦، بإذن إسلام. الفرق الوحيد عن ١٩٦: لون شريط الساعة على النافذة نفسها (`fillBars`). للاختبار الداخلي في Play، ومن غير release على GitHub. (المحاولة الأولى وقفت في طابور GitHub، عطل عندهم.)
 - الملفان اتراجعوا: `versionCode 197` · `versionName 1.1.1-197` · `targetSdk 36` · بصمة مفتاحنا مطابقة · الأربع معالجات (ومنهم x86) ورموزها · `proguard.map` و`r8.json` جوّه الـAAB · نفس أذونات ١٩٦ · صفحة التطبيق = `www/index.html` بالحرف.
