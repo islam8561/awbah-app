@@ -16,6 +16,23 @@ public class ActTest extends Sim{
       c.pause();assertFalse(PrayerCore.foreground);c.stop();assertFalse(MainActivity.volCount);c.destroy();r="✓ MainActivity اشتغلت وقفلت";}
     catch(Throwable e){StringBuilder b=new StringBuilder("✗ MainActivity "+e);for(StackTraceElement x:e.getStackTrace())if(b.length()<900)b.append(" < "+x);r=b.toString();}
     System.out.println(r+" API "+android.os.Build.VERSION.SDK_INT);assertTrue(r,r.startsWith("✓"));}
+  /* (بناء ١٩٦) مكان الشريطين على WebView أقدم من ١٤٠: أي View أخد الـpadding فعلًا لازم خلفيته بلون الصفحة. PlugTest كان بيسأل عن View تاني، فنجح والهاتف أبيض */
+  void bars(String wv)throws Exception{JSONObject d=J(read("new_full.json"));boot(day0(d,9,0));PrayerCore.save(app,d.toString());
+    android.content.pm.PackageInfo pi=new android.content.pm.PackageInfo();pi.packageName="com.google.android.webview";pi.versionName=wv;ShadowWebView.setCurrentWebViewPackage(pi);
+    ActivityController<MainActivity> c=Robolectric.buildActivity(MainActivity.class,new Intent(app,MainActivity.class)).setup();MainActivity m=c.get();shadowOf(Looper()).idle();
+    View decor=m.getWindow().getDecorView();androidx.core.graphics.Insets in=androidx.core.graphics.Insets.of(0,60,0,40);Runnable go=()->{androidx.core.view.ViewCompat.dispatchApplyWindowInsets(decor,new androidx.core.view.WindowInsetsCompat.Builder().setInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars(),in).build());shadowOf(Looper()).idle();};
+    AwbahNativePlugin P=(AwbahNativePlugin)m.getBridge().getPlugin("AwbahNative").getInstance();
+    com.getcapacitor.PluginCall call=new com.getcapacitor.PluginCall(null,"A","b","bars",new com.getcapacitor.JSObject("{\"top\":\"#0f3d2e\",\"bottom\":\"#fffdf7\"}")){@Override public void resolve(){}};
+    for(int k=0;k<2;k++){P.bars(call);shadowOf(Looper()).idle();
+      if(k==1){android.content.res.Configuration q=new android.content.res.Configuration(m.getResources().getConfiguration());q.orientation=android.content.res.Configuration.ORIENTATION_LANDSCAPE;m.onConfigurationChanged(q);shadowOf(Looper()).idle();}
+      go.run();View v=m.getBridge().getWebView();while(v!=null&&v.getPaddingTop()==0)v=v.getParent()instanceof View?(View)v.getParent():null;
+      assertNotNull("مفيش View خد مكان الشريط",v);Object bg=v.getBackground();String w=v.getClass().getSimpleName()+(k==1?" بعد لفّ الهاتف":"")+" API "+android.os.Build.VERSION.SDK_INT+": "+bg;
+      assertTrue("✗ مكان الشريطين أبيض: "+w,bg instanceof AwbahNativePlugin.BarFill&&((AwbahNativePlugin.BarFill)bg).top==0xFF0F3D2E&&((AwbahNativePlugin.BarFill)bg).bottom==0xFFFFFDF7);System.out.println("✓ مكان الشريطين بلون الصفحة "+w);}
+    c.pause().stop().destroy();}
+  static android.os.Looper Looper(){return android.os.Looper.getMainLooper();}
+  @Test @Config(sdk=30) public void bars30()throws Exception{bars("83.0.4103.106");}
+  @Test @Config(sdk=34) public void bars34()throws Exception{bars("113.0.5672.136");}
+  @Test @Config(sdk=36) public void bars36()throws Exception{bars("133.0.6943.137");}
   @Test @Config(sdk=24) public void a24()throws Exception{all();}
   @Test @Config(sdk=29) public void a29()throws Exception{all();}
   @Test @Config(sdk=34) public void a34()throws Exception{all();}

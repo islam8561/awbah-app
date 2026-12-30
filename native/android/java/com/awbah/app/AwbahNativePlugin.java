@@ -171,9 +171,9 @@ public class AwbahNativePlugin extends Plugin {
             : androidx.activity.SystemBarStyle.dark(c);
     }
 
-    /** (1.1.1) WebView أقدم من ١٤٠: SystemBars بيسيب مكان الشريطين فاضي (padding على أبو الـWebView)، فكان بيبان أبيض وأيقوناته بيضا
-     *  على أي أندرويد (اتشاف على ٥ هواتف وهمية، tools/device). فأبوه بيتلوّن: فوق بلون الشريط اللي فوق، وتحت بلون شريط الأزرار.
-     *  WebView ١٤٠ وأحدث مغطّي أبوه كله، فما بيبانش حاجة. */
+    /** (1.1.1) WebView أقدم من ١٤٠: SystemBars بيسيب مكان الشريطين فاضي (padding على الـDecorView نفسه، مش أبو الـWebView: ١٩٦ لوّنت أبوه
+     *  وفضل أبيض)، فكان بيبان أبيض وأيقوناته بيضا على أي أندرويد (اتشاف على ٥ هواتف وهمية، tools/device). فخلفية النافذة بتتلوّن:
+     *  فوق بلون الشريط اللي فوق، وتحت بلون شريط الأزرار. WebView ١٤٠ وأحدث مغطّي النافذة كلها، فما بيبانش حاجة. */
     static class BarFill extends android.graphics.drawable.Drawable {
         final android.graphics.Paint p = new android.graphics.Paint();
         final int top, bottom;
@@ -189,6 +189,15 @@ public class AwbahNativePlugin extends Plugin {
         @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
     }
 
+    private void fillBars() { getActivity().getWindow().getDecorView().setBackground(new BarFill(barTop, barBottom)); }
+
+    /** لفّ الهاتف أو تغيير الفاتح والغامق: SystemBars بيرجّع خلفية النافذة أبيض (setStyle)، فبنلوّنها تاني بعده */
+    @Override
+    protected void handleOnConfigurationChanged(android.content.res.Configuration c) {
+        super.handleOnConfigurationChanged(c);
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { try { fillBars(); } catch (Exception ignored) { } });
+    }
+
     @PluginMethod
     public void bars(PluginCall call) {
         final String top = call.getString("top"), bottom = call.getString("bottom");
@@ -197,8 +206,7 @@ public class AwbahNativePlugin extends Plugin {
             try {
                 if (top != null) barTop = android.graphics.Color.parseColor(top);
                 if (bottom != null) barBottom = android.graphics.Color.parseColor(bottom);
-                android.view.ViewParent box = getBridge().getWebView().getParent();
-                if (box instanceof android.view.View) ((android.view.View) box).setBackground(new BarFill(barTop, barBottom));
+                fillBars();
                 if (paint) {
                     // (بعد ١٧٨، اقتراح Play Console) أندرويد ١٤ وأقدم: لون الشريطين وشكل الأيقونات من androidx EdgeToEdge
                     // (SystemBarStyle: light = أيقونات غامقة، dark = أيقونات فاتحة) بدل setStatusBarColor المتوقّفة.
