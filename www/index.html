@@ -1285,6 +1285,10 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('color','light-dark(#000,#fff)')))((
   document.querySelectorAll('style').forEach(e=>{const t=e.textContent;if(t.includes(K))e.textContent=F(t)});
   const L='{--ldL:initial;--ldD: ;}',D='{--ldL: ;--ldD:initial;}',e=document.createElement('style');
   e.textContent=':root'+L+'@media(prefers-color-scheme:dark){:root'+D+'}:root[data-mode=light]'+L+':root[data-mode=dark]'+D;document.head.appendChild(e)})();
+/* (1.1.1) color-mix() من Chrome 111: على الأقدم الحدود والخلفيات الخفيفة كانت بتختفي. بديل قريب من غير حساب: لونين = الغالب فيهم، ولون شفاف = نفسه لو أغلبه، أو رمادي بنفس الشفافية */
+if(!(window.CSS&&CSS.supports&&CSS.supports('color','color-mix(in srgb,#000 50%,#fff)')))(()=>{const L=window.LDF,
+  F=s=>s.replace(/color-mix\(in srgb,((?:var\([^()]*\)|[^()%,]+?)) (\d+)%,((?:var\([^()]*\)|[^()]*?))\)/g,(m,a,p,b)=>b==='transparent'?+p<60?`rgba(128,128,128,${p/100})`:a:+p<50?b:a);
+  window.LDF=s=>F(L(s));document.querySelectorAll('style').forEach(e=>{const t=e.textContent;if(t.includes('color-mix('))e.textContent=F(t)})})();
 /* (1.1.1) هاتف مكوّن العرض فيه من ٢٠٢٠ (أندرويد ١١ قبل أي تحديث = WebView 83): inset وmargin-inline وأخواتهم من Chrome 87، ومسافة gap بين عناصر flex من 84.
    كان المصحف بيفتح من غير آيات والعناصر لازقة في بعض. نفس الفكرة: الهاتف الحديث بيعدّي من أول شرط، والقديم بس بتتكتبله نفس القواعد بخصائص أقدم. الصفحة كلها من اليمين، فبداية السطر = right.
    المرجع: MDN browser-compat-data (inset، margin-inline، gap في flex). التجربة: tools/old.js على Chromium 83 و74 */
@@ -1295,7 +1299,9 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
   let pr=null;const px=v=>{pr.style.width='0';pr.style.width='calc('+v+')';return pr.getBoundingClientRect().width};
   const mm=CSS.supports('width','min(1px,2px)')?s=>s:s=>{for(let n=0,m;n<9999&&(m=/(^|[^\w-])(min|max|clamp)\(((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)\)/.exec(s));n++){const q=cut(mm(m[3]),','),w=q.map(px);let k=0;
       if(m[2]==='clamp')k=w[1]<=w[0]?0:w[1]>=w[2]?2:1;else w.forEach((x,i)=>{if(m[2]==='min'?x<w[k]:x>w[k])k=i});s=s.slice(0,m.index)+m[1]+'calc('+q[k]+')'+s.slice(m.index+m[0].length)}return s};
-  const decl=s=>mm(s).replace(/(^|;)\s*inset:([^;]*)/g,(m,a,v)=>{const q=val(v),i=imp(v),t=q[0],r=q[1]||t,b=q[2]||t,l=q[3]||r;return`${a}top:${t}${i};right:${r}${i};bottom:${b}${i};left:${l}${i}`})
+  /* مربع بعرضه بس (aspect-ratio من Chrome 88): الطول = العرض */
+  const sq=s=>{const w=/(?:^|;)\s*aspect-ratio:\s*1\s*(?:;|$)/.test(s)&&!/(?:^|;)\s*height:/.test(s)&&/(?:^|;)\s*width:([^;%]*)(?:;|$)/.exec(s);return w?s+';height:'+w[1]:s};
+  const decl=s=>sq(mm(s)).replace(/(^|;)\s*inset:([^;]*)/g,(m,a,v)=>{const q=val(v),i=imp(v),t=q[0],r=q[1]||t,b=q[2]||t,l=q[3]||r;return`${a}top:${t}${i};right:${r}${i};bottom:${b}${i};left:${l}${i}`})
     .replace(/(^|;)\s*inset-inline-(start|end):/g,(m,a,k)=>a+(k==='start'?'right:':'left:'))
     .replace(/(^|;)\s*(inset|margin|padding)-(inline|block):([^;]*)/g,(m,a,p,x,v)=>{const q=val(v),i=imp(v),k=p==='inset'?'':p+'-',z=x==='inline'?['right','left']:['top','bottom'];return`${a}${k}${z[0]}:${q[0]}${i};${k}${z[1]}:${q[1]||q[0]}${i}`});
   const t=document.createElement('div');t.style.cssText='position:absolute;display:flex;flex-direction:column;row-gap:1px';t.innerHTML='<i></i><i></i>';document.documentElement.appendChild(t);const noGap=!t.scrollHeight;t.remove();pr=document.createElement('div');pr.style.cssText='position:absolute;height:0';document.documentElement.appendChild(pr);
@@ -1319,7 +1325,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
     for(const k of ['scrollTo','scroll']){const f=P[k];P[k]=function(a,b){if(a&&typeof a==='object')return f.call(this,a.left==null?a:{...a,left:a.left+off(this)});return f.call(this,a+off(this),b)}}}
   let end='';S.forEach((e,i)=>{e.textContent=T[i].replace(RE,(m,s,b)=>{if(/^\s*@/.test(s)||/^\s*(from|to|[\d.]+%)/.test(s))return s+'{'+decl(b)+'}';if(noGap)end+=auto(s,b);return s+'{'+decl(b)+'}'+(noGap?gap(s,b):'')})});
   /* زرار فيه كلمة واحدة بيتكسر سطرين لفرق أقل من بكسل */
-  end+='button,.chip,.btn{overflow-wrap:normal}';
+  end+='button,.chip,.btn{overflow-wrap:normal}.sbr i{display:none}';
   /* رمز أو خانة جنبها كلام من غير عنصر: * ما بتشوفش الكلام */
   if(noGap){end+='.stgp>summary>:first-child{margin-left:10px!important}label.row>input:first-child,.shck>:first-child{margin-left:8px!important}.daysel label>:first-child{margin-left:4px!important}.mqpos>:first-child{margin-left:6px!important}.qctl label.row>input{margin:0 6px!important}.mqbot>*{margin:0!important}#mqBot>*>*,#mqBot .row>*{margin-bottom:0!important}';
     for(const n of [2,6,8])end+=`[style*="display:flex"][style*="gap:${n}px"]>*+*{margin-right:${n}px}`}
@@ -5840,7 +5846,7 @@ function grItem(g){const D=GR.doc[g.id],cur=wjCurNow(),m=D?(+D.m||0):0,dn=D?(+D.
   if(g.end)st.push('حتى '+fmtS.format(pk(g.end)));
   h+=`<div class="sub">${st.join(' · ')||'يُحدَّث عند الاتصال بالإنترنت'}</div>`;
   if(g.k==='count'){const T=Math.max(tot,(g.sc||0)),pc=g.n?Math.min(100,Math.round(T/g.n*100)):0;
-    h+=`<div class="grc">${g.n?`<span class="grr" aria-hidden="true" style="background:conic-gradient(#d4a950 ${pc}%,color-mix(in srgb,var(--onbrand) 20%,transparent) 0)"><b>${AR(pc)}٪</b></span>`:''}<div><span>المجموع: <b>${tnf(T)}</b>${g.n?' من '+tnf(g.n):''}</span>${g.c?`<span>${G('أضفتَ','أضفتِ')} ${tnf(g.c)}</span>`:''}</div></div>`;
+    h+=`<div class="grc">${g.n?`<span class="grr" aria-hidden="true" style="background:conic-gradient(#d4a950 ${pc}%,${LDF('color-mix(in srgb,var(--onbrand) 20%,transparent)')} 0)"><b>${AR(pc)}٪</b></span>`:''}<div><span>المجموع: <b>${tnf(T)}</b>${g.n?' من '+tnf(g.n):''}</span>${g.c?`<span>${G('أضفتَ','أضفتِ')} ${tnf(g.c)}</span>`:''}</div></div>`;
     if(g.n&&T>=g.n)h+=`<p class="grok">اكتمل العدد، الحمد لله</p>`;
     h+=`<form class="grcf" data-grid="${esc(g.id)}"><input type="text" name="x" inputmode="numeric" maxlength="5" placeholder="${G('كم قلت؟','كم قلتِ؟')}" aria-label="العدد"><button class="btn sm">${G('أضف','أضيفي')}</button></form>`}
   else if(g.d)h+=`<p class="grok">${G('أتممتَه، تقبّل الله منك ✓','أتممتِه، تقبّل الله منكِ ✓')}</p>`;
@@ -7003,7 +7009,7 @@ $('#libFile').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('#libMsg').textContent=G('اختر ملف PDF فقط.','اختاري ملف PDF فقط.');return}
   const id='b'+Date.now().toString(36);
-  try{const buf=await f.arrayBuffer();await lbIdb('readwrite',s=>s.put(buf,id));
+  try{const buf=await(f.arrayBuffer?f:new Response(f)).arrayBuffer();await lbIdb('readwrite',s=>s.put(buf,id));
     lbAddBook({id:id,name:lbNice(f.name),size:f.size,uri:'idb:'+id,page:1})}
   catch(err){$('#libMsg').textContent='تعذّر قراءة الملف.'}});
 lbLoad();LB.n0=new Set(LB.books.map(b=>b&&b.id));
