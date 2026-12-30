@@ -1,0 +1,55 @@
+# تجربة ملف أوبة الحقيقي على هواتف أندرويد وهمية (مجاني، ومن غير أي مفتاح): التحديث فوق النسخة اللي عند الناس، والأذان والتلاوة، والشاشات.
+# بيشتغل لما tools/device أو الملف ده يتغيّر على فرع الشغل. ما بيبنيش ولا بينشر حاجة. النسخة اللي بتتجرّب مكتوبة في tools/device/target.txt.
+name: تجربة على أندرويد وهمي
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/device/**', '.github/workflows/device.yml']
+permissions: { contents: read, actions: read }
+concurrency: { group: 'device-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  device:
+    name: أندرويد ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 30, profile: pixel_2 }
+          - { api: 33, profile: pixel_6 }
+          - { api: 34, profile: pixel_6 }
+          - { api: 35, profile: pixel_7 }
+          - { api: 36, profile: pixel_7 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: الملفين (القديم من صفحة الإصدارات، والجديد من البناء)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          . tools/device/target.txt
+          mkdir -p apk/new; gh release download "$OLD_TAG" -R "$GITHUB_REPOSITORY" -p awbah.apk -O apk/old.apk
+          gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -n awbah -D apk/new
+          echo "$NEW_SHA  $(find apk/new -name awbah.apk)" | sha256sum -c -; mv "$(find apk/new -name awbah.apk)" apk/new.apk; rm -r apk/new
+      - name: تسريع المحاكي
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: الهاتف والتجربة
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: OLD=apk/old.apk NEW=apk/new.apk OUT=out node tools/device/run.js
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with: { name: 'device-${{ matrix.api }}', path: out, retention-days: 5 }
