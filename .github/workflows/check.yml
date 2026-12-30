@@ -62,14 +62,16 @@ jobs:
         env:
           TMAX: '300'
         run: node tools/press.js
-      # كل المستخدمين على ١٦٨: بياناتهم لازم تفضل كاملة بعد التحديث
-      - name: التحديث من ١٦٨
+      # الناس على ١٩٣ (1.1.0)، ومنهم لسه على ١٦٨: بياناتهم لازم تفضل كاملة بعد التحديث
+      - name: التحديث من ١٦٨ ومن ١٩٣
         if: ${{ !cancelled() }}
         env:
           TMAX: '300'
         run: |
           git fetch --no-tags --depth=1 origin 0d7d9b70bff4e943b845f39a5e75d67bc38e8f48
           bash tools/upgrade/run.sh
+          git fetch --no-tags --depth=1 origin tag build-193
+          bash tools/upgrade/run.sh build-193
   # المواقيت والإشعارات اللي الهاتف بيحسبها لوحده = اللي التطبيق بيحسبها بالظبط، والمحفوظ من نسخة قديمة بيتصلّح
   times:
     runs-on: ubuntu-latest

@@ -52,6 +52,11 @@ const H = require('../upgrade/h.js'), { ok, sleep, until } = H;
     ok(!x.errs.length, 'ما الجديد: من غير أخطاء', x.errs); await x.ctx.close();
   }));
   P.push(one(async () => {
+    const db = { 'config/main': { custom: [], hide: [], _t: 1 } }, x = await H.open(b, sv.url, { ls: { ...H.base, wnSeen: '193', 'daftari-db': db } }), p = x.p, n = async () => (await p.$$('#wnL li')).length;
+    ok(await until(() => vis(p, '#wnOv'), 20000) && await n() === await p.ev('WN.items.length'), 'اللي عنده 1.1.0: الجديد بعدها بس', await n()); await p.click('#wnOk');
+    await p.ev("(location.hash='#settings',1)"); await sleep(300); await p.evaluate(() => document.querySelector('#wnBtn').click()); await sleep(200); ok(await n() === await p.ev('WN.items.length+WN.old.length'), 'ومن الإعدادات: كله', await n()); await x.ctx.close();
+  }));
+  P.push(one(async () => {
     const x = await H.open(b, sv.url, { ls: without('wnSeen', 'ui', 'prayer') }), p = x.p; await sleep(6000);
     ok(!await vis(p, '#wnOv') && await p.ev('+localStorage.wnSeen===WN.v'), 'أول تثبيت: من غير «ما الجديد»'); await x.ctx.close();
   }));

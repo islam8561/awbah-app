@@ -8309,7 +8309,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- (build 98) «ما الجديد»: once after an update (not on a first install), and from the settings at any time ---------- */
 /* الجديد من ١٦٨ (أول نسخة نزلت للناس). مع كل إصدار: الرقم رقم البناء، والبنود اللي المستخدم هيحس بيها بس (١٠ تقريبًا) */
-const WN={v:193,items:[
+/* items = الجديد في النسخة دي، وold = اللي نزل في 1.1.0 (١٩٣): بيبان لصاحب ١٦٨ اللي ما شافوش، ومن زرار «ما الجديد» */
+const WN={v:194,items:[
+["«سمّعني» أسهل: ابدأ من أول صفحة الحفظ دون خطة، أو اضغط على أي آية في المصحف ثم «سمّعني من هنا».","«سمّعيني» أسهل: ابدئي من أول صفحة الحفظ دون خطة، أو اضغطي على أي آية في المصحف ثم «سمّعيني من هنا»."],
+["رجوع التلاوة وحدها من موضعها بعد انتهاء الأذان."]],old:[
 ["«سمّعني» في صفحة الحفظ: اقرأ من حفظك، ويهتز الهاتف عند الكلمة التي تنساها أو تبدّلها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتك لا يخرج من هاتفك.","«سمّعيني» في صفحة الحفظ: اقرئي من حفظكِ، ويهتز الهاتف عند الكلمة التي تنسينها أو تبدّلينها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتكِ لا يخرج من هاتفكِ."],
 ["«حفظ اليوم»: استمع وردّد، ثم سمّع من حفظك، ثم راجع في الموعد. والتكرار كله الآن في صفحة الحفظ.","«حفظ اليوم»: استمعي وردّدي، ثم سمّعي من حفظكِ، ثم راجعي في الموعد. والتكرار كله الآن في صفحة الحفظ."],
 ["الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتح التطبيق أسابيع.","الأذان والتنبيهات والودجت تستمر في مواعيدها حتى لو لم تفتحي التطبيق أسابيع."],
@@ -8322,12 +8325,12 @@ const WN={v:193,items:[
 ["المكتبة: تظليل وعلامات، ومكانك محفوظ في كل كتاب، واستخراج النص من الصفحات المصوّرة.","المكتبة: تظليل وعلامات، ومكانكِ محفوظ في كل كتاب، واستخراج النص من الصفحات المصوّرة."],
 ["الاستماع: مؤقت إيقاف، وتشغيل السورة من أي آية. والسبحة بعقد يتحرك مع كل عدّة."],
 ["إصلاحات كثيرة في الأذان والودجت والمصحف والمزامنة."]]};
-function wnShow(){$('#wnV').innerHTML=$('#verLine').innerHTML.replace(/^أوبة — /,'');$('#wnL').innerHTML=WN.items.map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
+function wnShow(nw){$('#wnV').innerHTML=$('#verLine').innerHTML.replace(/^أوبة — /,'');$('#wnL').innerHTML=(nw===1?WN.items:WN.items.concat(WN.old)).map(t=>`<li>${esc(G(t[0],t[1]||t[0]))}</li>`).join('');$('#wnOv').hidden=false}
 $('#wnOk').onclick=()=>{$('#wnOv').hidden=true;try{localStorage.setItem('wnSeen',String(WN.v))}catch(e){}};$('#wnBtn').onclick=wnShow;
 async function wnAsk(){try{const seen=+localStorage.getItem('wnSeen')||0;if(seen>=WN.v)return;
   const old=!!window.WN_OLD;
   if(!old||!WN.items.length){localStorage.setItem('wnSeen',String(WN.v));return}
-  await new Promise(r=>setTimeout(r,2500));await waitFree();wnShow()}catch(e){}}
+  await new Promise(r=>setTimeout(r,2500));await waitFree();wnShow(seen>=193?1:0)}catch(e){}}
 
 /* ---------- (build 100) update prompt: on every launch the app reads a small file on the site (docs/version.json)
    with the newest build number for Google Play and for the APK link. Older build → a window that opens the store page

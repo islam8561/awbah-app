@@ -41,7 +41,8 @@ const D=(a,b,p='')=>{if(a===b)return[];if(a&&b&&typeof a==='object'&&typeof b===
  await go('today');await sleep(2600);const look0=await E(LOOK);const s0=JSON.parse(await E(STATE));const keys0=await p.evaluate(()=>Object.keys(localStorage).sort());
  /* المستخدم خرج من التطبيق: ١٦٨ بيجدول إشعاراته */
  await p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});await sleep(2500);
- const pend0=JSON.parse(await p.evaluate(()=>sessionStorage.__pend||'{}'));ok(Object.keys(pend0).length>20,'١٦٨ جدول '+Object.keys(pend0).length+' إشعار');
+ const pend0=JSON.parse(await p.evaluate(()=>sessionStorage.__pend||'{}'));/* من ١٩٠ المواعيد على كود الهاتف (PrayerNotes) من الأول، فمفيش حاجة بتتجدول من الصفحة. وأوقات الحفظ (_t) بتتكتب مع كل فتح في ١٩٣ نفسها */
+ const N193=+(/WN=\{v:(\d+)/.exec(fs.readFileSync(process.env.OLD+'/index.html','utf8'))||[])[1]>=193;ok(N193?!Object.keys(pend0).length:Object.keys(pend0).length>20,(N193?'١٩٣':'١٦٨')+' جدول '+Object.keys(pend0).length+' إشعار');
  const bk0=await E(`(()=>JSON.stringify({v:2,subs:S.subs,notes:S.notes,config:S.cfg,days:S.days,alarms:S.alarms,custom:CU,nisa:UD,ramadan:RM,ui:UI,prayer:PR,vault:V.cfg,quran:{page:Q.page,mark:Q.mark},hifz:HF,tally:TL,khatmat:KH}))()`);fs.writeFileSync(process.env.OUT+'/bk168'+(FEM?'f':'')+'.json',bk0);
  fs.writeFileSync(process.env.OUT+'/ls168'+(FEM?'f':'')+'.json',JSON.stringify(await p.evaluate(()=>({...localStorage}))));
  const e0=errs.length;if(e0)console.log('  أخطاء ١٦٨:',errs.slice(0,4));errs.length=0;
@@ -50,7 +51,7 @@ const D=(a,b,p='')=>{if(a===b)return[];if(a&&b&&typeof a==='object'&&typeof b===
  srv.st.root=H.NEW;await p.evaluate(()=>{location.hash=''});await p.reload();await p.waitForFunction(()=>window.__ev);await sleep(4500);
  const s1=JSON.parse(await E(STATE));const df=D(s0,s1);
  /* ls.h = «الحفظ والتكرار» القديمة: اتنقلت لصفحة الحفظ (ls.c.ha وls.c.rr) بعد ١٩١ */
- const exp=x=>x[0]==='ui._t'||x[0]==='ls.h'&&x[2]===undefined&&s1.ls.c.ha===x[1].ra&&s1.ls.c.rr===x[1].rr||x[1]===undefined&&/^(rm\.sm|ud\.u1$|ls\.c$|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
+ const exp=x=>x[0]==='ui._t'||N193&&/^(days\.[\d-]+|kh|hf|vault)\._t$/.test(x[0])||x[0]==='ls.h'&&x[2]===undefined&&s1.ls.c.ha===x[1].ra&&s1.ls.c.rr===x[1].rr||x[1]===undefined&&/^(rm\.sm|ud\.u1$|ls\.c$|books\.\d+\.(cropOn|pt)|pr\.|ui\.)/.test(x[0])||x[2]===undefined&&/^tk\.[\d-]+$/.test(x[0])&&!x[1].t.length&&!x[1].g.length&&!x[1].n;
  console.log('  الفروق بعد التحديث:');df.forEach(x=>console.log('   '+(exp(x)?'·':'!')+' '+x[0]+': '+JSON.stringify(x[1])+' ← '+JSON.stringify(x[2])));
  ok(!df.filter(x=>!exp(x)).length,'كل بيانات ١٦٨ زي ما هي في النسخة الجديدة');
  ok(!errs.length,'مفيش أخطاء بعد التحديث',errs);ok(await E(`$('#onb').hidden`),'الأونبوردنج ما بيظهرش تاني');

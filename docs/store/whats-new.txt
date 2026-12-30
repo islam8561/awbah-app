@@ -1,18 +1,12 @@
 <ar>
-• الأذان والتنبيهات تستمر في مواعيدها حتى لو لم تفتح التطبيق أسابيع.
-• «حفظ اليوم»: استماع ومراجعة، و«سمّعني» يتابع تلاوتك وينبّهك.
-• «ورد مشترك» برمز وبلا أسماء، و«حصاد الأسبوع».
-• المكتبة: تظليل ملوّن وعلامات، ويُحفظ مكانك دائمًا.
-• الودجت بلون التطبيق، وشرح لإضافته على شاومي وهونر.
-• ثيمات لرمضان وعشر ذي الحجة، وليل هادئ، وسبحة بشكل جديد.
-• إصلاحات كثيرة في الأذان والمزامنة والمصحف والقارئ.
+• «سمّعني» أسهل: ابدأ التسميع من أول صفحة الحفظ دون خطة، أو من أي آية في المصحف.
+• التلاوة تعود وحدها من موضعها بعد انتهاء الأذان.
+• رقم الإصدار أوضح في الإعدادات.
+• عودة الدعم لأجهزة خرجت من التحديث السابق.
 </ar>
 <en-US>
-• Adhan and reminders keep their times even if you don't open the app for weeks.
-• Daily memorization with review; the phone can follow your recitation.
-• Shared wird with a code and no names, and a weekly harvest.
-• Library: color highlights and bookmarks, and your place is always kept.
-• The widget follows the app's colors, with help for Xiaomi and Honor phones.
-• Ramadan and Dhul-Hijjah themes, a calm night look, a new tasbih.
-• Many fixes to the adhan, sync, the mushaf and the reader.
+• "Listen to me" is easier to reach: start reciting from the top of the memorization page without a plan, or from any verse in the mushaf.
+• Recitation comes back by itself, from where it stopped, after the adhan ends.
+• A clearer version number in settings.
+• Support is back for devices dropped in the last update.
 </en-US>
