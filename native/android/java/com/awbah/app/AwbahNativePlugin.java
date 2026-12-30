@@ -73,11 +73,14 @@ public class AwbahNativePlugin extends Plugin {
     }
 
     /** a button of the media notification was pressed: tell the page */
-    static void emit(String a) {
+    static void emit(String a) { emit(a, 0); }
+
+    static void emit(String a, long ms) {
         AwbahNativePlugin p = INST;
         if (p == null) return;
         JSObject o = new JSObject();
         o.put("a", a);
+        if (ms > 0) o.put("ms", ms);
         p.notifyListeners("media", o);
     }
 

@@ -6166,7 +6166,7 @@ function lsNat(){const P=AN();if(!P||!P.media)return;const it=LP.it;
   /* (بعد ١٧٥، بلاغ إسلام: «تلاوة الليل» وقفت عند الفلق والشاشة مقفولة) بين سورة والتانية العنصر بيبقى واقف لحظة، فكنا بنقول للخدمة «متوقف»
      فتخرج من foreground، وأندرويد ١٢+ ما بيسمحش ترجعله والتطبيق في الخلفية، فالتطبيق بيتجمّد. دلوقتي الحالة من LP.intent */
   const pl=!!(LP.el&&(!LP.el.paused||LP.intent==='play')),t=it.t+(it.m==='t'?' · تفسير':''),a=it.sub||'',k=t+'|'+a+'|'+pl;if(k===LNK)return;LNK=k;try{P.media({title:t,artist:a,playing:pl})}catch(e){}}
-(function(){const P=AN();if(!P||!P.addListener)return;try{P.addListener('media',e=>{const a=e&&e.a;if(a==='play')lsGo();else if(a==='pause')lsPause();else if(a==='stop')lsStopAll();else if(a==='next')lsStep(1);else if(a==='prev')lsStep(-1)})}catch(e){}})();
+(function(){const P=AN();if(!P||!P.addListener)return;try{P.addListener('media',e=>{const a=e&&e.a;if(a==='play')lsGo();else if(a==='pause')lsPause();else if(a==='stop')lsStopAll();else if(a==='next')lsStep(1);else if(a==='prev')lsStep(-1);else if(a==='adhanEnd')lsBack(e.ms)})}catch(e){}})();
 const fmtT=s=>{s=Math.max(0,s|0);const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 function lsBarSync(t,d){const s=$('#lsSeek');if(!s||LP.drag)return;s.value=d>0?Math.max(0,Math.min(1000,Math.round(t/d*1000))):0}
 function lsTick(){const el=LP.el;if(!el||!LP.it)return;const d=isFinite(el.duration)?el.duration:0;if(LP.drag&&Date.now()-(LP.dragT||0)>4000)LP.drag=0;$('#lsTm').textContent=fmtT(el.currentTime)+(d?' / '+fmtT(d):'');lsBarSync(el.currentTime,d);
@@ -6186,10 +6186,10 @@ function lsEl(){if(LP.el)return LP.el;const el=new Audio();el.preload='auto';LP.
   /* عدّاد المحاولات بيتصفّر لو الصوت طلع فعلًا (playing) وفضل شغال ٥ ثواني، مش لما play() تتنادى (play): كل محاولة كانت بتصفّره،
      فمن غير نت كان بيفضل يحاول للأبد والزرار «شغال» من غير أي رسالة. المرجع: MDN «playing event» و«play event» */
   el.onplaying=()=>{LP.pt=Date.now();LP.ok=1;if(LP.msg===LSRM){LP.msg='';lsShow()}};
-  el.onplay=()=>{LP.intent='play';if(LP.hz)LP.hz.done=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen')renderListen()};
+  el.onplay=()=>{LP.intent='play';LP.sys=0;if(LP.hz)LP.hz.done=0;lsWake(true);try{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing'}catch(e){}lsBar();if(S.view==='listen')renderListen()};
   el.onpause=()=>{if(LP.sw){LP.sw=0;return} /* تبديل السورة من الكود (lsPlay): مش إيقاف */
     /* a pause nobody asked for comes from the phone (another app's audio, a call): respect it, never fight it */
-    if(LP.intent==='play'&&!el.ended&&!ADP.el){LP.intent='pause';lsLog('focus')}
+    if(LP.intent==='play'&&!el.ended&&!ADP.el){LP.intent='pause';LP.sys=Date.now();lsLog('focus')}
     try{if(navigator.mediaSession)navigator.mediaSession.playbackState='paused'}catch(e){}
     if(LP.intent!=='play')lsWake(false);
     lsBar();if(S.view==='listen')renderListen()};
@@ -6219,6 +6219,9 @@ async function lsPlay(it,auto){LP.msg='';if(LP.pl&&!(it.m==='q'&&it.s>=LP.pl.a&&
 function lsGo(){const el=LP.el,it=LP.it;if(!el||!it)return;solo('ls');
   if(el.error){if(hzCy())rkStart(LP.hz.i,LP.hz.rep);else if(hzMem())rkStart(0,1,LP.hz.cur);else if(it.m==='h'&&LP.hz)hzStart(LP.hz.cur,{ls:1},LP.hz);else{LP.it=null;lsPlay(it)}return}
   LP.intent='play';el.play().catch(()=>{})}
+/* (1.1.1، تجربة إسلام على ١٨٥) الأذان خلص (MediaService.adhanDone): نرجّع التلاوة من نفس الموضع، لو هو اللي وقّفها (LP.sys جوّه وقته).
+   إيقاف المستخدم والمؤقت وأي صوت تاني في التطبيق بيمرّوا على lsPause، وهي بتمسح LP.sys، فما بترجعش بعدهم */
+function lsBack(ms){if(!LP.sys||!LP.it||!LP.el||!LP.el.paused||LP.sys<Date.now()-(+ms||0)-1500)return;lsSleepChk();if(LP.sys)lsGo()}
 function lsStep(d,auto){if(!LP.it)return;if(LP.it.m==='h'){hzJump(d);return}const L=lsItems(LP.it.m),i=LP.it.i+d;if(i<0||i>=L.length){if(LP.el&&LP.el.paused)LP.intent='pause';renderListen();return}lsPlay(L[i],auto)}
 function lsMeta(it){if(!('mediaSession' in navigator))return;const ms=navigator.mediaSession;
   try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:it.t+(it.m==='t'?' · تفسير':''),artist:it.sub,album:'أوبة',artwork:[{src:'img/logo.png',sizes:'512x512',type:'image/png'}]})}catch(e){}
@@ -6243,7 +6246,7 @@ $('#nlB').onchange=()=>{NL.b=+$('#nlB').value;if(NL.b<NL.a)NL.a=NL.b;nlRender()}
 $('#nlGo').onclick=nlGo;$('#nlX').onclick=()=>{$('#nlOv').hidden=true};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nlx]');if(!b)return;LP.pl=null;if(LP.el&&!LP.el.paused)lsWake(true);renderListen()});
 function lsSkip(s){const el=LP.el;if(el&&isFinite(el.duration))el.currentTime=Math.min(el.duration,Math.max(0,el.currentTime+s))}
-function lsPause(){if(LP.intent==='play'||LP.el&&!LP.el.paused)lsLog('user');LP.intent='pause';if(LP.msg===LSRM)LP.msg='';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
+function lsPause(){if(LP.intent==='play'||LP.el&&!LP.el.paused)lsLog('user');LP.intent='pause';LP.sys=0;if(LP.msg===LSRM)LP.msg='';lsWake(false);if(LP.el&&!LP.el.paused)LP.el.pause()}
 /* (بعد ١٧٧) سجل توقف التلاوة: سطر هادئ في صفحة الاستماع بيقول التلاوة وقفت إمتى وليه، لو ماحدش داس إيقاف.
    زي سطر «آخر أذان»: من غير أي تصرّف ولا إعداد، والإيقاف بإيد المستخدم بيخفيه. محلي بس. */
 const LSWHY={focus:'أوقفها الهاتف (صوت تطبيق آخر أو توفير البطارية)',adhan:'بدأ الأذان',call:'مكالمة هاتفية',error:'تعذّر تشغيل المقطع',sleep:'انتهى مؤقت الإيقاف',list:'انتهت السور المختارة',end:'انتهت السورة'};

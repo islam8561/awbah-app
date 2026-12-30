@@ -555,6 +555,7 @@ public final class PrayerCore {
     private static AudioManager.OnAudioFocusChangeListener adhanFocusL = null;
     private static AudioFocusRequest adhanFocusReq = null;
 
+    static volatile long adhanFocusAt = 0;   // elapsedRealtime لما الأذان أخد الصوت
     static synchronized boolean adhanFocusHeld() { return adhanFocusL != null; }
 
     /** (بعد ١٨٢) نتيجة الطلب كانت بتتساب: لو أندرويد رفض (REQUEST_FAILED) كنا بنفتكر إن الصوت معانا، فالتلاوة تفضل شغالة فوق الأذان
@@ -568,6 +569,7 @@ public final class PrayerCore {
                 int got;
                 if (adhanFocusL != null) return;          // already held: a second adhan keeps the same hold
                 adhanDuck = false;
+                adhanFocusAt = android.os.SystemClock.elapsedRealtime();   // قبل الطلب: التلاوة بتقف وقت الطلب نفسه
                 adhanFocusL = focus -> {
                     if (focus == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
                         || focus == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) adhanDuck = true;

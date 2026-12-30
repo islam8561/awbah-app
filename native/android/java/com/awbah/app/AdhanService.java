@@ -439,7 +439,7 @@ public class AdhanService extends Service {
         armed = false;
         boolean had = PrayerCore.adhanFocusHeld();
         PrayerCore.adhanFocus(this, false);
-        if (had) MediaService.adhanDone();
+        if (had) MediaService.adhanDone(getApplicationContext(), PrayerCore.adhanFocusAt);
         if (handler != null) { try { handler.removeCallbacksAndMessages(null); } catch (Exception ignored) { } }
         handler = null;
         try { if (screenOff != null) unregisterReceiver(screenOff); } catch (Exception ignored) { }

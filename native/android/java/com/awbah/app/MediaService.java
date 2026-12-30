@@ -49,9 +49,20 @@ public class MediaService extends Service {
     }
 
     /** (بعد ١٧٨) الأذان خلص: لو التلاوة ما رجعتش لوحدها في ١٥ ثانية، الخدمة تبطّل تبقى أمامية زي أي إيقاف عادي */
-    static void adhanDone() {
+    static void adhanDone(Context c, long since) {
         try {
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            // (1.1.1) أندرويد المفروض يرجّع صوت الـWebView لوحده، وعلى هاتف حقيقي ما رجعش (تجربة ١٨٥). فبنسيبله ثانية ونص، وبعدها
+            // بنقول للصفحة إن الأذان خلص، وهي بترجّع التلاوة لو هو اللي وقّفها (lsBack). مش جوّه مكالمة، ولا فوق صوت تطبيق تاني
+            h.postDelayed(() -> {
+                try {
+                    if (inst == null || playing || AdhanService.playing || PrayerCore.adhanFocusHeld() || AdhanService.inCall(c)) return;
+                    android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+                    if (am != null && am.isMusicActive()) return;
+                    AwbahNativePlugin.emit("adhanEnd", android.os.SystemClock.elapsedRealtime() - since);
+                } catch (Exception ignored) { }
+            }, 1500L);
+            h.postDelayed(() -> {
                 MediaService m = inst;
                 if (m != null && !playing && !AdhanService.playing) m.refresh();
             }, 15000L);
@@ -172,8 +183,8 @@ public class MediaService extends Service {
                 if (!fg) { startFg(n); fg = true; } else getSystemService(NotificationManager.class).notify(ID, n);
             } else {
                 // (بعد ١٧٨) الأذان وقّف التلاوة مؤقتًا: الخدمة تفضل أمامية، لأن أندرويد ١٢+ ما بيسمحش بـstartForeground تاني
-                // والتطبيق في الخلفية، فالتلاوة ما كانتش هتعرف ترجع. بعد الأذان adhanDone بيعيد الحساب.
-                if (fg && !AdhanService.playing) { stopForeground(false); fg = false; }
+                // والتطبيق في الخلفية، فالتلاوة ما كانتش هتعرف ترجع. (adhanFocusHeld: الصوت بيتاخد قبل playing بلحظة، والصفحة ممكن تسبق.) بعد الأذان adhanDone بيعيد الحساب.
+                if (fg && !AdhanService.playing && !PrayerCore.adhanFocusHeld()) { stopForeground(false); fg = false; }
                 getSystemService(NotificationManager.class).notify(ID, n);
             }
         } catch (Exception e) {
