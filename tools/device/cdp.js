@@ -7,7 +7,7 @@ async function page(port) {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = e => j(Error('ws ' + (e.message || ''))) });
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { const q = Q.get(d.id); Q.delete(d.id); if (q) d.error ? q[1](Error(d.error.message)) : q[0](d.result) } else { if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails; errs.push(((x.exception && x.exception.description) || x.text || '').split('\n').slice(0, 2).join(' | ')) } (ev[d.method] || []).splice(0).forEach(f => f(d.params)) } };
   ws.onclose = () => { for (const q of Q.values()) q[1](Error('الصفحة اتقفلت')); Q.clear() };
-  const send = (method, params = {}, ms = 60000) => new Promise((r, j) => { const id = ++n, k = setTimeout(() => { Q.delete(id); j(Error('وقت ' + method)) }, ms); Q.set(id, [x => { clearTimeout(k); r(x) }, x => { clearTimeout(k); j(x) }]); ws.send(JSON.stringify({ id, method, params })) });
+  const send = (method, params = {}, ms = 60000) => new Promise((r, j) => { const id = ++n, k = setTimeout(() => { Q.delete(id); j(Error('وقت ' + method + ' ← ' + String(params.expression || '').slice(0, 90))) }, ms); Q.set(id, [x => { clearTimeout(k); r(x) }, x => { clearTimeout(k); j(x) }]); ws.send(JSON.stringify({ id, method, params })) });
   const once = m => new Promise(r => (ev[m] = ev[m] || []).push(r));
   const js = async (e, w) => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: !!w, returnByValue: true, userGesture: true }); if (r.exceptionDetails) throw Error(((r.exceptionDetails.exception || {}).description || r.exceptionDetails.text).split('\n')[0] + ' ← ' + e.slice(0, 90)); return r.result.value };
   await send('Runtime.enable');
