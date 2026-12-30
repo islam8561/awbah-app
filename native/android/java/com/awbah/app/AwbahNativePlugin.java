@@ -189,7 +189,17 @@ public class AwbahNativePlugin extends Plugin {
         @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
     }
 
-    private void fillBars() { getActivity().getWindow().getDecorView().setBackground(new BarFill(barTop, barBottom)); }
+    /** DecorView بيصفّر الـpadding بتاعه مع كل setBackground (حتى بتاعة SystemBars)، والـpadding ده هو مكان الساعة: ١٩٧ على أندرويد ١٦
+     *  طلّعت عنوان الصفحة فوق الساعة لما الليل غيّر اللون. فبنرجّعه زي ما كان، وبنطلب من النظام يحسبه من جديد. */
+    private void fillBars() {
+        android.view.View d = getActivity().getWindow().getDecorView();
+        android.graphics.drawable.Drawable b = d.getBackground();
+        if (b instanceof BarFill && ((BarFill) b).top == barTop && ((BarFill) b).bottom == barBottom) return;
+        int l = d.getPaddingLeft(), t = d.getPaddingTop(), r = d.getPaddingRight(), e = d.getPaddingBottom();
+        d.setBackground(new BarFill(barTop, barBottom));
+        d.setPadding(l, t, r, e);
+        androidx.core.view.ViewCompat.requestApplyInsets(d);
+    }
 
     /** لفّ الهاتف أو تغيير الفاتح والغامق: SystemBars بيرجّع خلفية النافذة أبيض (setStyle)، فبنلوّنها تاني بعده */
     @Override

@@ -28,6 +28,13 @@ public class ActTest extends Sim{
       go.run();View v=m.getBridge().getWebView();while(v!=null&&v.getPaddingTop()==0)v=v.getParent()instanceof View?(View)v.getParent():null;
       assertNotNull("مفيش View خد مكان الشريط",v);Object bg=v.getBackground();String w=v.getClass().getSimpleName()+(k==1?" بعد لفّ الهاتف":"")+" API "+android.os.Build.VERSION.SDK_INT+": "+bg;
       assertTrue("✗ مكان الشريطين أبيض: "+w,bg instanceof AwbahNativePlugin.BarFill&&((AwbahNativePlugin.BarFill)bg).top==0xFF0F3D2E&&((AwbahNativePlugin.BarFill)bg).bottom==0xFFFFFDF7);System.out.println("✓ مكان الشريطين بلون الصفحة "+w);}
+    // (١٩٧ على أندرويد ١٦) الهاتف سايب مكان الساعة، والصفحة غيّرت لونها (الليل): DecorView بيصفّر الـpadding مع كل setBackground، فالعنوان طلع فوق الساعة لحد ما الهاتف يتلفّ.
+    // التجربة اللي فوق كانت بتبعت الـinsets بعد bars() كل مرة، فخبّت الغلطة دي. هنا من غير ما نبعتها تاني، ومن غير idle
+    go.run();assertEquals(60,decor.getPaddingTop());
+    com.getcapacitor.PluginCall night=new com.getcapacitor.PluginCall(null,"A","b","bars",new com.getcapacitor.JSObject("{\"top\":\"#040a1a\",\"bottom\":\"#121d37\"}")){@Override public void resolve(){}};
+    P.bars(night);String w="فوق "+decor.getPaddingTop()+" تحت "+decor.getPaddingBottom()+" API "+android.os.Build.VERSION.SDK_INT;
+    assertTrue("✗ مكان الساعة اتمسح لما اللون اتغيّر: "+w,decor.getPaddingTop()==60&&decor.getPaddingBottom()==40);
+    assertEquals(0xFF040A1A,((AwbahNativePlugin.BarFill)decor.getBackground()).top);System.out.println("✓ اللون اتغيّر ومكان الساعة فضل: "+w);
     c.pause().stop().destroy();}
   static android.os.Looper Looper(){return android.os.Looper.getMainLooper();}
   @Test @Config(sdk=30) public void bars30()throws Exception{bars("83.0.4103.106");}
