@@ -8039,7 +8039,8 @@ document.addEventListener('click',e=>{const t=e.target,id=t.id;if(id==='hrSheet'
    المقطع بيتقسم عند HRW كلمة: المتابعة بتتحسب كل نص ثانية، و٣٣٣ كلمة (الملك) = ١٩ مللي و١٥٧٩ (الكهف) = ٢٠٧ على معالج أبطأ ٦ مرات. z = آخر آية طلبها، والباقي بزرار «تابع» */
 const HRW=400,hrCan=()=>!!(HRN()&&HR.i&&HR.i.ok);
 function hrPart(s,a,z){const g0=QM.SL[s][0];let n=0,b=a;for(let v=a;v<=z;v++){n+=hfW(g0+v-1).length;if(v>a&&n>HRW)break;b=v}return b}
-function hrFree(s,a,z){if(!Q.data||!hrCan())return;if(HR.i.has&&UI.hear!==1){UI.hear=1;saveUI()}tsmStart({s,a,b:hrPart(s,a,z)},'free');TSM.z=z;if(!HR.i.has)hrSheet()}
+/* go=0 («تابع»): بيكمّل بنفس الطريقة، فاللي وقّف الاستماع بإيده الميكروفون ما يشتغلش عنده من غير ما يطلب */
+function hrFree(s,a,z,go=1){if(!Q.data||!hrCan())return;if(go&&HR.i.has&&UI.hear!==1){UI.hear=1;saveUI()}tsmStart({s,a,b:hrPart(s,a,z)},'free');TSM.z=z;if(go&&!HR.i.has)hrSheet()}
 function hrFromAyah(g){const s=gs(g),a=g-QM.SL[s][0]+1;addEventListener('hashchange',()=>{if(S.view==='hifz')hrFree(s,a,hzCnt(s))},{once:true});location.hash='#hifz'}
 /* آخر مقطع اختاره على الهاتف ده، أو اللي اتحفظ من الخطة، أو الفاتحة */
 function hrSeg(){let v=null;try{v=JSON.parse(localStorage.getItem('hrSeg')||'null')}catch(e){}const p=HF.plan;if(!Array.isArray(v)&&p&&+p.done>0)v=[p.s,p.a,Math.min(p.b,p.a+(+p.done)-1)];
@@ -8085,7 +8086,7 @@ function tsmRun(){const t=TSM,g0=QM.SL[t.s][0],N=t.L.length,A=a=>esc(Q.data.t[g0
   if(!Q.data)return h+'<p class="sub mt">جارِ تحميل الآيات…</p>';
   if(t.end){const ok=N-t.w.length,nx=tsmL().filter(x=>x.s===t.s&&x.a>=t.a&&x.b<=t.b).map(x=>x.nx).sort()[0];
     return h+`<p class="mt" style="font-size:20px;margin-bottom:6px"><b>${t.w.length?`أتقنت ${AR(ok)} من ${AR(N)}`:'أحسنت ✓'}</b></p>
-    <p class="sub" style="margin:0">${t.w.length?(t.k==='new'?'يُسجَّل المقطع محفوظًا بعد تسميعه دون خطأ.':t.k==='free'?'أُضيفت هذه الآيات إلى «المراجعة» في صفحة الحفظ.':'هذه الآيات في مراجعة الغد.'):t.k==='free'||t.k==='new'&&!t.sv?'':nx?'المراجعة القادمة '+tsmWhen(nx)+'.':''}</p>
+    <p class="sub" style="margin:0">${t.w.length?(t.k==='new'?'يُسجَّل المقطع محفوظًا بعد تسميعه دون خطأ.':t.k==='free'?(t.w.length===1?'أُضيفت هذه الآية':'أُضيفت هذه الآيات')+' إلى «المراجعة» في صفحة الحفظ.':'هذه الآيات في مراجعة الغد.'):t.k==='free'||t.k==='new'&&!t.sv?'':nx?'المراجعة القادمة '+tsmWhen(nx)+'.':''}</p>
     ${t.w.length?`<div class="hzl">${t.w.map(a=>`<p class="hza bad">${A(a)}</p>`).join('')}</div>`:''}
     <div class="row mt" style="gap:8px">${t.w.length?`<button type="button" class="btn" data-tsm="again">${G('أعد تسميعها','أعيدي تسميعها')}</button><button type="button" class="btn ghost" data-tsm="hear">${G('استمع إلى المقطع','استمعي إلى المقطع')}</button>`:`<button type="button" class="btn${t.z>t.b?' ghost':''}" data-tsm="x" style="min-width:120px">تم</button>`}${t.z>t.b?`<button type="button" class="btn${t.w.length?' ghost':''}" data-tsm="next">${G('تابع','تابعي')}: ${tsmR({s:t.s,a:t.b+1,b:hrPart(t.s,t.b+1,t.z)})}</button>`:''}</div>`}
   const a=t.L[t.i],W=hfW(g0+a-1),L0=t.L.slice(0,t.i).map(x=>`<p class="hza ${t.w.includes(x)?'bad':'ok'}">${A(x)}</p>`).join('');
@@ -8117,7 +8118,7 @@ $('#hfDay').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=
   if(k==='hstop'){hrStop();UI.hear=0;saveUI();tsmDraw();return}
   if(k==='hhint'){hrHint();return}
   if(k==='hok'){hrOk();return}
-  if(k==='next'){hrFree(t.s,t.b+1,t.z);return}
+  if(k==='next'){hrFree(t.s,t.b+1,t.z,0);return}
   /* «إنهاء» في نص «سمّعني» الحر: اللي اتقرا بيتحسب، والآية اللي وقف عندها لو غلط فيها */
   if(k==='x'&&t.k==='free'&&!t.end&&t.rd===1){const n=t.i+(t.w.includes(t.L[t.i])?1:0);if(n){hrStop('',true);t.L=t.L.slice(0,n);t.b=t.L[n-1];tsmEnd();hfDrawRev();tsmDraw();scrollTo(0,0);return}}
   if(k==='x'){hrStop('',true);TSM=null;renderHifz();scrollTo(0,0);return}
