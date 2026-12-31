@@ -7539,7 +7539,7 @@ async function bkDownload(meta){
     await bkHaveAll();
   }catch(e){bkSay(bkErr(e,'تعذّر التنزيل. '+G('تحقّق من الإنترنت وحاول مرة أخرى.','تحقّقي من الإنترنت وحاولي مرة أخرى.')))}
   BKC.busy=false;BKC.dl='';renderAwbah();
-  if(BKC.pm&&BKC.pm.id===meta.id&&!$('#bookReader').hidden){if(bkHas(meta))await bkPage(meta.id);else bkToc()}   /* نزّله من صفحته: الفهرس يظهر مكانه */
+  if(BKC.pm&&BKC.pm.id===meta.id&&!$('#bookReader').hidden){if(!bkHas(meta))bkToc();else if(BKC.tocOn){BKC.book=null;if(await bkPage(meta.id)!==1&&BKC.pm)bkToc()}}   /* نزّله أو حدّثه من صفحته: الفهرس الجديد يظهر مكانه. ولو بدأ يقرأ ما يتشالش من قدّامه */
 }
 /* الكتاب المدمج: سور المصحف، كل سورة فصل، وكل آية مع تفسيرها */
 async function bkBuiltin(){
@@ -7577,7 +7577,8 @@ const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos(),id=BKC.book.id,mv=p[id]
 const BKYKEY='libAwbahY';
 const bkY=()=>{try{return JSON.parse(localStorage.getItem(BKYKEY)||'{}')||{}}catch(e){return{}}};
 let bkYT=0;
-function bkSaveY(){if(!BKC.book)return;const v=$('#bkView');if(!v)return;const m=v.scrollHeight-v.clientHeight;
+function bkSaveY(){if(!BKC.book||BKC.tocOn)return;   /* والفهرس ظاهر النص مخفي وطوله صفر: كان بيمسح مكان القراءة */
+  const v=$('#bkView');if(!v)return;const m=v.scrollHeight-v.clientHeight;
   const y=bkY();y[BKC.book.id]={c:BKC.ch,y:m>0?Math.round(v.scrollTop/m*1000)/1000:0};try{localStorage.setItem(BKYKEY,JSON.stringify(y))}catch(e){}}
 /* بترجّع ١ لو الكتاب اتفتح، و٠ لو ما ينفعش، و-١ لو المستخدم سابه وهو لسه بيتفتح */
 async function bkGet(id){
@@ -7705,7 +7706,7 @@ $('#bkTocBtn').onclick=()=>{clearTimeout(bkYT);bkSaveY();BKC.under=true;bkTocSet
 $('#bkToc').addEventListener('click',e=>{const q=k=>e.target.closest(k),m=q('[data-bkbm]'),d=q('[data-bkdl]'),x=q('[data-bkdel]'),b=q('[data-bkch]');
   const go=()=>{BKC.via=BKC.via||!BKC.under;BKC.under=false};
   if(d){bkDownload(BKC.cat.books.find(b=>b.id===d.dataset.bkdl));return}
-  if(x){const id=x.dataset.bkdel;bkDel(id);bkClose();toast('حُذف الكتاب من الهاتف');return}
+  if(x){const id=x.dataset.bkdel;askSure(x,()=>{bkDel(id);bkClose();toast('حُذف الكتاب من الهاتف')});return}
   if(m){const p=m.dataset.bkbm.split(':');go();bkTocSet(false);bkJumpTo(+p[0],+p[1]);return}
   if(q('#bkGo')){go();bkRead();return}
   if(!b)return;go();

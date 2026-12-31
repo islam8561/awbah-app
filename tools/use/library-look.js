@@ -27,6 +27,20 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H, fs = require('fs'),
     ok(s.mark === 10 && s.tk === 10, tag + 'النص الأصلي بتشكيله، والكلمة متعلّمة', s);
     ok(s.first.every(t => /^[وفبكل]?(ال|ل)?صوم$/.test(String(t).replace(/[\u064b-\u0652\u0670]/g, '').replace(/[^\u0621-\u064a]/g, ''))), tag + 'الكلمة الكاملة الأول، مش «خصوم»', s.first);
     await p.click('#bkSres .bkr'); await sleep(400); ok(await p.isVisible('#bkView') && !await p.isVisible('#bkSres'), tag + 'نتيجة: بتفتح مكانها');
+    /* مكان القراية بعد ما يرجع خطوتين (كان بيتمسح وهو على صفحة الكتاب) */
+    await p.evaluate(() => { const v = document.querySelector('#bkView'); v.scrollTop = (v.scrollHeight - v.clientHeight) * .5 }); await sleep(600);
+    await p.click('#bkClose'); await sleep(250); await p.click('#bkClose'); await sleep(300); await p.click('[data-bkcont]'); await sleep(700);
+    const at = await p.evaluate(() => { const v = document.querySelector('#bkView'); return v.scrollTop / (v.scrollHeight - v.clientHeight) }); ok(at > .45 && at < .55, tag + 'رجع خطوتين وفتح تاني: نفس المكان', at);
+    await p.click('#bkClose'); await sleep(250);
+    /* تحديث كتاب: من صفحته بيفضل فيها بالنسخة الجديدة، ولو بدأ يقرأ ما يتشالش النص من قدّامه */
+    await p.click('[data-bkopen="nawawi"]'); await sleep(600);
+    await p.ev(`(BKC.pm.ver=BKC.cat.books.find(b=>b.id==='nawawi').ver=8,BKC.book.chapters[0].title='قديم',bkToc(),1)`); await p.click('#bkToc [data-bkdl]'); await p.waitForFunction(() => !document.querySelector('#bkToc [data-bkdl]') && !document.querySelector('#bkToc [disabled]')); await sleep(200);
+    ok(await p.isVisible('#bkToc') && !/قديم/.test(await p.innerText('#bkToc')), tag + 'التحديث من صفحة الكتاب: النسخة الجديدة ظهرت');
+    await p.ev(`(BKC.pm.ver=BKC.cat.books.find(b=>b.id==='nawawi').ver=9,bkToc(),1)`); await p.evaluate(() => { document.querySelector('#bkToc [data-bkdl]').click(); document.querySelector('#bkGo').click() }); await p.waitForFunction(() => window.__ev('!BKC.busy')); await sleep(300);
+    ok(await p.isVisible('#bkView') && !await p.isVisible('#bkToc'), tag + 'بدأ يقرأ والتحديث شغال: النص فضل قدّامه');
+    /* الحذف بيسأل الأول */
+    await p.click('#bkTocBtn'); await sleep(200); await p.click('.bkabt summary'); await p.click('[data-bkdel="nawawi"]'); await sleep(150); ok(await p.isVisible('#bkToc') && /متأكد/.test(await p.innerText('[data-bkdel="nawawi"]')), tag + 'حذف الكتاب بيسأل الأول');
+    await p.click('[data-bkdel="nawawi"]'); await sleep(500); ok(await p.evaluate(() => !document.querySelector('[data-bkopen="nawawi"]') && !!document.querySelector('[data-bkdl="nawawi"]')), tag + 'والتأكيد بيحذفه');
     ok(!x.errs.length, tag + 'من غير أخطاء', x.errs); await ctx.close();
   }
   await b.close(); sv.close(); await H.done();
