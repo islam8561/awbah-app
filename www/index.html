@@ -240,7 +240,7 @@ a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .note{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
 /* اسم ملف طويل من غير مسافات (زي «تفسير_السعدي_…pdf») لازم يتكسر، وإلا الصفحة كلها بتعرض أكبر من الشاشة */
 .note>div{min-width:0}
-/* المنبهات: «تعديل/حذف» بينزلوا تحت لو الميعاد والاسم مش هيلاقوا مكان جنبهم */#alList .note,#dvList .note,#libList .note,#bkList .note{display:flex;flex-wrap:wrap}#alList .note>div:first-child,#dvList .note>div:first-child,#bkList .note>div:first-child{flex:1 1 118px}#libList .note>div:first-child{flex:1 1 90px}#alList .note .acts,#dvList .note .acts,#libList .note .acts,#bkList .note .acts{margin-inline-start:auto}#alList strong,#dvList strong{white-space:nowrap}
+/* المنبهات: «تعديل/حذف» بينزلوا تحت لو الميعاد والاسم مش هيلاقوا مكان جنبهم */#alList .note,#dvList .note,#libList .note{display:flex;flex-wrap:wrap}#alList .note>div:first-child,#dvList .note>div:first-child{flex:1 1 118px}#libList .note>div:first-child{flex:1 1 90px}#alList .note .acts,#dvList .note .acts,#libList .note .acts{margin-inline-start:auto}#alList strong,#dvList strong{white-space:nowrap}
 .lqc .lqtx{overflow-wrap:anywhere;word-break:break-word}
 [data-libcard] strong,.lqc .lqh strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #libName{cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--mute) 60%,transparent);text-underline-offset:5px}
@@ -762,31 +762,59 @@ body.mqread .bnav{display:none}
 .icb.on{color:var(--goldt);border-color:var(--goldt)}
 .librbot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px calc(10px + var(--sab));border-top:1px solid var(--line)}
 /* (build 135) قارئ «مكتبة أوبة»: نص فقط بخط كبير واختيار للاقتباس، والفهرس شاشة جوه القارئ */
-.bkview{flex:1;overflow:auto;padding:14px 16px 96px;line-height:1.95;font-size:19px;overscroll-behavior:contain}
-.bkview p{margin:0 0 16px}
-.bkview .bkay{font-family:'Amiri Quran','Amiri',serif;font-size:1.12em;line-height:2.3;display:block;margin-bottom:6px}
-.bkview .bktaf{font-size:.92em;opacity:.9}
-.bkview .bkh{font-weight:700;margin:2px 0 14px;font-size:1.05em;color:var(--goldt)}
+/* قارئ «مكتبة أوبة»: كل حديث في كارت، ورقمه فوقه */
+.bkview{flex:1;overflow:auto;padding:14px 14px 96px;line-height:1.95;font-size:19px;overscroll-behavior:contain}
+.bkview p{margin:0 0 12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow-wrap:break-word}
+.bkview p.pl{background:transparent;border-color:transparent;padding-block:2px}
+.bkview .bkay{font-family:"Hafs","Amiri Quran","Amiri",serif;font-size:1.18em;line-height:2.3;display:block;margin-bottom:6px}
+.bkview .bktaf{display:block;font-size:.92em;opacity:.9;border-top:1px solid var(--line);padding-top:8px}
+.bkview .bkh{font-weight:700;margin:4px 4px 14px;font-size:1.1em;line-height:1.7;color:var(--goldt)}
 .bkview .bkhd2{display:block;font-weight:700}
 .bkview .bksrc{display:block;font-size:.8em;color:var(--goldt);margin:4px 0 8px}
-.bkview .bksh{display:block;font-size:.92em;opacity:.92}
-.bkview .bkfw{display:block;font-size:.88em;opacity:.85;margin-top:8px}
-.bkview .bklb{font-weight:700}
-.bkview .bknum{font-size:.8em;opacity:.75;margin-inline-start:6px}
-.bktoc{flex:1;overflow:auto;padding:6px 10px 96px;overscroll-behavior:contain}
-.bktoc button{display:block;width:100%;text-align:start;padding:12px 8px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px}
-.bktoc button.on{color:var(--goldt);font-weight:700}
-.bktoc .bkbmh{font-weight:700;color:var(--coral);padding:10px 8px 2px;font-size:15px}
-.bktoc button.bkbmr{display:flex;flex-direction:column;gap:2px;font-size:14px}.bktoc button.bkbmr small{opacity:.8;font-size:13px;line-height:1.6}
-.bkview p.bkbm{border-inline-start:3px solid var(--coral);padding-inline-start:8px}
-.bkbar{display:flex;gap:6px;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.bkview .bksh{display:block;font-size:.92em;border-top:1px solid var(--line);padding-top:8px}
+.bkview .bkfw{display:block;font-size:.88em;margin-top:10px;background:color-mix(in srgb,var(--soft) 60%,transparent);border-radius:12px;padding:8px 12px}
+.bkview .bklb{font-weight:700;color:var(--act)}
+.bkview .bknum{display:table;font-size:13.5px;line-height:1.7;font-weight:700;color:var(--gst);background:var(--gs);border-radius:99px;padding:1px 12px;margin:0 0 6px}
+.bknx{display:flex;width:100%;min-height:56px;align-items:center;gap:10px;margin:18px 0 0;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;text-align:start}.bknx span{flex:1;min-width:0}.bknx small{display:block;color:var(--mute);font-size:13.5px;line-height:1.5}.bknx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6}
+.bkview p.bkbm{border-inline-start:4px solid var(--coral)}
+/* رأس القارئ: اسم الكتاب والباب، وأزرار برمز وتحته كلمة */
+.bkhdr{display:flex;align-items:center;gap:2px;padding:6px 6px;border-bottom:1px solid var(--line);background:var(--card)}
+.bkhdr .bkti{flex:1;min-width:0;padding-inline:4px}.bkhdr .bkti b,.bkhdr .bkti small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkhdr .bkti b{font-size:17px;line-height:1.5}.bkhdr .bkti small{font-size:13.5px;line-height:1.5;color:var(--mute)}
+.bkib{flex:none;min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:11.5px;line-height:1.4;padding:2px 4px}.bkib svg{width:21px;height:21px}.bkib[aria-expanded="true"]{background:var(--soft);color:var(--act)}.bkib[hidden]{display:none}
+.bkfz{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card)}.bkfz[hidden]{display:none}.bkfz .lb{font-size:15px;color:var(--mute)}.bkfz output{min-width:28px;text-align:center;font-weight:700}.bkfz #bkTk{margin-inline-start:auto}
+.bkbar{display:flex;gap:6px;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line);align-items:center;background:var(--card)}.bkbar .bkpos{flex:1;min-width:0;text-align:center;font-size:15px;color:var(--mute)}.bkbar .btn:disabled{opacity:.4}
 #bkTk[aria-pressed="true"]{background:var(--soft);border-color:var(--teal2);color:var(--ink)}
-.bkbar .bkpos{flex:1;min-width:64px;text-align:center;font-size:13px;opacity:.8}
-.bkau{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bksz{margin-top:2px}
-.bkcr{font-size:11px;line-height:1.5;opacity:.8;padding:6px 12px;border-top:1px solid var(--line);text-align:center;word-break:break-word;direction:ltr}
-.bkcr .ar{direction:rtl;unicode-bidi:plaintext;display:block}
-.bkcr.rtl{direction:rtl}
+/* صفحة الكتاب: الغلاف والعدد وزرار القراءة والفهرس. بتاخد مكان النص كله (كانت بتطلع تحته في نص الشاشة) */
+.bktoc{flex:1;overflow:auto;padding:16px 14px 96px;overscroll-behavior:contain}
+#bookReader.pg .bkview,#bookReader.pg .bkbar,#bookReader.pg .bkfz,#bookReader.pg .selbar,#bookReader.pg #bkTocBtn,#bookReader.pg #bkAa,#bookReader.pg .mvchip{display:none}
+.bkcv{flex:none;display:flex;align-items:center;justify-content:center;width:50px;height:66px;border-radius:5px 9px 9px 5px;padding:5px;background:var(--cv,var(--teal));color:#fff6e0;font-size:11.5px;line-height:1.45;font-weight:700;text-align:center;box-shadow:inset -4px 0 0 #00000026,inset 0 0 0 1px #ffffff14,0 1px 4px #0003;position:relative;overflow:hidden}
+.bkcv::before{content:"";position:absolute;inset:4px 8px 4px 4px;border:1px solid #e3bd6c99;border-radius:3px 6px 6px 3px}.bkcv i{font-style:normal;position:relative;padding-inline-start:4px}.bkcv.cvsm{font-size:9.5px;padding:4px 3px}
+.bkcv.c1{--cv:#0f3d2e}.bkcv.c2{--cv:#6a4a12}.bkcv.c3{--cv:#1f4a63}.bkcv.c4{--cv:#5a2f3f}.bkcv.c5{--cv:#4b3b6b}.bkcv.c6{--cv:#3d4f2a}
+.bkhero{display:flex;gap:16px;align-items:center;margin-bottom:14px}.bkhero .bkcv{width:84px;height:112px;font-size:17px;border-radius:7px 13px 13px 7px}.bkhero h2{font-size:22px;line-height:1.5;margin:0}.bkhero>div{flex:1;min-width:0}.bkhero .sub{overflow-wrap:break-word}
+.bkhb{display:flex;gap:8px;flex-wrap:wrap}.bkhb .btn{flex:1 1 auto}.bkhb .btn span{display:block;font-weight:400;font-size:13.5px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}.bkhb #bkGo{padding-block:8px}
+.bktoc .bkghd{margin:20px 2px 10px}.bktoc input[type=search]{width:100%;min-height:48px;font:inherit;font-size:16px;padding:9px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;margin-bottom:10px}
+.bkch{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:start;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit}.bkch[hidden]{display:none}
+.bkch .cn{flex:none;min-width:38px;height:38px;padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:11px;background:var(--gs);color:var(--gst);font-weight:700;font-size:15px}
+.bkch .cx{flex:1;min-width:0}.bkch b{font-size:16.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.bkch small{color:var(--mute);font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bkch .sc{flex:none;color:var(--mute);font-size:20px;line-height:1}
+.bkch.on{border-color:var(--teal2);box-shadow:0 0 0 1px var(--teal2) inset}.bkch.on small.nw{color:var(--teal2);font-weight:700}
+.bkch.bkbmr .cn{background:transparent;color:var(--coral)}
+.bkabt{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}.bkabt summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-size:15.5px;color:var(--mute);cursor:pointer}.bkabt summary::-webkit-details-marker{display:none}.bkabt[open] summary span:last-child{transform:rotate(-90deg)}.bkabt p{margin:0 0 10px;font-size:14.5px;line-height:1.8;overflow-wrap:anywhere}.bkabt .btn{margin-bottom:12px}
+/* قايمة الكتب */
+#libMode{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:16px;padding:4px}#libMode .chip{border-color:transparent;background:transparent;border-radius:12px;padding:0 6px;min-height:44px}#libMode .chip.on{background:var(--teal2)}
+.bksb{position:relative;display:flex;gap:8px}.bksb input{flex:1;min-width:0;min-height:50px;font:inherit;padding:9px 42px 9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit}.bksb>svg{position:absolute;right:13px;top:14px;color:var(--mute);pointer-events:none}.bksb .btn{min-height:50px}
+#bkCats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:6px 16px}#bkCats::-webkit-scrollbar{display:none}#bkCats .chip{flex:none;white-space:nowrap}
+.bkrow{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:0;overflow:hidden}.bkrow .bkgo{flex:999 1 206px;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:start}
+.bkrow .bx{flex:1;min-width:0}.bkrow strong{display:block;font-size:17.5px;line-height:1.55;overflow-wrap:break-word}.bkrow .sub{display:block;font-size:14.5px;line-height:1.6}.bkrow .sc{flex:none;color:var(--mute);font-size:22px;line-height:1}
+.bkrow .acts{flex:1 0 auto;flex-wrap:nowrap;padding:0 0 0 12px}.bkrow .acts .btn{flex:1}.bkrow .acts .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:64px;min-height:54px;padding:4px 8px;font-size:13.5px;line-height:1.5}
+.bkpb{display:block;height:5px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}.bkpb i{display:block;height:100%;border-radius:9px;background:var(--teal2)}
+.bkst{color:var(--goldt)!important;font-weight:700}
+.bkrow.bkcont{background:var(--gs);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.bkcont .sub,.bkcont strong{color:var(--gst)}.bkcont .bkpb{background:color-mix(in srgb,var(--gst) 18%,transparent)}.bkcont .bkpb i{background:var(--gst)}.bkcont .cl{font-weight:700;font-size:14px}
+.bkghd{display:flex;align-items:center;gap:8px}.bkghd small{font-weight:400;font-size:13.5px;color:var(--mute)}
+.bkpr:empty{display:none}
+/* نتايج البحث: الصف بياخد طوله من كلامه (كان بيتضغط لـ٤٨ والكلام يركب على بعضه) */
+.srow{flex:none}.srow mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 2px}
+.srow.bkr{background:var(--card)}.bkr{padding:11px 14px;text-align:start}.bkr .spg{font-size:14px;line-height:1.6;color:var(--act);font-weight:700;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.bkr .stx{font-size:16.5px;line-height:1.9}
+#bkSearchOv .lovcard{height:88%;max-height:88%}#bkSres{flex:1}#bkSres .sub,#bkGres .sub{margin:2px}
 .librbot span{font-size:15px;color:var(--mute)}
 body.libread{padding-bottom:0}
 body.libread .bnav{display:none}
@@ -826,9 +854,8 @@ body.libread .bnav{display:none}
 .sres,.qklist{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px}
 .srow,.qkrow{display:flex;flex-direction:column;gap:3px;text-align:right;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;color:inherit;cursor:pointer}
 #bkList[hidden],#bkGres[hidden],#bkCats[hidden]{display:none}
-.bkview p{cursor:pointer;border-radius:8px}.bkview p.bkpick{background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--act) 40%,transparent)}
-.bkcont{display:flex;align-items:center;gap:10px}.bkcont>div{flex:1;min-width:0}.bkcont .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bkghd{font-weight:700;font-size:15px;margin:8px 2px 0;color:var(--act)}.bkview p.bkhit{background:light-dark(#fff1bf,var(--hl));border-radius:8px;transition:background 1.2s}
+.bkview p{cursor:pointer}.bkview p.bkpick{background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--act) 40%,transparent)}
+.bkghd{font-weight:700;font-size:16.5px;margin:8px 2px 0;color:var(--act)}.bkview p.bkhit{background:light-dark(#fff1bf,var(--hl));transition:background 1.2s}
 .spg,.qkpg{font-size:11.5px;color:var(--act);font-weight:700}
 .stx,.qktx{font-size:13px;line-height:1.6;opacity:.9}
 /* (بعد ١٨٣) «قراءة ليلية» خلفيتها غامقة حتى والتطبيق فاتح، والأزرار كانت بتفضل بلون كلام الوضع الفاتح (١٫٢:١، ما بتتشافش):
@@ -844,7 +871,6 @@ body.libread .bnav{display:none}
 #libHlS i{position:absolute;display:block;border-radius:4px;mix-blend-mode:multiply}
 #libHlS i[data-c="y"]{background:rgba(255,210,0,.42)}#libHlS i[data-c="g"]{background:rgba(70,185,90,.34)}
 #libHlS i[data-c="b"]{background:rgba(60,150,235,.32)}#libHlS i[data-c="p"]{background:rgba(240,90,165,.30)}
-.bkview p[data-hl]:not(.bkpick):not(.bkhit){padding-inline:6px}
 .bkview p[data-hl="y"]:not(.bkpick):not(.bkhit){background:rgba(255,205,0,.28)}.bkview p[data-hl="g"]:not(.bkpick):not(.bkhit){background:rgba(70,180,90,.24)}
 .bkview p[data-hl="b"]:not(.bkpick):not(.bkhit){background:rgba(60,150,235,.22)}.bkview p[data-hl="p"]:not(.bkpick):not(.bkhit){background:rgba(240,90,165,.20)}
 .lqc[data-hl]{border-inline-start:5px solid #e0b800}.lqc[data-hl="g"]{border-inline-start-color:#3f9b4f}.lqc[data-hl="b"]{border-inline-start-color:#3b82d6}.lqc[data-hl="p"]{border-inline-start-color:#d9488f}
@@ -1449,25 +1475,17 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
   <section class="view" id="v-library">
     <div class="chips" id="libMode" style="margin-bottom:12px"></div>
     <div id="libBooks">
-    <div class="card">
-      <h3 style="font-size:20px">كتبي</h3>
-      <p class="sub" style="margin:6px 0 14px" data-gm="أضِف كتبك بصيغة PDF، وتبقى معك داخل أوبة." data-gf="أضيفي كتبكِ بصيغة PDF، وتبقى معكِ داخل أوبة.">أضِف كتبك بصيغة PDF، وتبقى معك داخل أوبة.</p>
-      <button class="btn" id="libAddBtn">+ إضافة كتاب PDF</button>
-      <input type="file" id="libFile" accept="application/pdf,.pdf" hidden>
-      <p class="sub" id="libMsg" style="margin:10px 0 0"></p>
-    </div>
+    <button class="btn" id="libAddBtn" style="width:100%">+ إضافة كتاب PDF</button>
+    <input type="file" id="libFile" accept="application/pdf,.pdf" hidden>
+    <p class="sub" id="libMsg" style="margin:8px 0 0"></p>
     <div class="sublist mt" id="libList"></div>
     </div>
     <div id="libAwbah" hidden>
-    <div class="card">
-      <h3 style="font-size:20px">مكتبة أوبة</h3>
-      <p class="sub" style="margin:6px 0 0">كتب جاهزة تُقرأ داخل أوبة.</p>
-      <div class="sbar" style="margin-top:12px"><input type="search" id="bkGq" placeholder="ابحث في الكتب…" data-pm="ابحث في الكتب…" data-pf="ابحثي في الكتب…" aria-label="بحث في الكتب"><button type="button" class="btn sm" id="bkGqGo">بحث</button></div>
-      <p class="sub" id="bkMsg" style="margin:8px 0 0"></p>
-    </div>
-    <div class="chips mt" id="bkCats"></div>
+    <div class="bksb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="bkGq" enterkeyhint="search" placeholder="ابحث في الكتب والأحاديث…" data-pm="ابحث في الكتب والأحاديث…" data-pf="ابحثي في الكتب والأحاديث…" aria-label="بحث في الكتب"><button type="button" class="btn sm" id="bkGqGo">بحث</button></div>
+    <p class="sub bkpr" id="bkMsg" style="margin:8px 0 0" role="status"></p>
+    <div class="chips" id="bkCats" style="margin-top:8px"></div>
     <div class="sres mt" id="bkGres" hidden></div>
-    <div class="sublist mt" id="bkList"></div>
+    <div class="sublist" id="bkList" style="margin-top:8px"></div>
     </div>
     <div id="libNotes" hidden>
     <div class="chips" id="ntMode" style="margin-bottom:12px"></div>
@@ -1715,7 +1733,7 @@ if(!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))(()=>{
         <li><b>إطار عنوان السورة في صور المشاركة:</b> خط «Juz name font» من مكتبة <a href="https://qul.tarteel.ai/resources/font/juz-name-font?tab=licence" target="_blank" rel="noopener">QUL</a> (Naveed Ahmad)، برخصة CC BY 4.0، على نمط مصحف المدينة النبوية</li>
         <li><b>الأذكار والأدعية:</b> كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني</li>
         <li><b>أحاديث ركن المرأة:</b> <a href="https://dorar.net" target="_blank" rel="noopener">الدرر السنية</a></li>
-        <li><b>كتب «مكتبة أوبة»:</b> مصدر كل كتاب ورخصته مكتوبان أسفل صفحته. ونص «رياض الصالحين» من <a href="https://ar.wikisource.org/wiki/رياض_الصالحين" target="_blank" rel="noopener">ويكي مصدر</a>، برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>، بعد تصحيح أخطاء النقل</li>
+        <li><b>كتب «مكتبة أوبة»:</b> مصدر كل كتاب ورخصته في صفحته، تحت «عن هذا الكتاب». ونص «رياض الصالحين» من <a href="https://ar.wikisource.org/wiki/رياض_الصالحين" target="_blank" rel="noopener">ويكي مصدر</a>، برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>، بعد تصحيح أخطاء النقل. و«المختصر في التفسير» لمركز تفسير، من <a href="https://quranenc.com" target="_blank" rel="noopener">QuranEnc.com</a>. و«تفسير السعدي» من <a href="https://quranpedia.net" target="_blank" rel="noopener">الموسوعة القرآنية</a></li>
         <li><b>أصوات الأذان:</b> <a href="https://www.islamweb.net" target="_blank" rel="noopener">إسلام ويب</a></li>
         <li><b>التلاوات والتفسير الصوتي:</b> <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran</a></li>
         <li><b>تلاوة الشيخ محمد عثمان بدر:</b> <a href="https://way2quran.com/ar/reciters/mohammed-othman-badr" target="_blank" rel="noopener">Way2Quran</a> (تُشغَّل من مصدرها مباشرة ولا تُنسخ)</li>
@@ -1844,19 +1862,18 @@ Please check updates at: http://tanzil.net/updates/</pre></details>
   <button type="button" class="btn" id="lqShGo">مشاركة</button>
 </div></div>
 <div class="libreader" id="bookReader" hidden>
-  <div class="librtop"><button class="btn ghost sm" id="bkClose">إغلاق</button><b id="bkName"></b><button class="btn ghost sm" id="bkSearchB">بحث</button><button class="btn ghost sm" id="bkTocBtn">الفهرس</button></div>
+  <div class="bkhdr"><button class="bkib" id="bkClose" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5l7 7-7 7"/><path d="M20 12H4"/></svg>رجوع</button><div class="bkti"><b id="bkName"></b><small id="bkSub"></small></div><button class="bkib" id="bkSearchB" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>بحث</button><button class="bkib" id="bkAa" type="button" aria-expanded="false" aria-controls="bkFz"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l5-12 5 12M4.8 14h6.4"/><path d="M15 18l3-7 3 7M16 15.8h4"/></svg>الخط</button><button class="bkib" id="bkTocBtn" type="button"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6H9M20 12H9M20 18H9"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg>الفهرس</button></div>
+  <div class="bkfz" id="bkFz" hidden><span class="lb">حجم الخط</span><button class="btn ghost sm" id="bkFontM" type="button" aria-label="تصغير الخط">أ−</button><output id="bkFzN"></output><button class="btn ghost sm" id="bkFontP" type="button" aria-label="تكبير الخط">أ+</button><button class="btn ghost sm" id="bkTk" type="button" aria-pressed="true" title="إظهار التشكيل أو إخفاؤه">تشكيل</button></div>
   <button type="button" class="mvchip mvrow" data-mvoff aria-label="إيقاف وضع المواصلات" hidden></button>
   <div class="bkview" id="bkView"></div>
   <div class="selbar" id="bkSelB" style="bottom:62px" hidden><button type="button" data-bksel="cp">نسخ</button><button type="button" data-bksel="sv">اقتباس</button><button type="button" data-bksel="bm" hidden>علامة</button><button type="button" data-bksel="hl" hidden>تظليل</button><button type="button" data-bksel="sh">مشاركة</button><button type="button" data-bksel="x">إلغاء</button></div>
   <div class="bktoc" id="bkToc" hidden></div>
   <div class="libov" id="bkSearchOv" hidden><div class="lovcard">
     <div class="lovhd"><b>بحث في الكتاب</b><button type="button" class="lovx" id="bkSearchX">إغلاق</button></div>
-    <div class="sbar"><input type="search" id="bkSq" placeholder="اكتب كلمة…" data-pm="اكتب كلمة…" data-pf="اكتبي كلمة…"><button type="button" class="btn sm" id="bkSqGo">بحث</button></div>
+    <div class="bksb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="bkSq" enterkeyhint="search" placeholder="اكتب كلمة أو أكثر…" data-pm="اكتب كلمة أو أكثر…" data-pf="اكتبي كلمة أو أكثر…" aria-label="بحث في الكتاب"><button type="button" class="btn sm" id="bkSqGo">بحث</button></div>
     <div class="sres" id="bkSres"></div>
-    <p class="sub skimhint">يتجاهل البحث التشكيل والهمزات: (ا / أ / إ / آ) و(ة / ه) و(ى / ي).</p>
   </div></div>
-  <div class="bkcr" id="bkCr" data-latn hidden></div>
-  <div class="bkbar"><button class="btn ghost sm" id="bkPrev">→ السابق</button><span class="bkpos" id="bkPos"></span><button class="btn ghost sm" id="bkNext">التالي ←</button><button class="btn ghost sm" id="bkFontM" aria-label="تصغير الخط">أ−</button><button class="btn ghost sm" id="bkFontP" aria-label="تكبير الخط">أ+</button><button class="btn ghost sm" id="bkTk" aria-pressed="true" title="إظهار التشكيل أو إخفاؤه">تشكيل</button></div>
+  <div class="bkbar"><button class="btn ghost sm" id="bkPrev" type="button">→ السابق</button><span class="bkpos" id="bkPos"></span><button class="btn ghost sm" id="bkNext" type="button">التالي ←</button></div>
 </div>
 <div id="mvDots" aria-hidden="true" hidden><i></i><i></i><b id="mvLb"></b></div>
 <div id="mvAsk" role="region" aria-label="وضع المواصلات" hidden><p id="mvAskT"></p><div class="row"><button type="button" class="btn" id="mvYes">تفعيل</button><button type="button" class="btn ghost" id="mvNo">ليس الآن</button></div></div>
@@ -3218,7 +3235,7 @@ new MutationObserver(()=>{if(!ariaT)ariaT=requestAnimationFrame(ariaSel)}).obser
 function topClose(){
   if(!$('#alOv').hidden){$('#alOk').click();return true}
   if(ovBackOne())return true;
-  if(!$('#bookReader').hidden){bkClose();return true}
+  if(!$('#bookReader').hidden){bkBack();return true}
   if(!$('#libReader').hidden){lbClose();return true}
   const BK=[['mvAsk',()=>mvNo()],['acOv',()=>acAsk.end&&acAsk.end(null)],['ssOv',ssClose],['khOv',khClose],['sebha',sbClose],['shOv',shClose],['prSheet'],['kfSheet'],['hvSheet',hvShut],['hrSheet',()=>hrShut()],['grSheet',()=>grClose()],['frSheet'],['scSheet'],['qySheet'],['moreSheet'],['wfOv',()=>wfClose()],['nlOv'],['wnOv',()=>$('#wnOk').click()],['dyOv',()=>$('#dyOk').click()],['batOv'],
     ['upOv',()=>{if(!UP.req)$('#upLater').click()}],['stoOv',()=>stoNo()],['qbOv',qbClose],['qSheet',()=>$('#qShX').click()]];
@@ -7014,7 +7031,7 @@ function lbAddBook(b){if(!b.added)b.added=Date.now();
   /* نفس الملف كان في المكتبة، أو في الحساب والموبايل جديد: يكمّل من مكانه وبعلاماته */
   const K=[...LB.books,...libNorm(libDoc()).books],o=K.find(x=>lbSame(x,b))||(b.size>0&&K.find(x=>+x.size===b.size)); /* الحجم بالبايت: الملف اتنزّل تاني باسم مختلف أو المستخدم كان مغيّر الاسم */
   if(o){b.page=+o.page||1;b.pt=+o.pt||0;if(o.crop)b.crop=o.crop;b.cropOn=!!o.cropOn;if(+o.z>0)b.z=+o.z;if(Array.isArray(o.bm)){b.bm=o.bm.slice();b.bmAt=+o.bmAt||0}}
-  LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();renderLibrary();
+  LB.books=LB.books.filter(x=>x.uri!==b.uri);LB.books.unshift(b);lbSave();LBM='books';renderLibMode();renderLibrary();   /* لما يقفل القارئ يلاقي كتابه قدّامه */
   /* كتاب كبير بياخد ثواني يتنسخ: لو المستخدم راح لحاجة تانية ما نفتحش القارئ فوقها */
   if(S.view==='library'&&!dlgOpen())lbOpen(b.id);else toast('أُضيف «'+b.name+'» إلى المكتبة')}
 let lbPk=0,lbCp='';   /* lbPk: آخر مرة اتفتحت قايمة الملفات (ضغطتين ورا بعض ما يفتحوهاش مرتين، ومن غير قفل دايم لو الهاتف ما ردّش) · lbCp: الكتاب اللي بيتنسخ دلوقتي */
@@ -7047,9 +7064,11 @@ function lbDel(id){
     if(b.local){try{P.pdfDelete({uri:b.local})}catch(e){}}     // (بناء ١٤٢) بيمسح النسخة ويحرّر المساحة
     try{P.pdfForget({uri:b.src||b.uri})}catch(e){}}}}
 /* (build 134, Islam 11 Dec) the library holds what you read and what you write down from it: «كتبي» and «مفكرتي» (notes + quotes) */
-let LBM='books';
+/* أول فتح: اللي مالوش كتب PDF يبدأ من «مكتبة أوبة» بدل صفحة فاضية */
+let LBM='';
 function renderLibMode(){const m=$('#libMode');if(!m)return;
-  const T=[['books','كتبي']];if(bkHasBooks())T.push(['awbah','مكتبة أوبة']);T.push(['notes','مفكرتي']);
+  if(!LBM)LBM=bkHasBooks()&&!LB.books.length?'awbah':'books';
+  const T=bkHasBooks()?[['awbah','مكتبة أوبة']]:[];T.push(['books','كتبي'],['notes','مفكرتي']);
   m.innerHTML=T.map(([k,l])=>`<button class="chip${LBM===k?' on':''}" data-lbm="${k}">${l}</button>`).join('');
   $('#libBooks').hidden=LBM!=='books';$('#libNotes').hidden=LBM!=='notes';
   const AW=$('#libAwbah');if(AW)AW.hidden=LBM!=='awbah';
@@ -7060,8 +7079,8 @@ function lbNice(n){n=String(n||'');const s=n.replace(/\.pdf$/i,'').replace(/_+/g
 function renderLibrary(){renderLibMode();
   const L=LB.books;
   $('#libList').innerHTML=L.length?L.map(b=>{const sz=lbSz(b.size),pg=+b.page||0;
-    return `<div class="card note" data-libcard="${esc(b.id)}"><div><strong>${esc(lbNice(b.name))}</strong><div class="sub">${sz||'ملف PDF'}${pg>1?' · توقفت عند صفحة '+AR(pg):''}${rtOf('p:'+b.id)>=60?' · قرأت '+rtFmt(rtOf('p:'+b.id)):''}</div></div>
-    <div class="acts"><button class="btn sm" data-libopen="${esc(b.id)}">فتح</button><button class="btn ghost sm" data-libren="${esc(b.id)}" aria-label="تعديل اسم الكتاب" title="تعديل اسم الكتاب" style="min-width:64px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="btn ghost sm" data-libdel="${esc(b.id)}">حذف</button></div></div>`}).join('')
+    return `<div class="card note bkrow" data-libcard="${esc(b.id)}"><button type="button" class="bkgo" data-libopen="${esc(b.id)}"><span class="bkcv c${1+[...String(b.name||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%6}" aria-hidden="true"><i>PDF</i></span><span class="bx"><strong>${esc(lbNice(b.name))}</strong><span class="sub">${[sz||'ملف PDF',rtOf('p:'+b.id)>=60?'قرأت '+rtFmt(rtOf('p:'+b.id)):''].filter(Boolean).join(' · ')}</span>${pg>1?`<span class="sub bkst">توقفت عند صفحة ${AR(pg)}</span>`:''}</span></button>
+    <div class="acts"><button class="bkib" type="button" data-libren="${esc(b.id)}" aria-label="تعديل اسم الكتاب" title="تعديل اسم الكتاب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button class="bkib" type="button" data-libdel="${esc(b.id)}" aria-label="حذف الكتاب" title="حذف الكتاب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg></button></div></div>`}).join('')
     :`<div class="empty">${G('لا توجد كتب بعد. اضغط «إضافة كتاب PDF» واختر كتابًا من هاتفك.','لا توجد كتب بعد. اضغطي «إضافة كتاب PDF» واختاري كتابًا من هاتفك.')}</div>`}
 $('#libAddBtn').onclick=lbAdd;
 $('#lbClose').onclick=lbClose;
@@ -7085,7 +7104,7 @@ $('#libList').addEventListener('click',e=>{const o=e.target.closest('[data-libop
 function lbRename(id){
   const b=(LB.books||[]).find(x=>x.id===id);if(!b)return;
   const card=document.querySelector('[data-libcard="'+id+'"]');if(!card)return;
-  card.innerHTML=`<div style="flex:1"><input type="text" id="libRn" maxlength="120" value="${esc(lbNice(b.name))}" aria-label="اسم الكتاب" style="width:100%">
+  card.classList.remove('bkrow');card.innerHTML=`<div style="flex:1 1 200px"><input type="text" id="libRn" maxlength="120" value="${esc(lbNice(b.name))}" aria-label="اسم الكتاب" style="width:100%">
     <div class="sub">يظهر هذا الاسم في المكتبة وفي بطاقات الاقتباس.</div></div>
     <div class="acts"><button class="btn sm" data-librnsave="${esc(id)}">حفظ</button><button class="btn ghost sm" data-librnx="${esc(id)}">إلغاء</button></div>`;
   const inp=$('#libRn');
@@ -7425,18 +7444,27 @@ const BKBASE=(window.__BOOKS_BASE||'https://islam8561.github.io/awbah-app/books/
 const BKCKEY='libAwbahCat',BKPKEY='libAwbahPos',BKSKEY='libAwbahSize',BKTKEY='libAwbahTk',BKVKEY='libAwbahVer',BKBMKEY='libAwbahBm',BKTIME='libAwbahPt';
 /* إخفاء التشكيل (اختيار القارئ): نص الآيات نفسه ما بيتلمسش، والباقي بيتعرض من غير حركات */
 const bkTkOff=()=>{try{return localStorage.getItem(BKTKEY)==='0'}catch(e){return false}};
-const bkNoTk=t=>String(t||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'');
+const bkNoTk=t=>String(t||'').replace(/﴿[^﴾]*﴾|[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,m=>m[0]==='﴿'?m:'');
 /* رقم نسخة كل كتاب منزَّل (الكتالوج فيه ver)؛ لو الكتالوج أحدث بيظهر زرار «تحديث» */
 const bkVers=()=>{try{return JSON.parse(localStorage.getItem(BKVKEY)||'{}')||{}}catch(e){return{}}};
-const BKSZ=[17,19,21,24,27];
+const BKSZ=[17,19,21,24,27,31,36];
 /* حجم مختصر للبطاقة ولشريط التنزيل: «٤٫٢ م.ب» أو «٦٦٣ ك.ب» */
 const bkSz=n=>{n=+n||0;if(n<=0)return '';if(n<1048576)return AR(Math.round(n/1024))+'\u00a0ك.ب';
   return AR(Math.round(n/1048576*10)/10).replace('.','٫')+'\u00a0م.ب'};
-const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',cat:'التفسير',builtin:true}];
-/* تصنيفات «مكتبة أوبة» بترتيب العرض؛ التصنيف بييجي من الكتالوج (cat)، والكتاب اللي من غير تصنيف بيروح «كتب أخرى» */
-const BKCATS=['التفسير','رمضان','كتب السنة','الأربعينات','الآداب والأخلاق','شروح الحديث','النساء'];
-const bkCatOf=b=>(b&&b.cat)||'كتب أخرى';
-const BKC={cat:{books:[]},book:null,ch:0,sz:0,have:null,busy:false,tocOn:false,fc:'',pick:-1};
+const BUILTIN=[{id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',cat:'التفسير',builtin:true,ch:114,cu:'سورة'}];
+/* أقسام «مكتبة أوبة» بترتيب العرض. التصنيف (cat) بييجي من الكتالوج اللي النسخ القديمة بتقراه برضه، والتجميع هنا؛ واللي من غير تصنيف بيروح «كتب أخرى» */
+const BKCATS=['التفسير','رمضان','الأربعينات والآداب','الصحيحان','السنن والموطأ','أحاديث مع شرحها','النساء'];
+const BKSEC={'الأربعينات':'الأربعينات والآداب','الآداب والأخلاق':'الأربعينات والآداب','كتب السنة':'السنن والموطأ','شروح الحديث':'أحاديث مع شرحها'};
+const bkCatOf=b=>{const c=b&&b.cat;if(!c)return 'كتب أخرى';return ['bukhari','muslim'].includes(b.id)?'الصحيحان':BKSEC[c]||c};
+/* غلاف صغير لكل كتاب: أول كلمتين من اسمه، ولونه من قسمه */
+const BKCV={'التفسير':1,'الصحيحان':2,'السنن والموطأ':3,'النساء':4,'رمضان':5};
+const bkCover=b=>{const t=String(b.title||'').split(/\s+/).slice(0,2).join(' ').replace(/ (في|من|مع)$/,'');
+  return `<span class="bkcv c${BKCV[bkCatOf(b)]||6}${t.split(' ').some(w=>w.length>7)?' cvsm':''}" aria-hidden="true"><i>${esc(t)}</i></span>`};
+/* عدد بلفظه: «٤٢ حديثًا»، «٩٧ كتابًا». الوحدة من الكتالوج (cu) */
+const BKU={'حديث':['حديث واحد','حديثان','أحاديث','حديثًا','حديث'],'كتاب':['كتاب واحد','كتابان','كتب','كتابًا','كتاب'],'باب':['باب واحد','بابان','أبواب','بابًا','باب'],'قسم':['قسم واحد','قسمان','أقسام','قسمًا','قسم'],'سورة':['سورة واحدة','سورتان','سور','سورة','سورة'],'آية':['آية واحدة','آيتان','آيات','آية','آية'],'نتيجة':['نتيجة واحدة','نتيجتان','نتائج','نتيجة','نتيجة']};
+const bkN=(n,u)=>{const f=BKU[u]||BKU['قسم'],m=n%100;return n===1?f[0]:n===2?f[1]:AR(n)+' '+(m>=3&&m<=10?f[2]:m>10?f[3]:f[4])};
+const bkCount=b=>[b.hd?bkN(b.hd,'حديث'):'',b.ch&&b.cu?bkN(b.ch,b.cu):''].filter(Boolean).join(' · ');
+const BKC={cat:{books:[]},book:null,ch:0,sz:0,have:null,busy:false,tocOn:false,under:false,via:false,fc:'',pick:-1};
 const bkHasBooks=()=>!!(BKC.cat&&BKC.cat.books&&BKC.cat.books.length);
 let bkMsgT=0;
 const bkMsg=t=>{const m=$('#bkMsg');if(m)m.textContent=t||''};
@@ -7468,23 +7496,27 @@ function renderAwbah(){
   if(BKC.fc&&cats.indexOf(BKC.fc)<0)BKC.fc='';
   const C=$('#bkCats');if(C){C.hidden=cats.length<2;
     C.innerHTML=[['','الكل']].concat(cats.map(c=>[c,c])).map(([k,l])=>`<button type="button" class="chip${BKC.fc===k?' on':''}" data-bkcat="${esc(k)}">${esc(l)}</button>`).join('')}
-  const vv=bkVers();
+  const vv=bkVers(),P=bkPos(),Y=bkY();
   const card=b=>{
-    const has=b.builtin||(BKC.have&&BKC.have.has(b.id)),upd=has&&!b.builtin&&(+b.ver||1)>(+vv[b.id]||1);
-    return `<div class="card note"><div><strong>${esc(b.title)}</strong>${b.author?`<div class="sub bkau">${esc(b.author)}</div>`:''}${b.size?`<div class="sub bksz"${BKC.dl===b.id?' id="bkPr"':''}>${BKC.dl===b.id?BKC.dt:bkSz(b.size)}</div>`:''}</div>
-      <div class="acts">${BKC.dl===b.id?'<button class="btn ghost sm" disabled>جارٍ التنزيل…</button>':upd?`<button class="btn ghost sm" data-bkdl="${esc(b.id)}">تحديث</button>`:''}${has?`<button class="btn sm" data-bkopen="${esc(b.id)}">فتح</button>`:BKC.dl===b.id?'':`<button class="btn sm" data-bkdl="${esc(b.id)}">تنزيل</button>`}${(has&&!b.builtin)?`<button class="btn ghost sm" data-bkdel="${esc(b.id)}">حذف</button>`:''}</div></div>`};
-  /* «تابع القراءة»: آخر كتاب اتفتح، لو لسه موجود على الجهاز */
+    const has=bkHas(b),upd=has&&!b.builtin&&(+b.ver||1)>(+vv[b.id]||1),dl=BKC.dl===b.id,n=[bkCount(b),has?'':bkSz(b.size)].filter(Boolean).join(' · '),at=+P[b.id]||0,on=has&&b.ch&&(at>0||(Y[b.id]&&Y[b.id].y>.02));
+    return `<div class="card note bkrow"><button type="button" class="bkgo" ${has?'data-bkopen':'data-bkpage'}="${esc(b.id)}">${bkCover(b)}<span class="bx"><strong>${esc(b.title)}</strong>${b.author?`<span class="sub">${esc(b.author)}</span>`:''}${n?`<span class="sub">${n}</span>`:''}${dl?`<span class="sub bkst bkpr">${BKC.dt}</span>`:on?`<span class="sub bkst">وصلت إلى ${AR(at+1)} من ${AR(b.ch)}</span><span class="bkpb"><i style="width:${Math.max(2,Math.round((at+1)/b.ch*100))}%"></i></span>`:''}</span>${has&&!upd&&!dl?'<span class="sc">‹</span>':''}</button>
+      ${dl?'<div class="acts"><button class="btn ghost sm" disabled>جارٍ التنزيل…</button></div>':upd||!has?`<div class="acts"><button class="btn ghost sm" data-bkdl="${esc(b.id)}" aria-label="${upd?'تحديث':'تنزيل'} ${esc(b.title)}">${BKDL}${upd?'تحديث':'تنزيل'}</button></div>`:''}</div>`};
+  /* «تابع القراءة»: آخر كتاب اتفتح، لو لسه موجود على الجهاز. بيفتح على المكان نفسه */
   let cont='';
   try{const lid=localStorage.getItem('libAwbahLast'),lb=lid&&all.find(b=>b.id===lid);
-    if(lb&&!BKC.fc&&(lb.builtin||(BKC.have&&BKC.have.has(lb.id)))){
-      cont=`<div class="card note bkcont"><div><strong>${G('تابع القراءة','تابعي القراءة')}</strong><div class="sub">${esc(lb.title)}${rtOf('a:'+lb.id)>=60?' · قرأت '+rtFmt(rtOf('a:'+lb.id)):''}</div></div><div class="acts"><button class="btn sm" data-bkopen="${esc(lb.id)}">متابعة</button></div></div>`}}catch(e){}
+    if(lb&&!BKC.fc&&bkHas(lb)){const nm=bkNm()[lid]||'',rt=rtOf('a:'+lid)>=60?' · قرأت '+rtFmt(rtOf('a:'+lid)):'';
+      cont=`<div class="card note bkrow bkcont"><button type="button" class="bkgo" data-bkcont="${esc(lid)}">${bkCover(lb)}<span class="bx"><span class="sub cl">${G('تابع القراءة','تابعي القراءة')}</span><strong>${esc(lb.title)}</strong>${nm||rt?`<span class="sub">${esc(nm.length>70?nm.slice(0,70)+'…':nm)}${nm?rt:rt.slice(3)}</span>`:''}</span><span class="sc">‹</span></button></div>`}}catch(e){}
   L.innerHTML=cont+(BKC.fc?[BKC.fc]:cats).map(c=>{const bs=all.filter(b=>bkCatOf(b)===c);if(!bs.length)return '';
-    return (BKC.fc||cats.length<2?'':`<div class="bkghd">${esc(c)}</div>`)+bs.map(card).join('')}).join('');
+    return (BKC.fc||cats.length<2?'':`<div class="bkghd">${esc(c)}${bs.length>1?`<small>${AR(bs.length)}</small>`:''}</div>`)+bs.map(card).join('')}).join('');
 }
+const BKDL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11"/><path d="M5 19.5h14"/></svg>';
+const bkHas=b=>!!(b&&(b.builtin||(BKC.have&&BKC.have.has(b.id))));
+/* اسم آخر باب اتقرا في كل كتاب، لكارت «تابع القراءة» */
+const bkNm=()=>{try{return JSON.parse(localStorage.getItem('libAwbahNm')||'{}')||{}}catch(e){return{}}};
 async function bkDownload(meta){
   if(!meta)return;if(BKC.busy){toast(G('انتظر حتى ينتهي التنزيل الجاري، ثم نزّل هذا الكتاب.','انتظري حتى ينتهي التنزيل الجاري، ثم نزّلي هذا الكتاب.'));return}
-  BKC.busy=true;BKC.dl=meta.id;BKC.dt=bkSz(meta.size);const at=t=>{BKC.dt=t;bkMsg(t);const q=$('#bkPr');if(q)q.textContent=t};
-  clearTimeout(bkMsgT);bkMsg('جارٍ التنزيل…');renderAwbah();
+  BKC.busy=true;BKC.dl=meta.id;BKC.dt=bkSz(meta.size);const at=t=>{BKC.dt=t;bkMsg(t);document.querySelectorAll('.bkpr').forEach(q=>{q.textContent=t})};
+  clearTimeout(bkMsgT);bkMsg('جارٍ التنزيل…');renderAwbah();if(BKC.pm&&BKC.pm.id===meta.id)bkToc();
   try{
     const r=await fetch(BKBASE+meta.file,{cache:'no-store'});
     if(!r.ok)throw new Error('تعذّر التنزيل ('+r.status+'). '+G('تحقّق من الإنترنت وحاول مرة أخرى.','تحقّقي من الإنترنت وحاولي مرة أخرى.'));
@@ -7504,6 +7536,7 @@ async function bkDownload(meta){
     await bkHaveAll();
   }catch(e){bkSay(bkErr(e,'تعذّر التنزيل. '+G('تحقّق من الإنترنت وحاول مرة أخرى.','تحقّقي من الإنترنت وحاولي مرة أخرى.')))}
   BKC.busy=false;BKC.dl='';renderAwbah();
+  if(BKC.pm&&BKC.pm.id===meta.id&&!$('#bookReader').hidden){if(bkHas(meta))await bkPage(meta.id);else bkToc()}   /* نزّله من صفحته: الفهرس يظهر مكانه */
 }
 /* الكتاب المدمج: سور المصحف، كل سورة فصل، وكل آية مع تفسيرها */
 async function bkBuiltin(){
@@ -7512,7 +7545,7 @@ async function bkBuiltin(){
   const chs=[];let k=0;
   for(let s=1;s<=114;s++){
     const c=(QM.SL&&QM.SL[s]&&QM.SL[s][1])||0,items=[];
-    for(let a=0;a<c;a++){items.push({t:d.e[k+a],f:d.f[k+a]});}
+    for(let a=0;a<c;a++){items.push({t:d.e[k+a],f:d.f[k+a],q:d.t[k+a]});}
     chs.push({n:s,title:'سورة '+(QM.N[s]||(''+s)),items});k+=c}
   return {id:'moyassar',title:'التفسير الميسر',author:'مجمع الملك فهد',chapters:chs};
 }
@@ -7535,7 +7568,7 @@ const bkPos=()=>{try{return JSON.parse(localStorage.getItem(BKPKEY)||'{}')||{}}c
 /* {id: وقت آخر مرة الفصل اتغيّر}، عشان الأحدث يكسب بين الجهاز والحساب. فتح كتاب لأول مرة على أول فصل مش مكان قراءة، فمالوش وقت */
 const bkPt=()=>{try{return JSON.parse(localStorage.getItem(BKTIME)||'{}')||{}}catch(e){return{}}};
 const bkSavePos=()=>{if(!BKC.book)return;const p=bkPos(),id=BKC.book.id,mv=p[id]!==BKC.ch&&(id in p||BKC.ch>0);p[id]=BKC.ch;
-  try{localStorage.setItem(BKPKEY,JSON.stringify(p));localStorage.setItem('libAwbahLast',id);if(mv){const t=bkPt();t[id]=tNow(t[id]);localStorage.setItem(BKTIME,JSON.stringify(t))}}catch(e){}
+  try{localStorage.setItem(BKPKEY,JSON.stringify(p));localStorage.setItem('libAwbahLast',id);{const q=bkNm(),c=BKC.book.chapters[BKC.ch];q[id]=String((c&&c.title)||'').slice(0,120);localStorage.setItem('libAwbahNm',JSON.stringify(q))}if(mv){const t=bkPt();t[id]=tNow(t[id]);localStorage.setItem(BKTIME,JSON.stringify(t))}}catch(e){}
   if(mv)libCloudPush(20000)};
 /* مكان القراءة جوّه الفصل (نسبة التمرير) لكل كتاب: {id:{c:فصل,y:نسبة}} */
 const BKYKEY='libAwbahY';
@@ -7544,9 +7577,10 @@ let bkYT=0;
 function bkSaveY(){if(!BKC.book)return;const v=$('#bkView');if(!v)return;const m=v.scrollHeight-v.clientHeight;
   const y=bkY();y[BKC.book.id]={c:BKC.ch,y:m>0?Math.round(v.scrollTop/m*1000)/1000:0};try{localStorage.setItem(BKYKEY,JSON.stringify(y))}catch(e){}}
 /* بترجّع ١ لو الكتاب اتفتح، و٠ لو ما ينفعش، و-١ لو المستخدم سابه وهو لسه بيتفتح */
-async function bkOpenBook(id){
+async function bkGet(id){
   const meta=BKC.cat.books.find(b=>b.id===id);if(!meta)return 0;
   const no=BKC.no=(BKC.no||0)+1;let B;bkMsg('');
+  if(BKC.book&&BKC.book.id===id&&!$('#bookReader').hidden)return 1;
   try{
     if(meta.builtin)B=await bkBuiltin();
     else{const raw=await lbIdb('readonly',s=>s.get(id),'b');
@@ -7557,59 +7591,105 @@ async function bkOpenBook(id){
   /* كتاب كبير على هاتف بطيء: لو فتح غيره أو راح لشاشة تانية في الثانية دي، ما يطلعش فوق اللي هو فيه */
   if(no!==BKC.no||(S.view!=='library'&&location.hash!=='#library'))return -1;
   const n=B.chapters.length;if(!n){bkSay('الكتاب فارغ.');return 0}
-  BKC.book=B;
-  const p=bkPos()[id];BKC.ch=Math.max(0,Math.min(n-1,+p||0));
-  BKC.tocOn=false;$('#bkToc').hidden=true;
-  $('#bookReader').hidden=false;document.body.classList.add('libread');
-  bkRender();const v=$('#bkView');v.scrollTop=0;
-  const y=bkY()[id];if(y&&y.c===BKC.ch&&y.y>0)requestAnimationFrame(()=>{const m=v.scrollHeight-v.clientHeight;if(m>0)v.scrollTop=y.y*m});
+  B._nx=B.chapters.some(c=>c.items.some(it=>!it.n&&BKNX.test(it.t||'')));   /* الرقم مكتوب جوّه النص نفسه («١٦٥٥- وعن…») */
+  /* كتاب تفسير منزَّل: نص الآية من مصحف التطبيق نفسه (الملف فيه النص الإملائي للبحث بس) */
+  if(B.q&&!B.chapters[0].items[0].q){try{await qLoad();let k=0;B.chapters.forEach(c=>c.items.forEach(it=>{it.q=Q.data.t[k++]}))}catch(e){}
+    if(no!==BKC.no)return -1}
+  B._su=meta.cu==='سورة';
+  BKC.book=B;BKC.pm=meta;BKC.via=BKC.under=false;
+  BKC.ch=Math.max(0,Math.min(n-1,+bkPos()[id]||0));
+  $('#bookReader').hidden=false;document.body.classList.add('libread');$('#bkFz').hidden=true;$('#bkAa').setAttribute('aria-expanded','false');
   return 1;
 }
+const BKAX=/^\(([٠-٩]+)(?: - ([٠-٩]+))?\)\s*/;   // تفسير بالمقاطع: «(١ - ٧) ﴿…﴾»
+const BKNX=/^\s*([\d٠-٩]+)\s*-\s*/;
+/* النص على طول، على آخر مكان */
+async function bkOpenBook(id){const r=await bkGet(id);if(r!==1)return r;bkRead();return 1}
+function bkRead(){
+  bkTocSet(false);bkRender();const v=$('#bkView'),id=BKC.book.id;v.scrollTop=0;
+  const y=bkY()[id];if(y&&y.c===BKC.ch&&y.y>0)requestAnimationFrame(()=>{const m=v.scrollHeight-v.clientHeight;if(m>0)v.scrollTop=y.y*m})}
+/* صفحة الكتاب: الغلاف وعدد الأحاديث و«ابدأ القراءة» والفهرس. الكتاب اللي مش متنزّل بيظهر مكان الفهرس زرار التنزيل */
+async function bkPage(id){
+  const meta=BKC.cat.books.find(b=>b.id===id);if(!meta)return 0;
+  if(bkHas(meta)){const r=await bkGet(id);if(r!==1)return r}
+  else{BKC.no=(BKC.no||0)+1;BKC.book=null;BKC.pm=meta;BKC.under=BKC.via=false;$('#bookReader').hidden=false;document.body.classList.add('libread')}
+  bkTocSet(true);$('#bkToc').scrollTop=0;return 1}
+function bkTocSet(on){BKC.tocOn=on;$('#bkToc').hidden=!on;$('#bookReader').classList.toggle('pg',on);if(on){bkSelHide();bkToc()}bkHdr()}
+function bkHdr(){const b=BKC.book,m=b||BKC.pm||{},c=b&&!BKC.tocOn&&b.chapters[BKC.ch];$('#bkName').textContent=m.title||'';
+  $('#bkSub').textContent=c?c.title:(m.author||'');$('#bkSearchB').hidden=!b}
+/* رجوع: من الفهرس للنص اللي كان بيقراه، ومن النص لصفحة الكتاب لو جه منها، وبعدها للمكتبة */
+function bkBack(){
+  if(BKC.tocOn&&BKC.under&&BKC.book){bkTocSet(false);return}
+  if(!BKC.tocOn&&BKC.via&&BKC.book){clearTimeout(bkYT);bkSaveY();BKC.under=false;bkTocSet(true);bkTocAt();return}
+  bkClose()}
+const bkTocAt=()=>{const e=$('#bkToc .bkch.on');if(e)e.scrollIntoView({block:'center'})};
 function bkRender(){
   const b=BKC.book;if(!b)return;
-  $('#bkName').textContent=b.title;
-  const bcr=$('#bkCr');if(bcr){if(b.credit){bcr.hidden=false;bcr.textContent=b.credit;bcr.classList.toggle('rtl',/[\u0600-\u06FF]/.test(b.credit))}else{bcr.hidden=true;bcr.textContent='';bcr.classList.remove('rtl')}}
   const ch=b.chapters[BKC.ch]||{title:'',items:[]};
   bkFs();
   BKC.pick=-1;const sb=$('#bkSelB');if(sb)sb.hidden=true;
   const off=bkTkOff(),T=v=>esc(off?bkNoTk(v):v);
   const tb=$('#bkTk');if(tb){tb.setAttribute('aria-pressed',off?'false':'true');tb.textContent=off?'تشكيل':'تشكيل ✓'}
+  const no=n=>'<span class="bknum">حديث '+AR(n)+'</span>',nx=b.chapters[BKC.ch+1];
   $('#bkView').innerHTML='<div class="bkh">'+esc(ch.title)+'</div>'+ch.items.map((it,i)=>{
     /* حديث مشروح (موسوعة الأحاديث): النص، ثم التخريج والدرجة، ثم الشرح والفوائد */
     if(it.s||it.h)return '<p><span class="bkhd2">'+T(it.t)+'</span>'+(it.s?'<span class="bksrc">'+esc(it.s)+'</span>':'')+
       (it.f?'<span class="bksh"><span class="bklb">الشرح: </span>'+T(it.f)+'</span>':'')+
       ((it.h&&it.h.length)?'<span class="bkfw"><span class="bklb">من فوائد الحديث:</span><br>'+it.h.map(x=>'• '+T(x)).join('<br>')+'</span>':'')+'</p>';
-    if(it.f)return '<p><span class="bkay">'+esc(it.t)+'</span><span class="bktaf">'+T(it.f)+'</span></p>';
-    return '<p>'+T(it.t)+(it.n?'<span class="bknum">'+AR(it.n)+'</span>':'')+'</p>'}).join('');
+    if(it.f)return '<p><span class="bkay">'+esc(it.q||it.t)+'</span><span class="bktaf">'+T(it.f)+'</span></p>';
+    const m=!it.n&&b._nx&&BKNX.exec(it.t||'');
+    if(b._nx&&!m)return '<p class="pl">'+T(it.t)+'</p>';
+    if(b._su){const a=BKAX.exec(it.t);return a?'<p><span class="bknum">'+(a[2]?'الآيات '+a[1]+' – '+a[2]:'الآية '+a[1])+'</span>'+T(it.t.slice(a[0].length))+'</p>':'<p class="pl">'+T(it.t)+'</p>'}
+    return '<p>'+(it.n||m?no(m?NUM(m[1]):it.n):'')+T(m?it.t.slice(m[0].length):it.t)+'</p>'}).join('')+
+    (nx?`<button type="button" class="bknx" data-bknx><span><small>التالي</small><b>${esc(nx.title)}</b></span><span style="flex:none" aria-hidden="true">←</span></button>`:'');
   bkBmOf().forEach(x=>{if(x.c!==BKC.ch)return;const p=$('#bkView').children[x.i+1];if(p)p.classList.add('bkbm')});
   bkHlPaint();
-  $('#bkPos').textContent=ch.title+' · '+AR(BKC.ch+1)+' / '+AR(b.chapters.length);
-  if(BKC.tocOn)bkToc();
+  $('#bkPos').textContent=AR(BKC.ch+1)+' / '+AR(b.chapters.length);$('#bkPrev').disabled=!BKC.ch;$('#bkNext').disabled=!nx;
+  bkHdr();if(BKC.tocOn)bkToc();
   bkSavePos();
 }
+/* عدد أحاديث الباب (أو آيات السورة) تحت اسمه في الفهرس */
+const bkChN=(b,c)=>{const I=c.items;if(b._su)return bkN(QM.SL[c.n][1],'آية');
+  const k=b._nx?I.filter(x=>BKNX.test(x.t||'')).length:I.filter(x=>x.n).length||I.length;return k?bkN(k,'حديث'):''};
 function bkToc(){
-  const b=BKC.book;if(!b)return;
-  const bm=bkBmOf().filter(x=>b.chapters[x.c]&&b.chapters[x.c].items[x.i]);
-  const bh=bm.length?'<div class="bkbmh">علاماتك</div>'+bm.map(x=>{const it=b.chapters[x.c].items[x.i];
-    return `<button type="button" class="bkbmr" data-bkbm="${x.c}:${x.i}"><span>${esc(b.chapters[x.c].title||'')}</span><small>${esc(bkNoTk(String(it.t||'')).slice(0,90))}…</small></button>`}).join('')+'<div class="bkbmh" style="color:inherit">الفهرس</div>':'';
-  $('#bkToc').innerHTML=bh+b.chapters.map((c,i)=>`<button data-bkch="${i}" class="${i===BKC.ch?'on':''}">${esc(c.title)}</button>`).join('');
+  const b=BKC.book,M=BKC.pm||{},T=$('#bkToc'),has=!!b,n=bkCount(M),vv=bkVers(),dl=BKC.dl===M.id;
+  const upd=has&&!M.builtin&&(+M.ver||1)>(+vv[M.id]||1),cur=has&&b.chapters[BKC.ch],beg=has&&!BKC.ch&&!((bkY()[b.id]||{}).y>.02);
+  let h=`<div class="bkhero">${bkCover(M)}<div><h2>${esc(M.title||'')}</h2>${M.author?`<div class="sub">${esc(M.author)}</div>`:''}${n?`<div class="sub">${n}</div>`:''}</div></div><div class="bkhb">`;
+  if(has)h+=`<button type="button" class="btn" id="bkGo">${beg?G('ابدأ القراءة','ابدئي القراءة'):G('تابع القراءة','تابعي القراءة')+`<span>${esc(cur.title)}</span>`}</button>`;
+  if(dl)h+=`<button class="btn ghost" disabled>جارٍ التنزيل… <span class="bkpr">${BKC.dt}</span></button>`;
+  else if(upd||!has)h+=`<button type="button" class="btn${has?' ghost':''}" data-bkdl="${esc(M.id)}">${upd?'تحديث':'تنزيل'}${M.size?' ('+bkSz(M.size)+')':''}</button>`;
+  h+='</div>';if(!has)h+=`<p class="sub" style="margin:12px 2px 0">${G('تنزّله','تنزّلينه')} مرة واحدة، ثم ${G('تقرؤه','تقرئينه')} بلا إنترنت.</p>`;
+  const cr=(b&&b.credit)||M.credit||(M.builtin?'النص من مجمع الملك فهد لطباعة المصحف الشريف':'');
+  h+=`<details class="bkabt"><summary><span>عن هذا الكتاب</span><span aria-hidden="true">‹</span></summary><p data-latn>${esc(cr)}</p>${M.license?`<p class="sub" data-latn>الرخصة: ${esc(M.license)}</p>`:''}${has&&!M.builtin?`<button type="button" class="btn ghost sm" data-bkdel="${esc(M.id)}">حذف الكتاب من الهاتف</button>`:''}</details>`;
+  if(has){const bm=bkBmOf().filter(x=>b.chapters[x.c]&&b.chapters[x.c].items[x.i]);
+    if(bm.length)h+='<div class="bkghd bkbmh">علاماتك</div>'+bm.map(x=>{const it=b.chapters[x.c].items[x.i];
+      return `<button type="button" class="bkch bkbmr" data-bkbm="${x.c}:${x.i}"><span class="cn">${LBIco.bm}</span><span class="cx"><b>${esc(b.chapters[x.c].title||'')}</b><small>${esc(bkNoTk(String(it.t||'')).slice(0,90))}…</small></span></button>`}).join('');
+    h+='<div class="bkghd">الفهرس</div>';
+    if(b.chapters.length>25)h+=`<input type="search" id="bkTf" placeholder="${G('ابحث','ابحثي')} في أسماء ${M.cu==='سورة'?'السور':'الأبواب'}…" aria-label="بحث في الفهرس">`;
+    /* «الأربعون»: كل باب حديث واحد، فتحته أول كلامه بدل «حديث واحد» */
+    h+=b.chapters.map((c,i)=>{const one=c.items.length===1&&/^الحديث /.test(c.title||''),t=one?bkNoTk(c.items[0].t).slice(0,120)+'…':bkChN(b,c),on=i===BKC.ch&&!beg;
+      return `<button type="button" class="bkch${on?' on':''}" data-bkch="${i}"><span class="cn">${AR(i+1)}</span><span class="cx"><b>${esc(c.title)}</b>${on?'<small class="nw">وصلت إلى هنا</small>':t?`<small>${esc(t)}</small>`:''}</span><span class="sc" aria-hidden="true">‹</span></button>`}).join('')+'<p class="sub" id="bkTn" hidden>لا يوجد باب بهذا الاسم.</p>'}
+  T.innerHTML=h;
 }
-function bkClose(){clearTimeout(bkYT);bkSaveY();BKC.book=null;const r=$('#bookReader');if(r)r.hidden=true;document.body.classList.remove('libread');
-  const t=$('#bkToc');if(t)t.hidden=true;BKC.tocOn=false;if(S.view==='library')renderAwbah();libSoon()}
+function bkClose(){clearTimeout(bkYT);bkSaveY();BKC.no=(BKC.no||0)+1;BKC.book=BKC.pm=null;BKC.via=BKC.under=false;const r=$('#bookReader');if(r){r.hidden=true;r.classList.remove('pg')}document.body.classList.remove('libread');
+  const t=$('#bkToc');if(t)t.hidden=true;$('#bkSearchOv').hidden=true;BKC.tocOn=false;if(S.view==='library')renderAwbah();libSoon()}
 function bkStep(d){const b=BKC.book;if(!b)return;const n=b.chapters.length;const c=BKC.ch+d;
   if(c<0||c>=n)return;BKC.ch=c;bkRender();$('#bkView').scrollTop=0}
-const bkFs=()=>{$('#bkView').style.fontSize=BKSZ[Math.min(BKSZ.length-1,BKC.sz+(MV.on&&UI.mvF!==0?1:0))]+'px'};
+const bkFs=()=>{$('#bkFzN').textContent=AR(BKC.sz+1);$('#bkFontM').disabled=!BKC.sz;$('#bkFontP').disabled=BKC.sz>=BKSZ.length-1;$('#bkView').style.fontSize=BKSZ[Math.min(BKSZ.length-1,BKC.sz+(MV.on&&UI.mvF!==0?1:0))]+'px'};
 function bkFont(d){BKC.sz=Math.max(0,Math.min(BKSZ.length-1,BKC.sz+d));
   try{localStorage.setItem(BKSKEY,String(BKSZ[BKC.sz]))}catch(e){}
-  $('#bkView').style.fontSize=BKSZ[BKC.sz]+'px'}
+  bkFs()}
 $('#bkCats').addEventListener('click',e=>{const b=e.target.closest('[data-bkcat]');if(!b)return;
   BKC.fc=b.dataset.bkcat;$('#bkGq').value='';bkGClear();renderAwbah()});
+const bkDel=id=>lbIdb('readwrite',s=>s.delete(id),'b').catch(()=>{}).then(()=>bkHaveAll()).then(renderAwbah);
 $('#bkList').addEventListener('click',e=>{
-  const o=e.target.closest('[data-bkopen]'),d=e.target.closest('[data-bkdl]'),x=e.target.closest('[data-bkdel]');
-  if(o)bkOpenBook(o.dataset.bkopen);
-  else if(d)bkDownload(BKC.cat.books.find(b=>b.id===d.dataset.bkdl));
-  else if(x){const id=x.dataset.bkdel;lbIdb('readwrite',s=>s.delete(id),'b').catch(()=>{}).then(()=>{bkHaveAll().then(renderAwbah)})}});
-$('#bkClose').onclick=()=>{$('#bkSelB').hidden=true;bkClose()};
+  const o=e.target.closest('[data-bkopen],[data-bkpage]'),d=e.target.closest('[data-bkdl]'),c=e.target.closest('[data-bkcont]');
+  if(c)bkOpenBook(c.dataset.bkcont);
+  else if(o)bkPage(o.dataset.bkopen||o.dataset.bkpage);
+  else if(d)bkDownload(BKC.cat.books.find(b=>b.id===d.dataset.bkdl))});
+$('#bkClose').onclick=()=>{$('#bkSelB').hidden=true;bkBack()};
+$('#bkAa').onclick=()=>{const f=$('#bkFz');f.hidden=!f.hidden;$('#bkAa').setAttribute('aria-expanded',String(!f.hidden))};
+$('#bkView').addEventListener('click',e=>{if(e.target.closest('[data-bknx]'))bkStep(1)});
 $('#bkPrev').onclick=()=>bkStep(-1);
 $('#bkNext').onclick=()=>bkStep(1);
 $('#bkFontM').onclick=()=>bkFont(-1);
@@ -7618,11 +7698,17 @@ $('#bkView').addEventListener('scroll',()=>{clearTimeout(bkYT);bkYT=setTimeout(b
   /* (بعد ١٦٥) تحريك النص بيلغي اختيار الفقرة */
   if(BKC.pick>=0&&!bkSelRaw()&&Math.abs($('#bkView').scrollTop-(BKC.pickY||0))>60)bkSelHide()},{passive:true});
 $('#bkTk').onclick=()=>{const v=$('#bkView'),top=v?v.scrollTop:0;try{localStorage.setItem(BKTKEY,bkTkOff()?'1':'0')}catch(e){}bkRender();if(v)v.scrollTop=top};
-$('#bkTocBtn').onclick=()=>{BKC.tocOn=!BKC.tocOn;$('#bkToc').hidden=!BKC.tocOn;if(BKC.tocOn)bkToc()};
-$('#bkToc').addEventListener('click',e=>{const m=e.target.closest('[data-bkbm]');
-  if(m){const p=m.dataset.bkbm.split(':');BKC.tocOn=false;$('#bkToc').hidden=true;bkJumpTo(+p[0],+p[1]);return}
-  const b=e.target.closest('[data-bkch]');if(!b)return;
-  BKC.ch=+b.dataset.bkch;BKC.tocOn=false;$('#bkToc').hidden=true;bkRender();$('#bkView').scrollTop=0});
+$('#bkTocBtn').onclick=()=>{clearTimeout(bkYT);bkSaveY();BKC.under=true;bkTocSet(true);bkTocAt()};
+$('#bkToc').addEventListener('click',e=>{const q=k=>e.target.closest(k),m=q('[data-bkbm]'),d=q('[data-bkdl]'),x=q('[data-bkdel]'),b=q('[data-bkch]');
+  const go=()=>{BKC.via=BKC.via||!BKC.under;BKC.under=false};
+  if(d){bkDownload(BKC.cat.books.find(b=>b.id===d.dataset.bkdl));return}
+  if(x){const id=x.dataset.bkdel;bkDel(id);bkClose();toast('حُذف الكتاب من الهاتف');return}
+  if(m){const p=m.dataset.bkbm.split(':');go();bkTocSet(false);bkJumpTo(+p[0],+p[1]);return}
+  if(q('#bkGo')){go();bkRead();return}
+  if(!b)return;go();
+  BKC.ch=+b.dataset.bkch;bkRead()});
+$('#bkToc').addEventListener('input',e=>{if(e.target.id!=='bkTf'||!BKC.book)return;const s=sNorm(e.target.value);let n=0;
+  $('#bkToc').querySelectorAll('[data-bkch]').forEach(r=>{const i=+r.dataset.bkch;r.hidden=!!s&&sNorm(BKC.book.chapters[i].title||'').indexOf(s)<0&&String(i+1)!==s;if(!r.hidden)n++});$('#bkTn').hidden=n>0});
 /* تحديد نص في كتاب → شريط تحديد، والاقتباس بيفتح بنص التحديد الحالي */
 let bkSelT=0;
 /* دوسة على فقرة (حديث/آية) بتختارها كلها، فالنسخ والاقتباس والمشاركة من غير تحديد بالإصبع */
@@ -7655,8 +7741,8 @@ function bkSelBar(){
   b.hidden=!bkSelNow();
   const hlb=b.querySelector('[data-bksel="hl"]');if(hlb){const pk=BKC.pick>=0&&!bkSelRaw();hlb.hidden=!pk;if(pk)hlb.textContent=bkHlOf(BKC.ch,BKC.pick)?'تعديل التظليل':'تظليل'}
   const bmb=b.querySelector('[data-bksel="bm"]');if(bmb){const pk=BKC.pick>=0&&!bkSelRaw();bmb.hidden=!pk;if(pk)bmb.textContent=bkBmHas(BKC.ch,BKC.pick)?'إزالة العلامة':'علامة'}
-  const bar=document.querySelector('#bookReader .bkbar'),cr=$('#bkCr');
-  if(!b.hidden&&bar)b.style.bottom=(bar.offsetHeight+(cr&&!cr.hidden?cr.offsetHeight:0)+10)+'px'}
+  const bar=document.querySelector('#bookReader .bkbar');
+  if(!b.hidden&&bar)b.style.bottom=(bar.offsetHeight+10)+'px'}
 $('#bkView').addEventListener('click',e=>{
   if(bkSelRaw())return;
   const p=e.target.closest('#bkView > p');if(!p){if(BKC.pick>=0)bkSelHide();return}
@@ -8465,7 +8551,8 @@ const WN={v:198,items:[
 ["رمضان: «يومك في رمضان» يرافقك من السحور إلى القيام، وكل عمل في وقته.","رمضان: «يومكِ في رمضان» يرافقكِ من السحور إلى القيام، وكل عمل في وقته."],
 ["ختمة رمضان: إن فاتك يوم وُزّع الباقي وحده على ما بقي من الشهر.","ختمة رمضان: إن فاتكِ يوم وُزّع الباقي وحده على ما بقي من الشهر."],
 ["برنامج لكل ليلة من العشر الأواخر، و«حصادك في رمضان» صورة جاهزة للمشاركة.","برنامج لكل ليلة من العشر الأواخر، و«حصادكِ في رمضان» صورة جاهزة للمشاركة."],
-["كتابان جديدان في «مكتبة أوبة»: «رياض الصالحين» و«أحاديث رمضان مع شرحها»."],
+["المكتبة بشكل جديد: صفحة لكل كتاب بفهرسه، وقراءة أهدأ، وبحث يعرض النص بتشكيله."],
+["أربعة كتب جديدة: «رياض الصالحين»، و«أحاديث رمضان مع شرحها»، و«المختصر في التفسير»، و«تفسير السعدي»."],
 ["«سمّعني» أسهل: ابدأ من أول صفحة الحفظ دون خطة، أو اضغط على أي آية في المصحف ثم «سمّعني من هنا».","«سمّعيني» أسهل: ابدئي من أول صفحة الحفظ دون خطة، أو اضغطي على أي آية في المصحف ثم «سمّعيني من هنا»."],
 ["رجوع التلاوة وحدها من موضعها بعد انتهاء الأذان."]],old:[
 ["«سمّعني» في صفحة الحفظ: اقرأ من حفظك، ويهتز الهاتف عند الكلمة التي تنساها أو تبدّلها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتك لا يخرج من هاتفك.","«سمّعيني» في صفحة الحفظ: اقرئي من حفظكِ، ويهتز الهاتف عند الكلمة التي تنسينها أو تبدّلينها. يعمل بلا إنترنت بعد تنزيل ملف واحد، وصوتكِ لا يخرج من هاتفكِ."],
@@ -8911,23 +8998,31 @@ $('#skimPg').addEventListener('keydown',e=>{if(e.key==='Enter')lbGotoPage(nInt($
 /* تحميل الوضع الليلي المحفوظ */
 try{if(localStorage.getItem('libNight')==='1')lbNightSet(true)}catch(e){}
 /* بحث «مكتبة أوبة»: على النص نفسه، بنفس تجاهل التشكيل والهمزات */
-/* بحث في كتاب واحد بنص مطبَّع (s من sNorm)، ويقف عند lim نتيجة؛ n = عدد كل المطابقات */
+/* بحث في كتاب واحد بنص مطبَّع (s من sNorm)، ويقف عند lim نتيجة؛ n = عدد كل المطابقات.
+   الكلمة الكاملة («صوم»، «والصوم») قبل اللي الحروف دي جزء منها («خصومة»)، ولو الجملة كلها مش موجودة بنجيب اللي فيه كل كلماتها */
+const bkTxt=it=>(it.t||'')+' '+(it.s||'')+' '+(it.f||'')+' '+(it.h?it.h.join(' '):'');
+const BKTN=new WeakMap();
 function bkFind(b,s,lim){
-  const out=[];let n=0;if(!b||!s)return {out,n};
-  (b.chapters||[]).forEach((ch,ci)=>{
-    (ch.items||[]).forEach((it,ii)=>{
-      const t=sNorm((it.t||'')+' '+(it.s||'')+' '+(it.f||'')+' '+(it.h?it.h.join(' '):''));
-      const at=t.indexOf(s);
-      if(at<0)return;n++;
-      if(out.length<lim)out.push({ch:ci,it:ii,t:(it.t||'').slice(0,120),hit:t.slice(Math.max(0,at-30),at+s.length+40)});
-    });
-  });
-  return {out,n};
+  const A=[],Z=[];if(!b||!s)return {out:A,n:0};const keep=b===BKC.book;
+  const w=s.split(' ').filter(Boolean),rx=new RegExp('(?:^| )(?:[وف]?(?:ال|لل|[بك]ال|[بلك])?)?'+s.replace(/[^\u0600-\u06FFa-z0-9 ]/g,'')+'(?: |$)');
+  const run=hit=>(b.chapters||[]).forEach((ch,ci)=>(ch.items||[]).forEach((it,ii)=>{
+    let t=keep&&BKTN.get(it);if(!t){t=sNorm(bkTxt(it));if(keep)BKTN.set(it,t)}
+    if(hit(t))(rx.test(t)?A:Z).push({ch:ci,it:ii})}));
+  run(t=>t.indexOf(s)>=0);
+  if(!A.length&&!Z.length&&w.length>1)run(t=>w.every(x=>t.indexOf(x)>=0));
+  return {out:A.concat(Z).slice(0,lim),n:A.length+Z.length};
 }
-function bkSearch(q){
-  const s=sNorm(q);if(s.length<2)return [];
-  return bkFind(BKC.book,s,60).out;
-}
+/* مقطع النتيجة من نص الكتاب نفسه بحروفه وتشكيله (كان بيتعرض النص المطبَّع: «ابواب الجنه»)، والكلمة متعلّمة */
+function bkSnip(it,s){
+  const W=(bkTkOff()?bkNoTk(bkTxt(it)):bkTxt(it)).split(/\s+/).filter(Boolean),N=W.map(sNorm),w=s.split(' ');let a=-1,z=-1,p=0,j=' '+N.filter(Boolean).join(' '),k=j.indexOf(' '+s);
+  if(k<0)k=j.indexOf(s)-1;
+  if(k>=-1&&j.indexOf(s)>=0){for(let i=0;i<N.length;i++){if(!N[i])continue;const e=p+1+N[i].length;if(a<0&&e>k+1)a=i;if(e>=k+1+s.length){z=i;break}p=e}}
+  const on=(x,i)=>(i>=a&&i<=z&&a>=0)||(N[i]&&(w.length>1&&a>=0?N[i].indexOf(s)>=0:w.some(q=>q.length>1&&N[i].indexOf(q)>=0)));
+  if(a<0){a=Math.max(0,N.findIndex(x=>w.some(q=>q.length>1&&x.indexOf(q)>=0)));z=-1}
+  const from=Math.max(0,a-7),to=Math.min(W.length,from+26);
+  return (from?'…':'')+W.slice(from,to).map((x,i)=>on(x,i+from)?'<mark>'+esc(x)+'</mark>':esc(x)).join(' ')+(to<W.length?'…':'')}
+const bkHitRow=(b,r,s,at)=>{const c=b.chapters[r.ch],it=c.items[r.it],m=!it.n&&BKNX.exec(it.t||''),no=it.n||(m&&NUM(m[1]));
+  return `<button type="button" class="srow bkr" ${at}><span class="spg">${esc(c.title||'')}${no&&!it.f?' · '+AR(no):''}</span><span class="stx">${bkSnip(it,s)}</span></button>`};
 /* الوصول لموضع في الكتاب المفتوح، مع تظليل خفيف للفقرة */
 function bkJumpTo(ci,ii){
   BKC.ch=ci;bkRender();
@@ -8949,7 +9044,7 @@ async function bkGSearch(q){
   if(s.length<2){box.innerHTML='<p class="sub">'+G('اكتب حرفين','اكتبي حرفين')+' على الأقل.</p>';return}
   const books=BKC.cat.books,parts=[];
   const tm=books.filter(b=>sNorm(b.title+' '+(b.author||'')).indexOf(s)>=0);
-  if(tm.length)parts.push('<div class="bkghd">الكتب</div>'+tm.map(b=>`<button type="button" class="srow" data-bkgbook="${esc(b.id)}"><span class="spg">${esc(b.title)}</span>${b.author?`<span class="stx">${esc(b.author)}</span>`:''}</button>`).join(''));
+  if(tm.length)parts.push('<div class="bkghd">الكتب</div>'+tm.map(b=>`<div class="card note bkrow"><button type="button" class="bkgo" data-bkgbook="${esc(b.id)}">${bkCover(b)}<span class="bx"><strong>${esc(b.title)}</strong>${b.author?`<span class="sub">${esc(b.author)}</span>`:''}</span><span class="sc">‹</span></button></div>`).join(''));
   const have=books.filter(b=>b.builtin||(BKC.have&&BKC.have.has(b.id)));
   const paint=(st)=>{if(tok!==BKG.tok)return;
     box.innerHTML=parts.join('')+(st?`<p class="sub">${st}</p>`:'')};
@@ -8958,9 +9053,10 @@ async function bkGSearch(q){
     paint('جارٍ البحث في «'+esc(b.title)+'»…');await bkGwait();if(tok!==BKG.tok)return;
     let bk=null;try{bk=await bkGBook(b)}catch(e){bk=null}
     if(tok!==BKG.tok)return;if(!bk)continue;
-    const r=bkFind(bk,s,20);bk=null;if(!r.n)continue;hits+=r.n;
-    parts.push(`<div class="bkghd">${esc(b.title)} · ${AR(r.n)}${r.n>r.out.length?' (أول '+AR(r.out.length)+')':''}</div>`+
-      r.out.map(x=>`<button type="button" class="srow" data-bkgo="${esc(b.id)}:${x.ch}:${x.it}"><span class="stx">…${esc(x.hit)}…</span></button>`).join(''));
+    const r=bkFind(bk,s,5);if(!r.n)continue;hits+=r.n;
+    parts.push(`<div class="bkghd">${esc(b.title)}<small>${bkN(r.n,'نتيجة')}</small></div>`+
+      r.out.map(x=>bkHitRow(bk,x,s,`data-bkgo="${esc(b.id)}:${x.ch}:${x.it}"`)).join('')+
+      (r.n>r.out.length?`<button type="button" class="btn ghost sm" data-bkgall="${esc(b.id)}">كل النتائج في «${esc(b.title)}»</button>`:''));bk=null;
   }
   const notDl=books.some(b=>!b.builtin&&!(BKC.have&&BKC.have.has(b.id)));
   paint([(!hits&&!tm.length)?'لا توجد نتائج.':'',notDl?'يشمل البحث نصوص الكتب المنزَّلة على الجهاز فقط.':''].filter(Boolean).join(' '));
@@ -8971,27 +9067,37 @@ $('#bkGq').addEventListener('input',()=>{if(!$('#bkGq').value.trim())bkGClear()}
 $('#bkGres').addEventListener('click',async e=>{
   const g=e.target.closest('[data-bkgo]'),t=e.target.closest('[data-bkgbook]');
   if(t){const id=t.dataset.bkgbook,b=BKC.cat.books.find(x=>x.id===id);if(!b)return;
-    if(b.builtin||(BKC.have&&BKC.have.has(id)))bkOpenBook(id);else{$('#bkGq').value='';bkGClear();bkDownload(b)}return}
+    bkPage(id);return}
+  const all=e.target.closest('[data-bkgall]');if(all){const q=$('#bkGq').value;if(await bkOpenBook(all.dataset.bkgall)===1){bkSearchOpen(q)}return}
   if(!g)return;const p=g.dataset.bkgo.split(':'),id=p[0],ci=+p[1],ii=+p[2];
   if(await bkOpenBook(id)===1)bkJumpTo(ci,ii)});
 
 /* ---------- بحث «مكتبة أوبة» ---------- */
-$('#bkSearchB').addEventListener('click',()=>{$('#bkSearchOv').hidden=false;$('#bkSq').value='';$('#bkSres').innerHTML='';setTimeout(()=>{try{$('#bkSq').focus()}catch(e){}},120)});
+/* نفس الكتاب: آخر بحث ونتايجه بيفضلوا، فيرجع لهم بعد ما يفتح نتيجة */
+let bkSqT=0,bkSqN=60;
+function bkSearchOpen(q){const i=$('#bkSq');$('#bkSearchOv').hidden=false;
+  if(q!=null||BKC.sq!==BKC.book.id){i.value=q||'';$('#bkSres').innerHTML='';if(q)bkSearchRun(q)}BKC.sq=BKC.book.id;
+  if(!i.value)setTimeout(()=>{try{i.focus()}catch(e){}},120)}
+$('#bkSearchB').addEventListener('click',()=>{if(BKC.book)bkSearchOpen()});
 $('#bkSearchX').addEventListener('click',()=>{$('#bkSearchOv').hidden=true});
-$('#bkSqGo').addEventListener('click',()=>bkSearchRun($('#bkSq').value));
-$('#bkSq').addEventListener('keydown',e=>{if(e.key==='Enter')bkSearchRun($('#bkSq').value)});
-function bkSearchRun(q){
-  const out=bkSearch(q),box=$('#bkSres');
-  if(sNorm(q).length<2){box.innerHTML='<p class="sub">'+G('اكتب حرفين','اكتبي حرفين')+' على الأقل.</p>';return}
-  box.innerHTML=out.length?out.map(r=>`<button type="button" class="srow" data-bkjump="${r.ch}:${r.it}">
-      <span class="spg">${esc(BKC.book.chapters[r.ch].title||'')}</span>
-      <span class="stx">…${esc(r.hit)}…</span></button>`).join('')
-    :'<p class="sub">لا توجد نتائج في هذا الكتاب.</p>';
+$('#bkSqGo').addEventListener('click',()=>{bkSearchRun($('#bkSq').value);$('#bkSq').blur()});
+$('#bkSq').addEventListener('keydown',e=>{if(e.key==='Enter'){bkSearchRun($('#bkSq').value);$('#bkSq').blur()}});
+$('#bkSq').addEventListener('input',()=>{clearTimeout(bkSqT);const q=$('#bkSq').value;if(sNorm(q).length<2){$('#bkSres').innerHTML='';return}bkSqT=setTimeout(()=>{if(BKC.book)bkSearchRun(q)},450)});
+function bkSearchRun(q,more){
+  clearTimeout(bkSqT);const s=sNorm(q),box=$('#bkSres'),B=BKC.book;if(!B)return;
+  if(s.length<2){box.innerHTML='<p class="sub">'+G('اكتب حرفين','اكتبي حرفين')+' على الأقل.</p>';return}
+  bkSqN=more?bkSqN+60:60;const {out,n}=bkFind(B,s,bkSqN),ch=B.chapters.map((c,i)=>i).filter(i=>sNorm(B.chapters[i].title||'').indexOf(s)>=0).slice(0,5),top=box.scrollTop;
+  box.innerHTML=(ch.length?'<div class="bkghd">في الفهرس</div>'+ch.map(i=>`<button type="button" class="bkch" data-bkjch="${i}"><span class="cn">${AR(i+1)}</span><span class="cx"><b>${esc(B.chapters[i].title)}</b></span><span class="sc" aria-hidden="true">‹</span></button>`).join(''):'')+
+    (n?`<div class="bkghd">في النص<small>${bkN(n,'نتيجة')}</small></div>`+out.map(r=>bkHitRow(B,r,s,`data-bkjump="${r.ch}:${r.it}"`)).join('')+(n>out.length?'<button type="button" class="btn ghost" data-bkmore>عرض المزيد</button>':'')
+    :ch.length?'':'<p class="sub">لا توجد نتائج في هذا الكتاب.</p>');box.scrollTop=more?top:0;
 }
 $('#bkSres').addEventListener('click',e=>{
-  const b=e.target.closest('[data-bkjump]');if(!b||!BKC.book)return;
+  if(!BKC.book)return;if(e.target.closest('[data-bkmore]')){bkSearchRun($('#bkSq').value,1);return}
+  const j=e.target.closest('[data-bkjch]'),go=()=>{if(BKC.tocOn){BKC.via=BKC.via||!BKC.under;BKC.under=false;bkTocSet(false)}$('#bkSearchOv').hidden=true};
+  if(j){go();BKC.ch=+j.dataset.bkjch;bkRender();$('#bkView').scrollTop=0;return}
+  const b=e.target.closest('[data-bkjump]');if(!b)return;
   const p=b.dataset.bkjump.split(':'),ci=+p[0],ii=+p[1];
-  $('#bkSearchOv').hidden=true;bkJumpTo(ci,ii);
+  go();bkJumpTo(ci,ii);
 });
 /* أيقونات شريط الأدوات */
 (function(){const m={libBack:'back',libFlowB:'flow',libBmB:'bm',libSearchB:'search',libQkB:'quotes',libNightB:'night',libCropB:'crop'};

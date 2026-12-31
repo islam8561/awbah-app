@@ -212,7 +212,7 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
 async function books(p,step){await step('كتاب أوبة: فتح',`(LBM='awbah',renderLibMode(),1)`,900);
     await p.ev(`(async()=>{const m=BKC.cat.books.find(x=>!x.builtin&&/adab|nawawi|riyad/.test(x.id+x.file))||BKC.cat.books.find(x=>x.builtin)||BKC.cat.books[0];if(!m.builtin){const r=await fetch(BKBASE+m.file);const t=await r.text();await lbIdb('readwrite',s=>s.put(t,m.id),'b')}await bkOpenBook(m.id);return m.id})()`).catch(e=>console.log('! كتاب: '+e.message.split('\n')[0]));await H.sleep(600);
     await step('كتاب أوبة: نص',`(()=>{const p=$('#bkView').children;p[1]&&p[1].classList.add('bkpick');p[2]&&p[2].classList.add('bkhit');if(p[3])p[3].dataset.hl='y';if(p[4])p[4].dataset.hl='g';if(p[5])p[5].classList.add('bkbm');BKC.pick=0;BKC.pickY=$('#bkView').scrollTop;bkSelBar()/* زي ضغطة المستخدم: هي اللي بتظبط مكان البار */;return 1})()`,300,`bkSelHide()`);
-    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);BKC.tocOn=true;$('#bkToc').hidden=false;bkToc();return 1})()`,300,`(BKC.tocOn=false,$('#bkToc').hidden=true,1)`);
+    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);bkTocSet(true);return 1})()`,300,`(bkTocSet(false),1)`);
     await step('كتاب أوبة: بحث',`(()=>{$('#bkSearchOv').hidden=false;bkSearchRun('الله');return 1})()`,400,`($('#bkSearchOv').hidden=true,bkClose(),1)`);
     await step('كتاب أوبة: بحث عام',`(bkGSearch('مسلم'),1)`,1200,'bkGClear()')}
 function extras(){const o={'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf'))},d=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(d))o['/books/'+f]=fs.readFileSync(path.join(d,f));return o}

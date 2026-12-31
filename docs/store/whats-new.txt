@@ -1,14 +1,14 @@
 <ar>
 • رمضان: «يومك في رمضان» من السحور إلى القيام، وختمة توزّع ما فاتك وحدها، وبرنامج للعشر الأواخر.
-• كتابان جديدان: «رياض الصالحين» و«أحاديث رمضان مع شرحها».
+• المكتبة بشكل جديد وبحث أوضح، وأربعة كتب جديدة، منها «رياض الصالحين» و«تفسير السعدي».
 • «سمّعني» أسهل: ابدأ التسميع من أول صفحة الحفظ دون خطة، أو من أي آية في المصحف.
 • التلاوة تعود وحدها من موضعها بعد انتهاء الأذان.
 • رقم الإصدار أوضح في الإعدادات.
 • عودة الدعم لأجهزة خرجت من التحديث السابق.
 </ar>
 <en-US>
-• Ramadan: your day from suhoor to night prayer, a khatma plan that adjusts when you miss a day, and a last ten nights program.
-• Two new books: Riyad as-Salihin, and Ramadan hadiths explained.
+• Ramadan: your day from suhoor to night prayer, a khatma plan that adjusts to missed days, and a last ten nights program.
+• A redesigned library with clearer search and four new books.
 • "Listen to me" is easier to reach: from the top of the memorization page, or from any verse.
 • Recitation comes back by itself, from where it stopped, after the adhan ends.
 • A clearer version number in settings.
