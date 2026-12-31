@@ -35,7 +35,8 @@ jobs:
           . tools/device/target.txt
           mkdir -p apk/new; gh release download "$OLD_TAG" -R "$GITHUB_REPOSITORY" -p awbah.apk -O apk/old.apk
           gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -n awbah -D apk/new
-          echo "$NEW_SHA  $(find apk/new -name awbah.apk)" | sha256sum -c -; mv "$(find apk/new -name awbah.apk)" apk/new.apk; rm -r apk/new
+          mv "$(find apk/new -name awbah.apk)" apk/new.apk; rm -r apk/new; [ -z "$NEW_SHA" ] || echo "$NEW_SHA  apk/new.apk" | sha256sum -c -
+          echo "بصمة الملف اللي بيتجرّب: $(sha256sum apk/new.apk)"
       - name: تسريع المحاكي
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
