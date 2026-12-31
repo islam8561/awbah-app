@@ -2,6 +2,16 @@
  "v": 3,
  "books": [
   {
+   "id": "hadeethenc-ramadan",
+   "title": "أحاديث رمضان مع شرحها",
+   "author": "موسوعة الأحاديث النبوية",
+   "cat": "رمضان",
+   "file": "hadeethenc-ramadan.json",
+   "size": 208305,
+   "license": "متاحة مجانًا من hadeethenc.com (بلا رخصة مكتوبة)",
+   "credit": "النص والشرح من «موسوعة الأحاديث النبوية» — hadeethenc.com (متاحة مجانًا)"
+  },
+  {
    "id": "bukhari",
    "title": "صحيح البخاري",
    "author": "البخاري",
@@ -98,6 +108,16 @@
    "license": "ملك عام (Unlicense)",
    "credit": "النص من fawazahmed0/hadith-api — ملك عام (Unlicense)",
    "ver": 2
+  },
+  {
+   "id": "riyad",
+   "title": "رياض الصالحين",
+   "author": "الإمام النووي",
+   "cat": "الآداب والأخلاق",
+   "file": "riyad.json",
+   "size": 1110366,
+   "license": "CC BY-SA 4.0",
+   "credit": "النص من ويكي مصدر — ar.wikisource.org — CC BY-SA 4.0، مع تصحيح أخطاء النقل بمقابلته بطبعات الكتاب"
   },
   {
    "id": "adabmufrad",
