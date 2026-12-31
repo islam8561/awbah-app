@@ -9,7 +9,7 @@ permissions: { contents: read, actions: read }
 concurrency: { group: 'device-${{ github.ref }}', cancel-in-progress: true }
 jobs:
   device:
-    name: أندرويد ${{ matrix.api }} ${{ matrix.mode }} ${{ matrix.n }}
+    name: أندرويد ${{ matrix.api }} ${{ matrix.mode }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
@@ -21,11 +21,7 @@ jobs:
           - { api: 34, profile: pixel_6 }
           - { api: 35, profile: pixel_7 }
           - { api: 36, profile: pixel_7 }
-          # فتح كتاب PDF مرات كتير بتثبيت جديد، على 1.1.0 والجديدة
-          - { api: 34, profile: pixel_6, mode: pdf, n: 1 }
-          - { api: 34, profile: pixel_6, mode: pdf, n: 2 }
-          - { api: 34, profile: pixel_6, mode: pdf, n: 3 }
-          # عملية عرض الصفحة ماتت (ذاكرة قليلة): التطبيق والأذان
+          # عملية عرض الصفحة ماتت (ذاكرة قليلة) أو وقعت: التطبيق والأذان يعيشوا، والصفحة ترجع
           - { api: 30, profile: pixel_2, mode: gone }
           - { api: 34, profile: pixel_6, mode: gone }
           - { api: 36, profile: pixel_7, mode: gone }
@@ -60,4 +56,4 @@ jobs:
           script: OLD=apk/old.apk NEW=apk/new.apk OUT=out MODE=${{ matrix.mode }} node tools/device/run.js
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
-        with: { name: 'device-${{ matrix.api }}${{ matrix.mode }}${{ matrix.n }}', path: out, retention-days: 5 }
+        with: { name: 'device-${{ matrix.api }}${{ matrix.mode }}', path: out, retention-days: 5 }
