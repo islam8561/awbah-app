@@ -24,8 +24,42 @@ public class MainActivity extends BridgeActivity {
         // which pushed the Madina mushaf lines (laid out for an exact size) past the screen edges.
         // The app has its own size setting instead (and starts from the phone's size: see fontScale()).
         try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception ignored) {}
+        watchPage();
         fixBarsBeforeAndroid15();
     }
+
+    // (٣١ ديسمبر ٢٠٢٦) عملية عرض الصفحة (WebView renderer) ممكن تموت لوحدها: أندرويد قفلها عشان الذاكرة قليلة، أو وقعت. ولو التطبيق
+    // ما قالش «اتعاملت»، الـWebView نفسه بيقفل التطبيق كله (Chromium: aw_browser_terminator.cc)، ومعاه الأذان والذكر والإقامة لأنهم في نفس العملية.
+    // الصفحة الميتة ما بتتصلحش ولازم تتشال (WebViewClient.onRenderProcessGone). قدام المستخدم: واحدة جديدة مكانها على طول.
+    // وفي الخلفية: نشيلها ونستنى لحد ما يرجع، عشان ما نحمّلش الصفحة تاني والذاكرة أصلًا قليلة. ولو ماتت ٤ مرات في دقيقة نقفل الشاشة بدل ما نلفّ في دايرة.
+    private boolean dead = false;
+    private static final long[] GONE = new long[3];
+    private void watchPage() {
+        try {
+            getBridge().addWebViewListener(new com.getcapacitor.WebViewListener() {
+                @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d) { return pageGone(v); }
+            });
+        } catch (Exception ignored) {}
+    }
+    private boolean pageGone(android.webkit.WebView v) {
+        dead = true;
+        volCount = false;
+        android.util.Log.w("awbah", "page process gone");
+        try { MediaService.halt(); } catch (Exception ignored) {}      // التلاوة كانت طالعة من الصفحة: إشعارها ما يفضلش لوحده
+        try {
+            if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v);
+            v.destroy();
+        } catch (Exception ignored) {}
+        if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) freshPage();
+        return true;
+    }
+    private void freshPage() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean loop = GONE[0] > 0 && now - GONE[0] < 60000L;
+        GONE[0] = GONE[1]; GONE[1] = GONE[2]; GONE[2] = now;
+        if (loop) finish(); else recreate();
+    }
+    @Override public void onStart() { super.onStart(); if (dead) freshPage(); }
 
     // Android 15+ draws the app under the status bar and the button bar, and the SystemBars plugin
     // leaves room for them: that stays as it is.
