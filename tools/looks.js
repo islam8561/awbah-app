@@ -24,7 +24,7 @@ const GREENISH=new Set(['awbah','teal','sky']);
 const EXT=[['[disabled],[aria-disabled=true]','زرار متوقّف: WCAG 1.4.3 بيستثنيه'],['.zk.done','ذكر اكتمل: بيبهت عشان العين تروح للي بعده'],['.hfopt.off','اختيار اتقفل بعد الإجابة'],
  ['.sebha.dark p,.sebha.dark .big,.sebha.dark .meta,.sebha.dark .hint2','«شاشة داكنة»: العدّ باللمس، والشاشة سودا عشان ما تشدّش العين'],['.khc .bar i','شريط الختمة باللون اللي المستخدم اختاره، والنسبة مكتوبة جنبه'],['.hvc .pl','رسمة النبتة ورا كارت الحصاد']];
 /* أخضر عن قصد في أي مظهر */
-const EXG=[['.wgSample','عيّنة الودجت تعرض لون الودجت المستقل عن مظهر التطبيق'],['.khbm,.khc .bar i','لون الختمة اللي المستخدم اختاره'],['.lqc[data-hl]','لون التظليل اللي المستخدم اختاره'],['#onb','شاشات البداية: بتظهر مرة واحدة بألوان أوبة، قبل ما المستخدم يختار مظهر'],['#shTh','أشكال بطاقة المشاركة'],['.ssw','عيّنات «اللون» نفسها'],['.hlcol','ألوان التظليل نفسها'],['.tkth','ألوان قائمة المهام نفسها'],['.tick.us','مكتوب تحتها «والخضراء = اقتباساتك»']];
+const EXG=[['.wgSample','عيّنة الودجت تعرض لون الودجت المستقل عن مظهر التطبيق'],['.khbm,.khc .bar i','لون الختمة اللي المستخدم اختاره'],['.lqc[data-hl],#bkView p[data-hl]','لون التظليل اللي المستخدم اختاره'],['#onb','شاشات البداية: بتظهر مرة واحدة بألوان أوبة، قبل ما المستخدم يختار مظهر'],['#shTh','أشكال بطاقة المشاركة'],['.ssw','عيّنات «اللون» نفسها'],['.hlcol','ألوان التظليل نفسها'],['.tkth','ألوان قائمة المهام نفسها'],['.tick.us','مكتوب تحتها «والخضراء = اقتباساتك»']];
 
 /* ===== جوّه الصفحة ===== */
 const PAGE=({EXT,EXG})=>{
@@ -210,10 +210,13 @@ function report(all){const T={},G={},S=new Set(),X={},SK=[];let sc=0;for(const a
   if(Object.keys(X).length)console.log('\nمقصود ومش محسوب: '+Object.entries(X).map(([k,n])=>k+' ('+n+')').join(' · '))}
 /* قارئ «مكتبة أوبة» بكتاب حقيقي: نص، فقرة مختارة، نتيجة بحث، تظليل، فهرس، بحث */
 async function books(p,step){await step('كتاب أوبة: فتح',`(LBM='awbah',renderLibMode(),1)`,900);
-    await p.ev(`(async()=>{const m=BKC.cat.books.find(x=>!x.builtin&&/adab|nawawi|riyad/.test(x.id+x.file))||BKC.cat.books.find(x=>x.builtin)||BKC.cat.books[0];if(!m.builtin){const r=await fetch(BKBASE+m.file);const t=await r.text();await lbIdb('readwrite',s=>s.put(t,m.id),'b')}await bkOpenBook(m.id);return m.id})()`).catch(e=>console.log('! كتاب: '+e.message.split('\n')[0]));await H.sleep(600);
+    await p.ev(`(async()=>{const m=BKC.cat.books.find(x=>x.id==='riyad')||BKC.cat.books.find(x=>x.builtin)||BKC.cat.books[0];if(!m.builtin){const r=await fetch(BKBASE+m.file);const t=await r.text();await lbIdb('readwrite',s=>s.put(t,m.id),'b')}await bkOpenBook(m.id);return m.id})()`).catch(e=>console.log('! كتاب: '+e.message.split('\n')[0]));await H.sleep(600);
     await step('كتاب أوبة: نص',`(()=>{const p=$('#bkView').children;p[1]&&p[1].classList.add('bkpick');p[2]&&p[2].classList.add('bkhit');if(p[3])p[3].dataset.hl='y';if(p[4])p[4].dataset.hl='g';if(p[5])p[5].classList.add('bkbm');BKC.pick=0;BKC.pickY=$('#bkView').scrollTop;bkSelBar()/* زي ضغطة المستخدم: هي اللي بتظبط مكان البار */;return 1})()`,300,`bkSelHide()`);
-    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);bkTocSet(true);return 1})()`,300,`(bkTocSet(false),1)`);
+    await step('كتاب أوبة: حجم الخط',`($('#bkAa').click(),1)`,200,`($('#bkAa').click(),1)`);
+    await step('كتاب أوبة: فهرس',`(()=>{bkBmSave({[BKC.book.id]:[{c:0,i:0,at:1}]},BKC.book.id);bkTocSet(true);return 1})()`,300);
+    await step('كتاب أوبة: عن الكتاب',`(()=>{const d=$('#bkToc .bkabt');d.open=true;d.scrollIntoView({block:'center'});return 1})()`,200,`(bkTocSet(false),1)`);
     await step('كتاب أوبة: بحث',`(()=>{$('#bkSearchOv').hidden=false;bkSearchRun('الله');return 1})()`,400,`($('#bkSearchOv').hidden=true,bkClose(),1)`);
+    await step('مكتبة أوبة: تابع القراءة',`(BKC.have=BKC.have||new Set(),BKC.have.add('riyad'),renderAwbah(),scrollTo(0,0),1)`,300);
     await step('كتاب أوبة: بحث عام',`(bkGSearch('مسلم'),1)`,1200,'bkGClear()')}
 function extras(){const o={'/t.pdf':fs.readFileSync(path.join(__dirname,'upgrade/sample.pdf'))},d=path.join(__dirname,'../docs/books');for(const f of fs.readdirSync(d))o['/books/'+f]=fs.readFileSync(path.join(d,f));return o}
 async function run(){fs.mkdirSync(OUT,{recursive:true});
