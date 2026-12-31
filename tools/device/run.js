@@ -97,7 +97,7 @@ async function recite(tag, must, force) {
       ok(await until(() => P.ev(`LQ.list.some(q=>q.text==='خاطرة قبل الموت')`), 8000), 'والبيانات مكانها'); ok(await P.js(`Capacitor.Plugins.AwbahNative.takeGo().then(r=>typeof r.go==='string')`, 1), 'والصفحة الجديدة بتكلّم التطبيق') });
     await T('الصفحة وقعت', async () => { if (!P) await start(); await sleep(61000); const a = pid(), p = P; P = null; p.send('Page.crash', {}, 3000).catch(() => { }); await sleep(1500); p.close(); await back('وقعت', a) });
     await T('وهو بيختار ملف', async () => {
-      if (!P) await start(); await hide(); await P.js(`(document.querySelector('#libFile').click(),1)`); if (!await until(() => /documentsui/i.test(front()), 20000)) return info('شاشة اختيار الملف ما فتحتش', front()); const a = pid(); drop(); shot('picker'); ok(kill() > 0, 'اتقفلت وهو في شاشة اختيار الملف'); await sleep(3000);
+      if (!P || !mineUp()) { drop(); await start() } await hide(); await P.js(`(document.querySelector('#libFile').click(),1)`); if (!await until(() => /documentsui/i.test(front()), 20000)) return info('شاشة اختيار الملف ما فتحتش', front()); const a = pid(); drop(); shot('picker'); ok(kill() > 0, 'اتقفلت وهو في شاشة اختيار الملف'); await sleep(3000);
       for (let i = 0; i < 4 && /documentsui/i.test(front()); i++) { sh('input keyevent 4'); await sleep(1500) } await back('بيختار ملف', a) });
     await T('والأذان شغال في الخلفية', async () => {
       if (!P) await start(); await hide(); await P.js(`Capacitor.Plugins.AwbahNative.testAdhan({sec:15}).then(()=>1)`, 1); drop(); sh('input keyevent 3'); if (!ok(await until(adhan, 60000), 'الأذان بدأ')) return; await sleep(7000); const a = pid(), s = sound(), n = kill(); await sleep(5000); const b = pid(), s2 = sound();
