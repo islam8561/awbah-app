@@ -323,8 +323,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);ba
 .hvb{display:flex;gap:10px;flex-wrap:wrap}.hvc .hvb button{border-radius:14px;padding:0 20px;min-height:48px;font-weight:700}.hvc .hvb .g{background:var(--gold);color:#1d1606;border:0}.hvc .hvb .o{background:none;color:inherit;border:1px solid color-mix(in srgb,var(--onbrand) 45%,transparent)}
 .hvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hvg .card{padding:12px 16px 14px}.hvg .n{font-size:20px;color:var(--mute);line-height:1.35}.hvg .n b{font-size:32px;color:var(--act)}.hvg span{display:block;color:var(--mute);font-size:16px;line-height:1.5}.hvg em{display:block;font-style:normal;font-weight:700;font-size:15px;color:var(--teal2);line-height:1.5}
 #hvBody>.card{margin-top:12px}.hvd h3{display:flex;justify-content:space-between;align-items:baseline;font-size:19px}.hvd h3 small{font-weight:400;font-size:16px;color:var(--mute)}
-.hvx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:10px;text-align:center}.hvx span{height:64px;display:flex;align-items:flex-end}.hvx i{display:block;width:100%;min-height:3px;border-radius:7px 7px 2px 2px;background:var(--done)}.hvx i.z{background:var(--line)}.hvx i.g{background:var(--gold)}.hvx small{display:block;color:var(--mute);font-size:14px;margin-top:4px;white-space:nowrap}
-.hvt{line-height:1.9;font-size:17px}.hvm>div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.hvm>div:first-child{border-top:0}.hvm b{text-align:end}
+.hvx{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:10px;text-align:center}.hvx span{height:64px;display:flex;align-items:flex-end}.hvx i{display:block;width:100%;min-height:3px;border-radius:7px 7px 2px 2px;background:var(--done)}.hvx i.z{background:var(--line)}.hvx i.g{background:var(--gold)}.hvx small{display:block;color:var(--mute);font-size:14px;font-size:min(14px,calc(5vw / var(--uz,1)));margin-top:4px;white-space:nowrap}
+.hvm>div,.hvt>div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.hvm>div{gap:10px}.hvm>div:first-child,.hvt>div:first-child{border-top:0}.hvm b,.hvt b{text-align:end}.hvt>div{flex-wrap:wrap}.hvt b{padding-inline-start:10px}.hvt small{flex:0 0 100%;color:var(--mute);font-size:16px;line-height:1.6;text-wrap:pretty}
 #hvBody .btn{width:100%;margin-top:14px;min-height:54px;font-size:18px;border-radius:14px}
 .hvpv{display:block;margin:0 auto 16px;height:min(56vh,430px);height:min(calc(56vh / var(--uz,1)),430px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 8px 26px #0003;background:var(--teal)}#hvSheet .hvb .btn{min-height:52px;border-radius:14px;font-size:17px}#hvGo{flex:2 1 170px}#hvSv{flex:1 1 130px}
 .hdg{display:grid;place-items:center;text-decoration:none;margin:-10px -4px -10px -12px!important}.hdg[hidden]{display:none}.hdb{background:none;border:0;color:inherit;font-size:24px;width:48px;min-height:48px;margin:-10px -12px -10px -14px}
@@ -2460,15 +2460,18 @@ function hvWeek(){const T=today(),w=hvOf(T);return w===T?addD(T,-7):w}
 function hvData(ws){const T=today(),K=[0,1,2,3,4,5,6].map(n=>addD(ws,n)).filter(k=>k<=T),now=new Date();
   const o={ws,K,n:K.length,on:0,jm:0,qd:0,due:0,sab:0,mas:0,masN:0,qiyam:0,witr:0,wird:0,tb:0,rt:0,D:[],miss:{},any:0};
   K.forEach(k=>{const x=day(k),v=x.v,ud=udDay(k),t=k===T?ptimes(k):null;let on=0,due=0;
-    FARD.forEach(i=>{const s=+v[i.id]||0;if(s===1||s===2)on++;if(s===2)o.jm++;if(s===3)o.qd++;if(s)o.any=1;
+    FARD.forEach((i,n)=>{const s=+v[i.id]||0,nx=FARD[n+1];if(s===1||s===2)on++;if(s===2)o.jm++;if(s===3)o.qd++;if(s)o.any=1;
       /* النهارده لسه ما خلصش: اللي دخل وقتها أو اتسجّلت بس */
-      if(ud||(t&&t[i.id]>now&&!s))return;due++;if(s!==1&&s!==2)o.miss[i.id]=(o.miss[i.id]||0)+1});
-    if(ud)due=on;o.on+=on;o.due+=due;o.D.push({k,on,due,sc:score(k)});
+      if(ud||(t&&t[i.id]>now&&!s))return;due++;
+      /* واللي وقتها لسه ما خرجش (الصلاة اللي بعدها ما دخلتش) ما تتقالش عليها محتاجة اهتمام */
+      if(s!==1&&s!==2&&!(t&&!s&&!(nx&&t[nx.id]<=now)))(o.miss[i.id]=o.miss[i.id]||[]).push([k,s])});
+    if(ud)due=on;o.on+=on;o.due+=due;o.D.push({k,on,due,sc:Math.round(shown().reduce((a,i)=>a+(i.s!=='fard'&&applies(i,k)&&!(ud&&UDI.has(i.id))?frac(i,v[i.id]):0),0)*100)});
     if(v.a_sabah)o.sab++;if(v.a_masaa)o.mas++;if(!t||t.asr<=now||v.a_masaa)o.masN++;
     o.wird+=+v.wird||0;o.qiyam+=+v.qiyam||0;if(v.witr)o.witr++;
     const tb=x.tb||{};for(const id in tb)if(!TBLINK[id])o.tb+=+tb[id]||0;for(const id in TBLINK)o.tb+=Math.max(+tb[id]||0,+v[TBLINK[id]]||0)});
-  o.best=o.D.filter(d=>d.on).sort((a,b)=>b.on-a.on||b.sc-a.sc||(a.k<b.k?-1:1))[0]||null;
-  o.weak=FARD.map(i=>[i,o.miss[i.id]||0]).sort((a,b)=>b[1]-a[1])[0];if(!o.weak[1])o.weak=null;
+  /* أفضل أيامه: أكتر صلوات في وقتها، وبعدها أكتر أعمال تانية اتعملت (bx = كام يوم زيه في الصلاة ودي رجّحته عليهم). بالعدد مش بالنسبة: الجمعة أعمالها أكتر فنسبتها كانت بتقلّ. المتساويين كلهم */
+  const top=(L,f)=>{const m=Math.max(...L.map(f));return L.filter(d=>f(d)===m)},E=top(o.D.filter(d=>d.on),d=>d.on);o.best=top(E,d=>d.sc);o.bx=E.length-o.best.length;
+  o.weak=top(FARD.map(i=>[i,o.miss[i.id]||[]]).filter(x=>x[1].length),x=>x[1].length);
   try{const d=rtLoad().d;o.rt=K.reduce((a,k)=>a+(+d[k]||0),0)}catch(e){}
   if(o.sab||o.mas||o.tb||o.wird||o.qiyam||o.witr||o.rt)o.any=1;return o}
 const hvMon=(k,f)=>{const o=fmtS.resolvedOptions();return new Intl.DateTimeFormat(o.locale,f).format(pk(k))};
@@ -2490,8 +2493,14 @@ function renderHarvest(){const el=$('#hvBody');if(!HV.ws||HV.ws>today())HV.ws=hv
     +box(o.wird,null,plL(o.wird,['صفحة من القرآن','صفحتان من القرآن','صفحات من القرآن','صفحة من القرآن']),kp!=null?`<em>الختمة ${AR(kp)}٪</em>`:up(o.wird,pv.wird))+box(o.tb,null,plL(o.tb,['تسبيحة','تسبيحتان','تسبيحات','تسبيحة']),up(o.tb,pv.tb))
     +box(o.sab,o.n,'أذكار الصباح')+box(o.mas,o.masN,'أذكار المساء')+`</div>`;
   h+=`<div class="card hvd"><h3>الصلاة في وقتها يومًا بيوم<small>من ${AR(5)}</small></h3><div class="hvx">${[0,1,2,3,4,5,6].map(n=>{const k=addD(o.ws,n),d=o.D.find(x=>x.k===k),c=d?d.on:0,w=WDN[pk(k).getDay()];return`<div role="img" aria-label="${w}: ${d?AR(c)+' من '+AR(5):'لم يأتِ بعد'}"><span><i class="${c>=5?'g':c?'':'z'}" style="height:${c*20}%"></i></span><small>${w.replace(/^ال/,'')}</small></div>`}).join('')}</div></div>`;
-  const nt=[o.best&&`أفضل أيامك: <b>${WDN[pk(o.best.k).getDay()]}</b>`,o.weak?`يحتاج اهتمامًا: <b>صلاة ${o.weak[0].l}</b> (${o.weak[1]===1?'فاتت مرة':o.weak[1]===2?'فاتت مرتين':'فاتت '+AR(o.weak[1])+' '+plL(o.weak[1],['','','مرات','مرة'])})`:o.on?G('حافظت على الصلوات في وقتها، ما شاء الله','حافظتِ على الصلوات في وقتها، ما شاء الله'):''].filter(Boolean);
-  if(o.any&&nt.length)h+=`<div class="card hvt">${nt.join(' · ')}</div>`;
+  /* (١ يناير ٢٠٢٧، إسلام: «مش فاهم ازي افضل الايامك الاثنين وازي يحتاج اهتمامك») كل معلومة في سطر لوحدها وسببها تحتها. كانوا جملة واحدة، فاتقرت إن الاثنين نفسه
+     هو اللي محتاج اهتمام. واللي ما اتسجّلش ما يتقالش عليه «فات»: ممكن يكون صلّاها ونسي يسجّل */
+  const dy=(L,x)=>{const N=L.map(k=>WDN[pk(k).getDay()]);return x&&N.length===7?'أيام الأسبوع كلها':N.length>3?khCnt(N.length,'','','أيام','يومًا'):(x?'':['','يوم ','يومَي ','أيام '][N.length])+N.join(' و')},nt=[],w=o.weak,bn=o.best.length&&o.best[0].on;
+  if(bn)nt.push([G('أفضل أيامك','أفضل أيامكِ'),dy(o.best.map(d=>d.k),1),(bn>=5?'الصلوات الخمس في وقتها':khCnt(bn,'صلاة واحدة في وقتها','صلاتان في وقتهما','صلوات في وقتها','صلاة في وقتها'))+(o.bx?(['',' مثل يوم آخر',' مثل يومين آخرين'][o.bx]||' مثل أيام أخرى')+'، وبقية الأعمال أكثر':'')]);
+  /* صلاتين متساويتين: كل واحدة بسطرها. تلاتة وأكتر (زي يوم ما اتسجّلش خالص) = مفيش صلاة بعينها، والأعمدة فوق بتبيّن اليوم */
+  if(w.length<3)w.forEach(([i,M])=>{const L=q=>M.filter(x=>(x[1]===3)===q).map(x=>x[0]),u=L(false),q=L(true);nt.push([G('صلاة تحتاج إلى اهتمامك','صلاة تحتاج إلى اهتمامكِ'),i.l,[u.length&&G('لم تسجّلها ','لم تسجّليها ')+dy(u),q.length&&'كانت قضاءً '+dy(q)].filter(Boolean).join('، و')])});
+  if(!w.length&&o.on)nt.push([G('حافظت على الصلوات في وقتها، ما شاء الله','حافظتِ على الصلوات في وقتها، ما شاء الله')]);
+  if(o.any&&nt.length)h+=`<div class="card hvt">${nt.map(r=>`<div><span>${r[0]}</span>${r[1]?`<b>${r[1]}</b><small>${r[2]}</small>`:''}</div>`).join('')}</div>`;
   /* اللي مش في الصورة وكان في الحصاد القديم: بيظهر لو فيه بيانات بس */
   const m=[o.qd&&['صلوات قضاء',AR(o.qd)],o.qiyam&&['قيام الليل',khCnt(o.qiyam,'ركعة واحدة','ركعتان','ركعات','ركعة')],o.witr&&['الوتر',khCnt(o.witr,'ليلة واحدة','ليلتان','ليالٍ','ليلة')],o.rt>=60&&['القراءة في المكتبة',rtFmt(o.rt)]].filter(Boolean);
   if(m.length)h+=`<div class="card hvm">${m.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>`;
