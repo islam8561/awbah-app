@@ -1135,6 +1135,12 @@ body{padding-left:var(--sal);padding-right:var(--sar)}.top{margin-left:calc(-1*v
 .srow,.daysel label,#grSheet input,#grSheet select,#shOv input[type=text],#onb .olink,#onb .oskip{min-height:48px}#onb .oskip{min-width:48px}.srow{justify-content:center}
 .vnum{font-family:system-ui,Roboto,sans-serif}
 </style>
+<script>
+/* (1.1.1) ساعة الصفحة = ساعة الهاتف. قبل أي سطر بيستخدم الوقت: بنقارن فرق التوقيت عند مكوّن العرض باللي عند أندرويد (PageClock.java) من أول امبارح لشهر ونص
+   قدّام، ولو مختلفين بس بيتحمّل clock.js، وفيه السبب كله */
+window.clkOff=function(){try{var L=JSON.parse(window.AwbahClock.list()),n=Date.now(),i,k,t;for(i=-2;i<46;i++){t=n+i*864e5;for(k=L.length-1;k&&t<L[k][0];)k--;if(new Date(t).getTimezoneOffset()!==-L[k][1])return L}}catch(e){}return 0};
+window.CLK=clkOff();if(window.CLK)document.write('<script src="clock.js"><\/script>')
+</script>
 <script src="firebase-config.js"></script>
 <script>
 /* (1.1.1) مكوّن عرض قديم بياخد نفس المكتبات مكتوبة بعلامات أقدم (tools/vendor-old.js). السؤال هنا قبل تحميل أي مكتبة: محرّك PDF القديم بيضيف الدوال دي بنفسه.
@@ -2236,7 +2242,8 @@ const nowTurn=()=>{if(S.view==='today'&&nowP()!==NWP)renderToday(true)};
 function nowSync(){nowTurn();ptLine();if(S.view==='alarms'||S.view==='qibla')prAuto();if(S.view==='ramadan')smTick();if(S.view==='tasks')drawLater('#tkRoot',renderTasks);skyUpdate()}
 /* سافر أو الساعة اتغيّرت (صيفي/شتوي): كل اللي محسوب بالمنطقة القديمة بيتعمل من جديد. tzn = آخر منطقة شفناها، عشان نعرف حتى لو التطبيق كان مقفول وقت السفر */
 const TZ={z:tzNow(),o:new Date().getTimezoneOffset(),mv:0};try{const z=localStorage.getItem('tzn');TZ.mv=z&&z!==TZ.z?1:0;localStorage.setItem('tzn',TZ.z)}catch(e){}
-function tzCheck(back){const z=tzNow(),o=new Date().getTimezoneOffset(),mv=z!==TZ.z;if(!mv&&o===TZ.o)return;TZ.z=z;TZ.o=o;try{localStorage.setItem('tzn',z)}catch(e){}
+function tzCheck(back){if(window.CLKON&&clkOff())return location.reload();/* clock.js شغال، وساعة الهاتف اتغيّرت (سافر مثلًا) */
+  const z=tzNow(),o=new Date().getTimezoneOffset(),mv=z!==TZ.z;if(!mv&&o===TZ.o)return;TZ.z=z;TZ.o=o;try{localStorage.setItem('tzn',z)}catch(e){}
   numFmts();PTc={};NRc=BDc=null;ocNext.k=ramNext.k='';
   if(!dayFlip(back)){renderToday(true);drawLater('#ptFull,#qbSet',renderPrayer);natPrayer();if(S.view==='ramadan')route()}
   if(mv)tzMoved()}
@@ -2464,7 +2471,7 @@ function hvData(ws){const T=today(),K=[0,1,2,3,4,5,6].map(n=>addD(ws,n)).filter(
   o.weak=FARD.map(i=>[i,o.miss[i.id]||0]).sort((a,b)=>b[1]-a[1])[0];if(!o.weak[1])o.weak=null;
   try{const d=rtLoad().d;o.rt=K.reduce((a,k)=>a+(+d[k]||0),0)}catch(e){}
   if(o.sab||o.mas||o.tb||o.wird||o.qiyam||o.witr||o.rt)o.any=1;return o}
-const hvMon=(k,f)=>{const o=fmtS.resolvedOptions();return new Intl.DateTimeFormat(o.locale,{timeZone:o.timeZone,...f}).format(pk(k))};
+const hvMon=(k,f)=>{const o=fmtS.resolvedOptions();return new Intl.DateTimeFormat(o.locale,f).format(pk(k))};
 function hvRange(o,sh){const a=o.ws,b=addD(a,6),m=pk(a).getMonth()===pk(b).getMonth(),e=hvMon(b,{day:'numeric',month:'long'}),s=hvMon(a,m?{day:'numeric'}:{day:'numeric',month:'long'});
   return sh?(m?s+'–'+e:s+' – '+e):'من الجمعة '+s+' إلى الخميس '+e}
 const HVPL='<svg class="pl" viewBox="0 0 100 145" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="round" aria-hidden="true"><path d="M50 145V58M52 60C50 28 64 8 96 5c2 32-12 54-44 55zM48 78C20 76 6 58 5 30c28 0 43 18 43 48zM48 114C26 113 11 100 6 78c26-2 42 12 42 36zM52 100c2-26 16-40 42-40 0 26-16 40-42 40z"/></svg>';

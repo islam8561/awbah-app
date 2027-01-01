@@ -21,7 +21,11 @@ public class AwbahNativePlugin extends Plugin {
     static AwbahNativePlugin INST;
 
     @Override
-    public void load() { INST = this; }
+    public void load() {
+        INST = this;
+        // (1.1.1) فرق توقيت الهاتف للصفحة من أول سطر فيها. load() بتتنادى قبل ما الصفحة تتحمّل (Bridge: registerAllPlugins ثم loadWebView)
+        try { getBridge().getWebView().addJavascriptInterface(new PageClock(), "AwbahClock"); } catch (Exception ignored) { }
+    }
 
     /** (مراجعة ٢٢ ديسمبر ٢٠٢٦) الشاشة اتقفلت: المرجع الثابت كان بيمسك الصفحة القديمة كلها في الذاكرة لحد ما واحدة جديدة تتفتح */
     @Override

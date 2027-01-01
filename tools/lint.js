@@ -32,6 +32,8 @@ const lint=new Linter();SRC.forEach((c,i)=>{const g=Object.fromEntries(GL.map(k=
   const top=new Set(app.variables.filter(v=>v.defs.some(d=>d.type==='FunctionName'||fn(d.node.init))).map(v=>v.name));
   for(const s of sm.scopes)if(s!==app)for(const v of s.variables)if(top.has(v.name)&&v.defs.length&&!v.defs.some(d=>d.type==='FunctionName'||fn(d.node.init)))
     for(const x of v.references){const p=x.identifier.parent;if(p&&p.type==='CallExpression'&&p.callee===x.identifier)bad('كود',x.identifier.loc.start.line,`${v.name}(…) هنا بينادي متغيّر محلي بنفس الاسم (سطر ${v.defs[0].name.loc.start.line}) مش دالة التطبيق`)}});
+/* clock.js: ملف لوحده بيتحمّل لما مكوّن العرض يبقى أقدم من الهاتف بس، فلازم يفضل مقروء على ٧٤ زي الصفحة */
+for(const m of lint.verify(fs.readFileSync(path.join(path.dirname(F),'clock.js'),'utf8'),[{languageOptions:{ecmaVersion:2019,sourceType:'script',globals:{window:'readonly',AwbahClock:'readonly',Intl:'readonly'}},rules:RULES}]))bad('كود',1,`clock.js:${m.line} ${m.ruleId||'خطأ كتابة'}: ${m.message}`);
 /* ---------- ٢) ---------- */
 {const ln=i=>T.slice(0,i).split('\n').length,camel=s=>s.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),dash=s=>s.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),add=(M,k,i)=>{if(!M.has(k))M.set(k,ln(i))};
   const ids=new Set(),pre=new Set(),use=new Map();

@@ -16,7 +16,9 @@ ok(s.saved===s.pg,'مكان القراءة اتحفظ',s);
 await p.click('#libPage');await sleep(200);await p.fill('#skimPg','9');await p.click('#skimOk');await sleep(900);s=await st();ok(s.pg===9&&s.box==='9'&&Math.abs(s.slotTop)<8,'انتقال لصفحة ٩: على أولها',s);
 await p.click('#libBack');await sleep(900);let s2=await st();ok(s2.pg!==9&&s2.box===String(s2.pg),'العودة للموضع السابق',s2);
 /* الأزرار */
-const p0=s2.pg;await p.click('#libNext');await sleep(700);s=await st();ok(s.pg===p0+1&&Math.abs(s.slotTop)<8,'التالية',s);await p.click('#libPrev');await sleep(700);s=await st();ok(s.pg===p0&&Math.abs(s.slotTop)<8,'السابقة',s);
+/* التمرير السريع ممكن يوصل لآخر صفحة (على Chromium قديم بيوصل): «التالية» مقفولة عندها وأولها ما بيطلعش لفوق، فنرجع ٣ صفحات */
+let p0=s2.pg;if(await p.isDisabled('#libNext'))for(let i=0;i<3;i++){await p.click('#libPrev');await sleep(700);p0--}
+await p.click('#libNext');await sleep(700);s=await st();ok(s.pg===p0+1&&Math.abs(s.slotTop)<8,'التالية',s);await p.click('#libPrev');await sleep(700);s=await st();ok(s.pg===p0&&Math.abs(s.slotTop)<8,'السابقة',s);
 /* تكبير */
 await T.move([[cx-40,cy],[cx+40,cy]],[[cx-80,cy],[cx+80,cy]]);await sleep(1200);s=await st();console.log(s);ok(s.z>1.6&&s.pg===p0,'تكبير بإصبعين في التمرير: نفس الصفحة',s);
 await T.move([[cx,cy+200]],[[cx,cy-200]],250,10);await sleep(1500);s=await st();ok(s.pg===s.vis&&s.box===String(s.pg),'تمرير وهو مكبّر',s);

@@ -30,7 +30,7 @@ exports.STUB=(o)=>{o=o||{};const calls=window.__calls=[];const ok=()=>Promise.re
 /* الأخطاء المبلوعة: try{…}catch(e){} بتخبّي أخطاء الكود (اسم غلط، دالة مش موجودة) عن المستخدم وعن التجارب، فـ«آية اليوم» كانت هتقف من غير ما حد يعرف.
    السيرفر بيزوّد نداء __sw في كل catch، والوعود بتتراقب من then، وأي خطأ كود (مش نت ولا JSON) بيفشّل التجربة ويتكتب بسطره في www/index.html. SWOK = المقصود وسببه */
 const SW=new Map(),SWOK=[
-  [/reading 'sendWithPromise'/,'المستخدم قفل قارئ PDF والبحث لسه بيقرا صفحة: PDF.js بيرفض، وlbSearch بتقف (old) وما بتخزّنش الصفحة فاضية'],
+  [/read(ing| property) 'sendWithPromise'/,'المستخدم قفل قارئ PDF والبحث لسه بيقرا صفحة: PDF.js بيرفض، وlbSearch بتقف (old) وما بتخزّنش الصفحة فاضية'],
 ];exports.SW=SW;exports.SWOK=SWOK;
 const SWI=()=>{const seen={};window.__sw=e=>{try{if(window.__swoff||!e||!/^(TypeError|ReferenceError|RangeError)$/.test(e.name)||/Failed to fetch|NetworkError|^network error$|Load failed|dynamically imported|Failed to execute 'json'/.test(e.message))return;const m=e.name+': '+e.message+' @ '+(String(e.stack||'').split('\n').slice(1).map(l=>(/index\.html:(\d+):(\d+)/.exec(l)||[])[1]).filter(Boolean).slice(0,3).join(' ← ')||'?');if(seen[m])return;seen[m]=1;console.debug('SWAL '+m)}catch(x){}};
   const t=Promise.prototype.then;Promise.prototype.then=function(a,b){return t.call(this,a,typeof b==='function'?function(e){window.__sw(e);return b.apply(this,arguments)}:b)}};

@@ -107,6 +107,12 @@ jobs:
       - name: المواقيت المحفوظة من نسخة قديمة
         if: ${{ !cancelled() }}
         run: node tools/dst-saved.js "$RUNNER_TEMP/json.jar"
+      # مكوّن عرض ما يعرفش إن مصر رجّعت التوقيت الصيفي: كل وقت مكتوب لازم يفضل ساعة الهاتف (www/clock.js)
+      - name: ساعة الصفحة = ساعة الهاتف
+        if: ${{ !cancelled() }}
+        env:
+          TMAX: '400'
+        run: node tools/clock.js
   # ألوان المظاهر: كلام باهت، أو أخضر في مظهر مش أخضر، أو الودجت ما وصلوش اللون (كل الشاشات × كل مظهر × الفاتح والداكن)
   looks:
     runs-on: ubuntu-latest
