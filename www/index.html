@@ -4914,9 +4914,12 @@ function barSync(){try{const P=AN();if(!P||!P.bars)return;
     return'#'+m.slice(0,3).map(v=>Math.max(0,Math.min(255,Math.round(+v*f))).toString(16).padStart(2,'0')).join('')};
   const top=hex(getComputedStyle(document.body,'::before').backgroundColor),bn=document.querySelector('.bnav'),
     bs=bn&&getComputedStyle(bn).display!=='none'?getComputedStyle(bn):getComputedStyle(document.body),bottom=hex(bs.backgroundColor);
-  if(!top||!bottom)return;barSync.b={top,bottom};const k=top+bottom;if(barSync.k===k)return;barSync.k=k;
-  const r=P.bars({top,bottom});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){barSync.k=null;barSync()}});
+  /* page = لون اللي على الشاشة دلوقتي (صفحة، مصحف، سبحة كاملة): أندرويد بيبيّنه اللحظة اللي الصفحة بتترسم فيها بعد الرجوع للتطبيق (BarFill). x=3: هامش الصفحة مش كارت */
+  const body=hex(getComputedStyle(document.body).backgroundColor)||bottom;let e=document.elementFromPoint(3,innerHeight/2),page=body;
+  for(;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/^rgba\(.*,\s*0?\.?\d+\)$|\/\s*0?\.?\d+\s*\)$/.test(c)){page=hex(c)||body;break}}
+  if(!top||!bottom)return;barSync.b={top,bottom,page:body};const k=top+bottom+page;if(barSync.k===k)return;barSync.k=k;
+  const r=P.bars({top,bottom,page});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')barSync.k=null;barSync()});
 /* the SystemBars plugin puts its own icon style back on every configuration change (phone dark mode, rotation…): apply ours again just after */
 const barRe=()=>{clearTimeout(barRe.t);barRe.t=setTimeout(()=>{barSync.k=null;barSync()},300)};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}catch(e){}window.addEventListener('resize',barRe);

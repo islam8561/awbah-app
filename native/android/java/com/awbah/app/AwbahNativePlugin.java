@@ -168,7 +168,7 @@ public class AwbahNativePlugin extends Plugin {
      *  (the look, the accent colour, day/night) with dark or light icons so they stay readable.
      *  Android 14 and older: the bars are coloured here. Android 15+: the page itself is drawn under the bars,
      *  so only the icons are switched (a light look such as «ورق» needs dark icons). */
-    static int barTop = 0xFF0F3D2E, barBottom = 0xFF0F3D2E;
+    static int barTop = 0xFF0F3D2E, barBottom = 0xFF0F3D2E, barPage = 0xFF0F3D2E;
     static androidx.activity.SystemBarStyle barStyle(int c) {
         return androidx.core.graphics.ColorUtils.calculateLuminance(c) > 0.5
             ? androidx.activity.SystemBarStyle.light(c, 0xFF0F3D2E)
@@ -177,16 +177,23 @@ public class AwbahNativePlugin extends Plugin {
 
     /** (1.1.1) WebView أقدم من ١٤٠: SystemBars بيسيب مكان الشريطين فاضي (padding على الـDecorView نفسه، مش أبو الـWebView: ١٩٦ لوّنت أبوه
      *  وفضل أبيض)، فكان بيبان أبيض وأيقوناته بيضا على أي أندرويد (اتشاف على ٥ هواتف وهمية، tools/device). فخلفية النافذة بتتلوّن:
-     *  فوق بلون الشريط اللي فوق، وتحت بلون شريط الأزرار. WebView ١٤٠ وأحدث مغطّي النافذة كلها، فما بيبانش حاجة. */
+     *  فوق بلون الشريط اللي فوق، وتحت بلون شريط الأزرار.
+     *  (٢ يناير ٢٠٢٧، فيديو إسلام على ٢٠٠) WebView ١٤٠ وأحدث مغطّي النافذة كلها، بس لما ترجع للتطبيق بياخد لحظة على ما يترسم، فالخلفية دي هي اللي
+     *  بتبان: كانت نصها أزرق ونصها فاتح. فلون كل شريط بقى في مكانه بالظبط (insets)، والباقي كله لون الصفحة اللي كانت مفتوحة (page من barSync). */
     static class BarFill extends android.graphics.drawable.Drawable {
         final android.graphics.Paint p = new android.graphics.Paint();
-        final int top, bottom;
-        BarFill(int top, int bottom) { this.top = top; this.bottom = bottom; }
+        final android.view.View v;
+        final int top, bottom, page;
+        BarFill(android.view.View v, int top, int bottom, int page) { this.v = v; this.top = top; this.bottom = bottom; this.page = page; }
         @Override public void draw(android.graphics.Canvas c) {
             android.graphics.Rect r = getBounds();
-            int m = r.centerY();
-            p.setColor(top); c.drawRect(r.left, r.top, r.right, m, p);
-            p.setColor(bottom); c.drawRect(r.left, m, r.right, r.bottom, p);
+            androidx.core.view.WindowInsetsCompat w = androidx.core.view.ViewCompat.getRootWindowInsets(v);
+            androidx.core.graphics.Insets i = w == null ? androidx.core.graphics.Insets.NONE
+                : w.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            int t = Math.max(i.top, v.getPaddingTop()), b = i.bottom > 0 ? i.bottom : v.getPaddingBottom();   // الـpadding اللي تحت ممكن يبقى لوحة المفاتيح
+            p.setColor(page); c.drawRect(r, p);
+            p.setColor(top); c.drawRect(r.left, r.top, r.right, r.top + t, p);
+            p.setColor(bottom); c.drawRect(r.left, r.bottom - b, r.right, r.bottom, p);
         }
         @Override public void setAlpha(int a) { }
         @Override public void setColorFilter(android.graphics.ColorFilter f) { }
@@ -198,11 +205,12 @@ public class AwbahNativePlugin extends Plugin {
     private void fillBars() {
         android.view.View d = getActivity().getWindow().getDecorView();
         android.graphics.drawable.Drawable b = d.getBackground();
-        if (b instanceof BarFill && ((BarFill) b).top == barTop && ((BarFill) b).bottom == barBottom) return;
+        if (b instanceof BarFill && ((BarFill) b).top == barTop && ((BarFill) b).bottom == barBottom && ((BarFill) b).page == barPage) return;
         int l = d.getPaddingLeft(), t = d.getPaddingTop(), r = d.getPaddingRight(), e = d.getPaddingBottom();
-        d.setBackground(new BarFill(barTop, barBottom));
+        d.setBackground(new BarFill(d, barTop, barBottom, barPage));
         d.setPadding(l, t, r, e);
         androidx.core.view.ViewCompat.requestApplyInsets(d);
+        d.post(d::invalidate);      // مقاس الشريطين ممكن يوصل بعد أول رسمة
     }
 
     /** لفّ الهاتف أو تغيير الفاتح والغامق: SystemBars بيرجّع خلفية النافذة أبيض (setStyle)، فبنلوّنها تاني بعده */
@@ -214,12 +222,13 @@ public class AwbahNativePlugin extends Plugin {
 
     @PluginMethod
     public void bars(PluginCall call) {
-        final String top = call.getString("top"), bottom = call.getString("bottom");
+        final String top = call.getString("top"), bottom = call.getString("bottom"), page = call.getString("page", bottom);
         final boolean paint = android.os.Build.VERSION.SDK_INT < 35;
         getActivity().runOnUiThread(() -> {
             try {
                 if (top != null) barTop = android.graphics.Color.parseColor(top);
                 if (bottom != null) barBottom = android.graphics.Color.parseColor(bottom);
+                if (page != null) barPage = android.graphics.Color.parseColor(page);
                 fillBars();
                 if (paint) {
                     // (بعد ١٧٨، اقتراح Play Console) أندرويد ١٤ وأقدم: لون الشريطين وشكل الأيقونات من androidx EdgeToEdge
