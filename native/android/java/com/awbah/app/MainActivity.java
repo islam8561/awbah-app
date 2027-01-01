@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AwbahNativePlugin.class);
         registerPlugin(AwbahHear.class);
+        safeReplies();
         super.onCreate(savedInstanceState);
         // a widget shortcut (الأذكار / المصحف / المواقيت) opens the app on that page: the page asks for it (AwbahNativePlugin.takeGo)
         catchGo(getIntent());
@@ -60,6 +61,24 @@ public class MainActivity extends BridgeActivity {
         if (loop) finish(); else recreate();
     }
     @Override public void onStart() { super.onStart(); if (dead) freshPage(); }
+
+    // (١ يناير ٢٠٢٧) مكوّن العرض من ٨٣ لـ١٠٩ فيه عيب: لو التطبيق رد على صفحة ماتت أو بتعيد التحميل في نفس اللحظة، المكوّن نفسه بيقع ومعاه
+    // التطبيق كله والأذان (JsReplyProxy.postMessage بيستخدم مؤشر فاضي، وجوجل صلّحته في ١١٠). اتشاف على أندرويد ١١ و١٢ و١٣ الوهميين في ٢٠٠.
+    // فبنرد عليه بالطريق القديم بتاع Capacitor (useLegacyBridge)، وهو هو اللي شغال على الأقدم من ٨٣. من ١١٠ وطالع ما اتغيّرش حاجة.
+    // الرقم من اسم المتصفح نفسه مش من رقم الحزمة: مكوّن هواوي رقمه مختلف. ونسخة الإعدادات بيكتبها native/addperm.js من capacitor.config.json بالحرف.
+    static boolean badReplies(String ua) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d{1,4})\\.").matcher(ua == null ? "" : ua);
+        if (!m.find()) return false;
+        int v = Integer.parseInt(m.group(1));
+        return v >= 83 && v < 110;
+    }
+    private void safeReplies() {
+        try {
+            if (!badReplies(android.webkit.WebSettings.getDefaultUserAgent(this))) return;
+            com.getcapacitor.CapConfig c = com.getcapacitor.CapConfig.loadFromAssets(this, "bridge83");
+            if (c.isUsingLegacyBridge()) config = c;      // الملف ناقص أو ما اتقراش: نسيب إعدادات Capacitor العادية
+        } catch (Exception ignored) {}
+    }
 
     // Android 15+ draws the app under the status bar and the button bar, and the SystemBars plugin
     // leaves room for them: that stays as it is.

@@ -24,6 +24,16 @@ if (!b.includes('onnxruntime-android')) {
 }
 console.log('app permissions ok');
 
+// (١ يناير ٢٠٢٧) إعدادات Capacitor بالحرف ومعاها useLegacyBridge، لمكوّن العرض من ٨٣ لـ١٠٩ بس. السبب في MainActivity.safeReplies
+{
+  const a = 'android/app/src/main/assets/', f = 'capacitor.config.json';
+  if (fs.existsSync(a + f)) {
+    const c = JSON.parse(fs.readFileSync(a + f, 'utf8'));
+    fs.mkdirSync(a + 'bridge83', { recursive: true });
+    fs.writeFileSync(a + 'bridge83/' + f, JSON.stringify({ ...c, android: { ...c.android, useLegacyBridge: true } }));
+  }
+}
+
 // bundle the subscription ringtone into res/raw so the notification channel can use it
 try {
   const raw = 'android/app/src/main/res/raw';

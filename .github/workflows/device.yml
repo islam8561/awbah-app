@@ -40,6 +40,8 @@ jobs:
           gh run download "$NEW_RUN" -R "$GITHUB_REPOSITORY" -n awbah -D apk/new
           mv "$(find apk/new -name awbah.apk)" apk/new.apk; rm -r apk/new; [ -z "$NEW_SHA" ] || echo "$NEW_SHA  apk/new.apk" | sha256sum -c -
           echo "بصمة الملف اللي بيتجرّب: $(sha256sum apk/new.apk)"
+          # BRIDGE83=1 في target.txt: الملف لسه من قبل الإصلاح (MainActivity.safeReplies)، فبنشغّل useLegacyBridge فيه بإيدينا للتجربة بس، على الهواتف اللي مكوّنها من ٨٣ لـ١٠٩
+          if [ -n "${BRIDGE83:-}" ] && [ ${{ matrix.p.api }} -ge 30 ] && [ ${{ matrix.p.api }} -le 33 ]; then bash tools/device/bridge83.sh "$ANDROID_HOME" apk/new.apk apk/old.apk; fi
       - name: تسريع المحاكي
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

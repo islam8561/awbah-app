@@ -155,7 +155,10 @@ jobs:
           for a in arm64-v8a armeabi-v7a x86 x86_64; do
             for f in libonnxruntime.so libonnxruntime4j_jni.so; do grep -qx "lib/$a/$f" "$RUNNER_TEMP/apk.txt" && grep -qx "base/lib/$a/$f" "$RUNNER_TEMP/aab.txt" || { echo "::error::$f ناقصة لمعالج $a"; exit 1; }; done
             grep -qx "BUNDLE-METADATA/com.android.tools.build.debugsymbols/$a/libonnxruntime4j_jni.so.sym" "$RUNNER_TEMP/aab.txt" || { echo "::error::رموز $a مش في الـAAB"; exit 1; }
-          done; ls -l awbah.apk awbah.aab
+          done
+          # إعدادات المكوّن القديم (MainActivity.safeReplies): من غيرها العيب بيرجع ساكت
+          grep -qx "assets/bridge83/capacitor.config.json" "$RUNNER_TEMP/apk.txt" && grep -qx "base/assets/bridge83/capacitor.config.json" "$RUNNER_TEMP/aab.txt" || { echo "::error::bridge83 مش في الملفين"; exit 1; }
+          ls -l awbah.apk awbah.aab
       - uses: actions/upload-artifact@v6
         with:
           name: awbah
