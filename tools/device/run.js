@@ -36,7 +36,7 @@ const strip = async () => { const b = execFileSync('adb', ['exec-out', 'screenca
 const WNEW = new Function('return ' + /const WN=\{v:\d+,items:(\[[\s\S]*?\]),old:/.exec(fs.readFileSync(path.join(__dirname, '../../www/index.html'), 'utf8'))[1])().map(x => x[0]);
 const clear = () => P.ev(`innerHeight<screen.height-10||parseFloat(getComputedStyle(document.body,'::before').height)>10?1:0`);
 const saved = () => P.js(`(async()=>{let n=0;for(const k of await caches.keys())n+=(await (await caches.open(k)).keys()).filter(r=>/\\.mp3/.test(r.url)).length;return n})()`, 1);
-const hide = () => P.ev(`(()=>{for(const id of ['batOv','dyOv','wnOv','upOv','stoOv','onb'])try{const e=$('#'+id);if(e)e.hidden=true}catch(e){}return 1})()`);
+const hide = () => P.js(`(()=>{for(const id of ['batOv','dyOv','wnOv','upOv','stoOv','onb']){const e=document.getElementById(id);if(e)e.hidden=true}return 1})()`);
 
 /* تلاوة شغالة، والشاشة بتتقفل، والأذان بييجي ويخلص لوحده. إحنا مش متصلين بالصفحة وقتها عشان ما نصحّيهاش، والأحداث بتتسجل جوّاها بوقتها */
 /* force = هاتف أندرويد فيه ما بيرجّعش صوت الصفحة لوحده (اللي حصل عند إسلام في ١٨٥): أول رجوع من أندرويد بنوقّفه من غير lsPause، زي ما النظام بيعمل، ونشوف أوبة هترجّعها ولا لأ */
@@ -92,16 +92,18 @@ async function recite(tag, must, force) {
   /* MODE=gone: عملية عرض الصفحة (WebView renderer) ماتت لوحدها، زي ما أندرويد بيعمل لما الذاكرة تقل، أو وقعت. لحد ١٩٩ التطبيق كله كان بيتقفل ومعاه الأذان
      (اتأكد على أندرويد ١١ و١٤ و١٦ في ٣١ ديسمبر ٢٠٢٦). المفروض: التطبيق والأذان يعيشوا، والصفحة ترجع لوحدها، ومن غير دايرة لو بتموت كل ما تتفتح */
   if (MODE === 'gone') {
-    const rend = () => soft('ps -A -o PID,NAME').split('\n').filter(l => /sandboxed_process/.test(l)).map(l => l.trim().split(/\s+/)[0]), sound = () => new RegExp(`u/pid:\\d+/${pid()} state:started`).test(soft('dumpsys audio')), kill = () => { const r = rend(); r.forEach(x => soft('kill -9 ' + x)); return r.length };
+    const rend = () => soft('ps -A -o PID,NAME').split('\n').filter(l => /sandboxed_process/.test(l)).map(l => l.trim().split(/\s+/)[0]), sound = () => new RegExp(`u/pid:\\d+/${pid()}( --)? state:started`).test(soft('dumpsys audio')), kill = () => { const r = rend(); r.forEach(x => soft('kill -9 ' + x)); return r.length };
     /* قدام المستخدم = الشاشة اللي أندرويد مشغّلها، مش اللي عليها التركيز: شاشة البداية بتعلّق على الهاتف الوهمي وبتفضل واخدة التركيز وأوبة مفتوحة قدامنا (٢٠٠ على ١٤ و١٥) */
-    const front = () => (/(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:] ?ActivityRecord\{\S+ u\d+ (\S+)/.exec(soft('dumpsys activity activities')) || [])[1] || '', mineUp = () => front() === PK + '/.MainActivity';
-    /* الصفحة شغالة؟ ولو لأ بنقول ليه (أندرويد ١٠ كان بيقول لأ والصفحة ظاهرة في الصورة) */
-    let whyNot = ''; const live = async () => { try { const v = JSON.parse(await P.ev(`JSON.stringify({s:S.view,n:document.body.innerText.trim().length,h:location.hash,r:document.readyState})`)); whyNot = v; return v.s && v.n > 50 } catch (e) { whyNot = String(e.message); return false } };
+    const front = () => (/(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:] ?ActivityRecord\{\S+ u\d+ ([^\s}]+)/.exec(soft('dumpsys activity activities')) || [])[1] || '', mineUp = () => front() === PK + '/.MainActivity';
+    /* الصفحة شغالة؟ ولو لأ بنقول ليه. من شكل الصفحة بس، مش من متغيّراتها: أندرويد ١٠ (74) ما بيديش hook متغيّرات البلوك («S is not defined») والصفحة سليمة قدامنا */
+    let whyNot = ''; const live = async () => { try { const v = JSON.parse(await P.js(`JSON.stringify({v:(document.querySelector('.view.on')||{}).id,n:document.body.innerText.trim().length,h:location.hash,r:document.readyState,a:document.querySelectorAll('#bnav>*').length})`)); whyNot = v; return v.v && v.n > 50 && v.a >= 5 } catch (e) { whyNot = String(e.message); return false } };
+    /* وكودها شغال فعلًا، مش صورة بس: بنتنقل لقسم تاني ونشوفه اتفتح */
+    const moves = async () => { const to = await P.js(`(document.querySelector('.view.on')||{}).id==='v-quran'?'library':'quran'`); await P.js(`(location.hash='#${to}',1)`); return until(() => P.js(`(document.querySelector('.view.on')||{}).id==='v-${to}'`), 8000) };
     /* الصفحة رجعت من غير ما نفتح التطبيق بإيدينا؟ ولو لأ بنفتحه عشان نكمّل باقي الخطوات */
-    const back = async (tag, a) => { await sleep(3000); const b = pid(); ok(a && a === b, tag + ': التطبيق نفسه عاش', { a, b, ليه: mine().slice(0, 2) }); const up = a === b && await until(async () => { if (!mineUp()) return false; if (!P) { const i = pid(); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + i); const p = await page(9333); try { await p.hook(); P = p } catch (e) { whyNot = String(e.message); p.close(); return false } } return live() }, 40000, 1500); ok(up, tag + ': والصفحة رجعت لوحدها وشغالة', [front(), whyNot]); if (!up) { drop(); await start() } await hide() };
+    const back = async (tag, a) => { await sleep(3000); const b = pid(); ok(a && a === b, tag + ': التطبيق نفسه عاش', { a, b, ليه: mine().slice(0, 2) }); const up = a === b && await until(async () => { if (!mineUp()) return false; if (!P) { const i = pid(); adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + i); const p = await page(9333); try { await p.hook(); P = p } catch (e) { whyNot = String(e.message); p.close(); return false } } return live() }, 40000, 1500); ok(up, tag + ': والصفحة رجعت لوحدها وشغالة', [front(), whyNot]); if (!up) { drop(); await start() } await hide(); ok(await moves(), tag + ': والتنقل بين الأقسام شغال') };
     await T('قدام المستخدم', async () => {
       await fresh(NEW); await replies(); await P.ev(`(lqAdd({text:'خاطرة قبل الموت',book:'كتاب',bookId:'b1',page:1}),location.hash='#adhkar',1)`); await sleep(2500); const a = pid(); drop(); const n = kill(); ok(n > 0, 'عملية العرض اتقفلت', n); await back('أندرويد قفلها', a); shot('gone-front');
-      ok(await until(() => P.ev(`LQ.list.some(q=>q.text==='خاطرة قبل الموت')`), 8000), 'والبيانات مكانها'); ok(await P.js(`Capacitor.Plugins.AwbahNative.takeGo().then(r=>typeof r.go==='string')`, 1), 'والصفحة الجديدة بتكلّم التطبيق') });
+      ok(await until(() => P.js(`Object.keys(localStorage).some(k=>localStorage[k].includes('خاطرة قبل الموت'))`), 8000), 'والبيانات مكانها'); ok(await P.js(`Capacitor.Plugins.AwbahNative.takeGo().then(r=>typeof r.go==='string')`, 1), 'والصفحة الجديدة بتكلّم التطبيق') });
     await T('الصفحة وقعت', async () => { if (!P) await start(); await sleep(61000); const a = pid(), p = P; P = null; p.send('Page.crash', {}, 3000).catch(() => { }); await sleep(1500); p.close(); await back('وقعت', a) });
     await T('وهو بيختار ملف', async () => {
       if (!P || !mineUp()) { drop(); await start() } await hide(); await P.js(`(document.querySelector('#libFile').click(),1)`); if (!await until(() => /documentsui/i.test(front()), 20000)) return info('شاشة اختيار الملف ما فتحتش', front()); const a = pid(); drop(); shot('picker'); ok(kill() > 0, 'اتقفلت وهو في شاشة اختيار الملف'); await sleep(3000);
@@ -115,7 +117,7 @@ async function recite(tag, must, force) {
     await T('بتموت كل ما تتفتح', async () => {
       if (!P) await start(); await sleep(61000); const a = pid(); drop(); const t = Date.now(); let n = 0; for (; n < 4 && pid() === a; n++) if (!await until(kill, 12000, 300)) break; else await sleep(1200); const s = Math.round((Date.now() - t) / 1000); await sleep(3000);
       if (pid() === a && n === 4 && s < 58) ok(!mineUp(), `ماتت ٤ مرات في ${s} ثانية: الشاشة اتقفلت من غير دايرة`, front()); else ok(pid() === a, 'بتموت ورا بعض: التطبيق عاش', { a, b: pid(), n, s });
-      await start(); ok(await until(live, 20000), 'وبعدها التطبيق بيفتح عادي', whyNot) });
+      await start(); ok(await until(live, 20000) && await moves(), 'وبعدها التطبيق بيفتح عادي والتنقل شغال', whyNot) });
     /* ٢٠٠ على أندرويد ١١ (WebView 83) وقعت مرة لما الصفحة الجديدة ماتت وهي لسه بتفتح. بنعيدها بمواعيد مختلفة: خاصة بمكوّن قديم ولا عامة؟ والصفحة بترجع؟
        am force-stop بين كل مرتين: عملية جديدة، فعدّاد الـ٤ مرات في الدقيقة بيبدأ من الأول */
     await T('ماتت وهي لسه بتفتح', async () => {
