@@ -2827,9 +2827,10 @@ function renderSubCost(){const by={};
     +`<p class="sub mt" style="margin-bottom:0">العملات لا تُجمع معًا. التقدير الشهري = سعر كل اشتراك ÷ عدد شهور مدته.${np?` ${AR(np)} من الاشتراكات بلا سعر ولا تظهر هنا.`:''}</p>`}
 document.addEventListener('click',e=>{if(e.target.closest('#subCost')){renderSubCost();$('#scSheet').hidden=false}else if(e.target.id==='scX'||e.target.id==='scSheet')$('#scSheet').hidden=true});
 const durTxt=m=>({1:'شهر',3:'3 شهور',6:'6 شهور',12:'سنة',24:'سنتين'}[m]||plN(m,['شهر','شهرين','شهور','شهرًا']));
-function renderAlert(){if((UI.hideTabs||[]).includes('subs')){$('#alert').classList.remove('show');return}const a=S.subs.map(s=>({s,st:subState(s)})).filter(x=>x.st.c==='soon'||x.st.c==='exp').sort((x,y)=>x.st.l-y.st.l);const el=$('#alert');
+/* (٢ يناير ٢٠٢٧، قرار إسلام) في المحاسبة و«اشتراكاتي» بس، والمنتهي بيسكت بعد أسبوع (كارته في «اشتراكاتي» بيفضل). كان فوق الأذكار والصلاة ومش بيروح أبدًا. route() بتناديها مع كل شاشة */
+function renderAlert(){if((UI.hideTabs||[]).includes('subs')||S.view!=='today'&&S.view!=='subs'){$('#alert').classList.remove('show');return}const a=S.subs.map(s=>({s,st:subState(s)})).filter(x=>x.st.c==='soon'||x.st.c==='exp'&&x.st.l>=-7).sort((x,y)=>x.st.l-y.st.l);const el=$('#alert');
   if(!a.length){el.classList.remove('show');return}
-  el.innerHTML='<strong>تنبيه الاشتراكات: </strong>'+a.map(x=>esc(x.s.name)+' — '+(x.st.l<0?'انتهى منذ '+plN(Math.abs(x.st.l),['يوم','يومين','أيام','يومًا']):x.st.l===0?'ينتهي اليوم':'بقي '+plN(x.st.l,['يوم','يومان','أيام','يومًا']))).join('، ')+` · <a href="#subs" style="color:inherit">افتح اشتراكاتي</a>`;el.classList.add('show')}
+  el.innerHTML='<strong>تنبيه الاشتراكات: </strong>'+a.map(x=>esc(x.s.name)+' — '+(x.st.l<0?'انتهى منذ '+plN(Math.abs(x.st.l),['يوم','يومين','أيام','يومًا']):x.st.l===0?'ينتهي اليوم':'بقي '+plN(x.st.l,['يوم','يومان','أيام','يومًا']))).join('، ')+(S.view==='subs'?'':` · <a href="#subs" style="color:inherit">${G('افتح اشتراكاتي','افتحي اشتراكاتي')}</a>`);el.classList.add('show')}
 const sf=$('#sf');
 const CURS=['جنيه','دولار','يورو','ريال','درهم','دينار','جنيه إسترليني'];
 /* المعدود بالعربي (نفس تقسيم Unicode CLDR للعربية): ١ / ٢ / ٣–١٠ جمع / ١١–٩٩ مفرد منصوب / والباقي (٠ و١٠٠–١٠٢) مفرد من غير تنوين، وكل مية زي أولها («١٠٣ أيام»).
@@ -7898,7 +7899,7 @@ function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhk
   S.view=['today','harvest','quran','library','listen','adhkar','sebha','alarms','qibla','tadhkirat','hifz','nisa','ramadan','shukr','subs','tasks','settings'].includes(v)?v:first;if(MO.includes(S.view))S.mineLast=S.view;
   if(S.view!=='adhkar'){if(A.mark)azDrop();if(prevV==='adhkar')A.out=Date.now()}else if(prevV!=='adhkar'&&Date.now()-(A.out||0)>6e5)aFresh();/* الحفظ بيرسم شاشته بس، فاللي بيعرض حاجة اتغيّرت من شاشة تانية بيترسم وهو داخل (الباقي بيرسم نفسه هنا أصلًا) */
   if(prevV!==S.view)({today:()=>{renderToday(true);ptLine()},subs:renderSubs,alarms:renderPrayer,tadhkirat:renderAlarms,settings:renderSettings,harvest:renderHarvest}[S.view]||(()=>{}))();if(S.view==='adhkar')renderAdhkar();if(S.view==='quran'){if(prevV&&prevV!=='quran')Q.from=prevV;qRender()}else{if(M.auto)mAuto(0);['#qSheet','#qToolBox','#qTafBox','#qKhBox'].forEach(x=>$(x).hidden=true);mPad0();/* الشريط السفلي بيبان مع الأدوات بس، فاللي خرج منه كان بيرجع يلاقيها مفتوحة وواكلة نص الصفحة: المصحف بيفتح كامل دايمًا */if(prevV==='quran')qTools(false)}if(S.view==='sebha')renderSebha();if(S.view==='qibla'){renderPrayer();const g=geoPoint();if(g!==PR&&geoCand.at!==g.stamp)geoPlaces(g)}if(S.view==='shukr')renderShukr();if(S.view==='tasks')renderTasks();if(S.view==='ramadan')renderRamadan();if(S.view==='nisa')renderNisa();if(S.view==='listen')renderListen();else lsBar();if(S.view==='hifz')renderHifz();if(S.view==='library')renderLibrary();
-  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));if(S.view==='adhkar')zPin();
+  try{renderAlert()}catch(e){}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));if(S.view==='adhkar')zPin();
   if(prevV!==S.view){const y=(S.sc||{})[S.view]||0;requestAnimationFrame(()=>scrollTo(0,y))}
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
   
