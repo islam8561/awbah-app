@@ -1,0 +1,14 @@
+{
+ "firebase-app-compat.js": {
+  "from": "11354507ecdd4a0f56f989800ccc8925baf120864d0b8fdd9c372e4c7ec059a6",
+  "old": "5415dfd1824ea8964c8d59b99b4239901061fa3342f21baba722b97decb14ae2"
+ },
+ "firebase-auth-compat.js": {
+  "from": "13ff243c467f542d591d7caf11b4dcce32414e1119d458d71293eb606197f0ec",
+  "old": "2d38c603d491b464ef73afe876ea7b35d24d73675b519e26c3ba133b408dbeb6"
+ },
+ "firebase-firestore-compat.js": {
+  "from": "38c5e3d7c53fefff59f68a49dab9589cea66fabc7aada2f68354bfeb52cca4cb",
+  "old": "094b18644a3a78b973d86a4280ec5e675cce692daeb7803cd3a3bc6dac3cf15d"
+ }
+}

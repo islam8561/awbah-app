@@ -1137,8 +1137,9 @@ body{padding-left:var(--sal);padding-right:var(--sar)}.top{margin-left:calc(-1*v
 </style>
 <script src="firebase-config.js"></script>
 <script>
-/* (1.1.1) WebView أقدم من ٨٥ ما بيقراش pdf.min.js (علامات أحدث منه، زي replaceAll): بياخد نفس المحرّك مكتوب بطريقة أقدم، من tools/pdf-old.js */
-window.PDFD='vendor/pdfjs/'+(''.replaceAll?'':'old/');document.write('<script src="'+PDFD+'pdf.min.js"><\/script>')
+/* (1.1.1) مكوّن عرض قديم بياخد نفس المكتبات مكتوبة بعلامات أقدم (tools/vendor-old.js). السؤال هنا قبل تحميل أي مكتبة: محرّك PDF القديم بيضيف الدوال دي بنفسه.
+   PDF: الحديث محتاج ٩٢ (.at())، وكان الشرط ٨٥ فالكتب ما كانتش بتفتح من ٨٥ لـ٩١. والحساب (Firebase): الحديثة محتاجة ٨٠، والشرط ٨٥ */
+window.PDFD='vendor/pdfjs/'+([].at?'':'old/');window.FBD='vendor/'+(''.replaceAll?'':'old/');document.write('<script src="'+PDFD+'pdf.min.js"><\/script>')
 </script>
 <script>
 /* (بعد ١٨٣) كل حساب جوجل ببياناته على الهاتف الواحد. syncIn بتكتب localStorage.swp وتعيد التحميل، والتبديل بيحصل هنا قبل ما كود التطبيق يشتغل
@@ -5765,7 +5766,7 @@ const SY={user:null,busy:false,msg:''};
 const FA=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication;
 const COLS=['days','subs','alarms','notes','config'];
 let fbP=null;
-function fbLoad(){if(fbP)return fbP;fbP=(async()=>{for(const f of ['app','auth','firestore']){await new Promise((ok,no)=>{const e=document.createElement('script');e.src='vendor/firebase-'+f+'-compat.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+function fbLoad(){if(fbP)return fbP;fbP=(async()=>{for(const f of ['app','auth','firestore']){await new Promise((ok,no)=>{const e=document.createElement('script');e.src=FBD+'firebase-'+f+'-compat.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
   if(!firebase.apps.length)firebase.initializeApp(window.FB_CFG);const fs=firebase.firestore();try{await fs.enablePersistence()}catch(e){}return fs})();return fbP}
 const authReady=()=>new Promise(ok=>{const u=firebase.auth().onAuthStateChanged(x=>{u();ok(x)})});
 async function cloudDB(){if(!window.FB_CFG||!localStorage.getItem('syncUid'))return null;

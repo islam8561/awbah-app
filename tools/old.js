@@ -1,16 +1,16 @@
-/* (1.1.1) هاتف مكوّن العرض فيه (Android System WebView) ما اتحدّثش: أندرويد ١١ = 83 وأندرويد ١٠ = 74. المتصفح الحقيقي بنفس الرقم من أرشيف Chromium.
-   كان: على 83 المصحف من غير آيات والكتب ما بتفتحش، وعلى 74 التطبيق واقف على «جارِ التحميل».
-   node tools/old.js [83] [74]      OLDB=فولدر المتصفحات (بيتنزّل فيه لو مش موجود)   SHOT=فولدر بيحفظ صور */
+/* (1.1.1) هاتف مكوّن العرض فيه (Android System WebView) ما اتحدّثش: أندرويد ١٠ = 74 و١١ = 83 و١٢ = 91. المتصفح الحقيقي بنفس الرقم من أرشيف Chromium.
+   كان: على 83 المصحف من غير آيات والكتب ما بتفتحش، وعلى 74 التطبيق واقف على «جارِ التحميل»، وعلى 91 كتب الـPDF ما بتفتحش. و92 أول واحد بياخد محرّك PDF الحديث.
+   node tools/old.js [74] [83] [91] [92] [98]      OLDB=فولدر المتصفحات (بيتنزّل فيه لو مش موجود)   SHOT=فولدر بيحفظ صور */
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process'), H = require('./upgrade/h.js'), { page, sleep } = require('./device/cdp.js'), { ok, until } = H;
-const REV = { 83: 756066, 74: 638880 }, B = process.env.OLDB || path.join(require('os').tmpdir(), 'awbah-old'), V = process.argv.slice(2).filter(v => REV[v]);
+const REV = { 74: 638880, 83: 756066, 86: 800071, 91: 869685, 92: 884014, 97: 938248, 98: 950341 }, B = process.env.OLDB || path.join(require('os').tmpdir(), 'awbah-old'), V = process.argv.slice(2).filter(v => REV[v]);
 const bin = v => { const d = path.join(B, v), c = path.join(d, 'chrome-linux/chrome'); if (!fs.existsSync(c)) { fs.mkdirSync(d, { recursive: true }); execFileSync('curl', ['-sfL', '--retry', '3', '-o', d + '/z.zip', `https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/${REV[v]}/chrome-linux.zip`]); execFileSync('unzip', ['-q', '-o', 'z.zip'], { cwd: d }) } return c };
 /* كتاب PDF صغير من ٣ صفحات */
 const pdf = () => { const o = [], N = 3; let s = '%PDF-1.4\n', K = []; const add = t => { o.push(s.length); s += `${o.length} 0 obj\n${t}\nendobj\n` }; add('<</Type/Catalog/Pages 2 0 R>>'); for (let i = 0; i < N; i++) K.push(`${4 + i * 2} 0 R`); add(`<</Type/Pages/Count ${N}/Kids[${K.join(' ')}]>>`); add('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>');
   for (let i = 0; i < N; i++) { const c = `BT /F1 40 Tf 60 500 Td (Page ${i + 1} text) Tj 0 -60 Td (second line) Tj ET`; add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 600]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5 + i * 2} 0 R>>`); add(`<</Length ${c.length}>>stream\n${c}\nendstream`) }
   const x = s.length; s += `xref\n0 ${o.length + 1}\n0000000000 65535 f \n` + o.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('') + `trailer<</Size ${o.length + 1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`; return Buffer.from(s, 'latin1').toString('base64') };
 (async () => {
-  const sv = await H.serve(process.env.WWW || H.NEW, 0, { '/seed.html': Buffer.from(`<script>const o=${JSON.stringify(H.base)};for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));</script>index.html`) }), O = new URL(sv.url).origin;
-  for (const v of V.length ? V : ['83', '74']) await (async () => {
+  const sv = await H.serve(process.env.WWW || H.NEW, 0, { '/firebase-config.js': Buffer.from("window.FB_CFG={apiKey:'x',authDomain:'x.invalid',projectId:'x',appId:'1:1:web:1'}"), '/t.pdf': fs.readFileSync(path.join(__dirname, 'upgrade/sample.pdf')), '/seed.html': Buffer.from(`<script>const o=${JSON.stringify(H.base)};for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));</script>index.html`) }), O = new URL(sv.url).origin;
+  for (const v of V.length ? V : ['74', '83', '91', '92']) await (async () => {
     const t = s => `Chrome ${v}: ${s}`, U = fs.mkdtempSync(path.join(require('os').tmpdir(), 'awo-')), c = spawn(bin(v), ['--headless', '--no-sandbox', '--disable-gpu', '--window-size=390,800', '--hide-scrollbars', '--remote-debugging-port=0', '--user-data-dir=' + U, O + '/seed.html'], { stdio: ['ignore', 'ignore', 'pipe'] });
     try {
       const port = await new Promise((r, j) => { let b = ''; c.stderr.on('data', d => { b += d; const m = /DevTools listening on ws:\/\/[^:]+:(\d+)/.exec(b); if (m) r(+m[1]) }); setTimeout(() => j(Error('المتصفح ما فتحش: ' + b.slice(-300))), 15000).unref() }); await sleep(800);
@@ -34,6 +34,13 @@ const pdf = () => { const o = [], N = 3; let s = '%PDF-1.4\n', K = []; const add
       await p.js(`window.__pdf=${JSON.stringify(pdf())},1`); await p.js(`window.__ev("(async()=>{const u=Uint8Array.from(atob(__pdf),c=>c.charCodeAt(0));await lbIdb('readwrite',s=>s.put(u,'t1'));LB.books=[{id:'b1',name:'a.pdf',uri:'idb:t1',size:u.length,page:1,t:1,added:Date.now()}];lbSave();location.hash='#library';lbOpen('b1');return 1})()")`, 1);
       const ink = `window.__ev("(()=>{const c=$('#libCanvas');if(LB.pages!==3||!c.width||c.style.visibility==='hidden')return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i+3]&&d[i]<120)n++;return n})()")`;
       ok(await until(async () => await p.js(ink) > 50, 12000), t('الكتاب اتفتح ومرسوم'), await ev(`[LB.pages,$('#libPage').textContent].join(' ')`)); await sleep(400); await shot('book'); await p.js(`document.querySelector('#libNext').click()`); ok(await until(async () => await ev('LB.page') === 2 && await p.js(ink) > 50, 5000), t('والصفحة التالية'));
+      /* كتاب عربي حقيقي (خطوط وفهرس ونص): بيترسم، والبحث بيقرا نصه. محرّك الكتب الحديث محتاج ٩٢، فـ٩١ و٩٢ على جانبي الحد */
+      await p.js(`window.__ev("(async()=>{lbClose();const u=new Uint8Array(await(await fetch('/t.pdf')).arrayBuffer());await lbIdb('readwrite',s=>s.put(u,'t2'));LB.books.push({id:'b2',name:'b.pdf',uri:'idb:t2',size:u.length,page:2,t:2,added:Date.now()});lbSave();lbOpen('b2');return 1})()")`, 1);
+      const ar = `window.__ev("(async()=>{const c=$('#libCanvas');if(LB.id!=='b2'||!LB.pages||!c.width||c.style.visibility==='hidden')return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i+3]&&d[i]<120)n++;return[LB.pages,n,(await lbPageNorm(LB.pdf,LB.page)||'').length]})()")`;
+      let q = 0; ok(await until(async () => (q = await p.js(ar, 1)) && q[1] > 200 && q[2] > 40, 15000), t('كتاب عربي حقيقي: مرسوم، ونصّه بيتقري'), q); await shot('book-ar');
+      /* الحساب: المكتبة بتتحمّل وبتكتب وتقرا على الهاتف. مشروع وهمي والشبكة مقفولة، فمفيش أي اتصال */
+      const fb = await p.js(`window.__ev("(async()=>{const fs=await fbLoad();await fs.disableNetwork();const u=await authReady(),d=fs.doc('users/a/days/b');d.set({a:[1,'ب']});return JSON.stringify([u,(await d.get({source:'cache'})).data()])})().catch(e=>String(e))")`, 1);
+      ok(fb === '[null,{"a":[1,"ب"]}]', t('مكتبة الحساب شغالة'), fb);
       ok(!p.errs.length, t('من غير أخطاء في الصفحة'), p.errs.slice(0, 4)); p.close();
     } catch (e) { ok(false, t('التجربة كملت'), String(e && e.stack || e).slice(0, 400)) } finally { const x = new Promise(r => c.on('exit', r)); c.kill('SIGKILL'); await x; fs.rmSync(U, { recursive: true, force: true }) }
   })(); await H.done() })();
