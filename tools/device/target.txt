@@ -1,3 +1,4 @@
 OLD_TAG=build-193
 NEW_RUN=53055871071
-NEW_SHA=
+NEW_SHA=c25470ffbb59963dc26c8c912ced53a820e5682bd0dc32a07b61a22e7955c7b5
+PHONES='29:gone 30:gone 31:gone 33:gone 34:gone 35:gone 36:gone'

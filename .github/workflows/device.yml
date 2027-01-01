@@ -8,23 +8,26 @@ on:
 permissions: { contents: read, actions: read }
 concurrency: { group: 'device-${{ github.ref }}', cancel-in-progress: true }
 jobs:
+  phones:
+    name: الهواتف المطلوبة
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { list: '${{ steps.p.outputs.list }}' }
+    steps:
+      - uses: actions/checkout@v5
+      # PHONES في target.txt: رقم أندرويد، أو رقم:gone (عملية عرض الصفحة ماتت أو وقعت: التطبيق والأذان يعيشوا، والصفحة ترجع)
+      - id: p
+        run: |
+          . tools/device/target.txt
+          node -e 'const L=process.argv[1].split(/\s+/).filter(Boolean).map(x=>{const [api,mode]=x.split(":");if(!/^\d\d$/.test(api)||mode&&mode!=="gone")throw Error(x);return {api:+api,profile:api<32?"pixel_2":api<35?"pixel_6":"pixel_7",mode:mode||""}});if(!L.length)throw Error("PHONES فاضية");console.log("list="+JSON.stringify(L))' "$PHONES" | tee -a "$GITHUB_OUTPUT"
   device:
-    name: أندرويد ${{ matrix.api }} ${{ matrix.mode }}
+    needs: phones
+    name: أندرويد ${{ matrix.p.api }} ${{ matrix.p.mode }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { api: 30, profile: pixel_2 }
-          - { api: 33, profile: pixel_6 }
-          - { api: 34, profile: pixel_6 }
-          - { api: 35, profile: pixel_7 }
-          - { api: 36, profile: pixel_7 }
-          # عملية عرض الصفحة ماتت (ذاكرة قليلة) أو وقعت: التطبيق والأذان يعيشوا، والصفحة ترجع
-          - { api: 30, profile: pixel_2, mode: gone }
-          - { api: 34, profile: pixel_6, mode: gone }
-          - { api: 36, profile: pixel_7, mode: gone }
+      matrix: { p: '${{ fromJSON(needs.phones.outputs.list) }}' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -43,21 +46,21 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - name: صورة الهاتف من جوجل (التنزيل ساعات بيتقطع في النص)
         run: |
-          for i in 1 2 3; do yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-${{ matrix.api }};google_apis;x86_64' > /dev/null && break; echo "محاولة $i وقفت"; sleep 15; done
+          for i in 1 2 3; do yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'system-images;android-${{ matrix.p.api }};google_apis;x86_64' > /dev/null && break; echo "محاولة $i وقفت"; sleep 15; done
       - name: الهاتف والتجربة
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: ${{ matrix.p.api }}
           target: google_apis
           arch: x86_64
-          profile: ${{ matrix.profile }}
+          profile: ${{ matrix.p.profile }}
           cores: 4
           ram-size: 4096M
           disk-size: 6000M
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: OLD=apk/old.apk NEW=apk/new.apk OUT=out MODE=${{ matrix.mode }} node tools/device/run.js
+          script: OLD=apk/old.apk NEW=apk/new.apk OUT=out MODE=${{ matrix.p.mode }} node tools/device/run.js
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
-        with: { name: 'device-${{ matrix.api }}${{ matrix.mode }}', path: out, retention-days: 5 }
+        with: { name: 'device-${{ matrix.p.api }}${{ matrix.p.mode }}', path: out, retention-days: 5 }

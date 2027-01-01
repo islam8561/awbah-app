@@ -22,7 +22,7 @@ const over = () => { const w = soft('dumpsys window'); return [(/mCurrentFocus=(
 const why = tag => {
   const L = deaths(); info(tag + ': العملية دلوقتي', [pid() || 'مش شغالة', 'سجلات ' + L.raw]); for (const x of L.filter(x => /awbah|webview/.test(x.p)).slice(0, 6)) info(tag + ': ماتت', x); info(tag + ': فوق الشاشة', over());
   const pick = (c, re, n) => soft(c).split('\n').filter(l => re.test(l)).slice(-n).forEach(l => console.log('  | ' + l.slice(0, 260)));
-  console.log('  — سجل الأعطال'); pick('logcat -b crash -d -v time', /\S/, 40);
+  console.log('  — سجل الأعطال'); pick('logcat -b crash -d -v time', /\S/, 90);
   console.log('  — آخر السجل'); pick('logcat -d -v time', /awbah|chromium|Fatal signal|lmkd|lowmemorykiller|Render process|ActivityManager.*(died|Killing|ANR|Force)|Watchdog|adbd/i, 45) };
 const T = async (n, f) => { try { await f() } catch (e) { ok(false, n + ' وقف', String(e.message || e).split('\n')[0]); shot('fail-' + R.length); try { why(n) } catch (e) { } drop() } };
 /* نفس اللي المستخدم يهمّه في tools/upgrade/upgrade.js، من غير أوقات الحفظ _t */
@@ -109,7 +109,16 @@ async function recite(tag, must, force) {
       if (!P) await start(); await sleep(61000); const a = pid(); drop(); const t = Date.now(); let n = 0; for (; n < 4 && pid() === a; n++) if (!await until(kill, 12000, 300)) break; else await sleep(1200); const s = Math.round((Date.now() - t) / 1000); await sleep(3000);
       if (pid() === a && n === 4 && s < 58) ok(!mineUp(), `ماتت ٤ مرات في ${s} ثانية: الشاشة اتقفلت من غير دايرة`, front()); else ok(pid() === a, 'بتموت ورا بعض: التطبيق عاش', { a, b: pid(), n, s });
       await start(); ok(await until(() => P.ev(LIVE), 20000), 'وبعدها التطبيق بيفتح عادي') });
-    ok(!mine().some(x => DEAD.includes(x.r)), 'ولا عطل ولا قتل متسجّل عند أندرويد', mine().slice(0, 5)); finish();
+    /* ٢٠٠ على أندرويد ١١ (WebView 83) وقعت مرة لما الصفحة الجديدة ماتت وهي لسه بتفتح. بنعيدها بمواعيد مختلفة: خاصة بمكوّن قديم ولا عامة؟ والصفحة بترجع؟
+       am force-stop بين كل مرتين: عملية جديدة، فعدّاد الـ٤ مرات في الدقيقة بيبدأ من الأول */
+    await T('ماتت وهي لسه بتفتح', async () => {
+      const bad = [], blank = []; let n = 0;
+      for (let r = 0; r < 3; r++) for (const w of [0, 200, 400, 700, 1000, 1500, 2500]) {
+        drop(); sh('am force-stop ' + PK); await sleep(700); await start(); await sleep(500); const a = pid(), o = rend(); drop(); if (!kill() || !await until(() => rend().some(x => !o.includes(x)), 12000, 100)) { bad.push([w, 'ما فتحتش عملية عرض جديدة', pid() === a]); continue }
+        await sleep(w); if (!kill()) continue; n++; await sleep(2500); if (pid() !== a) { bad.push([w, mine().slice(0, 1).map(x => [x.t, x.st])]); if (bad.length === 1) why('ماتت وهي لسه بتفتح'); continue }
+        if (!await until(async () => { adb('forward', 'tcp:9333', 'localabstract:webview_devtools_remote_' + a); const p = await page(9333); try { await p.hook(); P = p } catch (e) { p.close(); return false } return P.ev(LIVE) }, 25000, 1000)) { blank.push([w, front(), rend().length]); if (blank.length === 1) { shot('gone-blank'); why('الصفحة ما رجعتش') } } }
+      ok(n > 15 && !bad.length, `الصفحة الجديدة ماتت وهي لسه بتفتح (${n} مرة بمواعيد مختلفة): التطبيق عاش`, bad); ok(!blank.length, 'وكل مرة الصفحة رجعت لوحدها', blank) });
+    if (!ok(!mine().some(x => DEAD.includes(x.r)), 'ولا عطل ولا قتل متسجّل عند أندرويد', mine().filter(x => DEAD.includes(x.r)).slice(0, 5))) why('الأعطال'); finish();
   }
   const old = async () => { await fresh(OLD); info('الإصدار القديم', await P.ev(`$('#verLine').textContent`)); await addPdf();
     await P.ev(`(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<8;i++){const k=S.cur,it=allItems().filter(x=>applies(x,k));FARD.forEach((f,n)=>setV(f.id,((i+n)%4===3)?3:(n%2)+1));it.filter(x=>x.k==='count').forEach((x,n)=>setV(x.id,3+n+i));await w(60);if(i<7)$('#prev').click()}$('#tod').click();
