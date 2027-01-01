@@ -4,6 +4,7 @@
 • «سمّعني» أسهل: ابدأ التسميع من أول صفحة الحفظ دون خطة، أو من أي آية في المصحف.
 • التلاوة تعود وحدها من موضعها بعد انتهاء الأذان.
 • رقم الإصدار أوضح في الإعدادات.
+• ثبات أفضل للتطبيق والأذان حين تقلّ ذاكرة الهاتف.
 • عودة الدعم لأجهزة خرجت من التحديث السابق.
 </ar>
 <en-US>
@@ -12,5 +13,6 @@
 • "Listen to me" is easier to reach: from the top of the memorization page, or from any verse.
 • Recitation comes back by itself, from where it stopped, after the adhan ends.
 • A clearer version number in settings.
+• More stable when memory is low.
 • Support is back for devices dropped in the last update.
 </en-US>
