@@ -104,7 +104,10 @@ const H=require('./upgrade/h.js'), assert=require('node:assert/strict');
       await p.waitForSelector('#v-today.on');
       assert.equal(await p.ev("$('#nowCard').hidden"),true);
     }
+    /* يوم الجمعة «سورة الكهف» قبل وِرد الختمة (مقصود): نتأكد منها، وبعد قرايتها الوِرد يظهر. كانت التجربة بتفشل كل جمعة */
+    assert.equal(await p.ev(`(()=>{const k=today(),t=ptimes(k),f=pk(k).getDay()===5;S.cur=k;renderNow(k,day(k),shown(),t,t.dhuhr);return !!$('#nowCard [data-frdo="kahf"]')===f})()`),true);
     await ev(()=>{
+      if(pk(today()).getDay()===5)setV('kahf',1,today());
       S.cur=today();KH.list=[{id:'plan',n:'ختمتي',p:125,st:today(),d:30}];KH.a='plan';
       const t=ptimes(today());
       renderNow(today(),day(today()),shown(),t,t.dhuhr)
