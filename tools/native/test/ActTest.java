@@ -37,7 +37,7 @@ public class ActTest extends Sim{
     assertEquals(0xFF040A1A,((AwbahNativePlugin.BarFill)decor.getBackground()).top);System.out.println("✓ اللون اتغيّر ومكان الساعة فضل: "+w);
     c.pause().stop().destroy();}
   /* (٢ يناير ٢٠٢٧، فيديو إسلام) الرجوع للتطبيق: الخلفية ورا الصفحة كانت نصها أزرق ونصها فاتح. لون الشريط في مكانه بس، والباقي لون الصفحة */
-  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk=34) public void fill(){View v=new View(app);v.setPadding(0,60,0,40);int T=0xFF255F98,B=0xFFFFFDF7,G=0xFFF6F2E6;AwbahNativePlugin.BarFill f=new AwbahNativePlugin.BarFill(v,T,B,G);f.setBounds(0,0,100,800);
+  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk=34) public void fill(){View v=new View(RuntimeEnvironment.getApplication());v.setPadding(0,60,0,40);int T=0xFF255F98,B=0xFFFFFDF7,G=0xFFF6F2E6;AwbahNativePlugin.BarFill f=new AwbahNativePlugin.BarFill(v,T,B,G);f.setBounds(0,0,100,800);
     android.graphics.Bitmap m=android.graphics.Bitmap.createBitmap(100,800,android.graphics.Bitmap.Config.ARGB_8888);f.draw(new android.graphics.Canvas(m));int[][] q={{0,T},{59,T},{60,G},{399,G},{401,G},{759,G},{760,B},{799,B}};for(int[] x:q)assertEquals("صف "+x[0],x[1],m.getPixel(50,x[0]));System.out.println("✓ الخلفية ورا الصفحة: الشريطين في مكانهم والباقي لون الصفحة");}
   static android.os.Looper Looper(){return android.os.Looper.getMainLooper();}
   @Test @Config(sdk=30) public void bars30()throws Exception{bars("83.0.4103.106");}
