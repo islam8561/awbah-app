@@ -2,6 +2,7 @@
      ١) أخطاء برمجة صريحة: اسم مش متعرّف، مفتاح مكرر، كود ما بيتوصلوش… (قواعد «Possible Problems» في ESLint)، ودوال ومتغيّرات محدش بيناديها
      ٢) التوصيلات: كل id بيتنادى لازم يكون في الصفحة، وكل data-… بيتكتب لازم حد يسمعه، وكل data-… بيتسمع لازم حد يكتبه
      ٣) كلام بيخاطب المستخدم بالمذكّر بس (بره G('…','…') وبره data-gm/gf)
+     ٥) كلمات اتفقنا عليها (docs/ux-review.md): «جارٍ»، «تعذّرت قراءة»، من غير «خطأ في…» و«الباور» و«الجهاز»
      ٤) رقم متغيّر وبعده معدود ثابت («٣ يومًا»): لازم plN/plL/khCnt/minW/dayW
    اللي اتراجع واتأكد إنه سليم (حديث، كلام عن غايب، كلام المستخدم للتطبيق) مكتوب بنصّه في lint-ok.json. نص جديد طلع هنا: يا يتصلّح يا يتضاف هناك بعد ما يتقري.
    node tools/lint.js            (محتاج: npm install --no-save eslint@9.39.5)
@@ -80,6 +81,12 @@ for(const c of SRC){const kids=n=>{const r=[];for(const k in n){if(k==='type'||k
 {const H=T.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,m=>m.replace(/[^\n]/g,' ')),ln=i=>H.slice(0,i).split('\n').length;
   for(const m of H.matchAll(/>([^<>]*[\u0621-\u064a][^<>]*)</g)){const o=H.slice(Math.max(0,m.index-900),m.index+1);if(!/data-gf=/.test(o.slice(o.lastIndexOf('<'))))masc(ln(m.index),m[1])}
   for(const m of H.matchAll(/(placeholder|title|aria-label)="([^"]*[\u0621-\u064a][^"]*)"/g)){const s=H.lastIndexOf('<',m.index),e=H.indexOf('>',m.index);if(!(m[1]==='placeholder'&&/data-pf=/.test(H.slice(s,e))))masc(ln(m.index),m[2])}}
+/* ---------- ٥) كلام اتفقنا عليه ---------- (١ يناير ٢٠٢٧، مراجعة كل كلام التطبيق: docs/ux-review.md «كلماتنا»). الكود الأصلي (رسائل الهاتف) داخل فيها. التعليقات لأ */
+{const J=path.join(__dirname,'../native/android/java/com/awbah/app'),src=[['www/index.html',T]];if(fs.existsSync(J))for(const f of fs.readdirSync(J))if(/\.java$/.test(f))src.push([f,fs.readFileSync(path.join(J,f),'utf8')]);
+  const W=[[/جارِ(?= )/g,'«جارٍ» بتنوين الكسر'],[/تعذّر (?:قراءة|إضافة|جدولة|مشاركة|كتابة|استعادة|معاينة|مزامنة|طباعة|المشاركة|القراءة)(?![\u0621-\u0652])/g,'«تعذّرت» قبل المؤنث'],[/فشل|خطأ في (?:التشغيل|ملف|التحميل|الاتصال)|غير صالح/g,'رسالة بتلوم أو بالتقني: إيه اللي حصل + يعمل إيه'],[/(?<![\u0621-\u0652])تباركت/g,'«تبارك» لله وحده'],[/الباور/g,'«زر قفل الشاشة»'],[/على (?:هذا )?الجهاز(?![\u0621-\u0652])|على جهازكِ?(?![\u0621-\u0652])/g,'«الهاتف» مش «الجهاز»']];
+  for(const[f,x]of src){const c=x.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')).replace(/(^|[\s;{}),])\/\/[^\n]*/g,(m,a)=>a);
+    for(const[re,m]of W)for(const h of c.matchAll(re)){const q=c.lastIndexOf('\n',h.index)+1,e=c.indexOf('\n',h.index),ln=c.slice(0,h.index).split('\n').length,t=c.slice(Math.max(q,h.index-40),Math.min(e<0?c.length:e,h.index+50));
+      if((t.match(/[\u064e-\u0650\u0652]/g)||[]).length>9)continue;out.push(['كلام',ln,`${f}: ${m} ← ${t.trim()}`])}}}
 /* type="number" بيرمي «٤٩» لو لغة الهاتف مش عربية (مجرّب ٢٣ ديسمبر ٢٠٢٦): text + inputmode والقراية بـnInt/nDec */
 for(const m of T.matchAll(/<input[^>]*type="?number/g))bad('خانة رقم',T.slice(0,m.index).split('\n').length,'type="number" بيرفض الأرقام العربية: type="text" inputmode="numeric" وnInt()');
 if(process.argv.includes('--ok')){const u=a=>[...new Set(a)];console.log(JSON.stringify({data:OK.data,masc:u(MIS.map(x=>x[2])),count:u(CN.map(x=>x[1]))},null,1));process.exit(0)}

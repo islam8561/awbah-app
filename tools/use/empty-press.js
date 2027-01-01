@@ -16,7 +16,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
     ok(await res() === (f ? 'اكتبي كلمة من الآية أولًا.' : 'اكتب كلمة من الآية أولًا.'), 'بحث فاضي: بيقول المطلوب' + n, await res());
     ok(await p.evaluate(() => document.activeElement.id) === 'qsq', 'والخانة جاهزة للكتابة' + n);
     await p.fill('#qsq', 'الصراط'); await p.click('#qsf .btn'); await sleep(80);
-    ok(/جارِ تحميل الآيات/.test(await res()), 'والآيات لسه بتتحمّل: بيقول كده' + n, [await res(), asked]);
+    ok(/جارٍ تحميل الآيات/.test(await res()), 'والآيات لسه بتتحمّل: بيقول كده' + n, [await res(), asked]);
     go(); ok(await until(() => p.evaluate(() => document.querySelectorAll('#qsr .qres').length > 5)), 'والنتايج ظهرت لوحدها من غير ضغطة تانية' + n, (await res()).slice(0, 80));
     /* مفكرتي: نوع جديد من غير اسم */
     await p.evaluate(() => { location.hash = '#notes' }); await sleep(400);

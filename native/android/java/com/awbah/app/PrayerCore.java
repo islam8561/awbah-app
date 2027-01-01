@@ -630,7 +630,7 @@ public final class PrayerCore {
                 .setSmallIcon(R.drawable.ic_stat_awbah)
                 .setColor(0xFF0F3D2E)
                 .setContentTitle("حان الآن موعد أذان " + name)
-                .setContentText("اضغط لإيقافه")
+                .setContentText("الضغط هنا يوقفه")
                 .setAutoCancel(true)
                 .setSilent(muted(c))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)

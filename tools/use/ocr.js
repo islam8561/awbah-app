@@ -10,7 +10,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep, until } = H;
   ok(!await p.evaluate(() => !!window.Tesseract), 'المحرّك ما بيتحمّلش قبل ما يتطلب');
   await p.ev("lbQuoteOpen({text:'نص عادي',book:'ك',page:1})"); ok(!await p.isVisible('#qsvOcr'), 'الاقتباس النصي مفيهوش الزرار'); await p.ev('lbQuoteClose()');
   await open(A); ok(await p.isVisible('#qsvOcrB') && !await p.isVisible('#qsvText'), 'اقتباس الصورة: الزرار ظاهر والنص لأ');
-  await p.click('#qsvOcrB'); ok(await p.isDisabled('#qsvOcrB') && /جارِ/.test(await st()), 'بيقول إنه شغال'); await done();
+  await p.click('#qsvOcrB'); ok(await p.isDisabled('#qsvOcrB') && /جارٍ/.test(await st()), 'بيقول إنه شغال'); await done();
   const got = await p.inputValue('#qsvText'), hit = T.split(' ').filter(w => got.includes(w)).length; ok(hit >= 9, 'الكلام اتقرا صح: ' + hit + ' من ' + T.split(' ').length + ' كلمة', got);
   ok(/راجع/.test(await st()) && await p.isVisible('#qsvPrev img') && await p.ev("LQ.list.length") === 0, 'طلب المراجعة والصورة لسه قدامه، وما اتحفظش لوحده');
   await p.click('#qsvOcrB'); ok(!await p.isVisible('#qsvText'), 'رجع لحفظها كصورة'); await p.click('#qsvSave'); await until(() => p.ev('LQ.list.length===1')); ok(await p.ev('LQ.list[0].img===true&&LQ.list[0].text===""'), 'اتحفظت صورة');

@@ -54,7 +54,7 @@ const L = require('./lib.js'), { H } = L, { ok, sleep } = H;
     await rep(p, 'geo'); await sleep(400); const n = await PR(p); ok(n.city === m.city && n.gps === 0 && n.lat === m.lat, 'والهاتف ردّ بعدها: اختياره هو اللي يفضل', n)
   }, { ls: { prayer: { ...H.base.prayer, gps: 1 } }, init: GPS });
   part('«حدّد موقعي» وبعدها مدينة باليد', async (ok, p) => {
-    await go(p, '#qibla'); await p.click('[data-gps]'); await wait(p, 'geo'); ok(/جارِ تحديد موقعك/.test(await p.innerText('#qbSet')), 'بيقول إنه بيدوّر'); await p.selectOption('#ptCC', 'tr'); await sleep(150); const m = await PR(p); ok(!/جارِ تحديد/.test(await p.innerText('#qbSet')), 'اختار باليد: الرسالة راحت');
+    await go(p, '#qibla'); await p.click('[data-gps]'); await wait(p, 'geo'); ok(/جارٍ تحديد موقعك/.test(await p.innerText('#qbSet')), 'بيقول إنه بيدوّر'); await p.selectOption('#ptCC', 'tr'); await sleep(150); const m = await PR(p); ok(!/جارٍ تحديد/.test(await p.innerText('#qbSet')), 'اختار باليد: الرسالة راحت');
     await rep(p, 'geo', 0, 'no'); await sleep(300); ok(!/تعذّر تحديد/.test(await p.innerText('#qbSet')), 'والبحث فشل بعدها: مفيش رسالة فشل على اختياره', await p.innerText('#qbSet')); ok((await PR(p)).city === m.city, 'والمدينة زي ما هي');
     await p.click('[data-gps]'); await wait(p, 'geo', 2); await rep(p, 'geo', 1); await sleep(300); const n = await PR(p); ok(n.gps === 1 && n.city === 'الرياض' && /تم تحديد موقعك/.test(await p.innerText('#qbSet')), 'و«حدّد موقعي» من جديد: شغّال', n)
   }, { init: GPS });

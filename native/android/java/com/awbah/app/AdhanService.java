@@ -232,7 +232,7 @@ public class AdhanService extends Service {
 
     /** (build 138) the screen locking never stops the adhan: the phone locks itself after the screen timeout and
      *  that used to cut the adhan in the middle (the log said «قفل الشاشة» after 1:34). The adhan now stops only
-     *  from its notification — unless the user turns on «زر الباور يوقف الأذان» in the settings, and then only a
+     *  from its notification — unless the user turns on «زر قفل الشاشة يوقف الأذان أيضًا» in the settings, and then only a
      *  screen-off that is not the automatic timeout counts. */
     private void watchScreen() {
         try {
@@ -348,7 +348,7 @@ public class AdhanService extends Service {
         b.setSmallIcon(R.drawable.ic_stat_awbah)
             .setColor(0xFF0F3D2E)
             .setContentTitle(title == null || title.isEmpty() ? ("حان الآن موعد أذان " + name) : title)
-            .setContentText("اضغط «إيقاف الأذان» لإسكاته")
+            .setContentText("زر «إيقاف الأذان» يُسكته")
             .setCategory(Notification.CATEGORY_ALARM)
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PUBLIC)

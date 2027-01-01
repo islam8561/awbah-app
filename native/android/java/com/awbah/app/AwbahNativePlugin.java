@@ -467,7 +467,7 @@ public class AwbahNativePlugin extends Plugin {
             out = new java.io.File(dir, id + ".mp3");
             try (java.io.InputStream in = getContext().getContentResolver().openInputStream(uri);
                  java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
-                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                if (in == null) { call.reject("تعذّرت قراءة الملف"); return; }
                 byte[] buf = new byte[65536];
                 int r;
                 while ((r = in.read(buf)) > 0) fos.write(buf, 0, r);
@@ -976,7 +976,7 @@ public class AwbahNativePlugin extends Plugin {
             ret.put("size", size < 0 ? 0 : size);
             call.resolve(ret);
         } catch (Exception e) {
-            call.reject("تعذّر قراءة بيانات الملف");
+            call.reject("تعذّرت قراءة بيانات الملف");
         }
     }
 
@@ -1018,7 +1018,7 @@ public class AwbahNativePlugin extends Plugin {
             return;
         }
         try (java.io.InputStream in = getContext().getContentResolver().openInputStream(u)) {
-            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            if (in == null) { call.reject("تعذّرت قراءة الملف"); return; }
             long skipped = 0;
             while (skipped < off) {
                 long sk = in.skip(off - skipped);
@@ -1037,7 +1037,7 @@ public class AwbahNativePlugin extends Plugin {
             ret.put("read", total);
             call.resolve(ret);
         } catch (Exception e) {
-            call.reject("تعذّر قراءة الملف");
+            call.reject("تعذّرت قراءة الملف");
         }
     }
 
@@ -1052,14 +1052,14 @@ public class AwbahNativePlugin extends Plugin {
         if (uri == null || uri.isEmpty()) { call.reject("no uri"); return; }
         try {
             java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
-            if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+            if (in == null) { call.reject("تعذّرت قراءة الملف"); return; }
             String id = "s" + System.nanoTime();
             synchronized (pdfIn) { pdfIn.put(id, new java.io.BufferedInputStream(in, 262144)); }
             JSObject ret = new JSObject();
             ret.put("id", id);
             call.resolve(ret);
         } catch (Exception e) {
-            call.reject("تعذّر قراءة الملف");
+            call.reject("تعذّرت قراءة الملف");
         }
     }
 
@@ -1071,7 +1071,7 @@ public class AwbahNativePlugin extends Plugin {
         if (len > 4194304) len = 4194304;
         java.io.InputStream in;
         synchronized (pdfIn) { in = pdfIn.get(id); }
-        if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+        if (in == null) { call.reject("تعذّرت قراءة الملف"); return; }
         try {
             byte[] buf = new byte[len];
             int total = 0;
@@ -1093,7 +1093,7 @@ public class AwbahNativePlugin extends Plugin {
         } catch (Exception e) {
             synchronized (pdfIn) { pdfIn.remove(id); }
             try { in.close(); } catch (Exception ignored) { }
-            call.reject("تعذّر قراءة الملف");
+            call.reject("تعذّرت قراءة الملف");
         }
     }
 
@@ -1169,7 +1169,7 @@ public class AwbahNativePlugin extends Plugin {
             long total = 0;
             try (java.io.InputStream in = getContext().getContentResolver().openInputStream(android.net.Uri.parse(uri));
                  java.io.OutputStream os = new java.io.BufferedOutputStream(new java.io.FileOutputStream(tmp))) {
-                if (in == null) { call.reject("تعذّر قراءة الملف"); return; }
+                if (in == null) { call.reject("تعذّرت قراءة الملف"); return; }
                 byte[] buf = new byte[262144];
                 int r;
                 while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); total += r; }

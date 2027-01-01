@@ -33,7 +33,7 @@ import org.json.JSONObject;
  * Every run writes one line ("azkLog": when, and why it played or stayed quiet), shown under the reminder's settings.
  *
  * (v128, Islam 10 Dec) ONE notification per reminder: this service's own notification is the reminder itself.
- *  - it plays the sound, and it says «اضغط لتقرأ أذكار الصباح / المساء»; tapping it opens the adhkar;
+ *  - it plays the sound, and it says «الضغط هنا يفتح أذكار الصباح / المساء»; tapping it opens the adhkar;
  *  - «إيقاف الصوت» silences the recording, and swiping the notification away does the same;
  *  - when the sound ends the notification stays (it is still the reminder) but loses the stop button;
  *  - when the phone is silent the reminder still arrives, without sound.
@@ -218,7 +218,7 @@ public class AzkarService extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_awbah).setColor(0xFF0F3D2E)
             .setContentTitle(t)
-            .setContentText("اضغط لتقرأ " + t)
+            .setContentText("الضغط هنا يفتح " + t)
             .setShowWhen(false)
             .setSubText(test ? "معاينة" : null)
             .setAutoCancel(true)
