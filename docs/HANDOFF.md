@@ -1,8 +1,10 @@
 # تسليم مشروع «أوبة» — ابدأ من هنا
 
-> **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **١ يناير ٢٠٢٧**.
+> **ده المكان الوحيد اللي مكتوب فيه «إحنا فين».** باقي الملفات بتشاور عليه. أي جلسة تغيّر الحالة تحدّث القسم ١ في نفس الـcommit. آخر تحديث: **٢ يناير ٢٠٢٧**.
+>
+> **عايز تكمّل لحد النسخة النهائية؟** [تقرير 1.1.1](handoff/release-1.1.1.md): كل اللي اتعمل، واللي فاضل، وخطوات الإصدار الرسمي بالترتيب.
 
-**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. **1.1.0 = build 193 (`c8242ba`) is live on Google Play production at 100% since 29 Dec 2026.** Islam installed it from the store on his phone: widget, adhan and data work. Updating over store build 168 on a real phone is still untested. Last test build: 201 (`f7b25bb`), sent to Islam for Play internal testing; real-phone testing is pending (first: no blue flash when returning to the app). All twelve virtual-phone runs passed on the built file. It includes every fix made after 200, among them the four old-WebView faults (`d67b521`, `bd54d25`, `03593d0`). It adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
+**English handoff.** Awbah is an Arabic Android app (`com.awbah.app`) using Capacitor 8, a single web UI and native Java services. Continue on `claude/gracious-pascal-p3rh50`. **1.1.0 = build 193 (`c8242ba`) is live on Google Play production at 100% since 29 Dec 2026.** Islam installed it from the store on his phone: widget, adhan and data work. Updating over store build 168 on a real phone is still untested. Last test build: 202 (1.1.1), for Play internal testing; real-phone testing is pending (no blue flash when returning to the app, full-screen mushaf). The full 1.1.1 report and the ordered release steps are in `docs/handoff/release-1.1.1.md`. It adds on top of 190: the daily memorisation flow, “سمّعني” (on-device recitation following), automatic precise location, and screens matched to the approved mockups. No new build, merge, Firebase deployment or publication is authorized. Never guess what a named feature means: read `docs/mockups.md` or ask. Talk to Islam in Egyptian Arabic and keep app copy in formal Arabic.
 
 ## ١. الحالة في دقيقة
 
@@ -12,17 +14,17 @@
 | **تجربة إسلام لـ1.1.0 من المتجر** | الودجت والأذان والبيانات شغالين على هاتفه. الكتب المتنزّلة راحت لأنه مسح نسخة GitHub وثبّت من جديد (طبيعي). **لسه ما اتجرّبش: التحديث فوق ١٦٨ بتاعة المتجر على هاتف حقيقي** (متجرّب بـ`tools/upgrade/run.sh` بس). |
 | **صفحة المتجر الجديدة** | الوصف عربي وإنجليزي، والأيقونة، و٨ صور، والرسم المميز: **اتبعتوا ٣٠ ديسمبر وقيد المراجعة.** النصوص في `docs/store/ar-next.txt` و`en-US-next.txt`. العلامات في Console: النصوص الدينية، الكتب والمراجع، القارئ الإلكتروني، التطوير الذاتي، نمط حياة. |
 | **الإصدار الرسمي** | **1.1.0 = بناء [١٩٣](https://github.com/islam8561/awbah-app/releases/tag/build-193)** من `main` عند [`c8242ba`](https://github.com/islam8561/awbah-app/commit/c8242ba6fa70dff380dd30581bc5a56cbb69f440)، ٢٩ ديسمبر ٢٠٢٦. منشور على GitHub كآخر APK للناس، ومعاه `awbah.aab` للمتجر. نزل على المتجر ١٠٠٪. |
-| **آخر نسخة تجربة** | **1.1.1 = بناء [٢٠١](https://github.com/islam8561/awbah-app/actions/runs/53144084819)** على `test/r8` من [`f7b25bb`](https://github.com/islam8561/awbah-app/commit/f7b25bb): ٢٠٠ + الشاشة الزرقاء لحظة الرجوع، وتنبيه الاشتراكات، والمصحف كامل، والحصاد، ومراجعة الكلام، وإصلاحات مكوّن العرض القديم الأربعة. [١٢ هاتف وهمي](https://github.com/islam8561/awbah-app/actions/runs/53177698129) نجحوا على الملف نفسه. اتبعت ملفها لإسلام للاختبار الداخلي، وآخر نسخة في الاختبار الداخلي قبلها ١٩٨ (صورة Play Console من إسلام، ١ يناير). **١٩٤ لـ١٩٧ و١٩٩ ما يترفعوش.** التفاصيل في [`builds.md`](handoff/builds.md). |
+| **آخر نسخة تجربة** | **1.1.1 = بناء [٢٠٢](https://github.com/islam8561/awbah-app/actions/runs/53254519620)** على `test/r8` من [`d540a69`](https://github.com/islam8561/awbah-app/commit/d540a69) (٢ يناير). [١٢ هاتف وهمي](https://github.com/islam8561/awbah-app/actions/runs/53255002224) على الملف نفسه: **شغّالين، والنتيجة لسه.** فيها: ٢٠١ + المصحف بالشاشة كلها، و«إبقاء الشاشة مضاءة» للأذكار. للاختبار الداخلي في Play بدل ٢٠١. **١٩٤ لـ١٩٧ و١٩٩ ما يترفعوش.** التفاصيل في [`builds.md`](handoff/builds.md). |
 | **رأي إسلام في ١٨٩** (٢٧ ديسمبر) | الودجت «ظبطت، شغال تمام» · التنبيهات «شغالة إن شاء الله» (مبدئي) · **اسم القرية ما ظهرش** (اتعمل حل بعدها، ولسه ما اتجرّبش). |
 | **تجربة ٥ هواتف وهمية لـ١٩٦** | [أندرويد ١١ و١٣ و١٤ و١٥ و١٦](https://github.com/islam8561/awbah-app/actions/runs/52753786625): كله سليم، ومعاه المصحف والكتب على أندرويد ١١ من غير تحديث مكوّن العرض، ما عدا لون شريط الساعة. التفاصيل في [`reviews.md`](handoff/reviews.md). |
-| **فرع الشغل** | `claude/gracious-pascal-p3rh50` = كود 1.1.0 + تعديل البناء للتحديث الجاي (رجوع معالج x86 ورموز المكتبات `7dccf39`، ورقم الإصدار بأرقام إنجليزي، وتنبيه مسح الكتب في شاشة الانتقال، و«سمّعني» من غير خطة ومن المصحف، ورجوع التلاوة لوحدها بعد الأذان؛ **ما اتبنتش**). لا تعمل على `main` أو `test/r8`. |
+| **فرع الشغل** | `claude/gracious-pascal-p3rh50` = كود ٢٠٢ + توثيق. لا تعمل على `main` أو `test/r8`. |
 | **رأي إسلام في ١٩٠** (٢٧ ديسمبر) | القرية طلعت «منشأة اليوسفي»، واتظبطت بعد «تحسين دقة الموقع». طلب الدقة تبقى تلقائية (اتعملت بعدها). |
 | **رأي إسلام في ١٩١** (٢٨ ديسمبر) | «صندفا» ظهرت لوحدها، والودجت ومظهر السماء شغالين (من الفيديو). طلب: التكرار يتنقل من الاستماع للحفظ · يتشال «تحسين الدقة» · ترس صغير فوق بدل لينك إعدادات الصلاة · نصوص واختيارات أقل في التطبيق كله. **الأربعة جوّه ١٩٢.** |
 | **الجديد في ١٩١** (**مستني تجربة إسلام على الهاتف**) | «حفظ اليوم» و«التكرار الدائري» و«سمّعني» في صفحة الحفظ · الموقع الدقيق من أول مرة · شكل الصور المعتمدة (الحصاد، المواسم، الليل الهادئ، السبحة، وِردك الأول، الورد المشترك). |
 | **الجديد في ١٩٠** (جوّه ١٩١، والباقي منه **مستني التجربة**) | اسم القرية من قائمة أماكن مصر · «تذكيرات الطاعات» في مكان واحد · «جرّبه الآن» · تنبيه الشروق (مقفول) · خطوات أول تشغيل · نص الكتب المصوّرة من غير نت · وضع المواصلات · السماء الحيّة. |
-| **فحوص آخر كود** | فرع الشغل (`f7b25bb` = ٢٠١): [الـ٩ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/53142114715). 1.1.0 (`c8242ba`): [الـ٨ مهام نجحت](https://github.com/islam8561/awbah-app/actions/runs/52452413932) على نفس الكوميت قبل الدمج. المراجعات السابقة في [`reviews.md`](handoff/reviews.md). |
+| **فحوص آخر كود** | على كود ٢٠٢ نفسه (`d540a69`): [الـ٩ نجحوا](https://github.com/islam8561/awbah-app/actions/runs/53253728215). المراجعات السابقة في [`reviews.md`](handoff/reviews.md). |
 | **إقرارات Play** (جوجل وافقت ٢٩ ديسمبر) | تصنيف المحتوى 3+، وأمان البيانات، وبيان خدمات المقدّمة، وبيان الموقع الدقيق. «النشر المُدار» مقفول: الموافقة = نشر تلقائي. التفاصيل في [`play-launch.md`](play-launch.md). |
-| **مستني إسلام** | (١) يرفع ٢٠١ على الاختبار الداخلي، ويكمّل تجربة 1.1.1 على هاتفه (القايمة في `TODO.md`)، وبعدها إذنه بالإصدار الرسمي. `play.latest` = ١٩٣ على `main`. (٢) رد جوجل على صفحة المتجر. (٣) وقت وتنبيه للمهمة في المحاسبة. |
+| **مستني إسلام** | (١) يرفع ٢٠٢ على الاختبار الداخلي ويجرّبها ([القايمة، قسم ٤](handoff/release-1.1.1.md))، وبعدها إذنه بالإصدار الرسمي. (٢) رد جوجل على صفحة المتجر. (٣) وقت وتنبيه للمهمة في المحاسبة. |
 | **ممنوع من غير إذنه** | بناء، دمج في `main`، نشر على Play أو Firebase. إذن 1.1.0 خلص (دمج وبناء ونشر مرة واحدة). الباقي في القسم ٣. |
 
 **١٦٩ لـ١٨٤ ما يتنشروش للعامة:** نسخ اختبار فيها أخطاء اتصلّحت بعدها.
@@ -37,6 +39,7 @@
 |---|---|
 | قواعد الجزء اللي هتلمسه | [`feature-rules.md`](feature-rules.md) |
 | وصف التصاميم المعتمدة والناقص منها | [`mockups.md`](mockups.md) |
+| اللي اتعمل في 1.1.1 وخطوات النسخة النهائية | [`handoff/release-1.1.1.md`](handoff/release-1.1.1.md) |
 | كل بناء من أنهي كوميت | [`handoff/builds.md`](handoff/builds.md) |
 | كل المراجعات، والأخطاء اللي طلعت، وحالة كل واحد | [`handoff/reviews.md`](handoff/reviews.md) |
 | الأرقام وحدود التجربة | [١٨٥](handoff/evidence-185.md) · [١٨٨ و١٨٩](handoff/evidence-189.md) · [سجل GitHub المحفوظ](handoff/runs-187-189.json) |
@@ -58,7 +61,7 @@
 - حذف فروع أو ملفات مهمة، أو force push.
 - نص شرعي من الذاكرة، أو صوت ذكاء اصطناعي (غير «Rami» المعتمد)، أو تعديل نص المصحف وخطه.
 - كتابة أي سر أو كلمة مرور أو مفتاح في الكود أو في كوميت.
-- إذن بناء ١٩٠ استُخدم وانتهى. لا تنقل التزامًا يحمل `[skip ci]` إلى فرع الاختبار لتوليد نسخة، فالعلامة تمنع التشغيل. لا تغيّر `main` أو صفحات GitHub Pages لهذا التسليم.
+- كل إذن بناء بيتستخدم مرة واحدة (آخرهم ٢٠٢، وخلص). لا تنقل التزامًا يحمل `[skip ci]` إلى فرع الاختبار لتوليد نسخة، فالعلامة تمنع التشغيل. لا تغيّر `main` أو صفحات GitHub Pages لهذا التسليم.
 
 ## ٤. خريطة التطبيق
 
@@ -144,8 +147,8 @@ node tools/check.js --quick
 ## ٧. البناء والإصدار
 **نسخة اختبار (بإذن إسلام):** الفحوص خضرا ← حدّث `WN.v` في الصفحة لرقم البناء الجاي ← ادفع نفس الكوميت لـ`test/r8` ← الملف «awbah» (APK وAAB) بيطلع في صفحة التشغيل وبيتمسح بعد ٥ أيام. رقم النسخة = رقم التشغيل. أي تشغيل فاشل بياخد رقم، فـ`WN.v` لازم يتراجع عليه.
 
-**الإصدار الرسمي (بعد التجربة والموافقة)** بالترتيب اللي في [`TODO.md`](../TODO.md): دمج في `main` ومعاه `privacy.html` و`delete.html` ← الاختبار المغلق، وتحديث موبايل عليه ١٦٨ من المتجر ← ٢٠٪ ← ١٠٠٪ ← `play.latest`.
-> موافقة البناء التجريبي لا تشمل الإصدار الرسمي. الدفع إلى `main` قد ينشئ بناءً جديدًا برقم أكبر وينشر GitHub Release. ملف ١٩٠ الحالي للتجربة فقط.
+**الإصدار الرسمي (بعد التجربة والموافقة)** بالترتيب اللي في [تقرير 1.1.1، قسم ٥](handoff/release-1.1.1.md).
+> موافقة البناء التجريبي لا تشمل الإصدار الرسمي. الدفع إلى `main` قد ينشئ بناءً جديدًا برقم أكبر وينشر GitHub Release. ملف ٢٠٢ للتجربة فقط.
 
 **المفاتيح والحسابات** (ولا واحد منهم في الريبو):
 
@@ -180,7 +183,7 @@ node tools/check.js --quick
 ```text
 كمّل مشروع «أوبة — رفيق المسلم» من https://github.com/islam8561/awbah-app
 فرع العمل claude/gracious-pascal-p3rh50
-اقرأ docs/HANDOFF.md ثم CLAUDE.md وTODO.md، وبعدها المرجع المرتبط بطلبي فقط.
+اقرأ docs/HANDOFF.md ثم docs/handoff/release-1.1.1.md ثم CLAUDE.md وTODO.md، وبعدها المرجع المرتبط بطلبي فقط.
 ابدأ بملخّص قصير: إحنا فين، وإيه مستني قراري. وبعدين انتظر طلبي.
 أي ميزة مش مكتوب وصفها في docs/mockups.md اسألني عنها وما تخمّنش.
 لا تبنِ ولا تدمج ولا تنشر قبل إذني. حافظ على الهوية والوظائف والقرارات المعتمدة، ولا تُعد فحوصًا خلصت من غير سبب. خاطبني بالمصري، ونصوص أوبة بالفصحى.
