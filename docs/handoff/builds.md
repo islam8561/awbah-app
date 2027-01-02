@@ -7,7 +7,7 @@
 - [تشغيل ٢٠٢](https://github.com/islam8561/awbah-app/actions/runs/53254519620) على `test/r8` من [`d540a69`](https://github.com/islam8561/awbah-app/commit/d540a69)، ٢ يناير ٢٠٢٧، بإذن إسلام («ابن النسخة»). فيها عن ٢٠١: المصحف بالشاشة كلها (`570da13`)، و«إبقاء الشاشة مضاءة» للأذكار (`23e30a5`).
 - الملفان اتراجعوا بـ`tools/verify-build.sh`: `versionCode 202` · `versionName 1.1.1-202` · `targetSdk 36` · بصمة مفتاحنا مطابقة · الأربع معالجات · نفس أذونات ٢٠١ · صفحة التطبيق = `www/index.html` بالحرف.
 - `awbah.aab` 113129978 بايت، SHA-256 `d74c871e04f40469b2a0addec4368c2c4182d1dc4730cd2f5126b4a6ed167d1e` · `awbah.apk` 112638304 بايت، SHA-256 `84c65dc954d99840838d652ba58ea39c8f174d4b7e0276f0c7012feced13ec40`.
-- [الـ٩ فحوص على نفس الكوميت](https://github.com/islam8561/awbah-app/actions/runs/53253728215) نجحوا قبل البناء. [١٢ هاتف وهمي](https://github.com/islam8561/awbah-app/actions/runs/53255002224) على الملف نفسه: **شغّالين، والنتيجة لسه.**
+- [الـ٩ فحوص على نفس الكوميت](https://github.com/islam8561/awbah-app/actions/runs/53253728215) نجحوا قبل البناء. ١٢ هاتف وهمي نجحوا على الملف نفسه ([٦ حالات موت الصفحة](https://github.com/islam8561/awbah-app/actions/runs/53255002224)، و[أندرويد ١١ لـ١٦ كامل](https://github.com/islam8561/awbah-app/actions/runs/53256809851)). في أول تشغيل ٣ منهم فشلوا في لون الشريط في المصحف بس: رسالة أندرويد «Viewing full screen» كانت فوق التطبيق والفحص قاس لونها. الفحص بقى يوافق عليها زي المستخدم، والملف ما اتغيّرش.
 - **لسه على هاتف حقيقي:** [القايمة في تقرير 1.1.1، قسم ٤](release-1.1.1.md).
 
 ## ٢٠١ = تجربة 1.1.1 (بديلها ٢٠٢)
