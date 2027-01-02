@@ -12,7 +12,7 @@
 • A redesigned library with clearer search and four new books.
 • "Listen to me" is easier to reach: from the top of the memorization page, or from any verse.
 • Recitation comes back by itself, from where it stopped, after the adhan ends.
-• The mushaf fills the whole screen while you read.
+• The mushaf fills the screen while you read.
 • More stable when memory is low.
 • Support is back for devices dropped in the last update.
 </en-US>
