@@ -29,6 +29,13 @@ const at = d => `;(()=>{const D=Date;window.__o=new D('${d}T11:00:00+02:00').get
     await set('sbvol', 0); r = await go(); ok(!r.on && !r.h && r.d === 0, 'متوقف: التطبيق ما بياخدش أزرار الصوت، والسطر مش باين', r);
     await set('sbvol', 1); r = await go(); ok(r.on && r.h && r.d === 1, 'ورجع يعدّ', r) })());
 
+  /* الأذكار والشاشة مضاءة (طلب إسلام ٢ يناير ٢٠٢٧): مقفول للكل، واللي يفعّله الشاشة تفضل مضاءة في الأذكار بس، واختيار المصحف لوحده */
+  P.push((async () => { const { p, set, errs } = await open(); const at = async v => { await p.evaluate(v => { location.hash = '#' + v }, v); await sleep(1700); return p.evaluate(() => { const c = window.__calls.filter(c => c[0] === 'AwbahNative.keepOn').pop(); return !!(c && c[1].on) }) };
+    const see = v => p.evaluate(v => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, v);
+    ok(!await at('adhkar') && await at('quran'), 'الشاشة: الأذكار كالمعتاد والمصحف مضاء (الافتراضي)'); await set('azon', 1); ok(await at('adhkar') && !await at('today') && !await at('alarms'), 'مفعّل: مضاءة في الأذكار، وكالمعتاد برّه');
+    await at('adhkar'); await see('hidden'); ok(!await p.evaluate(() => window.__calls.filter(c => c[0] === 'AwbahNative.keepOn').pop()[1].on), 'والتطبيق في الخلفية: كالمعتاد'); await see('visible'); ok(await at('adhkar'), 'ورجع: مضاءة');
+    await p.ev('(UI.kon=0,saveUI(),kpSync(),1)'); ok(await at('adhkar') && !await at('quran'), 'واختيار المصحف ما بيأثرش عليها'); await p.reload(); await sleep(700); ok(await at('adhkar'), 'وبعد قفل وفتح: محفوظة'); await set('azon', 0); ok(!await at('adhkar'), 'متوقف: رجعت كالمعتاد'); ok(!errs.length, 'من غير أخطاء', errs) })());
+
   /* ٣) رسائل التشجيع */
   P.push((async () => { const { p, set, vis } = await open(); const go = async k => { await p.ev(`(chLast=0,document.querySelector('#cheer').hidden=true,cheer('${k}','أذكار الصباح','done'),1)`); return vis('#cheer') };
     ok(await go('a1'), 'التشجيع شغال: الرسالة بتظهر'); await set('cheer', 0); ok(!await go('a2'), 'متوقف: ما بتظهرش'); await set('cheer', 1); ok(await go('a3'), 'ورجعت تظهر') })());

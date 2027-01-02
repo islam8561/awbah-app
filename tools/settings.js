@@ -7,7 +7,7 @@
 process.env.TMAX = process.env.TMAX || '400';
 const H = require('./upgrade/h.js'), { PHONE, SEED, extras } = require('./looks.js'), ONLY = process.env.ONLY || '', LOG = !!process.env.LOG;
 /* أثرها وقت الاستعمال مش على شاشة واقفة: [الإعداد أو الإعداد:الاختيار] = متجرّب فين */
-const KNOWN = { mvA: 'use/road-mode', mvF: 'use/road-mode', cheer: 'use/settings-effects', wf: 'use/settings-effects', hv: 'use/settings-effects', sbvol: 'use/settings-effects', fx: 'use/settings-effects', ssn: 'use/settings-effects',
+const KNOWN = { azon: 'use/settings-effects', mvA: 'use/road-mode', mvF: 'use/road-mode', cheer: 'use/settings-effects', wf: 'use/settings-effects', hv: 'use/settings-effects', sbvol: 'use/settings-effects', fx: 'use/settings-effects', ssn: 'use/settings-effects',
   'num:sys': 'use/settings-effects (لغة الهاتف هنا عربي فما بتفرقش)', 'method:egypt': 'هي نفسها التلقائي في القاهرة' };
 /* حاجات بتفضل بعد الرجوع ومالهاش أثر: التنبيه وقت الإقامة متوقف، فنوع صوته اللي اتبعت مالوش أثر (PrayerCore بيبص على iqn الأول) */
 const STAY = { iqn: s => s.replace(/"iqs":(true|false)/, '"iqs":'),

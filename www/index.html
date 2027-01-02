@@ -3730,6 +3730,8 @@ function stFontDefs(){const zsL=n=>NUM(String(n))+' بكسل';return[
 function stAzDefs(){return[
  {id:'zv',ico:'list',t:'طريقة عرض الأذكار',x:'قائمة رأسية تمرّ عليها، أو بطاقات أفقية فيها ذكر واحد في كل شاشة.',sx:'قائمة رأسية أو بطاقات أفقية.',
   get:()=>UI.zv||'list',set:v=>{UI.zv=v},val:()=>lbl(ZVS,UI.zv,'list'),opts:()=>ZVS.map(([v,l])=>({v,l})),save:uiS(()=>{A._sc=null})},
+ {id:'azon',ico:'sun',t:'إبقاء الشاشة مضاءة',x:'لا تنطفئ الشاشة ما دامت صفحة الأذكار مفتوحة، وتنطفئ كالمعتاد بعد الخروج منها.',sx:'لا تنطفئ الشاشة في صفحة الأذكار.',
+  get:()=>UI.azon===1?1:0,set:v=>{UI.azon=v?1:0},val:()=>UI.azon===1?'مفعّل':'متوقف',off:()=>UI.azon!==1,opts:()=>[{v:1,l:'مفعّل'},{v:0,l:'متوقف',d:'(الافتراضي)'}],save:uiS(()=>kpSync())},
  {id:'zfd',ico:'book',t:'فضل كل ذكر',x:'إظهار فضل كل ذكر تحت نصّه.',sx:'إظهار الفضل تحت نص الذكر.',
   get:()=>UI.zfd!==0?1:0,set:v=>{UI.zfd=v?1:0},val:()=>UI.zfd!==0?'ظاهر':'مخفي',off:()=>UI.zfd===0,opts:()=>[{v:1,l:'ظاهر',d:'(الافتراضي)'},{v:0,l:'مخفي'}],save:uiS(()=>{A.left=null})},
  {id:'fx',ico:'tap',t:'عند الضغط على الذكر',x:G('ما يحدث كلما ضغطت على الذكر لتعدّه. اختر ما يناسبك، واحدًا أو أكثر.','ما يحدث كلما ضغطتِ على الذكر لتعدّيه. اختاري ما يناسبكِ، واحدًا أو أكثر.'),sx:'وميض أو اهتزاز أو صوت تكّة.',multi:1,
@@ -3878,7 +3880,7 @@ document.addEventListener('visibilitychange',()=>mvSync());
 $('#qKon').addEventListener('change',e=>{UI.kon=e.target.checked?1:0;saveUI();try{kpSync()}catch(x){}});
 $('#stReset').onclick=()=>{
   /* (بناء ١٥٢) بترجّع إعدادات الشكل والخط والأذكار بس — الاسم والأقسام والصياغة وبيانات المستخدم ما تتلمسش */
-  const K=['theme','look','mode','modeS','ssn','qn','fxs','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','wgm','wgsc','zfd','brand1','font3','mv','mvA','mvF'];
+  const K=['theme','look','mode','modeS','ssn','qn','fxs','font','zf','zv','sc','num','zs','qs','qt','fxf','fxv','fxt','sbvol','kon','azon','wgm','wgsc','zfd','brand1','font3','mv','mvA','mvF'];
   K.forEach(k=>{if(k in UI0)UI[k]=UI0[k];else delete UI[k]});
   saveUI();try{reAddr()}catch(e){}try{renderToday(true)}catch(e){}try{natPrayer()}catch(e){}try{kpSync()}catch(e){}toast('عادت إعدادات الشكل والخط والأذكار إلى الأصل ✓')};
 
@@ -3947,8 +3949,8 @@ function sbFree(){SB.gm=null}
 function sbStart(){SB.fin=0;SB.count=0;SB.round=0;const ov=$('#sebha');ov.hidden=false;renderSebha();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 $('#sbGo').onclick=()=>{sbFree();sbStart()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sbgo]');if(!b)return;e.preventDefault();SB.sel=b.dataset.sbgo;SB.gm=GL.includes(SB.sel)?SB.sel:null;sbStart()});
-/* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings */
-let KP=null;function kpSync(){const sb=$('#sebha'),on=UI.kon!==0&&document.visibilityState==='visible'&&((S.view==='quran')||HR.on===2||(sb&&!sb.hidden));
+/* (build 98) the screen stays on while the mushaf or the full-screen tasbeeh is open — on for everyone, can be turned off in settings. الأذكار (طلب إسلام ٢ يناير ٢٠٢٧): مقفولة لحد ما حد يفعّلها، ومالهاش علاقة باختيار المصحف */
+let KP=null;function kpSync(){const sb=$('#sebha'),on=document.visibilityState==='visible'&&(UI.kon!==0&&(S.view==='quran'||HR.on===2||(sb&&!sb.hidden))||UI.azon===1&&S.view==='adhkar');
   if(on===KP)return;KP=on;const P=AN();if(P&&P.keepOn){try{P.keepOn({on})}catch(e){}}
   else kpWake(on)}
 window.addEventListener('hashchange',()=>setTimeout(kpSync,0));document.addEventListener('visibilitychange',()=>{KP=null;kpSync()});
