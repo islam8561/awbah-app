@@ -52,7 +52,7 @@ const PAGE=({EXT,EXG})=>{
     /* اللي ورا العنصر، ومعاه شفافية الأهل */
     const under=(e,rc)=>{rc=rc||e.getBoundingClientRect();const path=[];for(let x=e;x&&x!==document.body&&x!==document.documentElement;x=x.parentElement)path.unshift(x);let acc=[rootBg()],G=[];
       for(const x of path){const s=cs(x),op=parseFloat(s.opacity);if(op<1)G.push([acc[0],op]);const bg=P(s.backgroundColor);if(bg&&bg[3])acc=acc.map(a=>over(bg,a));
-        const im=s.backgroundImage;if(im&&im!=='none'&&s.backgroundClip!=='text')for(const l of parts(im).reverse()){if(!/^linear-gradient/.test(l))continue;const r=x.getBoundingClientRect(),h=r.height||1,L=grad(l,(rc.top-r.top)/h,(rc.bottom-r.top)/h).filter(c=>c[3]>.02);if(L.length)acc=L.flatMap(c=>acc.slice(0,3).map(a=>over(c,a)))}
+        const im=s.backgroundImage;if(im&&im!=='none'&&s.backgroundClip!=='text')for(const [l,li] of parts(im).map((l,i)=>[l,i]).reverse()){if(!/^linear-gradient/.test(l))continue;/* رسمة صغيرة كلها جوّه المسافة الفاضية جنب الكلام (سهم القوايم) مش وراه */{const nth=v=>{const q=v.split(',');return parseFloat(q[li%q.length])},z=s.backgroundSize.split(',');if(s.backgroundRepeat.startsWith('no-repeat')&&/^\s*[\d.]+px/.test(z[li%z.length])&&nth(s.backgroundPosition)+nth(s.backgroundSize)<=parseFloat(s.paddingLeft))continue}const r=x.getBoundingClientRect(),h=r.height||1,L=grad(l,(rc.top-r.top)/h,(rc.bottom-r.top)/h).filter(c=>c[3]>.02);if(L.length)acc=L.flatMap(c=>acc.slice(0,3).map(a=>over(c,a)))}
         const b4=cs(x,'::before');if(b4.content!=='none'&&b4.zIndex==='-1'&&b4.position==='absolute'){const c=P(b4.backgroundColor);if(c&&c[3])acc=acc.map(a=>over(c,a))}}
       return{acc,G}};
     const fin=(c,G)=>{for(let i=G.length-1;i>=0;i--)c=mix(G[i][0],c,G[i][1]);return c};
