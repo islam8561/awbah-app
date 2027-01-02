@@ -16,7 +16,7 @@ const OK = [['#ptMuteB', 'الهاتف المزيّف ما بيردّش بوقت
 /* نداء بيفتح شاشة من الهاتف نفسه = أثر باين */
 const OUT = /^(AwbahNative\.(appSettings|batterySettings|dateSettings|exactSettings|fsiSettings|notifSettings|openLink|openUpdate|pickAdhan|pickPdf|testAdhan|testAzkar|widgetPin|say)|Share\.share|Browser\.open)$/;
 /* نداءات بتحصل لوحدها كل شويا، مش من الضغطة */
-const NOISE = /^((Haptics|App|StatusBar|Keyboard|SplashScreen)\.|AwbahNative\.(takeGo|tbTake|keepOn|silent|batteryState|adhanSched|clockInfo|widgetInfo|adhanState|adhanLog|azkLog|fsiState|appInfo|sync|fontScale|bars|dim|pdfUsed|mediaStop|adhanRelease)$)/;
+const NOISE = /^((Haptics|App|StatusBar|Keyboard|SplashScreen)\.|AwbahNative\.(takeGo|tbTake|keepOn|silent|batteryState|adhanSched|clockInfo|widgetInfo|adhanState|adhanLog|azkLog|fsiState|appInfo|sync|fontScale|bars|full|dim|pdfUsed|mediaStop|adhanRelease)$)/;
 const FROM = process.env.FROM ? new Set(fs.readFileSync(process.env.FROM, 'utf8').split('\n').map(l => /^[✓✗] (.*) ← (.*?) «.*» (.*)$/.exec(l)).filter(m => m && m[3].split('، ').some(c => c && !NOISE.test(c))).map(m => m[2])) : null;
 const IN = `(()=>{const E=window.__eff={n:[]};const add=t=>E.n.push(t);
  const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){add('صوت');return ${FAIL ? "Promise.reject(Object.assign(new Error('x'),{name:'NotSupportedError'}))" : 'Promise.resolve()'}};

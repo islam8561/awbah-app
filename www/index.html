@@ -488,10 +488,11 @@ html.dylock,html.dylock body{overflow:hidden}
 input[type=range]{width:100%;accent-color:var(--teal2);min-height:44px}
 input[type=checkbox]{accent-color:var(--teal2)}
 /* mushaf: Madinah print 1441H (QCF4 fonts), full screen */
-.mq{position:fixed;inset:var(--sat) 0 0 0;z-index:30;background:light-dark(#fffaf0,var(--d1));color:light-dark(#1b1b1b,#ece6d6);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.mq{position:fixed;inset:0;padding-top:var(--mqt,var(--sat));z-index:30;background:light-dark(#fffaf0,var(--d1));color:light-dark(#1b1b1b,#ece6d6);display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .view#v-quran:not(.on) .mq{display:none}
 .mqh,.mqf{flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 12px;font-size:15px;line-height:22px;color:light-dark(#7a5a0e,#d9bf7a);font-weight:600}
-.mqf{justify-content:center;padding-bottom:max(2px,var(--sab))}
+.mqf{justify-content:center;padding-bottom:max(2px,var(--mqb,var(--sab)))}
+/* المصحف كله بلون الورقة من أول الشاشة، ومكان الساعة معاه */body.mqv::before{background:light-dark(#fffaf0,var(--d1))!important/* فوق لون «السماء» والليل */}
 .mqh span:first-child{font-family:"Amiri Quran",Amiri,serif;font-size:15px}
 .mqp{flex:1;min-height:0;overflow:hidden;position:relative}
 .mqs{position:absolute;inset:0;touch-action:auto;overscroll-behavior:contain;scrollbar-width:none}.mqs::-webkit-scrollbar{display:none}
@@ -557,8 +558,8 @@ input[type=checkbox]{accent-color:var(--teal2)}
 .mauto{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sab));z-index:3;display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:16px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 2px 14px #0003}.mauto[hidden]{display:none}
 .mqmsg{text-align:center;padding:40px}
 .mqbar{position:absolute;left:0;right:0;z-index:2;display:flex;gap:8px;align-items:center;padding:8px 10px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 2px 14px #0003;backdrop-filter:blur(6px)}.mqbar[hidden]{display:none}
-.mqtop{top:0}.tight .mqtop{flex-wrap:wrap;justify-content:space-between}.tight .mqtop .qht{order:9;flex-basis:100%}.mqbot{bottom:0;padding-bottom:calc(8px + var(--sab));justify-content:space-between;flex-wrap:wrap}
-.mqbot{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100% - 128px - var(--sab));overflow-y:auto;overscroll-behavior:contain}.tight .mqtop~.mqbot{max-height:calc(100% - 184px - var(--sab))}/* هاتف قصير وخط كبير: الأدوات تتمرّر وما تغطيش «رجوع» */.khov{z-index:60}.khcl{display:flex;justify-content:center;gap:12px;margin-bottom:12px}.khcl button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:var(--soft);display:grid;place-items:center;cursor:pointer}.khcl button.on{border-color:var(--ink)}
+.mqtop{top:0;padding-top:calc(8px + var(--sat))}.tight .mqtop{flex-wrap:wrap;justify-content:space-between}.tight .mqtop .qht{order:9;flex-basis:100%}.mqbot{bottom:0;padding-bottom:calc(8px + var(--sab));justify-content:space-between;flex-wrap:wrap}
+.mqbot{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100% - 152px - var(--sat) - var(--sab));overflow-y:auto;overscroll-behavior:contain}.tight .mqtop~.mqbot{max-height:calc(100% - 184px - var(--sat) - var(--sab))}/* هاتف قصير وخط كبير: الأدوات تتمرّر وما تغطيش «رجوع» */.khov{z-index:60}.khcl{display:flex;justify-content:center;gap:12px;margin-bottom:12px}.khcl button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:var(--soft);display:grid;place-items:center;cursor:pointer}.khcl button.on{border-color:var(--ink)}
 .khbm{display:inline-block;width:14px;height:18px;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);vertical-align:-2px;flex:none}.khcl .khbm{width:18px;height:24px}
 .khnm{width:100%;font-size:19px;text-align:center;min-height:48px;border-radius:12px}.khl{margin:14px 0 6px;font-weight:700;color:var(--mute)}
 .khseg{grid-template-columns:1fr 1fr 1fr}.khft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.khft label{border:1px solid var(--line);border-radius:12px;padding:4px 8px;background:var(--card);display:flex;flex-direction:column}.khft small{color:var(--mute)}.khft select{border:0;background:none;font:inherit;font-size:17px;color:var(--ink);padding:0;min-height:30px}.khft[hidden]{display:none}
@@ -576,7 +577,7 @@ input[type=checkbox]{accent-color:var(--teal2)}
 #khOv .khr{margin-top:8px;font-size:16px}#khOv .khst .btn{min-width:38px;min-height:38px;font-size:18px}#khOv .khst b{min-width:4em}
 #khOv #khSum{margin-top:8px!important;font-size:14px}#khOv #khGo{min-height:46px!important;font-size:18px!important}.khpp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.khpp .khst b{min-width:auto}.khok{color:var(--teal2);font-weight:600}
 .khr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:17px}.khst{display:inline-flex;align-items:center;gap:8px}.khln{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}.khln .sub{white-space:nowrap}.khst b{min-width:4.5em;text-align:center}.khst .btn{min-width:44px;font-size:20px}
-.mqrib{position:absolute;top:26px;left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mq.tools .mqrib{z-index:1}.mqrib .khbm{width:16px;height:26px}
+.mqrib{position:absolute;top:calc(26px + var(--mqt,var(--sat)));left:14px;z-index:3;display:flex;gap:4px;pointer-events:none}.mq.tools .mqrib{z-index:1}.mqrib .khbm{width:16px;height:26px}
 /* div بس: نفس الاسم mqkh بيتحط على كلمات آخر آية في الورد جوّه المصحف (بعد ١٧٢ كانت القاعدة دي بتغطّي لونها) */div.mqkh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:12px;background:var(--soft)}div.mqkh[hidden]{display:none}.khc.on{border:2px solid var(--teal2)}
 #toast{position:fixed;pointer-events:none;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);z-index:250;background:var(--teal);color:var(--onbrand);padding:12px 18px;border-radius:14px;max-width:calc(88vw / var(--uz,1));text-align:center;box-shadow:0 6px 24px #0004;font-weight:600}#toast[hidden]{display:none}.mqbot #qRead,.mqbot #qTafBtn{order:-1}
 .qht{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;padding:4px}
@@ -3402,7 +3403,7 @@ function skyUpdate(){skySet(skyNow(),UI.look==='sky',UI.mode==='time');try{night
 /* نسخة من المظهر لأول رسم في الفتحة الجاية (السكربت اللي في <head>) */
 function uiSnap(){try{const r=document.documentElement,d={},s={},tm=UI.mode==='time',T=(tm||UI.look==='sky')&&skyNow().T,D0=new Date().setHours(0,0,0,0);
   ['look','tint','mode','season','hd'].forEach(k=>{if(r.dataset[k])d[k]=r.dataset[k]});if(r.dataset.night){delete d.mode;if(d.hd==='night')delete d.hd;if(UI.mode==='light'||UI.mode==='dark')d.mode=UI.mode}let N=null;if(qnOn())try{const t=ptimes(today());N=[t.isha,t.fajr].map(x=>Math.round((x-D0)/6e4))}catch(e){}['--teal','--teal2'].forEach(k=>{const v=r.style.getPropertyValue(k);if(v)s[k]=v});
-  localStorage.setItem('uiP',JSON.stringify({d,s,...(T?{T:T.map(x=>Math.round((x-D0)/6e4)),tm}:{}),...(N?{N}:{}),b:barSync.b}))}catch(e){}}
+  localStorage.setItem('uiP',JSON.stringify({d,s,...(T?{T:T.map(x=>Math.round((x-D0)/6e4)),tm}:{}),...(N?{N}:{}),b:barSync.h||barSync.b}))}catch(e){}}
 setInterval(skyUpdate,60000);
 /* (١٦ ديسمبر، وشكل الصورة المعتمدة ٢٧ ديسمبر) ثيمات المواسم: الشريط اللي فوق بس بيتغيّر (ألوان ورسمة)، ومعاه بطاقة وبنود الموسم في «المحاسبة».
    رمضان (الشهر ٩) · العشر الأوائل من ذي الحجة (١–٩، والتاسع «يوم عرفة») · عيد الفطر (١–٣ شوال) · عيد الأضحى (١٠–١٣ ذي الحجة): العيد بلون المستخدم وسطر تهنئة.
@@ -4917,12 +4918,23 @@ function barSync(){try{const P=AN();if(!P||!P.bars)return;
   /* page = لون اللي على الشاشة دلوقتي (صفحة، مصحف، سبحة كاملة): أندرويد بيبيّنه اللحظة اللي الصفحة بتترسم فيها بعد الرجوع للتطبيق (BarFill). x=3: هامش الصفحة مش كارت */
   const body=hex(getComputedStyle(document.body).backgroundColor)||bottom;let e=document.elementFromPoint(3,innerHeight/2),page=body;
   for(;e;e=e.parentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=='transparent'&&!/^rgba\(.*,\s*0?\.?\d+\)$|\/\s*0?\.?\d+\s*\)$/.test(c)){page=hex(c)||body;break}}
-  if(!top||!bottom)return;barSync.b={top,bottom,page:body};const k=top+bottom+page;if(barSync.k===k)return;barSync.k=k;
+  if(!top||!bottom)return;barSync.b={top,bottom,page:body};if(S.view!=='quran')barSync.h=barSync.b;/* اللون اللي التطبيق بيفتح بيه المرة الجاية */const k=top+bottom+page;if(barSync.k===k)return;barSync.k=k;
   const r=P.bars({top,bottom,page});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 setTimeout(barSync,0);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')barSync.k=null;barSync()});
 /* the SystemBars plugin puts its own icon style back on every configuration change (phone dark mode, rotation…): apply ours again just after */
 const barRe=()=>{clearTimeout(barRe.t);barRe.t=setTimeout(()=>{barSync.k=null;barSync()},300)};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',barRe)}catch(e){}window.addEventListener('resize',barRe);
+/* (٢ يناير ٢٠٢٧، إسلام) القراءة في المصحف بتاخد الشاشة كلها زي «آية» و«وحي»: الساعة وشريط الأزرار يختفوا، ولمسة ترجّعهم مع الأدوات.
+   --mqt و--mqb = مكان الكاميرا بس، فالصفحة ما بتتحركش لما الشريطين ييجوا ويروحوا (الأدوات بتيجي فوقها). من غير رد (متصفح، نص الشاشة): زي ما كانت */
+function barFull(f){const P=AN();if(!P||!P.full)return;const on=S.view==='quran'&&document.body.classList.contains('mqread');if(!f&&barFull.on===on)return;barFull.on=on;
+  try{const r=P.full({on});if(r&&r.then)r.then(x=>{const s=document.documentElement.style,o=x&&x.top>=0;barFull.h=o?x.top+(x.bottom||0):0;
+    [['--mqt','--sat','top'],['--mqb','--sab','bottom']].forEach(([a,b,c])=>o?s.setProperty(a,`min(var(${b}),${x[c]||0}px)`):s.removeProperty(a))}).catch(()=>{})}catch(e){}}
+/* سحب من طرف الشاشة رجّع الشريطين (زرار الرجوع مثلًا): يختفوا تاني بعد ٣ ثواني */
+const barAgain=ms=>{clearTimeout(barAgain.t);if(barFull.on)barAgain.t=setTimeout(()=>{if(barFull.on)barFull(1)},ms)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')barAgain(0)});
+{let w=innerWidth;window.addEventListener('resize',()=>{const t=w!==innerWidth;w=innerWidth;barAgain(t?300:3000)})}
+if(window.ResizeObserver){const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:1px;visibility:hidden;pointer-events:none;height:calc(var(--sat) + var(--sab))';document.body.appendChild(e);
+  new window.ResizeObserver(()=>{if(e.offsetHeight>(barFull.h||0)+4)barAgain(3000)}).observe(e)}
 /* من امبارح: في الشمال في الصيف العشاء بتيجي بعد نص الليل بتاريخ امبارح، و«الثلث الأخير» والصلاة على النبي بعد العشاء محسوبين من ليلة امبارح */
 function natPrayerData(){const ev=[],days=[];for(let i=-1;i<14;i++){const k=addD(today(),i),t=ptimes(k);
   /* وقت ما اتحسبش (أقصى الشمال): «—» وصفر في الجدول، ومن غير أذان ولا تنبيه */
@@ -5397,7 +5409,7 @@ async function mMount(){if(!$('#mqs'))$('#qPage').innerHTML='<div class="mqs" id
   await mLoad();if(!M.data){$('#qPage').innerHTML='<p class="sub mqmsg">'+G('تعذّر تحميل المصحف. أغلق التطبيق وافتحه مرة أخرى.','تعذّر تحميل المصحف. أغلقي التطبيق وافتحيه مرة أخرى.')+'</p>';return false}
   await mMeasure();mBuild();if(mSize())$('#mqs').querySelectorAll('.mpg[data-on]').forEach(mHide);/* الهاتف اتلفّ أو الخط اتغيّر وهو في شاشة تانية: السطور المظبوطة على المقاس القديم تترسم من جديد */return true}
 let mScT=0;document.addEventListener('scroll',e=>{if(e.target.id!=='mqs')return;cancelAnimationFrame(mScT);mScT=requestAnimationFrame(mVisible)},true);
-addEventListener('resize',()=>{if(S.view!=='quran'||!M.k)return;const p=Q.page,l=M.long;if(mSize()){$('#mqs').querySelectorAll('.mpg[data-on]').forEach(mHide);if(Q.hi&&!$('#qSheet').hidden)M.see=Q.hi;mScroll(p);if(M.auto&&l!==M.long)mAuto(1)}});
+const mRe=()=>{if(S.view!=='quran'||!M.k)return;const p=Q.page,l=M.long;if(mSize()){$('#mqs').querySelectorAll('.mpg[data-on]').forEach(mHide);if(Q.hi&&!$('#qSheet').hidden)M.see=Q.hi;mScroll(p);if(M.auto&&l!==M.long)mAuto(1)}};addEventListener('resize',mRe);/* مكان الصفحة بيتغيّر من غير ما الشاشة تتغيّر (barFull) */if(window.ResizeObserver)new window.ResizeObserver(mRe).observe($('#qPage'));
 /* «خط كبير»: 0 = the printed page; 1..4 = bigger sizes. It always uses the side-by-side pages, each one scrolling down inside itself */
 const MBZ=[1,1.35,1.7,2.1,2.6];
 function mBigRow(){const r=$('#qBigRow');if(!r)return;
@@ -5425,7 +5437,7 @@ function mSpd(d){M.spd=Math.min(7,Math.max(1,M.spd+d));try{localStorage.setItem(
 function qInit(){
   $('#qSura').innerHTML=QM.N.slice(1).map((n,i)=>`<option value="${i+1}">${AR(i+1)}. ${n}</option>`).join('');
   $('#qJuz').innerHTML=Array.from({length:30},(_,i)=>`<option value="${i+1}">الجزء ${AR(i+1)}</option>`).join('')}
-function qTools(on){$('#mqTop').hidden=!on;$('#mqBot').hidden=!on;$('#mq').classList.toggle('tools',!!on);document.body.classList.toggle('mqread',S.view==='quran'&&!on);$('#qTools').setAttribute('aria-expanded',on);try{lsBar()}catch(e){}}
+function qTools(on){$('#mqTop').hidden=!on;$('#mqBot').hidden=!on;$('#mq').classList.toggle('tools',!!on);document.body.classList.toggle('mqread',S.view==='quran'&&!on);$('#qTools').setAttribute('aria-expanded',on);barFull();try{lsBar()}catch(e){}}
 /* see = آية تبقى قدّام العين من غير تلوين ولا تفسير */
 function qGo(p,hi,see){p=Math.min(604,Math.max(1,p|0));try{khFollow(p)}catch(e){}Q.page=p;Q.hi=hi||0;M.see=Q.hi||see||0;{const e=$(`#mqs .mpg[data-p="${p}"]`);if(e)e.scrollTop=0}try{localStorage.setItem('qpage',p)}catch(e){}put('config/quran',{page:p,mark:Q.mark},2000);$('#qSheet').hidden=true;mPad0();
   if(hi){$('#qToolBox').hidden=true;$('#qTafBox').hidden=true;qTools(false)}qRender();if(hi)qSheet(hi)}
@@ -7907,7 +7919,7 @@ function route(){const prevV=S.view;try{if(LR.on&&location.hash.slice(1)!=='adhk
   document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view||(a.dataset.v==='mine'&&MO.includes(S.view))));
   
   skyHead(1);$('#dateBar').style.display=S.view==='today'?'':'none';{const b=S.view==='harvest';document.querySelector('.top').classList.toggle('nd',S.view!=='today');$('#hdBack').hidden=!b;$('#hdSub').hidden=!b;$('#save').hidden=b;const g=$('#hdGear'),k={alarms:'prayer',adhkar:'azkar',tadhkirat:'azkar'}[S.view];g.hidden=!k;if(k){g.dataset.stg=k;g.setAttribute('aria-label',k==='prayer'?'إعدادات الصلاة والأذان':'إعدادات الأذكار والتذكيرات')}}renderMineBar();
-  $('#vTitle').textContent=TTL[S.view]||'أوبة';document.body.classList.toggle('mqread',S.view==='quran'&&$('#mqTop').hidden);try{renderBnav()}catch(e){}try{nmPaint()}catch(e){}}
+  $('#vTitle').textContent=TTL[S.view]||'أوبة';document.body.classList.toggle('mqread',S.view==='quran'&&$('#mqTop').hidden);document.body.classList.toggle('mqv',S.view==='quran');barFull();if((prevV==='quran')!==(S.view==='quran'))setTimeout(barSync,0);try{renderBnav()}catch(e){}try{nmPaint()}catch(e){}}
 addEventListener('hashchange',route);
 /* ---------- «قائمة المهام» (لمن اختارت «مؤنث»): مهام اليوم، الأولويات، الأهداف، الملاحظات، الماء، العادات الأسبوعية، مع تشجيع باسمها وألوان تختارها ---------- */
 const TK={days:{},hb:[],pf:{},ld:0,ed:null};

@@ -248,6 +248,41 @@ public class AwbahNativePlugin extends Plugin {
         call.resolve();
     }
 
+    /** (٢ يناير ٢٠٢٧، إسلام: «لسة المصحف مش واخد الشاشة كاملاً»، زي «آية» و«وحي») وإنت بتقرا في المصحف: شريط الساعة وشريط الأزرار يختفوا، ومع الأدوات يرجعوا.
+     *  BEHAVIOR_DEFAULT مش TRANSIENT: مع TRANSIENT إيماءة الرجوع محتاجة مرتين. والسحب من الطرف بيرجّع الشريطين، والصفحة بتخفيهم تاني بعد ٣ ثواني (barFull).
+     *  بيرد بمكان الكاميرا بس (top وbottom ببكسل الصفحة)، عشان الصفحة تثبت مكانها والشريطين رايحين جايين. في نص الشاشة أندرويد ما بيخفيهمش: من غير رد */
+    @PluginMethod
+    public void full(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            JSObject r = new JSObject();
+            try {
+                android.view.Window w = getActivity().getWindow();
+                android.view.View d = w.getDecorView();
+                boolean half = android.os.Build.VERSION.SDK_INT >= 24 && getActivity().isInMultiWindowMode();
+                if (on && android.os.Build.VERSION.SDK_INT >= 28) {      // من غيره مكان الكاميرا بيبقى شريط أسود لما الساعة تختفي
+                    android.view.WindowManager.LayoutParams p = w.getAttributes();
+                    if (p.layoutInDisplayCutoutMode == android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT) {
+                        p.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                        w.setAttributes(p);
+                    }
+                }
+                androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(w, d);
+                c.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+                int bars = androidx.core.view.WindowInsetsCompat.Type.systemBars();
+                if (on && !half) c.hide(bars); else c.show(bars);
+                androidx.core.view.WindowInsetsCompat i = androidx.core.view.ViewCompat.getRootWindowInsets(d);
+                if (i != null && !half) {
+                    androidx.core.graphics.Insets q = i.getInsets(androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+                    float k = getActivity().getResources().getDisplayMetrics().density;
+                    r.put("top", Math.round(q.top / k * 100) / 100.0);
+                    r.put("bottom", Math.round(q.bottom / k * 100) / 100.0);
+                }
+            } catch (Exception ignored) { }
+            call.resolve(r);
+        });
+    }
+
     /** keep the screen on while the mushaf or the full-screen tasbeeh is open (only while this activity is visible) */
     @PluginMethod
     public void keepOn(PluginCall call) {
